@@ -11,7 +11,7 @@ import SubjectQuiz from './components/SubjectQuiz.jsx';
 import SubjectCheat from './components/SubjectCheat.jsx';
 import AiCodingHome from './components/AiCodingHome.jsx';
 import AiCodingLab from './components/AiCodingLab.jsx';
-import { AI_META, CHALLENGES } from './data/aicoding.js';
+import { AI_META, REPOS } from './data/repos.js';
 import Logo from './components/Logo.jsx';
 
 const useHash = () => {
@@ -82,8 +82,8 @@ export default function App() {
     page = mid ? <AiCodingLab id={mid} /> : <AiCodingHome />;
     side = (
       <>
-        <div className="nav-title">Challenges</div>
-        {CHALLENGES.map((m) => <a key={m.id} href={`#/ai/${m.id}`} className={mid === m.id ? 'active' : ''}>{m.emoji} {m.title}</a>)}
+        <div className="nav-title">Repositories</div>
+        {REPOS.map((m) => <a key={m.id} href={`#/ai/${m.id}`} className={mid === m.id ? 'active' : ''}>{m.emoji} {m.title}</a>)}
       </>
     );
   } else if (area) {

@@ -1,32 +1,31 @@
 import React from 'react';
-import { AICODING } from '../data/aicoding.js';
+import { AI_META, INTRO, HOW_TO, RULES, REPOS } from '../data/repos.js';
 
 export default function AiCodingHome() {
-  const { meta, intro, howTo, rules, challenges } = AICODING;
   return (
     <div>
       <div className="hero">
-        <h1>{meta.emoji} {meta.name}</h1>
-        <p className="lead">{intro}</p>
+        <h1>{AI_META.emoji} {AI_META.name}</h1>
+        <p className="lead">{INTRO}</p>
       </div>
 
-      <h2>Challenges ({challenges.length})</h2>
+      <h2>Repositories ({REPOS.length})</h2>
       <div className="grid">
-        {challenges.map((c) => (
-          <a className="card topic-card" key={c.id} href={`#/ai/${c.id}`}>
-            <div className="big-emoji">{c.emoji}</div>
-            <h3>{c.n}. {c.title}</h3>
-            <p className="muted">{c.domain}</p>
-            <span className="pill">{c.stack} · {c.tests.length} tests</span>
+        {REPOS.map((p) => (
+          <a className="card topic-card" key={p.id} href={`#/ai/${p.id}`}>
+            <div className="big-emoji">{p.emoji}</div>
+            <h3>{p.n}. {p.title}</h3>
+            <p className="muted">{p.domain}</p>
+            <span className="pill">{p.stack} · {p.bugCount} bugs · {p.tests.length} test files</span>
           </a>
         ))}
       </div>
 
       <h2>How it works</h2>
-      <ol className="takeaways">{howTo.map((s, i) => <li key={i}>{s}</li>)}</ol>
+      <ol className="takeaways">{HOW_TO.map((s, i) => <li key={i}>{s}</li>)}</ol>
 
       <h2>The AI assistant's rules</h2>
-      <ul className="takeaways">{rules.map((r, i) => <li key={i}>🤖 {r}</li>)}</ul>
+      <ul className="takeaways">{RULES.map((r, i) => <li key={i}>🤖 {r}</li>)}</ul>
     </div>
   );
 }

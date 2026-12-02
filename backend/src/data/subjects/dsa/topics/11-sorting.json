@@ -5541,6 +5541,151 @@
   ]
  },
  {
+  "id": "radix-sort",
+  "section": "Sorting",
+  "emoji": "\ud83d\udd22",
+  "title": "Radix Sort",
+  "summary": "Sort integers digit by digit, least-significant first, using a stable counting sort on each digit.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Instead of comparing numbers, sort them one digit at a time. Start from the units digit (least significant) and do a stable counting sort, then the tens digit, then hundreds, and so on. Once the most significant digit is processed, the array is fully sorted.",
+    "analogy": "Sorting a deck of cards by suit, then re-sorting by rank: doing the passes in the right order leaves everything in place."
+   },
+   {
+    "h": "Why stability matters",
+    "p": "Each digit pass must be STABLE: numbers with the same current digit keep the order they had from the previous pass. That preserved order is exactly what makes earlier (less significant) digits still count after a later pass."
+   },
+   {
+    "h": "Properties",
+    "p": "Not a comparison sort: it never asks a[i] > a[j]. For d digits in base b it does d passes of O(n + b) work, so O(d\u00b7(n + b)) overall. For fixed-width integers that is effectively linear, O(n)."
+   },
+   {
+    "h": "When to use",
+    "p": "Large arrays of integers (or fixed-length strings) with a bounded number of digits, where O(n log n) comparison sorts are the bottleneck. Needs O(n + b) extra space and integer-like keys, so it is not a general-purpose sort."
+   }
+  ],
+  "complexity": {
+   "time": "O(d\u00b7(n + b)) \u2248 O(n) for fixed-width integers",
+   "space": "O(n + b)",
+   "notes": "stable, non-comparison, integer keys (b = base, d = digits)"
+  },
+  "visuals": [
+   {
+    "title": "Radix sort (LSD) on [53, 89, 15, 32, 7, 41]",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "using namespace std;",
+      "",
+      "int getMax(vector<int>& a) {",
+      "    int m = a[0];",
+      "    for (int x : a) m = max(m, x);",
+      "    return m;",
+      "}",
+      "",
+      "void countingByDigit(vector<int>& a, int exp) {",
+      "    int n = a.size();",
+      "    vector<int> out(n), cnt(10, 0);",
+      "    for (int i = 0; i < n; i++) cnt[(a[i] / exp) % 10]++;",
+      "    for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];",
+      "    for (int i = n - 1; i >= 0; i--) {",
+      "        int d = (a[i] / exp) % 10;",
+      "        out[--cnt[d]] = a[i];",
+      "    }",
+      "    for (int i = 0; i < n; i++) a[i] = out[i];",
+      "}",
+      "",
+      "void radixSort(vector<int>& a) {",
+      "    int mx = getMax(a);",
+      "    for (int exp = 1; mx / exp > 0; exp *= 10)",
+      "        countingByDigit(a, exp);",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Radix sort: sort by each digit from least to most significant, using a stable counting sort per digit.",
+      "line": 22,
+      "cells": [53, 89, 15, 32, 7, 41]
+     },
+     {
+      "note": "Find the maximum (89) so we know how many digit passes we need \u2014 here 2: units, then tens.",
+      "line": 23,
+      "vars": { "mx": 89 }
+     },
+     {
+      "note": "Pass 1 \u2014 exp = 1 (the units digit). For each number we look at (a[i] / 1) % 10.",
+      "line": 24,
+      "vars": { "mx": 89, "exp": 1 }
+     },
+     {
+      "note": "Count how many numbers have each units digit. Digits here are 3, 9, 5, 2, 7, 1.",
+      "line": 13,
+      "vars": { "exp": 1 },
+      "states": { "0": "compare", "1": "compare", "2": "compare", "3": "compare", "4": "compare", "5": "compare" }
+     },
+     {
+      "note": "Place numbers into the output by units digit (stable: equal digits keep order). The array is now ordered by its units digit.",
+      "line": [17, 19],
+      "cells": [41, 32, 53, 15, 7, 89],
+      "vars": { "exp": 1 }
+     },
+     {
+      "note": "Pass 2 \u2014 exp = 10 (the tens digit). Now we look at (a[i] / 10) % 10.",
+      "line": 24,
+      "cells": [41, 32, 53, 15, 7, 89],
+      "vars": { "mx": 89, "exp": 10 }
+     },
+     {
+      "note": "Count each tens digit: 4, 3, 5, 1, 0, 8.",
+      "line": 13,
+      "vars": { "exp": 10 },
+      "states": { "0": "compare", "1": "compare", "2": "compare", "3": "compare", "4": "compare", "5": "compare" }
+     },
+     {
+      "note": "Place by tens digit, stably. Because the units order was preserved, the array is now fully sorted.",
+      "line": [17, 19],
+      "cells": [7, 15, 32, 41, 53, 89],
+      "vars": { "exp": 10 },
+      "states": { "0": "sorted", "1": "sorted", "2": "sorted", "3": "sorted", "4": "sorted", "5": "sorted" }
+     },
+     {
+      "note": "89 / 100 = 0, so the loop stops. Done in O(d\u00b7(n + 10)) \u2014 no comparisons between elements.",
+      "line": 24,
+      "cells": [7, 15, 32, 41, 53, 89],
+      "states": { "0": "sorted", "1": "sorted", "2": "sorted", "3": "sorted", "4": "sorted", "5": "sorted" }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "LSD radix sort for non-negative integers",
+    "codes": {
+     "cpp": "#include <vector>\nusing namespace std;\n\nvoid countingByDigit(vector<int>& a, int exp) {\n    int n = a.size();\n    vector<int> out(n), cnt(10, 0);\n    for (int i = 0; i < n; i++) cnt[(a[i] / exp) % 10]++;\n    for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];\n    for (int i = n - 1; i >= 0; i--) out[--cnt[(a[i] / exp) % 10]] = a[i];\n    for (int i = 0; i < n; i++) a[i] = out[i];\n}\n\nvoid radixSort(vector<int>& a) {\n    if (a.empty()) return;\n    int mx = *max_element(a.begin(), a.end());\n    for (int exp = 1; mx / exp > 0; exp *= 10) countingByDigit(a, exp);\n}",
+     "python": "def radix_sort(a):\n    if not a:\n        return a\n    mx = max(a)\n    exp = 1\n    while mx // exp > 0:\n        out = [0] * len(a)\n        cnt = [0] * 10\n        for x in a:\n            cnt[(x // exp) % 10] += 1\n        for d in range(1, 10):\n            cnt[d] += cnt[d - 1]\n        for x in reversed(a):\n            d = (x // exp) % 10\n            cnt[d] -= 1\n            out[cnt[d]] = x\n        a = out\n        exp *= 10\n    return a"
+    },
+    "dryRun": [
+     { "step": "Input", "state": "[53, 89, 15, 32, 7, 41]" },
+     { "step": "After units pass (exp=1)", "state": "[41, 32, 53, 15, 7, 89]" },
+     { "step": "After tens pass (exp=10)", "state": "[7, 15, 32, 41, 53, 89]  (sorted)" }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Radix sort beats O(n log n) for integers with a bounded number of digits.",
+   "Each digit pass must be a stable sort, or earlier digits stop counting.",
+   "Process digits least-significant first (LSD) for the simplest version."
+  ],
+  "pitfalls": [
+   "Using an unstable per-digit sort \u2014 it breaks the whole algorithm.",
+   "Applying it to huge value ranges or floats, where it loses its advantage."
+  ]
+ },
+ {
   "id": "sorting-comparison",
   "section": "Sorting",
   "emoji": "\u2696\ufe0f",

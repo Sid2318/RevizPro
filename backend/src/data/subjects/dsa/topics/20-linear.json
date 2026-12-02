@@ -33,17 +33,19 @@
     "title": "Reverse 1->2->3->4->5 with prev / curr / nxt",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def reverse(head):",
-      "    prev = None",
-      "    curr = head",
-      "    while curr:",
-      "        nxt = curr.next",
-      "        curr.next = prev",
-      "        prev = curr",
-      "        curr = nxt",
-      "    return prev"
+      "Node* reverse(Node* head) {",
+      "    Node* prev = nullptr;",
+      "    Node* curr = head;",
+      "    while (curr) {",
+      "        Node* nxt = curr->next;",
+      "        curr->next = prev;",
+      "        prev = curr;",
+      "        curr = nxt;",
+      "    }",
+      "    return prev;",
+      "}"
      ]
     },
     "diagram": {
@@ -264,8 +266,8 @@
        "nxt": "None"
       },
       "states": {
-       "2": "current",
-       "1": "done"
+       "1": "done",
+       "2": "current"
       },
       "edgeStates": {
        "2-1": "dim",
@@ -287,8 +289,8 @@
        "nxt": "None"
       },
       "states": {
-       "2": "current",
-       "1": "done"
+       "1": "done",
+       "2": "current"
       },
       "edgeStates": {
        "2-1": "dim",
@@ -310,8 +312,8 @@
        "nxt": "3"
       },
       "states": {
-       "2": "current",
        "1": "done",
+       "2": "current",
        "3": "active"
       },
       "edgeStates": {
@@ -335,8 +337,8 @@
        "nxt": "3"
       },
       "states": {
-       "2": "current",
        "1": "done",
+       "2": "current",
        "3": "active"
       },
       "edgeStates": {
@@ -385,8 +387,8 @@
        "nxt": "None"
       },
       "states": {
-       "3": "current",
-       "2": "done"
+       "2": "done",
+       "3": "current"
       },
       "edgeStates": {
        "2-1": "done",
@@ -409,8 +411,8 @@
        "nxt": "None"
       },
       "states": {
-       "3": "current",
-       "2": "done"
+       "2": "done",
+       "3": "current"
       },
       "edgeStates": {
        "2-1": "done",
@@ -433,8 +435,8 @@
        "nxt": "4"
       },
       "states": {
-       "3": "current",
        "2": "done",
+       "3": "current",
        "4": "active"
       },
       "edgeStates": {
@@ -459,8 +461,8 @@
        "nxt": "4"
       },
       "states": {
-       "3": "current",
        "2": "done",
+       "3": "current",
        "4": "active"
       },
       "edgeStates": {
@@ -511,8 +513,8 @@
        "nxt": "None"
       },
       "states": {
-       "4": "current",
-       "3": "done"
+       "3": "done",
+       "4": "current"
       },
       "edgeStates": {
        "2-1": "done",
@@ -536,8 +538,8 @@
        "nxt": "None"
       },
       "states": {
-       "4": "current",
-       "3": "done"
+       "3": "done",
+       "4": "current"
       },
       "edgeStates": {
        "2-1": "done",
@@ -561,8 +563,8 @@
        "nxt": "5"
       },
       "states": {
-       "4": "current",
        "3": "done",
+       "4": "current",
        "5": "active"
       },
       "edgeStates": {
@@ -588,8 +590,8 @@
        "nxt": "5"
       },
       "states": {
-       "4": "current",
        "3": "done",
+       "4": "current",
        "5": "active"
       },
       "edgeStates": {
@@ -642,8 +644,8 @@
        "nxt": "None"
       },
       "states": {
-       "5": "current",
-       "4": "done"
+       "4": "done",
+       "5": "current"
       },
       "edgeStates": {
        "2-1": "done",
@@ -668,8 +670,8 @@
        "nxt": "None"
       },
       "states": {
-       "5": "current",
-       "4": "done"
+       "4": "done",
+       "5": "current"
       },
       "edgeStates": {
        "2-1": "done",
@@ -694,8 +696,8 @@
        "nxt": "None"
       },
       "states": {
-       "5": "current",
-       "4": "done"
+       "4": "done",
+       "5": "current"
       },
       "edgeStates": {
        "2-1": "done",
@@ -720,8 +722,8 @@
        "nxt": "None"
       },
       "states": {
-       "5": "current",
-       "4": "done"
+       "4": "done",
+       "5": "current"
       },
       "edgeStates": {
        "2-1": "done",
@@ -790,7 +792,7 @@
      },
      {
       "note": "curr is None, loop ends. prev (node 5) is the new head: 5 -> 4 -> 3 -> 2 -> 1.",
-      "line": 9,
+      "line": 10,
       "vars": {
        "prev": "5",
        "curr": "None",
@@ -819,16 +821,18 @@
     "title": "Floyd cycle detection (tortoise and hare)",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def has_cycle(head):",
-      "    slow = fast = head",
-      "    while fast and fast.next:",
-      "        slow = slow.next",
-      "        fast = fast.next.next",
-      "        if slow is fast:",
-      "            return True",
-      "    return False"
+      "bool hasCycle(Node* head) {",
+      "    Node* slow = head; Node* fast = head;",
+      "    while (fast && fast->next) {",
+      "        slow = slow->next;",
+      "        fast = fast->next->next;",
+      "        if (slow == fast)",
+      "            return true;",
+      "    }",
+      "    return false;",
+      "}"
      ]
     },
     "diagram": {
@@ -924,12 +928,12 @@
        "fast": "1"
       },
       "states": {
-       "2": "active",
-       "1": "compare"
+       "1": "compare",
+       "2": "active"
       },
       "labels": {
-       "2": "slow",
-       "1": "fast"
+       "1": "fast",
+       "2": "slow"
       }
      },
      {
@@ -1034,12 +1038,12 @@
        "fast": "3"
       },
       "states": {
-       "4": "active",
-       "3": "compare"
+       "3": "compare",
+       "4": "active"
       },
       "labels": {
-       "4": "slow",
-       "3": "fast"
+       "3": "fast",
+       "4": "slow"
       }
      },
      {
@@ -1050,12 +1054,12 @@
        "fast": "3"
       },
       "states": {
-       "4": "active",
-       "3": "compare"
+       "3": "compare",
+       "4": "active"
       },
       "labels": {
-       "4": "slow",
-       "3": "fast"
+       "3": "fast",
+       "4": "slow"
       }
      },
      {
@@ -1066,12 +1070,12 @@
        "fast": "3"
       },
       "states": {
-       "5": "active",
-       "3": "compare"
+       "3": "compare",
+       "5": "active"
       },
       "labels": {
-       "5": "slow",
-       "3": "fast"
+       "3": "fast",
+       "5": "slow"
       }
      },
      {
@@ -1252,18 +1256,21 @@
     "title": "Valid parentheses: {[()]}",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def valid(s):",
-      "    stack = []",
-      "    pair = {')': '(', ']': '[', '}': '{'}",
-      "    for ch in s:",
-      "        if ch in '([{':",
-      "            stack.append(ch)",
-      "        else:",
-      "            if not stack or stack.pop() != pair[ch]:",
-      "                return False",
-      "    return not stack"
+      "bool valid(string s) {",
+      "    stack<char> st;",
+      "    unordered_map<char,char> pair = {{')','('},{']','['},{'}','{'}};",
+      "    for (char ch : s) {",
+      "        if (ch == '(' || ch == '[' || ch == '{') {",
+      "            st.push(ch);",
+      "        } else {",
+      "            if (st.empty() || st.top() != pair[ch]) return false;",
+      "            st.pop();",
+      "        }",
+      "    }",
+      "    return st.empty();",
+      "}"
      ]
     },
     "frames": [
@@ -1374,9 +1381,7 @@
      },
      {
       "note": "\")\" is a closer. Pop \"(\": it matches.",
-      "line": [
-       8
-      ],
+      "line": 8,
       "vars": {
        "i": 3,
        "ch": ")",
@@ -1401,9 +1406,7 @@
      },
      {
       "note": "\"]\" is a closer. Pop \"[\": it matches.",
-      "line": [
-       8
-      ],
+      "line": 8,
       "vars": {
        "i": 4,
        "ch": "]",
@@ -1427,9 +1430,7 @@
      },
      {
       "note": "\"}\" is a closer. Pop \"{\": it matches.",
-      "line": [
-       8
-      ],
+      "line": 8,
       "vars": {
        "i": 5,
        "ch": "}",
@@ -1451,7 +1452,7 @@
      },
      {
       "note": "String finished and the stack is empty: every opener was closed. Valid.",
-      "line": 10,
+      "line": 12,
       "out": "True",
       "lists": [
        {
@@ -1476,18 +1477,21 @@
     "title": "Invalid parentheses: ([)]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def valid(s):",
-      "    stack = []",
-      "    pair = {')': '(', ']': '[', '}': '{'}",
-      "    for ch in s:",
-      "        if ch in '([{':",
-      "            stack.append(ch)",
-      "        else:",
-      "            if not stack or stack.pop() != pair[ch]:",
-      "                return False",
-      "    return not stack"
+      "bool valid(string s) {",
+      "    stack<char> st;",
+      "    unordered_map<char,char> pair = {{')','('},{']','['},{'}','{'}};",
+      "    for (char ch : s) {",
+      "        if (ch == '(' || ch == '[' || ch == '{') {",
+      "            st.push(ch);",
+      "        } else {",
+      "            if (st.empty() || st.top() != pair[ch]) return false;",
+      "            st.pop();",
+      "        }",
+      "    }",
+      "    return st.empty();",
+      "}"
      ]
     },
     "frames": [
@@ -1568,10 +1572,7 @@
      },
      {
       "note": "\")\" needs \"(\" but the top was \"[\". Mismatch, invalid.",
-      "line": [
-       8,
-       9
-      ],
+      "line": 8,
       "vars": {
        "i": 2,
        "ch": ")",
@@ -1600,16 +1601,20 @@
     "title": "Monotonic stack: next greater element of [4,5,2,10,8]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def next_greater(a):",
-      "    res = [-1] * len(a)",
-      "    st = []              # indices, values decreasing",
-      "    for i, x in enumerate(a):",
-      "        while st and a[st[-1]] < x:",
-      "            res[st.pop()] = x",
-      "        st.append(i)",
-      "    return res"
+      "vector<int> nextGreater(vector<int>& a) {",
+      "    vector<int> res(a.size(), -1);",
+      "    stack<int> st;                  // indices, values decreasing",
+      "    for (int i = 0; i < (int)a.size(); i++) {",
+      "        while (!st.empty() && a[st.top()] < a[i]) {",
+      "            res[st.top()] = a[i];",
+      "            st.pop();",
+      "        }",
+      "        st.push(i);",
+      "    }",
+      "    return res;",
+      "}"
      ]
     },
     "frames": [
@@ -1700,7 +1705,7 @@
      },
      {
       "note": "Push index 0. The stack stays decreasing from bottom to top.",
-      "line": 7,
+      "line": 9,
       "vars": {
        "i": 0,
        "x": 4
@@ -1821,8 +1826,8 @@
          8
         ],
         "states": {
-         "1": "active",
-         "0": "found"
+         "0": "found",
+         "1": "active"
         },
         "pointers": {
          "i": 1
@@ -1846,7 +1851,7 @@
      },
      {
       "note": "Push index 1. The stack stays decreasing from bottom to top.",
-      "line": 7,
+      "line": 9,
       "vars": {
        "i": 1,
        "x": 5
@@ -1940,7 +1945,7 @@
      },
      {
       "note": "Push index 2. The stack stays decreasing from bottom to top.",
-      "line": 7,
+      "line": 9,
       "vars": {
        "i": 2,
        "x": 2
@@ -2065,8 +2070,8 @@
          8
         ],
         "states": {
-         "3": "active",
-         "2": "found"
+         "2": "found",
+         "3": "active"
         },
         "pointers": {
          "i": 3
@@ -2117,8 +2122,8 @@
          8
         ],
         "states": {
-         "3": "active",
-         "1": "found"
+         "1": "found",
+         "3": "active"
         },
         "pointers": {
          "i": 3
@@ -2142,7 +2147,7 @@
      },
      {
       "note": "Push index 3. The stack stays decreasing from bottom to top.",
-      "line": 7,
+      "line": 9,
       "vars": {
        "i": 3,
        "x": 10
@@ -2236,7 +2241,7 @@
      },
      {
       "note": "Push index 4. The stack stays decreasing from bottom to top.",
-      "line": 7,
+      "line": 9,
       "vars": {
        "i": 4,
        "x": 8
@@ -2284,7 +2289,7 @@
      },
      {
       "note": "Indices left on the stack never found a bigger element, so their answer stays -1.",
-      "line": 8,
+      "line": 11,
       "out": "[5, 10, 10, -1, -1]",
       "lists": [
        {
@@ -2440,19 +2445,21 @@
     "title": "Circular queue (capacity 5) with wrap-around",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def enqueue(x):",
-      "    if size == cap: return \"full\"",
-      "    buf[tail] = x",
-      "    tail = (tail + 1) % cap",
-      "    size += 1",
-      "def dequeue():",
-      "    if size == 0: return \"empty\"",
-      "    x = buf[head]",
-      "    head = (head + 1) % cap",
-      "    size -= 1",
-      "    return x"
+      "void enqueue(int x) {",
+      "    if (size == cap) return;           // full",
+      "    buf[tail] = x;",
+      "    tail = (tail + 1) % cap;",
+      "    size++;",
+      "}",
+      "int dequeue() {",
+      "    if (size == 0) return -1;          // empty",
+      "    int x = buf[head];",
+      "    head = (head + 1) % cap;",
+      "    size--;",
+      "    return x;",
+      "}"
      ]
     },
     "frames": [
@@ -2753,7 +2760,7 @@
      },
      {
       "note": "dequeue: read buf[head] = 10 at index 0.",
-      "line": 8,
+      "line": 9,
       "vars": {
        "head": 0,
        "tail": 4,
@@ -2789,9 +2796,9 @@
      {
       "note": "head = (head + 1) % cap = 1. Returned 10. The slot is free for reuse.",
       "line": [
-       9,
        10,
-       11
+       11,
+       12
       ],
       "vars": {
        "head": 1,
@@ -2825,7 +2832,7 @@
      },
      {
       "note": "dequeue: read buf[head] = 20 at index 1.",
-      "line": 8,
+      "line": 9,
       "vars": {
        "head": 1,
        "tail": 4,
@@ -2860,9 +2867,9 @@
      {
       "note": "head = (head + 1) % cap = 2. Returned 20. The slot is free for reuse.",
       "line": [
-       9,
        10,
-       11
+       11,
+       12
       ],
       "vars": {
        "head": 2,
@@ -3109,20 +3116,22 @@
     "title": "Sliding window maximum, k=3",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def max_window(a, k):",
-      "    dq = deque()   # indices, values decreasing",
-      "    res = []",
-      "    for i, x in enumerate(a):",
-      "        while dq and a[dq[-1]] <= x:",
-      "            dq.pop()",
-      "        dq.append(i)",
-      "        if dq[0] <= i - k:",
-      "            dq.popleft()",
-      "        if i >= k - 1:",
-      "            res.append(a[dq[0]])",
-      "    return res"
+      "vector<int> maxWindow(vector<int>& a, int k) {",
+      "    deque<int> dq;                      // indices, values decreasing",
+      "    vector<int> res;",
+      "    for (int i = 0; i < (int)a.size(); i++) {",
+      "        while (!dq.empty() && a[dq.back()] <= a[i])",
+      "            dq.pop_back();",
+      "        dq.push_back(i);",
+      "        if (dq.front() <= i - k)",
+      "            dq.pop_front();",
+      "        if (i >= k - 1)",
+      "            res.push_back(a[dq.front()]);",
+      "    }",
+      "    return res;",
+      "}"
      ]
     },
     "frames": [
@@ -3531,10 +3540,10 @@
        7
       ],
       "states": {
+       "1": "found",
        "2": "window",
        "3": "remove",
-       "4": "window",
-       "1": "found"
+       "4": "window"
       },
       "pointers": {
        "i": 4
@@ -3584,10 +3593,10 @@
        7
       ],
       "states": {
+       "1": "found",
        "2": "remove",
        "3": "window",
-       "4": "window",
-       "1": "found"
+       "4": "window"
       },
       "pointers": {
        "i": 4
@@ -3633,10 +3642,10 @@
        7
       ],
       "states": {
+       "1": "remove",
        "2": "window",
        "3": "window",
-       "4": "window",
-       "1": "remove"
+       "4": "window"
       },
       "pointers": {
        "i": 4
@@ -4246,7 +4255,7 @@
      },
      {
       "note": "Done. Each index entered and left the deque once, so the whole run is O(n).",
-      "line": 12,
+      "line": 13,
       "out": "[3, 3, 5, 5, 6, 7]",
       "lists": [
        {
@@ -4380,13 +4389,14 @@
     "title": "Separate chaining with 7 buckets",
     "kind": "table",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def put(table, key):",
-      "    b = key % 7",
-      "    chain = table[b]",
-      "    if key not in chain:",
-      "        chain.append(key)"
+      "void put(vector<list<int>>& table, int key) {",
+      "    int b = key % 7;",
+      "    list<int>& chain = table[b];",
+      "    if (find(chain.begin(), chain.end(), key) == chain.end())",
+      "        chain.push_back(key);",
+      "}"
      ]
     },
     "frames": [
@@ -5122,13 +5132,14 @@
     "title": "Open addressing with linear probing",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def put(table, key):",
-      "    i = key % 7",
-      "    while table[i] is not None:",
-      "        i = (i + 1) % 7",
-      "    table[i] = key"
+      "void put(vector<int>& table, int key) {    // empty slots = -1",
+      "    int i = key % 7;",
+      "    while (table[i] != -1)",
+      "        i = (i + 1) % 7;",
+      "    table[i] = key;",
+      "}"
      ]
     },
     "frames": [
@@ -5737,15 +5748,18 @@
     "title": "Two-sum with a hash map: [2, 11, 5, 7, 3], target 9",
     "kind": "table",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def two_sum(nums, target):",
-      "    seen = {}                 # value -> index",
-      "    for i, x in enumerate(nums):",
-      "        need = target - x",
-      "        if need in seen:",
-      "            return [seen[need], i]",
-      "        seen[x] = i"
+      "vector<int> twoSum(vector<int>& nums, int target) {",
+      "    unordered_map<int,int> seen;        // value -> index",
+      "    for (int i = 0; i < (int)nums.size(); i++) {",
+      "        int need = target - nums[i];",
+      "        if (seen.count(need))",
+      "            return {seen[need], i};",
+      "        seen[nums[i]] = i;",
+      "    }",
+      "    return {};",
+      "}"
      ]
     },
     "frames": [

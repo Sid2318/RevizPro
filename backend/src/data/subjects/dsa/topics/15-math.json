@@ -1,0 +1,381 @@
+[
+ {
+  "id": "sieve-of-eratosthenes",
+  "section": "Math",
+  "emoji": "🧹",
+  "title": "Sieve of Eratosthenes",
+  "summary": "Find every prime up to n by repeatedly crossing out the multiples of each prime you meet.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Assume all numbers from 2 to n are prime. Walk from the smallest. The first number still standing (2) is prime, so cross out all of its multiples. Move to the next standing number (3), cross out its multiples, and so on. Whatever survives is prime.",
+    "analogy": "Striking names off a list: each prime eliminates everyone that depends on it."
+   },
+   {
+    "h": "Why start crossing at p*p",
+    "p": "Any multiple of p smaller than p*p (like 2p, 3p) already has a smaller prime factor and was crossed out earlier. So the inner loop can start at p*p, and the outer loop can stop once p*p > n."
+   },
+   {
+    "h": "Properties",
+    "p": "Each composite is crossed out once per distinct prime factor, giving the famous O(n log log n) running time — almost linear. It needs O(n) memory for the boolean table."
+   }
+  ],
+  "complexity": { "time": "O(n log log n)", "space": "O(n)", "notes": "precompute all primes up to n" },
+  "visuals": [
+   {
+    "title": "Sieve up to n = 16",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "using namespace std;",
+      "",
+      "vector<bool> sieve(int n) {",
+      "    vector<bool> isPrime(n + 1, true);",
+      "    isPrime[0] = isPrime[1] = false;",
+      "    for (int p = 2; p * p <= n; p++) {",
+      "        if (isPrime[p]) {",
+      "            for (int m = p * p; m <= n; m += p)",
+      "                isPrime[m] = false;",
+      "        }",
+      "    }",
+      "    return isPrime;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Assume every number from 0 to 16 might be prime.", "line": 5, "cells": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16] },
+     { "note": "0 and 1 are not prime.", "line": 6, "states": { "0": "swap", "1": "swap" } },
+     { "note": "p = 2 is still standing, so it is prime.", "line": [7,8], "vars": { "p": 2 }, "states": { "0": "swap", "1": "swap", "2": "match" } },
+     { "note": "Cross out multiples of 2 starting at 4: 4, 6, 8, 10, 12, 14, 16.", "line": [9,10], "vars": { "p": 2 }, "states": { "0": "swap", "1": "swap", "2": "match", "4": "swap", "6": "swap", "8": "swap", "10": "swap", "12": "swap", "14": "swap", "16": "swap" } },
+     { "note": "p = 3 is still standing. Cross out 9, 12, 15.", "line": [7,8,9,10], "vars": { "p": 3 }, "states": { "0": "swap", "1": "swap", "2": "match", "3": "match", "4": "swap", "6": "swap", "8": "swap", "9": "swap", "10": "swap", "12": "swap", "14": "swap", "15": "swap", "16": "swap" } },
+     { "note": "p = 4 is already crossed out — skip. p = 5: 5*5 = 25 > 16, so we stop.", "line": 7, "vars": { "p": 5 } },
+     { "note": "Everything still standing is prime: 2, 3, 5, 7, 11, 13.", "line": 13, "states": { "0": "swap", "1": "swap", "2": "match", "3": "match", "4": "swap", "5": "match", "6": "swap", "7": "match", "8": "swap", "9": "swap", "10": "swap", "11": "match", "12": "swap", "13": "match", "14": "swap", "15": "swap", "16": "swap" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Count primes below n",
+    "problem": "How many primes are strictly less than n?",
+    "codes": {
+     "cpp": "int countPrimes(int n) {\n    if (n < 3) return 0;\n    vector<bool> isPrime(n, true);\n    isPrime[0] = isPrime[1] = false;\n    int count = 0;\n    for (int p = 2; p < n; p++) {\n        if (!isPrime[p]) continue;\n        count++;\n        for (long long m = (long long)p * p; m < n; m += p)\n            isPrime[m] = false;\n    }\n    return count;\n}"
+    },
+    "explanation": "Run the sieve, then count the entries still marked true. Using a long long for m avoids overflow when p*p exceeds int range."
+   }
+  ],
+  "takeaways": [
+   "Cross out multiples of each prime; survivors are prime.",
+   "Start the inner loop at p*p and stop the outer loop when p*p > n.",
+   "O(n log log n) time, O(n) space — the standard way to precompute primes."
+  ]
+ },
+ {
+  "id": "gcd-lcm",
+  "section": "Math",
+  "emoji": "➗",
+  "title": "GCD & LCM",
+  "summary": "The Euclidean algorithm finds the greatest common divisor by repeated remainders; LCM follows from it.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "gcd(a, b) = gcd(b, a mod b). Replacing a with b and b with a mod b shrinks the numbers fast; when b reaches 0, a is the gcd.",
+    "analogy": "Tiling a rectangle with the largest possible square: each step cuts off squares and leaves a smaller rectangle."
+   },
+   {
+    "h": "LCM from GCD",
+    "p": "lcm(a, b) = a / gcd(a, b) * b. Divide before multiplying to avoid overflow."
+   },
+   {
+    "h": "Properties",
+    "p": "Euclid's algorithm runs in O(log(min(a, b))) because the remainder at least halves every two steps."
+   }
+  ],
+  "complexity": { "time": "O(log min(a, b))", "space": "O(1)", "notes": "lcm uses one gcd call" },
+  "visuals": [
+   {
+    "title": "gcd(48, 18) then lcm",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "int gcd(int a, int b) {",
+      "    while (b != 0) {",
+      "        int t = b;",
+      "        b = a % b;",
+      "        a = t;",
+      "    }",
+      "    return a;",
+      "}",
+      "",
+      "long long lcm(int a, int b) {",
+      "    return (long long)a / gcd(a, b) * b;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "gcd(48, 18): repeat until b becomes 0. Cells show [a, b].", "line": 2, "cells": [48, 18], "vars": { "a": 48, "b": 18 } },
+     { "note": "t = 18, b = 48 % 18 = 12, a = 18.", "line": [3,4,5], "cells": [18, 12], "vars": { "a": 18, "b": 12 } },
+     { "note": "b = 18 % 12 = 6, a = 12.", "line": [3,4,5], "cells": [12, 6], "vars": { "a": 12, "b": 6 } },
+     { "note": "b = 12 % 6 = 0, a = 6.", "line": [3,4,5], "cells": [6, 0], "vars": { "a": 6, "b": 0 } },
+     { "note": "b = 0, so gcd(48, 18) = 6.", "line": 7, "cells": [6, 0], "states": { "0": "match" } },
+     { "note": "lcm(48, 18) = 48 / 6 * 18 = 144.", "line": 11, "cells": [6, 0], "vars": { "gcd": 6, "lcm": 144 } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Recursive gcd and extended gcd",
+    "problem": "Write gcd recursively, and find x, y with ax + by = gcd(a, b).",
+    "codes": {
+     "cpp": "int gcd(int a, int b) {\n    return b == 0 ? a : gcd(b, a % b);\n}\n\n// extended: returns gcd, sets x and y so a*x + b*y = gcd\nint extgcd(int a, int b, int& x, int& y) {\n    if (b == 0) { x = 1; y = 0; return a; }\n    int x1, y1;\n    int g = extgcd(b, a % b, x1, y1);\n    x = y1;\n    y = x1 - (a / b) * y1;\n    return g;\n}"
+    },
+    "explanation": "The recursive gcd is one line. The extended version additionally returns Bezout coefficients, which give modular inverses when gcd is 1."
+   }
+  ],
+  "takeaways": [
+   "gcd(a, b) = gcd(b, a mod b); stop when b = 0.",
+   "lcm(a, b) = a / gcd(a, b) * b — divide first to avoid overflow.",
+   "Runs in O(log min(a, b))."
+  ]
+ },
+ {
+  "id": "combinatorics-fermat",
+  "section": "Math",
+  "emoji": "🎲",
+  "title": "Combinatorics & Fermat",
+  "summary": "Compute nCr under a prime modulus using modular inverses from Fermat's little theorem.",
+  "concepts": [
+   {
+    "h": "The problem",
+    "p": "nCr = n! / (r! (n-r)!). Under a modulus you cannot just divide, because division is not defined in modular arithmetic. Instead you multiply by the modular inverse of the denominator."
+   },
+   {
+    "h": "Fermat's little theorem",
+    "p": "If MOD is prime and a is not a multiple of it, then a^(MOD-1) = 1 (mod MOD). So the inverse of a is a^(MOD-2) mod MOD, computed with fast exponentiation. See fast-exponentiation."
+   },
+   {
+    "h": "Building nCr",
+    "p": "Accumulate the numerator (n)(n-1)...(n-r+1) and the denominator r! modulo MOD, then multiply the numerator by the inverse of the denominator."
+   }
+  ],
+  "complexity": { "time": "O(r + log MOD)", "space": "O(1)", "notes": "inverse via Fermat uses fast power" },
+  "visuals": [
+   {
+    "title": "nCr(5, 2) mod 1e9+7",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "const int MOD = 1000000007;",
+      "",
+      "long long power(long long a, long long b, long long m) {",
+      "    long long r = 1 % m;",
+      "    a %= m;",
+      "    while (b > 0) {",
+      "        if (b & 1) r = r * a % m;",
+      "        a = a * a % m;",
+      "        b >>= 1;",
+      "    }",
+      "    return r;",
+      "}",
+      "",
+      "long long inverse(long long a) {",
+      "    return power(a, MOD - 2, MOD);   // Fermat",
+      "}",
+      "",
+      "long long nCr(int n, int r) {",
+      "    long long num = 1, den = 1;",
+      "    for (int i = 0; i < r; i++) {",
+      "        num = num * (n - i) % MOD;",
+      "        den = den * (i + 1) % MOD;",
+      "    }",
+      "    return num * inverse(den) % MOD;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "nCr(5, 2): build the numerator and denominator mod p. Cells show [num, den].", "line": 19, "cells": [1, 1], "vars": { "num": 1, "den": 1 } },
+     { "note": "i = 0: num = 1 * 5 = 5, den = 1 * 1 = 1.", "line": [21,22], "cells": [5, 1], "vars": { "i": 0, "num": 5, "den": 1 } },
+     { "note": "i = 1: num = 5 * 4 = 20, den = 1 * 2 = 2.", "line": [21,22], "cells": [20, 2], "vars": { "i": 1, "num": 20, "den": 2 } },
+     { "note": "Now we need inverse(2): 2^(MOD-2) mod MOD, via fast exponentiation.", "line": 15, "cells": [20, 2] },
+     { "note": "Result = num * inverse(den) = 20 * inverse(2) = 10. So 5C2 = 10.", "line": 24, "cells": [20, 2], "vars": { "result": 10 }, "states": { "0": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Precompute factorials for many nCr queries",
+    "problem": "Answer many nCr mod p queries quickly.",
+    "codes": {
+     "cpp": "const int MOD = 1000000007, N = 1000001;\nlong long fact[N], inv[N];\n\nvoid build() {\n    fact[0] = 1;\n    for (int i = 1; i < N; i++) fact[i] = fact[i-1] * i % MOD;\n    inv[N-1] = power(fact[N-1], MOD - 2, MOD);   // one Fermat inverse\n    for (int i = N - 2; i >= 0; i--) inv[i] = inv[i+1] * (i+1) % MOD;\n}\n\nlong long nCr(int n, int r) {\n    if (r < 0 || r > n) return 0;\n    return fact[n] * inv[r] % MOD * inv[n-r] % MOD;\n}"
+    },
+    "explanation": "Precompute all factorials, invert only the largest once with Fermat, then derive every smaller inverse factorial backwards. Each query is then O(1)."
+   }
+  ],
+  "takeaways": [
+   "Under a prime modulus, divide by multiplying with a modular inverse.",
+   "Fermat: inverse(a) = a^(MOD-2) mod MOD for prime MOD.",
+   "Precompute factorials and inverse factorials for many queries."
+  ]
+ },
+ {
+  "id": "meet-in-the-middle",
+  "section": "Math",
+  "emoji": "🤝",
+  "title": "Meet in the Middle",
+  "summary": "Split the input in half, enumerate each half's subsets (2^(n/2) each), then combine with sorting + binary search.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "A brute force over all 2^n subsets is too slow around n = 40. Split the array into two halves, enumerate all subset sums of each half separately (2^(n/2) each), then combine the two lists. This trades one 2^n into two 2^(n/2)."
+   },
+   {
+    "h": "Combining",
+    "p": "Sort the right half's sums. For each left sum x, the number of right sums equal to a target value (target - x) is found with binary search (upper_bound - lower_bound)."
+   },
+   {
+    "h": "Properties",
+    "p": "Time O(2^(n/2) * n), space O(2^(n/2)). It turns an infeasible 2^40 into a very feasible ~2^20 per half."
+   }
+  ],
+  "complexity": { "time": "O(2^(n/2) · n)", "space": "O(2^(n/2))", "notes": "halves the exponent" },
+  "visuals": [
+   {
+    "title": "Count subsets of [3, 5, 2, 6] summing to 8",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "#include <algorithm>",
+      "using namespace std;",
+      "",
+      "long long countSubsets(vector<int>& a, long long target) {",
+      "    int n = a.size(), h = n / 2;",
+      "    vector<long long> L, R;",
+      "    for (int mask = 0; mask < (1 << h); mask++) {",
+      "        long long s = 0;",
+      "        for (int i = 0; i < h; i++) if (mask & (1 << i)) s += a[i];",
+      "        L.push_back(s);",
+      "    }",
+      "    for (int mask = 0; mask < (1 << (n - h)); mask++) {",
+      "        long long s = 0;",
+      "        for (int i = 0; i < n - h; i++) if (mask & (1 << i)) s += a[h + i];",
+      "        R.push_back(s);",
+      "    }",
+      "    sort(R.begin(), R.end());",
+      "    long long count = 0;",
+      "    for (long long x : L) {",
+      "        long long need = target - x;",
+      "        count += upper_bound(R.begin(), R.end(), need)",
+      "               - lower_bound(R.begin(), R.end(), need);",
+      "    }",
+      "    return count;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Split [3, 5, 2, 6] into two halves: [3, 5] and [2, 6].", "line": 6, "cells": [3, 5, 2, 6], "vars": { "h": 2 }, "states": { "0": "compare", "1": "compare" } },
+     { "note": "All subset sums of the left half [3, 5]: {0, 3, 5, 8}.", "line": [8,11], "cells": [3, 5, 2, 6], "vars": { "L": "{0,3,5,8}" }, "states": { "0": "match", "1": "match" } },
+     { "note": "All subset sums of the right half [2, 6]: {0, 2, 6, 8}.", "line": [13,16], "cells": [3, 5, 2, 6], "vars": { "R": "{0,2,6,8}" }, "states": { "2": "match", "3": "match" } },
+     { "note": "Sort the right sums so we can binary-search them: {0, 2, 6, 8}.", "line": 18, "vars": { "R": "{0,2,6,8}" } },
+     { "note": "For each left sum x, count right sums equal to 8 - x. x=0 needs 8 (found), x=8 needs 0 (found).", "line": [20,21,22,23], "vars": { "count": 2 } },
+     { "note": "2 subsets sum to 8: {3, 5} and {2, 6}.", "line": 25, "vars": { "count": 2 } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Closest subset sum to a target",
+    "problem": "Given up to 40 numbers, find the subset sum closest to target (not exceeding it).",
+    "codes": {
+     "cpp": "// enumerate both halves into L and R (as before), sort R\nsort(R.begin(), R.end());\nlong long best = LLONG_MIN;\nfor (long long x : L) {\n    long long room = target - x;                 // how much R may add\n    auto it = upper_bound(R.begin(), R.end(), room);\n    if (it != R.begin()) {\n        long long sum = x + *prev(it);           // largest R not over room\n        best = max(best, sum);\n    }\n}\nreturn best;"
+    },
+    "explanation": "Same split; for each left sum, binary-search the largest right sum that keeps the total within target. Meet-in-the-middle makes n = 40 tractable."
+   }
+  ],
+  "takeaways": [
+   "Split in half to turn 2^n into two 2^(n/2) enumerations.",
+   "Combine halves with sorting + binary search.",
+   "Classic for subset-sum style problems around n = 40."
+  ]
+ },
+ {
+  "id": "bigint-multiplication",
+  "section": "Math",
+  "emoji": "✖️",
+  "title": "BigInt Multiplication",
+  "summary": "Multiply numbers too big for 64 bits by storing digits in an array and doing schoolbook multiplication.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Store each number as a string or vector of digits. Multiply every digit of a by every digit of b (like long multiplication by hand), adding each product into the right position of a result buffer of size n + m, carrying overflow to the left."
+   },
+   {
+    "h": "Positions",
+    "p": "The product of a[i] and b[j] lands at positions i+j (carry) and i+j+1 (units) of the result. Summing into the buffer and normalising carries at the end keeps it simple."
+   },
+   {
+    "h": "Properties",
+    "p": "Schoolbook multiplication is O(n*m) for operands of length n and m. (Karatsuba and FFT do better for very large numbers.)"
+   }
+  ],
+  "complexity": { "time": "O(n · m)", "space": "O(n + m)", "notes": "schoolbook; Karatsuba/FFT are faster" },
+  "visuals": [
+   {
+    "title": "Multiply \"12\" x \"34\" = 408",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "#include <string>",
+      "using namespace std;",
+      "",
+      "string multiply(string a, string b) {",
+      "    int n = a.size(), m = b.size();",
+      "    vector<int> res(n + m, 0);",
+      "    for (int i = n - 1; i >= 0; i--) {",
+      "        for (int j = m - 1; j >= 0; j--) {",
+      "            int mul = (a[i] - '0') * (b[j] - '0');",
+      "            int p1 = i + j, p2 = i + j + 1;",
+      "            int sum = mul + res[p2];",
+      "            res[p2] = sum % 10;",
+      "            res[p1] += sum / 10;",
+      "        }",
+      "    }",
+      "    string s;",
+      "    for (int d : res) if (!(s.empty() && d == 0)) s += char(d + '0');",
+      "    return s.empty() ? \"0\" : s;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Multiply \"12\" x \"34\". Result buffer has n + m = 4 digits, all 0.", "line": 7, "cells": [0, 0, 0, 0] },
+     { "note": "2 x 4 = 8 at position 3.", "line": [10,13], "cells": [0, 0, 0, 8], "vars": { "i": 1, "j": 1 } },
+     { "note": "2 x 3 = 6 at position 2.", "line": [10,13], "cells": [0, 0, 6, 8], "vars": { "i": 1, "j": 0 } },
+     { "note": "1 x 4 = 4, plus the 6 already there = 10: write 0, carry 1 to the left.", "line": [10,14], "cells": [0, 1, 0, 8], "vars": { "i": 0, "j": 1 } },
+     { "note": "1 x 3 = 3, plus carry 1 = 4 at position 1.", "line": [10,13], "cells": [0, 4, 0, 8], "vars": { "i": 0, "j": 0 } },
+     { "note": "Read digits left to right, skipping leading zeros: 408.", "line": [17,18], "cells": [0, 4, 0, 8], "states": { "1": "match", "2": "match", "3": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Add two big numbers",
+    "problem": "Sum two non-negative integers given as strings.",
+    "codes": {
+     "cpp": "string add(string a, string b) {\n    string s;\n    int i = a.size() - 1, j = b.size() - 1, carry = 0;\n    while (i >= 0 || j >= 0 || carry) {\n        int d = carry;\n        if (i >= 0) d += a[i--] - '0';\n        if (j >= 0) d += b[j--] - '0';\n        s += char(d % 10 + '0');\n        carry = d / 10;\n    }\n    reverse(s.begin(), s.end());\n    return s;\n}"
+    },
+    "explanation": "Add digit by digit from the least significant end, carrying as you go — exactly how you add on paper. Build the result reversed, then flip it."
+   }
+  ],
+  "takeaways": [
+   "Store big numbers as digit arrays and multiply like on paper.",
+   "a[i]*b[j] contributes to positions i+j and i+j+1.",
+   "Schoolbook is O(n*m); Karatsuba/FFT are faster for huge inputs."
+  ]
+ }
+]

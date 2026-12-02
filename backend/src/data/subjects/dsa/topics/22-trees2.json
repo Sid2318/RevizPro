@@ -29,15 +29,17 @@
     "title": "Min-heap: push 5, 3, 8, 1, 9, 2 (sift up)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def push(h, x):",
-      "    h.append(x)",
-      "    i = len(h) - 1",
-      "    while i > 0 and h[(i-1)//2] > h[i]:",
-      "        p = (i - 1) // 2",
-      "        h[i], h[p] = h[p], h[i]",
-      "        i = p"
+      "void push(vector<int>& h, int x) {",
+      "    h.push_back(x);",
+      "    int i = h.size() - 1;",
+      "    while (i > 0 && h[(i - 1) / 2] > h[i]) {",
+      "        int p = (i - 1) / 2;",
+      "        swap(h[i], h[p]);",
+      "        i = p;",
+      "    }",
+      "}"
      ]
     },
     "frames": [
@@ -209,8 +211,8 @@
        3
       ],
       "states": {
-       "1": "swap",
-       "0": "swap"
+       "0": "swap",
+       "1": "swap"
       },
       "pointers": {
        "i": 1,
@@ -504,8 +506,8 @@
        1
       ],
       "states": {
-       "3": "swap",
-       "1": "swap"
+       "1": "swap",
+       "3": "swap"
       },
       "pointers": {
        "i": 3,
@@ -619,8 +621,8 @@
        5
       ],
       "states": {
-       "1": "swap",
-       "0": "swap"
+       "0": "swap",
+       "1": "swap"
       },
       "pointers": {
        "i": 1,
@@ -974,8 +976,8 @@
        2
       ],
       "states": {
-       "5": "swap",
-       "2": "swap"
+       "2": "swap",
+       "5": "swap"
       },
       "pointers": {
        "i": 5,
@@ -1108,21 +1110,23 @@
     "title": "Pop the minimum twice (sift down)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def pop(h):",
-      "    top = h[0]",
-      "    h[0] = h.pop()",
-      "    i = 0",
-      "    while True:",
-      "        l, r = 2*i+1, 2*i+2",
-      "        small = i",
-      "        if l < len(h) and h[l] < h[small]: small = l",
-      "        if r < len(h) and h[r] < h[small]: small = r",
-      "        if small == i: break",
-      "        h[i], h[small] = h[small], h[i]",
-      "        i = small",
-      "    return top"
+      "int pop(vector<int>& h) {",
+      "    int top = h[0];",
+      "    h[0] = h.back(); h.pop_back();",
+      "    int i = 0;",
+      "    while (true) {",
+      "        int l = 2*i+1, r = 2*i+2;",
+      "        int small = i;",
+      "        if (l < (int)h.size() && h[l] < h[small]) small = l;",
+      "        if (r < (int)h.size() && h[r] < h[small]) small = r;",
+      "        if (small == i) break;",
+      "        swap(h[i], h[small]);",
+      "        i = small;",
+      "    }",
+      "    return top;",
+      "}"
      ]
     },
     "frames": [
@@ -1975,20 +1979,23 @@
     "title": "Heapify [9,5,6,2,3,7] bottom-up",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def heapify(a):",
-      "    n = len(a)",
-      "    for start in range(n // 2 - 1, -1, -1):",
-      "        i = start",
-      "        while True:",
-      "            small = i",
-      "            l, r = 2*i+1, 2*i+2",
-      "            if l < n and a[l] < a[small]: small = l",
-      "            if r < n and a[r] < a[small]: small = r",
-      "            if small == i: break",
-      "            a[i], a[small] = a[small], a[i]",
-      "            i = small"
+      "void heapify(vector<int>& a) {",
+      "    int n = a.size();",
+      "    for (int start = n / 2 - 1; start >= 0; start--) {",
+      "        int i = start;",
+      "        while (true) {",
+      "            int small = i;",
+      "            int l = 2*i+1, r = 2*i+2;",
+      "            if (l < n && a[l] < a[small]) small = l;",
+      "            if (r < n && a[r] < a[small]) small = r;",
+      "            if (small == i) break;",
+      "            swap(a[i], a[small]);",
+      "            i = small;",
+      "        }",
+      "    }",
+      "}"
      ]
     },
     "frames": [
@@ -2810,8 +2817,8 @@
       ],
       "states": {
        "1": "current",
-       "3": "active",
-       "2": "active"
+       "2": "active",
+       "3": "active"
       },
       "labels": {
        "1": "idx 0"
@@ -2836,8 +2843,8 @@
       ],
       "states": {
        "3": "current",
-       "7": "active",
-       "4": "active"
+       "4": "active",
+       "7": "active"
       },
       "labels": {
        "3": "idx 1"
@@ -2912,12 +2919,12 @@
       ],
       "states": {
        "1": "done",
-       "3": "done",
        "2": "done",
-       "7": "done",
+       "3": "done",
        "4": "done",
        "5": "done",
-       "6": "done"
+       "6": "done",
+       "7": "done"
       }
      }
     ]
@@ -2926,16 +2933,22 @@
     "title": "Top-3 largest of a stream with a min-heap",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def top_k(nums, k):",
-      "    heap = []",
-      "    for x in nums:",
-      "        if len(heap) < k:",
-      "            heappush(heap, x)",
-      "        elif x > heap[0]:",
-      "            heapreplace(heap, x)",
-      "    return sorted(heap, reverse=True)"
+      "vector<int> topK(vector<int>& nums, int k) {",
+      "    priority_queue<int, vector<int>, greater<int>> heap;   // min-heap",
+      "    for (int x : nums) {",
+      "        if ((int)heap.size() < k)",
+      "            heap.push(x);",
+      "        else if (x > heap.top()) {",
+      "            heap.pop(); heap.push(x);",
+      "        }",
+      "    }",
+      "    vector<int> res;                       // drain to a descending list",
+      "    while (!heap.empty()) { res.push_back(heap.top()); heap.pop(); }",
+      "    reverse(res.begin(), res.end());",
+      "    return res;",
+      "}"
      ]
     },
     "frames": [
@@ -3175,7 +3188,7 @@
      },
      {
       "note": "Done. The heap holds the 3 largest values: 5, 7, 8. Cost O(n log k).",
-      "line": 8,
+      "line": 13,
       "out": "[8, 7, 5]",
       "lists": [
        {
@@ -3291,15 +3304,17 @@
     "title": "Insert cat, car, cart, dog, do into a trie",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def insert(word):",
-      "    node = root",
-      "    for ch in word:",
-      "        if ch not in node.kids:",
-      "            node.kids[ch] = Node()",
-      "        node = node.kids[ch]",
-      "    node.end = True"
+      "void insert(string word) {",
+      "    Node* node = root;",
+      "    for (char ch : word) {",
+      "        if (!node->kids.count(ch))",
+      "            node->kids[ch] = new Node();",
+      "        node = node->kids[ch];",
+      "    }",
+      "    node->end = true;",
+      "}"
      ]
     },
     "diagram": {
@@ -3589,7 +3604,7 @@
      },
      {
       "note": "Mark \"cat\" as the end of the word \"cat\".",
-      "line": 7,
+      "line": 8,
       "vars": {
        "word": "cat"
       },
@@ -3794,7 +3809,7 @@
      },
      {
       "note": "Mark \"car\" as the end of the word \"car\".",
-      "line": 7,
+      "line": 8,
       "vars": {
        "word": "car"
       },
@@ -4050,7 +4065,7 @@
      },
      {
       "note": "Mark \"cart\" as the end of the word \"cart\".",
-      "line": 7,
+      "line": 8,
       "vars": {
        "word": "cart"
       },
@@ -4261,7 +4276,7 @@
      },
      {
       "note": "Mark \"dog\" as the end of the word \"dog\".",
-      "line": 7,
+      "line": 8,
       "vars": {
        "word": "dog"
       },
@@ -4427,7 +4442,7 @@
      },
      {
       "note": "Mark \"do\" as the end of the word \"do\".",
-      "line": 7,
+      "line": 8,
       "vars": {
        "word": "do"
       },
@@ -4473,20 +4488,24 @@
     "title": "Search and prefix queries",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def walk(s):",
-      "    node = root",
-      "    for ch in s:",
-      "        if ch not in node.kids:",
-      "            return None",
-      "        node = node.kids[ch]",
-      "    return node",
-      "def search(word):",
-      "    n = walk(word)",
-      "    return n is not None and n.end",
-      "def starts_with(prefix):",
-      "    return walk(prefix) is not None"
+      "Node* walk(string s) {",
+      "    Node* node = root;",
+      "    for (char ch : s) {",
+      "        if (!node->kids.count(ch))",
+      "            return nullptr;",
+      "        node = node->kids[ch];",
+      "    }",
+      "    return node;",
+      "}",
+      "bool search(string word) {",
+      "    Node* n = walk(word);",
+      "    return n != nullptr && n->end;",
+      "}",
+      "bool startsWith(string prefix) {",
+      "    return walk(prefix) != nullptr;",
+      "}"
      ]
     },
     "diagram": {
@@ -4601,8 +4620,8 @@
      {
       "note": "search(\"car\"): start at the root.",
       "line": [
-       7,
-       8
+       8,
+       10
       ],
       "states": {
        "root": "current"
@@ -4677,7 +4696,7 @@
      },
      {
       "note": "Walk finished at \"car\". It is marked end-of-word, so search returns True.",
-      "line": 9,
+      "line": 11,
       "out": "True",
       "states": {
        "root": "visited",
@@ -4696,8 +4715,8 @@
      {
       "note": "search(\"ca\"): start at the root.",
       "line": [
-       7,
-       8
+       8,
+       10
       ],
       "states": {
        "root": "current"
@@ -4751,7 +4770,7 @@
      },
      {
       "note": "Walk finished at \"ca\". It is NOT marked end-of-word, so search returns False. It is only a prefix of other words.",
-      "line": 9,
+      "line": 11,
       "out": "False",
       "states": {
        "root": "visited",
@@ -4769,8 +4788,8 @@
      {
       "note": "search(\"cow\"): start at the root.",
       "line": [
-       7,
-       8
+       8,
+       10
       ],
       "states": {
        "root": "current"
@@ -4823,7 +4842,7 @@
      },
      {
       "note": "starts_with(\"do\"): start at the root.",
-      "line": 11,
+      "line": 14,
       "states": {
        "root": "current"
       },
@@ -4876,7 +4895,7 @@
      },
      {
       "note": "The walk succeeded, so some word starts with \"do\". Returns True (no end flag needed).",
-      "line": 11,
+      "line": 14,
       "out": "True",
       "states": {
        "root": "visited",
@@ -4975,18 +4994,20 @@
     "title": "LL case: insert 30, 20, 10 (rotate right)",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def rotate_right(y):      # fixes Left-Left",
-      "    x = y.left",
-      "    y.left = x.right",
-      "    x.right = y",
-      "    return x",
-      "def rotate_left(x):       # fixes Right-Right",
-      "    y = x.right",
-      "    x.right = y.left",
-      "    y.left = x",
-      "    return y"
+      "Node* rotateRight(Node* y) {      // fixes Left-Left",
+      "    Node* x = y->left;",
+      "    y->left = x->right;",
+      "    x->right = y;",
+      "    return x;",
+      "}",
+      "Node* rotateLeft(Node* x) {       // fixes Right-Right",
+      "    Node* y = x->right;",
+      "    x->right = y->left;",
+      "    y->left = x;",
+      "    return y;",
+      "}"
      ]
     },
     "diagram": {
@@ -5171,18 +5192,20 @@
     "title": "RR case: insert 10, 20, 30 (rotate left)",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def rotate_right(y):      # fixes Left-Left",
-      "    x = y.left",
-      "    y.left = x.right",
-      "    x.right = y",
-      "    return x",
-      "def rotate_left(x):       # fixes Right-Right",
-      "    y = x.right",
-      "    x.right = y.left",
-      "    y.left = x",
-      "    return y"
+      "Node* rotateRight(Node* y) {      // fixes Left-Left",
+      "    Node* x = y->left;",
+      "    y->left = x->right;",
+      "    x->right = y;",
+      "    return x;",
+      "}",
+      "Node* rotateLeft(Node* x) {       // fixes Right-Right",
+      "    Node* y = x->right;",
+      "    x->right = y->left;",
+      "    y->left = x;",
+      "    return y;",
+      "}"
      ]
     },
     "diagram": {
@@ -5367,18 +5390,20 @@
     "title": "LR case: insert 30, 10, 20 (rotate left then right)",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def rotate_right(y):      # fixes Left-Left",
-      "    x = y.left",
-      "    y.left = x.right",
-      "    x.right = y",
-      "    return x",
-      "def rotate_left(x):       # fixes Right-Right",
-      "    y = x.right",
-      "    x.right = y.left",
-      "    y.left = x",
-      "    return y"
+      "Node* rotateRight(Node* y) {      // fixes Left-Left",
+      "    Node* x = y->left;",
+      "    y->left = x->right;",
+      "    x->right = y;",
+      "    return x;",
+      "}",
+      "Node* rotateLeft(Node* x) {       // fixes Right-Right",
+      "    Node* y = x->right;",
+      "    x->right = y->left;",
+      "    y->left = x;",
+      "    return y;",
+      "}"
      ]
     },
     "diagram": {
@@ -5643,18 +5668,20 @@
     "title": "RL case: insert 10, 30, 20 (rotate right then left)",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def rotate_right(y):      # fixes Left-Left",
-      "    x = y.left",
-      "    y.left = x.right",
-      "    x.right = y",
-      "    return x",
-      "def rotate_left(x):       # fixes Right-Right",
-      "    y = x.right",
-      "    x.right = y.left",
-      "    y.left = x",
-      "    return y"
+      "Node* rotateRight(Node* y) {      // fixes Left-Left",
+      "    Node* x = y->left;",
+      "    y->left = x->right;",
+      "    x->right = y;",
+      "    return x;",
+      "}",
+      "Node* rotateLeft(Node* x) {       // fixes Right-Right",
+      "    Node* y = x->right;",
+      "    x->right = y->left;",
+      "    y->left = x;",
+      "    return y;",
+      "}"
      ]
     },
     "diagram": {
@@ -5993,14 +6020,15 @@
     "title": "Segment tree: range sum query [2, 6]",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def query(node, l, r, ql, qr):",
-      "    if qr < l or r < ql: return 0",
-      "    if ql <= l and r <= qr: return tree[node]",
-      "    mid = (l + r) // 2",
-      "    return (query(2*node, l, mid, ql, qr) +",
-      "            query(2*node+1, mid+1, r, ql, qr))"
+      "int query(int node, int l, int r, int ql, int qr) {",
+      "    if (qr < l || r < ql) return 0;               // no overlap",
+      "    if (ql <= l && r <= qr) return tree[node];    // total overlap",
+      "    int mid = (l + r) / 2;",
+      "    return query(2*node, l, mid, ql, qr) +",
+      "           query(2*node+1, mid+1, r, ql, qr);",
+      "}"
      ]
     },
     "diagram": {
@@ -6382,18 +6410,22 @@
     "title": "Fenwick tree: prefix sum of the first 7 items",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def prefix_sum(i):           # sum of a[1..i]",
-      "    s = 0",
-      "    while i > 0:",
-      "        s += tree[i]",
-      "        i -= i & -i             # drop the lowest set bit",
-      "    return s",
-      "def update(i, delta):",
-      "    while i <= n:",
-      "        tree[i] += delta",
-      "        i += i & -i"
+      "int prefixSum(int i) {           // sum of a[1..i]",
+      "    int s = 0;",
+      "    while (i > 0) {",
+      "        s += tree[i];",
+      "        i -= i & -i;             // drop the lowest set bit",
+      "    }",
+      "    return s;",
+      "}",
+      "void update(int i, int delta) {",
+      "    while (i <= n) {",
+      "        tree[i] += delta;",
+      "        i += i & -i;",
+      "    }",
+      "}"
      ]
     },
     "frames": [
@@ -6565,8 +6597,8 @@
          19
         ],
         "states": {
-         "7": "found",
-         "6": "active"
+         "6": "active",
+         "7": "found"
         },
         "pointers": {
          "i": 6
@@ -6612,8 +6644,8 @@
          19
         ],
         "states": {
-         "7": "found",
-         "6": "active"
+         "6": "active",
+         "7": "found"
         },
         "pointers": {
          "i": 6
@@ -6659,9 +6691,9 @@
          19
         ],
         "states": {
-         "7": "found",
+         "4": "active",
          "6": "found",
-         "4": "active"
+         "7": "found"
         },
         "pointers": {
          "i": 4
@@ -6707,9 +6739,9 @@
          19
         ],
         "states": {
-         "7": "found",
+         "4": "active",
          "6": "found",
-         "4": "active"
+         "7": "found"
         },
         "pointers": {
          "i": 4
@@ -6755,9 +6787,9 @@
          19
         ],
         "states": {
-         "7": "found",
+         "4": "found",
          "6": "found",
-         "4": "found"
+         "7": "found"
         },
         "pointers": {}
        }
@@ -6801,9 +6833,9 @@
          19
         ],
         "states": {
-         "7": "found",
+         "4": "found",
          "6": "found",
-         "4": "found"
+         "7": "found"
         },
         "pointers": {}
        }

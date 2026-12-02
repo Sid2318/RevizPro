@@ -2,7 +2,7 @@
  {
   "id": "two-pointers",
   "section": "Core Patterns",
-  "emoji": "\ud83d\udc49\ud83d\udc48",
+  "emoji": "👉👈",
   "title": "Two Pointers",
   "summary": "Use two indices that move through the data to avoid a nested loop.",
   "concepts": [
@@ -34,19 +34,21 @@
     "title": "Two-sum on sorted [1, 3, 4, 6, 8, 11], target 10",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def two_sum_sorted(a, target):",
-      "    l, r = 0, len(a) - 1",
-      "    while l < r:",
-      "        s = a[l] + a[r]",
-      "        if s == target:",
-      "            return [l, r]",
-      "        elif s < target:",
-      "            l += 1",
-      "        else:",
-      "            r -= 1",
-      "    return []"
+      "vector<int> twoSum(vector<int>& a, int target) {",
+      "    int l = 0, r = a.size() - 1;",
+      "    while (l < r) {",
+      "        int s = a[l] + a[r];",
+      "        if (s == target)",
+      "            return {l, r};",
+      "        else if (s < target)",
+      "            l++;",
+      "        else",
+      "            r--;",
+      "    }",
+      "    return {};",
+      "}"
      ]
     },
     "frames": [
@@ -246,15 +248,18 @@
     "title": "Remove duplicates in sorted [1, 1, 2, 2, 3, 4] (slow / fast)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def remove_duplicates(a):",
-      "    slow = 1",
-      "    for fast in range(1, len(a)):",
-      "        if a[fast] != a[fast - 1]:",
-      "            a[slow] = a[fast]",
-      "            slow += 1",
-      "    return slow"
+      "int removeDuplicates(vector<int>& a) {",
+      "    int slow = 1;",
+      "    for (int fast = 1; fast < (int)a.size(); fast++) {",
+      "        if (a[fast] != a[fast - 1]) {",
+      "            a[slow] = a[fast];",
+      "            slow++;",
+      "        }",
+      "    }",
+      "    return slow;",
+      "}"
      ]
     },
     "frames": [
@@ -449,7 +454,7 @@
      },
      {
       "note": "Unique prefix has length 4: [1, 2, 3, 4].",
-      "line": 7,
+      "line": 9,
       "states": {
        "0": "done",
        "1": "done",
@@ -520,7 +525,7 @@
  {
   "id": "sliding-window",
   "section": "Core Patterns",
-  "emoji": "\ud83e\ude9f",
+  "emoji": "🪟",
   "title": "Sliding Window",
   "summary": "Reuse work from the previous window while sliding over a contiguous range.",
   "concepts": [
@@ -552,23 +557,26 @@
     "title": "Fixed window: max sum of 3 consecutive in [2, 1, 5, 1, 3, 2]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def max_sum(a, k):",
-      "    window = sum(a[:k])",
-      "    best = window",
-      "    for i in range(k, len(a)):",
-      "        window += a[i] - a[i - k]",
-      "        best = max(best, window)",
-      "    return best"
+      "int maxSum(vector<int>& a, int k) {",
+      "    int window = 0;",
+      "    for (int i = 0; i < k; i++) window += a[i];",
+      "    int best = window;",
+      "    for (int i = k; i < (int)a.size(); i++) {",
+      "        window += a[i] - a[i - k];",
+      "        best = max(best, window);",
+      "    }",
+      "    return best;",
+      "}"
      ]
     },
     "frames": [
      {
       "note": "Sum the first 3 items: 8. This is our first window and best so far.",
       "line": [
-       2,
-       3
+       3,
+       4
       ],
       "cells": [
        2,
@@ -591,14 +599,14 @@
      {
       "note": "Slide right: add a[3]=1, remove a[0]=2. window = 7. best = 8.",
       "line": [
-       5,
-       6
+       6,
+       7
       ],
       "states": {
+       "0": "remove",
        "1": "window",
        "2": "window",
-       "3": "new",
-       "0": "remove"
+       "3": "new"
       },
       "pointers": {
        "start": 1,
@@ -613,14 +621,14 @@
      {
       "note": "Slide right: add a[4]=3, remove a[1]=1. window = 9. best = 9.",
       "line": [
-       5,
-       6
+       6,
+       7
       ],
       "states": {
+       "1": "remove",
        "2": "window",
        "3": "window",
-       "4": "new",
-       "1": "remove"
+       "4": "new"
       },
       "pointers": {
        "start": 2,
@@ -635,14 +643,14 @@
      {
       "note": "Slide right: add a[5]=2, remove a[2]=5. window = 6. best = 9.",
       "line": [
-       5,
-       6
+       6,
+       7
       ],
       "states": {
+       "2": "remove",
        "3": "window",
        "4": "window",
-       "5": "new",
-       "2": "remove"
+       "5": "new"
       },
       "pointers": {
        "start": 3,
@@ -656,7 +664,7 @@
      },
      {
       "note": "Done. Maximum sum of any 3 consecutive items is 9 (window [5,1,3]).",
-      "line": 7,
+      "line": 9,
       "vars": {
        "best": 9
       },
@@ -668,18 +676,21 @@
     "title": "Variable window: longest substring without repeats in \"abcabcbb\"",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def longest_unique(s):",
-      "    seen = set()",
-      "    l = best = 0",
-      "    for r in range(len(s)):",
-      "        while s[r] in seen:",
-      "            seen.remove(s[l])",
-      "            l += 1",
-      "        seen.add(s[r])",
-      "        best = max(best, r - l + 1)",
-      "    return best"
+      "int longestUnique(string s) {",
+      "    unordered_set<char> seen;",
+      "    int l = 0, best = 0;",
+      "    for (int r = 0; r < (int)s.size(); r++) {",
+      "        while (seen.count(s[r])) {",
+      "            seen.erase(s[l]);",
+      "            l++;",
+      "        }",
+      "        seen.insert(s[r]);",
+      "        best = max(best, r - l + 1);",
+      "    }",
+      "    return best;",
+      "}"
      ]
     },
     "frames": [
@@ -714,8 +725,8 @@
      {
       "note": "Add 'a'. Window is \"a\" (length 1). best = 1.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "0": "window"
@@ -742,8 +753,8 @@
      {
       "note": "Add 'b'. Window is \"ab\" (length 2). best = 2.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "0": "window",
@@ -772,8 +783,8 @@
      {
       "note": "Add 'c'. Window is \"abc\" (length 3). best = 3.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "0": "window",
@@ -837,8 +848,8 @@
      {
       "note": "Add 'a'. Window is \"bca\" (length 3). best = 3.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "1": "window",
@@ -902,8 +913,8 @@
      {
       "note": "Add 'b'. Window is \"cab\" (length 3). best = 3.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "2": "window",
@@ -967,8 +978,8 @@
      {
       "note": "Add 'c'. Window is \"abc\" (length 3). best = 3.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "3": "window",
@@ -1063,8 +1074,8 @@
      {
       "note": "Add 'b'. Window is \"cb\" (length 2). best = 3.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "5": "window",
@@ -1152,8 +1163,8 @@
      {
       "note": "Add 'b'. Window is \"b\" (length 1). best = 3.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "7": "window"
@@ -1179,7 +1190,7 @@
      },
      {
       "note": "Done: the longest unique substring has length 3 (\"abc\").",
-      "line": 10,
+      "line": 12,
       "vars": {
        "best": 3
       },
@@ -1246,7 +1257,7 @@
  {
   "id": "prefix-sum",
   "section": "Core Patterns",
-  "emoji": "\u2795",
+  "emoji": "➕",
   "title": "Prefix Sum",
   "summary": "Precompute running totals so any range sum is one subtraction.",
   "concepts": [
@@ -1278,13 +1289,14 @@
     "title": "Prefix sums of [3, 1, 4, 2, 5] and the query sum(1..3)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "prefix = [0]",
-      "for x in a:",
-      "    prefix.append(prefix[-1] + x)",
-      "def range_sum(l, r):",
-      "    return prefix[r + 1] - prefix[l]"
+      "vector<int> prefix = {0};",
+      "for (int x : a)",
+      "    prefix.push_back(prefix.back() + x);",
+      "int rangeSum(int l, int r) {",
+      "    return prefix[r + 1] - prefix[l];",
+      "}"
      ]
     },
     "frames": [
@@ -1350,8 +1362,8 @@
          "?"
         ],
         "states": {
-         "1": "new",
-         "0": "compare"
+         "0": "compare",
+         "1": "new"
         },
         "pointers": {}
        }
@@ -1389,8 +1401,8 @@
          "?"
         ],
         "states": {
-         "2": "new",
-         "1": "compare"
+         "1": "compare",
+         "2": "new"
         },
         "pointers": {}
        }
@@ -1428,8 +1440,8 @@
          "?"
         ],
         "states": {
-         "3": "new",
-         "2": "compare"
+         "2": "compare",
+         "3": "new"
         },
         "pointers": {}
        }
@@ -1467,8 +1479,8 @@
          "?"
         ],
         "states": {
-         "4": "new",
-         "3": "compare"
+         "3": "compare",
+         "4": "new"
         },
         "pointers": {}
        }
@@ -1506,8 +1518,8 @@
          15
         ],
         "states": {
-         "5": "new",
-         "4": "compare"
+         "4": "compare",
+         "5": "new"
         },
         "pointers": {}
        }
@@ -1550,8 +1562,8 @@
          15
         ],
         "states": {
-         "4": "found",
-         "1": "compare"
+         "1": "compare",
+         "4": "found"
         },
         "pointers": {}
        }
@@ -1592,8 +1604,8 @@
          15
         ],
         "states": {
-         "4": "found",
-         "1": "compare"
+         "1": "compare",
+         "4": "found"
         },
         "pointers": {}
        }
@@ -1606,16 +1618,18 @@
     "title": "Subarrays with sum k=3 in [1, 2, 1, 2, 1] using a hashmap",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def subarray_sum(a, k):",
-      "    count, total = 0, 0",
-      "    seen = {0: 1}",
-      "    for x in a:",
-      "        total += x",
-      "        count += seen.get(total - k, 0)",
-      "        seen[total] = seen.get(total, 0) + 1",
-      "    return count"
+      "int subarraySum(vector<int>& a, int k) {",
+      "    int count = 0, total = 0;",
+      "    unordered_map<int,int> seen{{0, 1}};",
+      "    for (int x : a) {",
+      "        total += x;",
+      "        count += seen.count(total - k) ? seen[total - k] : 0;",
+      "        seen[total]++;",
+      "    }",
+      "    return count;",
+      "}"
      ]
     },
     "frames": [
@@ -1948,7 +1962,7 @@
      },
      {
       "note": "Answer: 4 subarrays sum to 3 ([1,2], [2,1], [1,2], [2,1]).",
-      "line": 8,
+      "line": 9,
       "vars": {
        "count": 4
       },
@@ -2011,7 +2025,7 @@
  {
   "id": "kadane",
   "section": "Core Patterns",
-  "emoji": "\ud83d\udcc8",
+  "emoji": "📈",
   "title": "Kadane's Algorithm",
   "summary": "Find the maximum sum contiguous subarray in one pass.",
   "concepts": [
@@ -2043,14 +2057,16 @@
     "title": "Kadane on [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def max_subarray(a):",
-      "    cur = best = a[0]",
-      "    for i in range(1, len(a)):",
-      "        cur = max(a[i], cur + a[i])",
-      "        best = max(best, cur)",
-      "    return best"
+      "int maxSubarray(vector<int>& a) {",
+      "    int cur = a[0], best = a[0];",
+      "    for (int i = 1; i < (int)a.size(); i++) {",
+      "        cur = max(a[i], cur + a[i]);",
+      "        best = max(best, cur);",
+      "    }",
+      "    return best;",
+      "}"
      ]
     },
     "frames": [
@@ -2241,7 +2257,7 @@
      },
      {
       "note": "Maximum subarray sum = 6, from index 3 to 6: [4, -1, 2, 1].",
-      "line": 6,
+      "line": 7,
       "states": {
        "3": "found",
        "4": "found",
@@ -2313,7 +2329,7 @@
  {
   "id": "backtracking",
   "section": "Core Patterns",
-  "emoji": "\ud83e\udde9",
+  "emoji": "🧩",
   "title": "Backtracking",
   "summary": "Build a solution step by step; undo a choice when it leads nowhere.",
   "concepts": [
@@ -2349,18 +2365,19 @@
     "title": "Subsets of [1, 2, 3]: choose, explore, un-choose",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def subsets(nums):",
-      "    res, path = [], []",
-      "    def dfs(start):",
-      "        res.append(path[:])",
-      "        for i in range(start, len(nums)):",
-      "            path.append(nums[i])",
-      "            dfs(i + 1)",
-      "            path.pop()",
-      "    dfs(0)",
-      "    return res"
+      "vector<vector<int>> res;",
+      "vector<int> path;",
+      "void dfs(int start, vector<int>& nums) {",
+      "    res.push_back(path);                 // record current subset",
+      "    for (int i = start; i < (int)nums.size(); i++) {",
+      "        path.push_back(nums[i]);         // choose",
+      "        dfs(i + 1, nums);                // explore",
+      "        path.pop_back();                 // un-choose",
+      "    }",
+      "}",
+      "// call: dfs(0, nums); result is in res"
      ]
     },
     "frames": [
@@ -2909,7 +2926,7 @@
      },
      {
       "note": "All 2^3 = 8 subsets found.",
-      "line": 10,
+      "line": 11,
       "lists": [
        {
         "name": "path",
@@ -2939,23 +2956,25 @@
     "title": "Permutations of [1, 2, 3]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def permute(nums):",
-      "    res, path, used = [], [], [False] * len(nums)",
-      "    def dfs():",
-      "        if len(path) == len(nums):",
-      "            res.append(path[:])",
-      "            return",
-      "        for i in range(len(nums)):",
-      "            if used[i]: continue",
-      "            used[i] = True",
-      "            path.append(nums[i])",
-      "            dfs()",
-      "            path.pop()",
-      "            used[i] = False",
-      "    dfs()",
-      "    return res"
+      "vector<vector<int>> res;",
+      "vector<int> path;",
+      "vector<bool> used;        // sized to nums, all false",
+      "void dfs(vector<int>& nums) {",
+      "    if (path.size() == nums.size()) {",
+      "        res.push_back(path);",
+      "        return;",
+      "    }",
+      "    for (int i = 0; i < (int)nums.size(); i++) {",
+      "        if (used[i]) continue;",
+      "        used[i] = true;",
+      "        path.push_back(nums[i]);",
+      "        dfs(nums);",
+      "        path.pop_back();",
+      "        used[i] = false;",
+      "    }",
+      "}"
      ]
     },
     "frames": [
@@ -2983,8 +3002,8 @@
      {
       "note": "Choose 1. Path = [1].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3015,8 +3034,8 @@
      {
       "note": "Choose 2. Path = [1, 2].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3049,8 +3068,8 @@
      {
       "note": "Choose 3. Path = [1, 2, 3].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3085,8 +3104,8 @@
      {
       "note": "Path is full: save permutation [1, 2, 3].",
       "line": [
-       4,
-       5
+       5,
+       6
       ],
       "cells": [
        1,
@@ -3120,8 +3139,8 @@
      {
       "note": "Choose 3. Path = [1, 3].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3156,8 +3175,8 @@
      {
       "note": "Choose 2. Path = [1, 3, 2].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3194,8 +3213,8 @@
      {
       "note": "Path is full: save permutation [1, 3, 2].",
       "line": [
-       4,
-       5
+       5,
+       6
       ],
       "cells": [
        1,
@@ -3230,8 +3249,8 @@
      {
       "note": "Choose 2. Path = [2].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3265,8 +3284,8 @@
      {
       "note": "Choose 1. Path = [2, 1].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3302,8 +3321,8 @@
      {
       "note": "Choose 3. Path = [2, 1, 3].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3341,8 +3360,8 @@
      {
       "note": "Path is full: save permutation [2, 1, 3].",
       "line": [
-       4,
-       5
+       5,
+       6
       ],
       "cells": [
        1,
@@ -3378,8 +3397,8 @@
      {
       "note": "Choose 3. Path = [2, 3].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3416,8 +3435,8 @@
      {
       "note": "Choose 1. Path = [2, 3, 1].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3456,8 +3475,8 @@
      {
       "note": "Path is full: save permutation [2, 3, 1].",
       "line": [
-       4,
-       5
+       5,
+       6
       ],
       "cells": [
        1,
@@ -3494,8 +3513,8 @@
      {
       "note": "Choose 3. Path = [3].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3531,8 +3550,8 @@
      {
       "note": "Choose 1. Path = [3, 1].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3570,8 +3589,8 @@
      {
       "note": "Choose 2. Path = [3, 1, 2].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3611,8 +3630,8 @@
      {
       "note": "Path is full: save permutation [3, 1, 2].",
       "line": [
-       4,
-       5
+       5,
+       6
       ],
       "cells": [
        1,
@@ -3650,8 +3669,8 @@
      {
       "note": "Choose 2. Path = [3, 2].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3690,8 +3709,8 @@
      {
       "note": "Choose 1. Path = [3, 2, 1].",
       "line": [
-       9,
-       10
+       11,
+       12
       ],
       "cells": [
        1,
@@ -3732,8 +3751,8 @@
      {
       "note": "Path is full: save permutation [3, 2, 1].",
       "line": [
-       4,
-       5
+       5,
+       6
       ],
       "cells": [
        1,
@@ -3771,7 +3790,7 @@
      },
      {
       "note": "All 3! = 6 permutations generated. Backtracking undid each choice to try the next.",
-      "line": 15,
+      "line": 17,
       "lists": [
        {
         "name": "path",
@@ -3799,17 +3818,20 @@
     "title": "4-Queens: place one queen per row, backtrack on dead ends",
     "kind": "grid",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def solve(row):",
-      "    if row == n:",
-      "        return True",
-      "    for col in range(n):",
-      "        if safe(row, col):",
-      "            board[row] = col",
-      "            if solve(row + 1): return True",
-      "            board[row] = -1",
-      "    return False"
+      "bool solve(int row) {",
+      "    if (row == n)",
+      "        return true;",
+      "    for (int col = 0; col < n; col++) {",
+      "        if (safe(row, col)) {",
+      "            board[row] = col;",
+      "            if (solve(row + 1)) return true;",
+      "            board[row] = -1;",
+      "        }",
+      "    }",
+      "    return false;",
+      "}"
      ]
     },
     "rowLabels": [
@@ -3944,7 +3966,7 @@
       "line": [
        4,
        5,
-       9
+       11
       ],
       "grid": [
        [
@@ -4110,7 +4132,7 @@
       "line": [
        4,
        5,
-       9
+       11
       ],
       "grid": [
        [
@@ -4516,7 +4538,7 @@
  {
   "id": "bit-manipulation",
   "section": "Core Patterns",
-  "emoji": "\ud83d\udd23",
+  "emoji": "🔣",
   "title": "Bit Manipulation",
   "summary": "Work directly on the binary digits of numbers for fast, memory-free tricks.",
   "concepts": [
@@ -4551,14 +4573,14 @@
     "title": "Bitwise operators on 5 (0101) and 3 (0011)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "a, b = 5, 3",
-      "a & b   # AND: 1 only if both bits are 1",
-      "a | b   # OR: 1 if either bit is 1",
-      "a ^ b   # XOR: 1 if bits differ",
-      "~a      # NOT (flip every bit)",
-      "a << 1  # shift left = multiply by 2"
+      "int a = 5, b = 3;",
+      "a & b;   // AND: 1 only if both bits are 1",
+      "a | b;   // OR: 1 if either bit is 1",
+      "a ^ b;   // XOR: 1 if bits differ",
+      "~a;      // NOT (flip every bit)",
+      "a << 1;  // shift left = multiply by 2"
      ]
     },
     "frames": [
@@ -4746,14 +4768,16 @@
     "title": "Count set bits of 13 (1101) with n & (n - 1)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def count_bits(n):",
-      "    count = 0",
-      "    while n:",
-      "        n &= n - 1",
-      "        count += 1",
-      "    return count"
+      "int countBits(int n) {",
+      "    int count = 0;",
+      "    while (n) {",
+      "        n &= n - 1;",
+      "        count++;",
+      "    }",
+      "    return count;",
+      "}"
      ]
     },
     "frames": [
@@ -4979,7 +5003,7 @@
      },
      {
       "note": "n is 0: 13 has 3 set bits. The loop ran once per set bit, not once per bit.",
-      "line": 6,
+      "line": 7,
       "arrays": [
        {
         "name": "n",
@@ -5003,13 +5027,14 @@
     "title": "Single number: XOR cancels pairs in [4, 1, 2, 1, 2]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def single_number(nums):",
-      "    x = 0",
-      "    for v in nums:",
-      "        x ^= v",
-      "    return x"
+      "int singleNumber(vector<int>& nums) {",
+      "    int x = 0;",
+      "    for (int v : nums)",
+      "        x ^= v;",
+      "    return x;",
+      "}"
      ]
     },
     "frames": [

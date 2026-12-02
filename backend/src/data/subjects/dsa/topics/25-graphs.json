@@ -1,0 +1,634 @@
+[
+ {
+  "id": "graph-traversal",
+  "section": "Graphs",
+  "emoji": "🕸️",
+  "title": "Graph Traversal (BFS & DFS)",
+  "summary": "Explore every reachable node: BFS spreads level by level with a queue, DFS plunges deep with recursion or a stack.",
+  "concepts": [
+   {
+    "h": "Representation",
+    "p": "Store the graph as an adjacency list: for each node, the list of its neighbors. A visited array stops you from processing a node twice (vital when there are cycles)."
+   },
+   {
+    "h": "BFS",
+    "p": "Breadth-first search uses a queue. It visits the start, then all nodes one edge away, then two edges away, and so on. On an unweighted graph this gives the shortest number of edges to every node.",
+    "analogy": "Ripples spreading out from where a stone hits the water."
+   },
+   {
+    "h": "DFS",
+    "p": "Depth-first search follows one path as far as it goes before backtracking. It uses recursion (the call stack) or an explicit stack. It is the basis for cycle detection, topological sort and connected components."
+   }
+  ],
+  "complexity": { "time": "O(V + E)", "space": "O(V)", "notes": "adjacency list; visited array" },
+  "visuals": [
+   {
+    "title": "BFS from node 0 (queue, level by level)",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "void bfs(int start, vector<vector<int>>& adj) {",
+      "    vector<bool> visited(adj.size(), false);",
+      "    queue<int> q;",
+      "    q.push(start); visited[start] = true;",
+      "    while (!q.empty()) {",
+      "        int u = q.front(); q.pop();",
+      "        visit(u);",
+      "        for (int v : adj[u])",
+      "            if (!visited[v]) {",
+      "                visited[v] = true;",
+      "                q.push(v);",
+      "            }",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Edges: 0-1, 0-2, 1-3, 2-3, 2-4, 3-5, 4-5. Mark 0 visited, enqueue it.", "line": 4, "cells": [0,1,2,3,4,5], "states": { "0": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [0] } ] },
+     { "note": "Dequeue 0, visit it. Its neighbors are 1 and 2.", "line": [6,7], "cells": [0,1,2,3,4,5], "states": { "0": "compare" }, "vars": { "u": 0 }, "lists": [ { "name": "queue", "kind": "queue", "items": [] } ] },
+     { "note": "Enqueue unvisited neighbors 1 and 2.", "line": [9,10,11], "states": { "0": "compare", "1": "match", "2": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [1,2] } ] },
+     { "note": "Dequeue 1, visit. Enqueue its unvisited neighbor 3.", "line": [6,7,11], "states": { "0": "match", "1": "compare", "2": "match", "3": "match" }, "vars": { "u": 1 }, "lists": [ { "name": "queue", "kind": "queue", "items": [2,3] } ] },
+     { "note": "Dequeue 2, visit. Enqueue unvisited neighbor 4 (3 is already queued).", "line": [6,7,11], "states": { "0": "match", "1": "match", "2": "compare", "3": "match", "4": "match" }, "vars": { "u": 2 }, "lists": [ { "name": "queue", "kind": "queue", "items": [3,4] } ] },
+     { "note": "Dequeue 3, visit. Enqueue 5.", "line": [6,7,11], "states": { "0": "match", "1": "match", "2": "match", "3": "compare", "4": "match", "5": "match" }, "vars": { "u": 3 }, "lists": [ { "name": "queue", "kind": "queue", "items": [4,5] } ] },
+     { "note": "Finish 4 and 5. BFS order: 0, 1, 2, 3, 4, 5 — level by level.", "line": 13, "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match", "5": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [] } ] }
+    ]
+   },
+   {
+    "title": "DFS from node 0 (recursion, go deep)",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "void dfs(int u, vector<vector<int>>& adj, vector<bool>& visited) {",
+      "    visited[u] = true;",
+      "    visit(u);",
+      "    for (int v : adj[u])",
+      "        if (!visited[v])",
+      "            dfs(v, adj, visited);",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Visit 0. Recurse into its first unvisited neighbor, 1.", "line": [2,3], "cells": [0,1,2,3,4,5], "states": { "0": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0] } ] },
+     { "note": "Visit 1. Go deeper to neighbor 3.", "line": [2,3], "states": { "0": "match", "1": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1] } ] },
+     { "note": "Visit 3. Neighbor 1 is done; go to 2.", "line": [2,3], "states": { "0": "match", "1": "match", "3": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1,3] } ] },
+     { "note": "Visit 2. Neighbors 0, 3 done; go to 4.", "line": [2,3], "states": { "0": "match", "1": "match", "2": "compare", "3": "match" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1,3,2] } ] },
+     { "note": "Visit 4. Go to 5.", "line": [2,3], "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1,3,2,4] } ] },
+     { "note": "Visit 5. All neighbors visited — unwind the recursion.", "line": [5,6], "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match", "5": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1,3,2,4,5] } ] },
+     { "note": "DFS order: 0, 1, 3, 2, 4, 5 — deep first, then backtrack.", "line": 7, "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match", "5": "match" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [] } ] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Count connected components",
+    "problem": "How many separate pieces does an undirected graph have?",
+    "codes": {
+     "cpp": "int components(int n, vector<vector<int>>& adj) {\n    vector<bool> visited(n, false);\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n        if (!visited[i]) {\n            count++;\n            dfs(i, adj, visited);   // flood the whole component\n        }\n    }\n    return count;\n}"
+    },
+    "explanation": "Start a traversal from every not-yet-visited node. Each fresh start marks one whole component, so the number of starts is the number of components."
+   }
+  ],
+  "takeaways": [
+   "BFS uses a queue and finds shortest edge-counts on unweighted graphs.",
+   "DFS uses recursion/stack and underlies cycle detection, topo sort, components.",
+   "Both are O(V + E) with an adjacency list and a visited array."
+  ],
+  "pitfalls": [
+   "Forgetting the visited array — cycles cause infinite loops.",
+   "Marking a node visited when dequeuing instead of enqueuing in BFS, which can queue duplicates."
+  ]
+ },
+ {
+  "id": "union-find",
+  "section": "Graphs",
+  "emoji": "🔗",
+  "title": "Union-Find (DSU)",
+  "summary": "A disjoint-set structure that merges groups and tests membership in near-constant time using union by rank and path compression.",
+  "concepts": [
+   {
+    "h": "The structure",
+    "p": "Each element points to a parent; following parents leads to the set's representative root. Two elements are in the same set exactly when they share a root."
+   },
+   {
+    "h": "Two optimizations",
+    "p": "Union by rank attaches the shorter tree under the taller one so trees stay shallow. Path compression re-points every node on a find directly to the root. Together they make each operation almost O(1).",
+    "analogy": "Flattening a family tree so everyone points straight at the patriarch."
+   },
+   {
+    "h": "Uses",
+    "p": "Kruskal's MST, detecting cycles in an undirected graph, grouping connected elements, and many offline connectivity problems. See mst-kruskal."
+   }
+  ],
+  "complexity": { "time": "O(α(N)) amortized per op", "space": "O(N)", "notes": "α = inverse Ackermann ≈ constant" },
+  "visuals": [
+   {
+    "title": "Union by rank + path compression",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "int parent[N], rnk[N];",
+      "",
+      "void init(int n) {",
+      "    for (int i = 0; i < n; i++) { parent[i] = i; rnk[i] = 0; }",
+      "}",
+      "",
+      "int find(int x) {",
+      "    if (parent[x] != x)",
+      "        parent[x] = find(parent[x]);   // path compression",
+      "    return parent[x];",
+      "}",
+      "",
+      "void unite(int a, int b) {",
+      "    a = find(a); b = find(b);",
+      "    if (a == b) return;",
+      "    if (rnk[a] < rnk[b]) swap(a, b);   // smaller under larger",
+      "    parent[b] = a;",
+      "    if (rnk[a] == rnk[b]) rnk[a]++;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Each node starts as its own parent (6 separate sets). Cells show parent[].", "line": 4, "cells": [0,1,2,3,4,5] },
+     { "note": "unite(0,1): equal ranks, attach 1 under 0. parent[1] = 0.", "line": [16,17], "cells": [0,0,2,3,4,5], "states": { "1": "swap" } },
+     { "note": "unite(2,3): attach 3 under 2. parent[3] = 2.", "line": [16,17], "cells": [0,0,2,2,4,5], "states": { "3": "swap" } },
+     { "note": "unite(1,3): find(1)=0, find(3)=2. Two different roots.", "line": 14, "cells": [0,0,2,2,4,5], "vars": { "find(1)": 0, "find(3)": 2 } },
+     { "note": "Equal ranks: attach root 2 under root 0. parent[2] = 0.", "line": [17,18], "cells": [0,0,0,2,4,5], "states": { "2": "swap" } },
+     { "note": "A later find(3) compresses the path so parent[3] points straight to 0.", "line": 9, "cells": [0,0,0,0,4,5], "states": { "3": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Detect a cycle in an undirected graph",
+    "problem": "Does adding these edges ever connect two already-connected nodes?",
+    "codes": {
+     "cpp": "bool hasCycle(int n, vector<pair<int,int>>& edges) {\n    init(n);\n    for (auto& [u, v] : edges) {\n        if (find(u) == find(v)) return true;   // already connected\n        unite(u, v);\n    }\n    return false;\n}"
+    },
+    "explanation": "If the two endpoints of an edge are already in the same set, that edge closes a cycle. Otherwise unite them. This is exactly the cycle test Kruskal's algorithm relies on."
+   }
+  ],
+  "takeaways": [
+   "find returns a set's root; two nodes match sets when roots are equal.",
+   "Union by rank + path compression give near-constant amortized operations.",
+   "Backbone of Kruskal's MST and undirected cycle detection."
+  ],
+  "pitfalls": [
+   "Uniting raw elements instead of their roots.",
+   "Skipping path compression or rank, which can degrade to O(N) per operation."
+  ]
+ },
+ {
+  "id": "mst-kruskal",
+  "section": "Graphs",
+  "emoji": "🌲",
+  "title": "Minimum Spanning Tree (Kruskal)",
+  "summary": "Connect all nodes with minimum total edge weight by greedily adding the cheapest edge that does not form a cycle.",
+  "concepts": [
+   {
+    "h": "The goal",
+    "p": "A spanning tree connects all V nodes with exactly V-1 edges and no cycle. The minimum spanning tree is the one with the smallest total edge weight."
+   },
+   {
+    "h": "Kruskal's greedy rule",
+    "p": "Sort all edges by weight. Scan from cheapest to most expensive, adding an edge only if its endpoints are in different components (checked with union-find). Skip any edge that would create a cycle. Stop once V-1 edges are chosen.",
+    "analogy": "Build the network with the cheapest cables first, never wiring two already-linked hubs."
+   },
+   {
+    "h": "Prim's alternative",
+    "p": "Prim's grows one tree from a start node, repeatedly adding the cheapest edge leaving the tree (using a priority queue). Kruskal is edge-centric and great for sparse graphs; Prim is node-centric. See union-find."
+   }
+  ],
+  "complexity": { "time": "O(E log E) Kruskal · O(E log V) Prim", "space": "O(V + E)", "notes": "sorting dominates Kruskal" },
+  "visuals": [
+   {
+    "title": "Kruskal on 5 nodes, sorted edges",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "struct Edge { int u, v, w; };",
+      "",
+      "int kruskal(int n, vector<Edge>& edges) {",
+      "    sort(edges.begin(), edges.end(),",
+      "         [](Edge& a, Edge& b){ return a.w < b.w; });",
+      "    init(n);                 // union-find: each node its own set",
+      "    int total = 0;",
+      "    for (Edge& e : edges) {",
+      "        if (find(e.u) != find(e.v)) {   // endpoints in different sets",
+      "            unite(e.u, e.v);",
+      "            total += e.w;",
+      "        }",
+      "    }",
+      "    return total;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "All edges sorted by weight. Each cell is an edge 'u-v:w'.", "line": [4,5], "cells": ["0-1:1","1-2:2","0-2:2","2-3:3","3-4:4","2-4:5"] },
+     { "note": "0-1 (w=1): different sets → add it. total = 1.", "line": [9,10,11], "states": { "0": "match" }, "vars": { "total": 1 } },
+     { "note": "1-2 (w=2): different sets → add. total = 3.", "line": [9,10,11], "states": { "0": "match", "1": "match" }, "vars": { "total": 3 } },
+     { "note": "0-2 (w=2): 0 and 2 already connected → skip (would make a cycle).", "line": 9, "states": { "0": "match", "1": "match", "2": "swap" }, "vars": { "total": 3 } },
+     { "note": "2-3 (w=3): add. total = 6.", "line": [10,11], "states": { "0": "match", "1": "match", "2": "swap", "3": "match" }, "vars": { "total": 6 } },
+     { "note": "3-4 (w=4): add. total = 10. We now have V-1 = 4 edges.", "line": [10,11], "states": { "0": "match", "1": "match", "2": "swap", "3": "match", "4": "match" }, "vars": { "total": 10 } },
+     { "note": "2-4 (w=5): already connected → skip.", "line": 9, "states": { "0": "match", "1": "match", "2": "swap", "3": "match", "4": "match", "5": "swap" }, "vars": { "total": 10 } },
+     { "note": "Minimum spanning tree weight = 10.", "line": 14, "vars": { "total": 10 } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Prim's algorithm sketch",
+    "problem": "Grow the MST from a start node with a priority queue.",
+    "codes": {
+     "cpp": "int prim(int start, vector<vector<pair<int,int>>>& adj) {\n    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;\n    vector<bool> inTree(adj.size(), false);\n    pq.push({0, start});\n    int total = 0;\n    while (!pq.empty()) {\n        auto [w, u] = pq.top(); pq.pop();\n        if (inTree[u]) continue;\n        inTree[u] = true; total += w;\n        for (auto [v, wt] : adj[u])\n            if (!inTree[v]) pq.push({wt, v});\n    }\n    return total;\n}"
+    },
+    "explanation": "Prim repeatedly pulls the cheapest edge crossing out of the current tree. The priority queue keeps candidate edges; skip any whose node is already in the tree. Good for dense graphs stored as adjacency lists."
+   }
+  ],
+  "takeaways": [
+   "MST: connect all nodes with V-1 edges at minimum total weight.",
+   "Kruskal: sort edges, add cheapest that joins two different components (union-find).",
+   "Prim grows one tree with a priority queue; pick by graph density."
+  ],
+  "pitfalls": [
+   "Forgetting the cycle check and ending up with more than V-1 edges.",
+   "Using Kruskal without a fast union-find, losing the log-linear bound."
+  ]
+ },
+ {
+  "id": "dijkstra",
+  "section": "Graphs",
+  "emoji": "📍",
+  "title": "Dijkstra's Shortest Path",
+  "summary": "Single-source shortest paths on a graph with non-negative weights, using a min-priority-queue to always expand the closest node.",
+  "concepts": [
+   {
+    "h": "The idea",
+    "p": "Keep a tentative distance to every node, starting at 0 for the source and infinity elsewhere. Repeatedly take the unfinished node with the smallest distance, finalize it, and relax its outgoing edges (improve neighbors' distances)."
+   },
+   {
+    "h": "Why non-negative",
+    "p": "Once the closest remaining node is finalized, no later path can beat it — but only if edges never reduce a total. Negative edges break that guarantee; use Bellman-Ford instead. See bellman-ford.",
+    "analogy": "Water filling a network from the source: the nearest basins fill first."
+   },
+   {
+    "h": "The priority queue",
+    "p": "A binary heap of (distance, node) pairs makes 'take the closest' efficient. Stale entries (a node already finalized at a smaller distance) are simply skipped when popped."
+   }
+  ],
+  "complexity": { "time": "O((V + E) log V)", "space": "O(V)", "notes": "binary-heap priority queue; non-negative weights" },
+  "visuals": [
+   {
+    "title": "Dijkstra from node 0 (dist array)",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "vector<int> dijkstra(int src, vector<vector<pair<int,int>>>& adj) {",
+      "    int n = adj.size();",
+      "    vector<int> dist(n, INT_MAX);",
+      "    priority_queue<pair<int,int>, vector<pair<int,int>>,",
+      "                   greater<>> pq;        // (distance, node)",
+      "    dist[src] = 0;",
+      "    pq.push({0, src});",
+      "    while (!pq.empty()) {",
+      "        auto [d, u] = pq.top(); pq.pop();",
+      "        if (d > dist[u]) continue;        // skip stale entry",
+      "        for (auto [v, w] : adj[u])",
+      "            if (dist[u] + w < dist[v]) {",
+      "                dist[v] = dist[u] + w;    // relax edge",
+      "                pq.push({dist[v], v});",
+      "            }",
+      "    }",
+      "    return dist;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Edges: 0→1(4), 0→2(1), 2→1(2), 1→3(1), 2→3(5), 3→4(3). dist[0]=0, rest ∞.", "line": [6,7], "cells": [0,"∞","∞","∞","∞"], "states": { "0": "match" } },
+     { "note": "Pop node 0 (d=0). Relax its edges to 1 and 2.", "line": [9,11], "cells": [0,"∞","∞","∞","∞"], "pointers": { "u": 0 } },
+     { "note": "dist[1] = 4, dist[2] = 1.", "line": 13, "cells": [0,4,1,"∞","∞"], "states": { "1": "compare", "2": "compare" }, "pointers": { "u": 0 } },
+     { "note": "Pop node 2 (d=1, the smallest). Relax 1 and 3.", "line": [9,11], "cells": [0,4,1,"∞","∞"], "states": { "2": "match" }, "pointers": { "u": 2 } },
+     { "note": "dist[1] = min(4, 1+2) = 3, dist[3] = 6.", "line": 13, "cells": [0,3,1,6,"∞"], "states": { "1": "compare", "3": "compare" }, "pointers": { "u": 2 } },
+     { "note": "Pop node 1 (d=3). Relax 3: dist[3] = min(6, 3+1) = 4.", "line": 13, "cells": [0,3,1,4,"∞"], "states": { "1": "match", "3": "compare" }, "pointers": { "u": 1 } },
+     { "note": "Pop node 3 (d=4). Relax 4: dist[4] = 7.", "line": 13, "cells": [0,3,1,4,7], "states": { "3": "match", "4": "compare" }, "pointers": { "u": 3 } },
+     { "note": "Shortest distances from 0: [0, 3, 1, 4, 7].", "line": 17, "cells": [0,3,1,4,7], "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Recover the actual path",
+    "problem": "Not just the distance — which nodes are on the shortest path?",
+    "codes": {
+     "cpp": "// during relaxation, record where we came from:\n//     dist[v] = dist[u] + w; parent[v] = u;\nvector<int> pathTo(int t, vector<int>& parent) {\n    vector<int> path;\n    for (int at = t; at != -1; at = parent[at])\n        path.push_back(at);\n    reverse(path.begin(), path.end());\n    return path;\n}"
+    },
+    "explanation": "Store a parent pointer each time you relax an edge. To rebuild the route to a target, walk parents backward from the target to the source, then reverse."
+   }
+  ],
+  "takeaways": [
+   "Finalize the closest unfinished node, then relax its edges.",
+   "Needs non-negative weights; use a min-heap of (distance, node).",
+   "O((V + E) log V); record parents to recover the path."
+  ],
+  "pitfalls": [
+   "Running Dijkstra with negative edges — the greedy guarantee fails.",
+   "Not skipping stale heap entries, re-processing finalized nodes."
+  ]
+ },
+ {
+  "id": "bellman-ford",
+  "section": "Graphs",
+  "emoji": "💹",
+  "title": "Bellman-Ford",
+  "summary": "Single-source shortest paths that tolerate negative edges, by relaxing every edge V-1 times — and detect negative cycles.",
+  "concepts": [
+   {
+    "h": "The idea",
+    "p": "A shortest path visits at most V-1 edges. So relaxing every edge V-1 times is enough for distances to settle: after pass k, all shortest paths using at most k edges are correct."
+   },
+   {
+    "h": "Negative cycles",
+    "p": "After V-1 passes, run one more. If any edge can still be relaxed, a negative-weight cycle is reachable and no shortest path is well-defined. Bellman-Ford both handles negative edges and reports such cycles.",
+    "analogy": "Shaking a settling tray V-1 times guarantees everything has found its lowest spot — unless there is a bottomless pit (a negative cycle)."
+   },
+   {
+    "h": "Trade-off",
+    "p": "Simpler than Dijkstra and more general, but O(V·E) — slower. Use it only when negative edges are possible. See dijkstra."
+   }
+  ],
+  "complexity": { "time": "O(V · E)", "space": "O(V)", "notes": "handles negative edges; detects negative cycles" },
+  "visuals": [
+   {
+    "title": "Bellman-Ford with a negative edge",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "vector<int> bellmanFord(int src, int n, vector<Edge>& edges) {",
+      "    vector<int> dist(n, INT_MAX);",
+      "    dist[src] = 0;",
+      "    for (int i = 1; i < n; i++)            // n-1 passes",
+      "        for (Edge& e : edges)",
+      "            if (dist[e.u] != INT_MAX &&",
+      "                dist[e.u] + e.w < dist[e.v])",
+      "                dist[e.v] = dist[e.u] + e.w;   // relax",
+      "    for (Edge& e : edges)                   // one extra pass:",
+      "        if (dist[e.u] != INT_MAX && dist[e.u] + e.w < dist[e.v])",
+      "            return {};                     // negative cycle found",
+      "    return dist;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Edges: 0→1(4), 0→2(5), 1→2(-3), 2→3(2), 1→3(6). dist[0]=0, rest ∞.", "line": 3, "cells": [0,"∞","∞","∞"], "states": { "0": "match" } },
+     { "note": "Pass 1: 0→1 sets dist[1]=4, 0→2 sets dist[2]=5.", "line": 8, "cells": [0,4,5,"∞"], "states": { "1": "compare", "2": "compare" } },
+     { "note": "Pass 1: edge 1→2 (w = -3) improves dist[2] = 4 - 3 = 1.", "line": 8, "cells": [0,4,1,"∞"], "states": { "2": "compare" } },
+     { "note": "Pass 1: 2→3 sets dist[3] = 1 + 2 = 3.", "line": 8, "cells": [0,4,1,3], "states": { "3": "compare" } },
+     { "note": "Pass 2 relaxes every edge again, but nothing improves → distances are stable.", "line": [4,5], "cells": [0,4,1,3] },
+     { "note": "The extra pass finds no further improvement → there is no negative cycle.", "line": [9,10], "cells": [0,4,1,3] },
+     { "note": "Shortest distances from 0: [0, 4, 1, 3]. Negative edges handled correctly.", "line": 12, "cells": [0,4,1,3], "states": { "0": "match", "1": "match", "2": "match", "3": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Report where a negative cycle reaches",
+    "problem": "Mark every node whose distance is -∞ because a negative cycle can reach it.",
+    "codes": {
+     "cpp": "// after the n-1 passes, run n more relaxations:\nfor (int i = 0; i < n; i++)\n    for (Edge& e : edges)\n        if (dist[e.u] != INT_MAX && dist[e.u] + e.w < dist[e.v])\n            dist[e.v] = INT_MIN;   // tainted by a negative cycle"
+    },
+    "explanation": "Any node still relaxing after V-1 passes sits on or downstream of a negative cycle. Running V extra passes and marking those nodes propagates the -∞ taint to everything they can reach."
+   }
+  ],
+  "takeaways": [
+   "Relax all edges V-1 times; pass k fixes paths of ≤ k edges.",
+   "A V-th pass that still relaxes means a negative cycle exists.",
+   "O(V·E): use only when edges can be negative."
+  ],
+  "pitfalls": [
+   "Relaxing from an unreached node (dist == INF) and overflowing.",
+   "Skipping the extra pass and silently returning wrong distances on a negative cycle."
+  ]
+ },
+ {
+  "id": "floyd-warshall",
+  "section": "Graphs",
+  "emoji": "🧮",
+  "title": "Floyd-Warshall",
+  "summary": "All-pairs shortest paths via dynamic programming over intermediate vertices — a tiny triple loop on the distance matrix.",
+  "concepts": [
+   {
+    "h": "The idea",
+    "p": "Keep a matrix dist[i][j] of best-known distances. For each candidate intermediate vertex k, check whether going i → k → j is shorter than the current i → j, and if so, update it."
+   },
+   {
+    "h": "Why the k loop is outermost",
+    "p": "After processing intermediates 0..k, dist[i][j] holds the best path using only those vertices as waypoints. Expanding the allowed set one vertex at a time is the DP that makes a single matrix suffice.",
+    "analogy": "Allowing one more city as a permitted layover each round, and re-checking every route."
+   },
+   {
+    "h": "When to use",
+    "p": "Great for dense graphs or when you need every pair's distance and V is small (a few hundred). It also handles negative edges (no negative cycles). O(V^3)."
+   }
+  ],
+  "complexity": { "time": "O(V^3)", "space": "O(V^2)", "notes": "all pairs; negative edges ok, no negative cycles" },
+  "visuals": [
+   {
+    "title": "All-pairs on 4 nodes (distance matrix)",
+    "kind": "grid",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "void floydWarshall(vector<vector<int>>& d) {",
+      "    int n = d.size();",
+      "    for (int k = 0; k < n; k++)           // intermediate vertex",
+      "        for (int i = 0; i < n; i++)       // source",
+      "            for (int j = 0; j < n; j++)   // destination",
+      "                if (d[i][k] + d[k][j] < d[i][j])",
+      "                    d[i][j] = d[i][k] + d[k][j];",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Start matrix: direct edges, 0 on the diagonal, ∞ where there is no edge.", "line": 2, "grid": [[0,3,8,"∞"],["∞",0,1,7],["∞","∞",0,2],["∞","∞","∞",0]] },
+     { "note": "k=0: allow paths through node 0. Nothing points into 0, so no change.", "line": 3, "grid": [[0,3,8,"∞"],["∞",0,1,7],["∞","∞",0,2],["∞","∞","∞",0]] },
+     { "note": "k=1: 0→1→2 = 4 beats 8; 0→1→3 = 10 beats ∞.", "line": [6,7], "grid": [[0,3,4,10],["∞",0,1,7],["∞","∞",0,2],["∞","∞","∞",0]], "states": { "0,2": "match", "0,3": "compare" } },
+     { "note": "k=2: 0→2→3 = 6 beats 10; 1→2→3 = 3 beats 7.", "line": [6,7], "grid": [[0,3,4,6],["∞",0,1,3],["∞","∞",0,2],["∞","∞","∞",0]], "states": { "0,3": "match", "1,3": "match" } },
+     { "note": "k=3: node 3 has no outgoing edges → no change.", "line": 3, "grid": [[0,3,4,6],["∞",0,1,3],["∞","∞",0,2],["∞","∞","∞",0]] },
+     { "note": "All-pairs shortest paths computed in O(V^3).", "line": 8, "grid": [[0,3,4,6],["∞",0,1,3],["∞","∞",0,2],["∞","∞","∞",0]] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Detect a negative cycle",
+    "problem": "After Floyd-Warshall, is there a negative cycle?",
+    "codes": {
+     "cpp": "bool hasNegativeCycle(vector<vector<int>>& d) {\n    int n = d.size();\n    for (int i = 0; i < n; i++)\n        if (d[i][i] < 0)      // a vertex can reach itself at negative cost\n            return true;\n    return false;\n}"
+    },
+    "explanation": "A diagonal entry dist[i][i] below 0 means there is a path from i back to i with negative total weight — a negative cycle. Check the diagonal after the main triple loop."
+   }
+  ],
+  "takeaways": [
+   "dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]) over all k.",
+   "The k (intermediate) loop must be the outermost one.",
+   "O(V^3) all-pairs; a negative diagonal signals a negative cycle."
+  ],
+  "pitfalls": [
+   "Putting the k loop inside i/j — the DP order breaks.",
+   "Adding to ∞ and overflowing; guard or use a large sentinel, not INT_MAX."
+  ]
+ },
+ {
+  "id": "topological-sort",
+  "section": "Graphs",
+  "emoji": "🔀",
+  "title": "Topological Sort",
+  "summary": "Order the nodes of a DAG so every edge points forward, using Kahn's in-degree queue (or DFS finish order).",
+  "concepts": [
+   {
+    "h": "What it is",
+    "p": "For a directed acyclic graph (DAG), a topological order lists nodes so that for every edge u → v, u comes before v. It models task scheduling where some tasks must precede others."
+   },
+   {
+    "h": "Kahn's algorithm",
+    "p": "Compute each node's in-degree (number of incoming edges). Start with all zero-in-degree nodes in a queue. Repeatedly output one, and decrement its neighbors' in-degrees, enqueuing any that reach zero.",
+    "analogy": "Do the courses with no prerequisites first; finishing them unlocks the next ones."
+   },
+   {
+    "h": "Cycle check",
+    "p": "If the output has fewer than V nodes, some nodes never reached in-degree zero — the graph has a cycle and no topological order exists. DFS can also produce an order via reverse finish times."
+   }
+  ],
+  "complexity": { "time": "O(V + E)", "space": "O(V)", "notes": "DAG only; short output means a cycle" },
+  "visuals": [
+   {
+    "title": "Kahn's algorithm (in-degree queue)",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "vector<int> topoSort(int n, vector<vector<int>>& adj) {",
+      "    vector<int> indeg(n, 0), order;",
+      "    for (int u = 0; u < n; u++)",
+      "        for (int v : adj[u]) indeg[v]++;",
+      "    queue<int> q;",
+      "    for (int i = 0; i < n; i++)",
+      "        if (indeg[i] == 0) q.push(i);",
+      "    while (!q.empty()) {",
+      "        int u = q.front(); q.pop();",
+      "        order.push_back(u);",
+      "        for (int v : adj[u])",
+      "            if (--indeg[v] == 0) q.push(v);",
+      "    }",
+      "    return order;              // size < n means a cycle exists",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Edges: 5→2, 5→0, 4→0, 4→1, 2→3, 3→1. Compute in-degrees.", "line": 4, "cells": [2,2,1,1,0,0] },
+     { "note": "Enqueue all nodes with in-degree 0: nodes 4 and 5.", "line": 7, "cells": [2,2,1,1,0,0], "states": { "4": "match", "5": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [4,5] }, { "name": "order", "kind": "list", "items": [] } ] },
+     { "note": "Pop 4, output it. Decrement in-degree of 0 and 1.", "line": [9,10,12], "cells": [1,1,1,1,0,0], "vars": { "u": 4 }, "lists": [ { "name": "queue", "kind": "queue", "items": [5] }, { "name": "order", "kind": "list", "items": [4] } ] },
+     { "note": "Pop 5, output. in-degree of 2→0 and 0→0: enqueue both.", "line": [9,10,12], "cells": [0,1,0,1,0,0], "states": { "0": "match", "2": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [2,0] }, { "name": "order", "kind": "list", "items": [4,5] } ] },
+     { "note": "Pop 2, output. in-degree of 3→0: enqueue 3.", "line": [9,10,12], "cells": [0,1,0,0,0,0], "states": { "3": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [0,3] }, { "name": "order", "kind": "list", "items": [4,5,2] } ] },
+     { "note": "Pop 0, then 3 (which enqueues 1), then 1.", "line": [9,10,12], "cells": [0,0,0,0,0,0], "lists": [ { "name": "queue", "kind": "queue", "items": [] }, { "name": "order", "kind": "list", "items": [4,5,2,0,3,1] } ] },
+     { "note": "Topological order: 4, 5, 2, 0, 3, 1 — every edge points forward.", "line": 14, "cells": [0,0,0,0,0,0], "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match", "5": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Course schedule feasibility",
+    "problem": "Can all courses be finished given prerequisite pairs?",
+    "codes": {
+     "cpp": "bool canFinish(int n, vector<vector<int>>& adj) {\n    return (int)topoSort(n, adj).size() == n;   // all nodes ordered?\n}"
+    },
+    "explanation": "If a full topological order exists (size equals the number of courses), the prerequisites form a DAG and every course is reachable in some valid sequence. A shorter order means a prerequisite cycle."
+   }
+  ],
+  "takeaways": [
+   "Topological order exists only for a DAG; every edge points forward.",
+   "Kahn: repeatedly output a zero-in-degree node, decrement its neighbors.",
+   "Output shorter than V signals a cycle. O(V + E)."
+  ],
+  "pitfalls": [
+   "Assuming a unique order — many valid orders usually exist.",
+   "Not handling the cycle case (output size < V)."
+  ]
+ },
+ {
+  "id": "cycle-detection",
+  "section": "Graphs",
+  "emoji": "♻️",
+  "title": "Cycle Detection",
+  "summary": "Find a cycle in a directed graph with a three-color DFS: a back-edge to a node still on the stack proves a cycle.",
+  "concepts": [
+   {
+    "h": "Three colors",
+    "p": "White = not yet visited, gray = visited and currently on the DFS recursion stack, black = fully explored. During DFS, meeting a gray node again means an edge loops back to an ancestor — a cycle."
+   },
+   {
+    "h": "Directed vs undirected",
+    "p": "In a directed graph, use the gray/back-edge test above. In an undirected graph, any edge to an already-visited node that is not the parent is a cycle — or simply use union-find while adding edges.",
+    "analogy": "Walking a path and bumping into your own footprints that you haven't yet left (still gray) means you went in a circle."
+   },
+   {
+    "h": "Uses",
+    "p": "Detecting deadlocks, validating that prerequisites form a DAG (so a topological order exists), and finding redundant dependencies. See topological-sort."
+   }
+  ],
+  "complexity": { "time": "O(V + E)", "space": "O(V)", "notes": "recursion stack + color array" },
+  "visuals": [
+   {
+    "title": "Directed cycle via three-color DFS",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "// color: 0 = white (unseen), 1 = gray (on stack), 2 = black (done)",
+      "bool hasCycle(int u, vector<vector<int>>& adj, vector<int>& color) {",
+      "    color[u] = 1;                      // gray: entering",
+      "    for (int v : adj[u]) {",
+      "        if (color[v] == 1) return true;        // back-edge -> cycle",
+      "        if (color[v] == 0 && hasCycle(v, adj, color))",
+      "            return true;",
+      "    }",
+      "    color[u] = 2;                      // black: done",
+      "    return false;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Edges: 0→1, 1→2, 2→0, 2→3. DFS from 0. Mark 0 gray (on the path).", "line": 3, "cells": [1,0,0,0], "states": { "0": "compare" } },
+     { "note": "Follow 0→1. Mark 1 gray.", "line": [3,4], "cells": [1,1,0,0], "states": { "0": "compare", "1": "compare" } },
+     { "note": "Follow 1→2. Mark 2 gray.", "line": [3,4], "cells": [1,1,1,0], "states": { "0": "compare", "1": "compare", "2": "compare" } },
+     { "note": "Edge 2→0: node 0 is gray (still on the path) → back-edge found.", "line": 5, "cells": [1,1,1,0], "states": { "0": "swap", "1": "compare", "2": "compare" } },
+     { "note": "A back-edge to a gray node means the graph has a cycle.", "line": 5, "cells": [1,1,1,0], "states": { "0": "swap" }, "vars": { "result": "cycle" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Undirected cycle with union-find",
+    "problem": "Does an undirected graph contain a cycle?",
+    "codes": {
+     "cpp": "bool undirectedCycle(int n, vector<pair<int,int>>& edges) {\n    init(n);\n    for (auto& [u, v] : edges) {\n        if (find(u) == find(v)) return true;   // closes a cycle\n        unite(u, v);\n    }\n    return false;\n}"
+    },
+    "explanation": "Adding an edge whose endpoints already share a set closes a loop. This union-find approach is simpler than DFS for the undirected case and processes edges in any order."
+   }
+  ],
+  "takeaways": [
+   "Directed: three-color DFS; a gray (on-stack) target is a back-edge = cycle.",
+   "Undirected: an edge to a visited non-parent, or union-find on edges.",
+   "O(V + E); core to deadlock and DAG validation."
+  ],
+  "pitfalls": [
+   "Using only visited/not-visited for directed graphs — you need the gray 'on-stack' state.",
+   "In undirected DFS, flagging the edge back to the immediate parent as a cycle."
+  ]
+ }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "tree-views",
+  "section": "Trees",
+  "emoji": "👁️",
+  "title": "Tree Views",
+  "summary": "Right, left, top and bottom views of a binary tree — what you see when you look from each side.",
+  "concepts": [
+   {
+    "h": "Left & right views",
+    "p": "Do a level-order (BFS) traversal. The right view is the last node seen on each level; the left view is the first node on each level. One BFS gives either by checking the node's position within its level."
+   },
+   {
+    "h": "Top & bottom views",
+    "p": "Assign each node a horizontal distance: root is 0, left child is hd-1, right child is hd+1. The top view keeps the first node seen at each horizontal distance (BFS order); the bottom view keeps the last node at each horizontal distance."
+   },
+   {
+    "h": "Why BFS",
+    "p": "Level-order processes nodes top-to-bottom, left-to-right, which is exactly the order the eye meets them. That makes 'first / last per level' and 'first / last per column' natural to capture.",
+    "analogy": "Shine a light from the right: only the rightmost node of each row is lit."
+   }
+  ],
+  "complexity": { "time": "O(n)", "space": "O(n)", "notes": "BFS queue holds up to one level" },
+  "visuals": [
+   {
+    "title": "Right view via level-order BFS",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "#include <queue>",
+      "using namespace std;",
+      "",
+      "struct Node { int val; Node *left, *right; };",
+      "",
+      "vector<int> rightView(Node* root) {",
+      "    vector<int> view;",
+      "    if (!root) return view;",
+      "    queue<Node*> q;",
+      "    q.push(root);",
+      "    while (!q.empty()) {",
+      "        int n = q.size();",
+      "        for (int i = 0; i < n; i++) {",
+      "            Node* cur = q.front(); q.pop();",
+      "            if (i == n - 1) view.push_back(cur->val);  // last in level",
+      "            if (cur->left)  q.push(cur->left);",
+      "            if (cur->right) q.push(cur->right);",
+      "        }",
+      "    }",
+      "    return view;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Tree: 1 with children 2,3; then 4 (right of 2), 5 and 6 (children of 3). Start BFS.", "line": 11, "cells": [1], "vars": { "level": 0 }, "states": { "0": "match" } },
+     { "note": "Level 0 has just [1]. Its last node is 1 → add to the view.", "line": 16, "cells": [1], "states": { "0": "match" } },
+     { "note": "Level 1 has [2, 3]. Process left to right.", "line": [13,14], "cells": [1], "vars": { "level": 1 } },
+     { "note": "Last node of level 1 is 3 → add to the view.", "line": 16, "cells": [1,3], "states": { "1": "match" } },
+     { "note": "Level 2 has [4, 5, 6].", "line": [13,14], "cells": [1,3], "vars": { "level": 2 } },
+     { "note": "Last node of level 2 is 6 → add to the view.", "line": 16, "cells": [1,3,6], "states": { "2": "match" } },
+     { "note": "Right view (what you see from the right): 1, 3, 6.", "line": 21, "cells": [1,3,6], "states": { "0": "match", "1": "match", "2": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Top view using horizontal distance",
+    "problem": "Print the top view: the first node encountered at each horizontal distance.",
+    "codes": {
+     "cpp": "#include <map>\n#include <queue>\nvector<int> topView(Node* root) {\n    map<int,int> seen;                 // hd -> first node value\n    queue<pair<Node*,int>> q;          // (node, horizontal distance)\n    if (root) q.push({root, 0});\n    while (!q.empty()) {\n        auto [cur, hd] = q.front(); q.pop();\n        if (!seen.count(hd)) seen[hd] = cur->val;   // keep the first\n        if (cur->left)  q.push({cur->left,  hd - 1});\n        if (cur->right) q.push({cur->right, hd + 1});\n    }\n    vector<int> view;\n    for (auto& [hd, v] : seen) view.push_back(v);   // left to right\n    return view;\n}"
+    },
+    "explanation": "BFS carries each node's horizontal distance. The map keeps the first value seen per distance (top view). Iterating the map in key order prints columns left to right. For the bottom view, always overwrite instead of keeping the first."
+   }
+  ],
+  "takeaways": [
+   "Left/right views = first/last node of each BFS level.",
+   "Top/bottom views = first/last node per horizontal distance.",
+   "All are O(n) with a single BFS."
+  ],
+  "pitfalls": [
+   "Using DFS for top/bottom view without tracking level can keep a deeper node over a shallower one at the same column.",
+   "Forgetting to record the level size n before the inner loop — the queue grows as you push children."
+  ]
+ }
+]

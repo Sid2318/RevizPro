@@ -2,7 +2,7 @@
  {
   "id": "lcs",
   "section": "Dynamic Programming",
-  "emoji": "\ud83e\uddec",
+  "emoji": "🧬",
   "title": "Longest Common Subsequence (LCS)",
   "summary": "Find the longest sequence that appears in the same order (not necessarily adjacent) in two strings.",
   "concepts": [
@@ -36,15 +36,17 @@
     "title": "LCS of \"ABCB\" and \"BCAB\"",
     "kind": "grid",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "for i in range(1, n + 1):",
-      "    for j in range(1, m + 1):",
-      "        if a[i-1] == b[j-1]:",
-      "            dp[i][j] = dp[i-1][j-1] + 1",
-      "        else:",
-      "            dp[i][j] = max(dp[i-1][j], dp[i][j-1])",
-      "return dp[n][m]"
+      "for (int i = 1; i <= n; i++) {",
+      "    for (int j = 1; j <= m; j++) {",
+      "        if (a[i-1] == b[j-1])",
+      "            dp[i][j] = dp[i-1][j-1] + 1;",
+      "        else",
+      "            dp[i][j] = max(dp[i-1][j], dp[i][j-1]);",
+      "    }",
+      "}",
+      "return dp[n][m];"
      ]
     },
     "rowLabels": [
@@ -960,7 +962,7 @@
        "4,4": "found"
       },
       "note": "LCS length = 3. Trace back from the bottom-right corner.",
-      "line": 7,
+      "line": 9,
       "vars": {
        "answer": 3
       }
@@ -1258,7 +1260,7 @@
  {
   "id": "lis",
   "section": "Dynamic Programming",
-  "emoji": "\ud83d\udcc8",
+  "emoji": "📈",
   "title": "Longest Increasing Subsequence (LIS)",
   "summary": "Longest strictly increasing subsequence: an O(n^2) DP and a clever O(n log n) binary-search version.",
   "concepts": [
@@ -1289,14 +1291,14 @@
     "title": "LIS in O(n^2): dp[i] on [3,1,4,1,5,9,2,6]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "dp = [1] * n",
-      "for i in range(n):",
-      "    for j in range(i):",
-      "        if nums[j] < nums[i]:",
-      "            dp[i] = max(dp[i], dp[j] + 1)",
-      "return max(dp)"
+      "vector<int> dp(n, 1);",
+      "for (int i = 0; i < n; i++)",
+      "    for (int j = 0; j < i; j++)",
+      "        if (nums[j] < nums[i])",
+      "            dp[i] = max(dp[i], dp[j] + 1);",
+      "return *max_element(dp.begin(), dp.end());"
      ]
     },
     "frames": [
@@ -1394,9 +1396,9 @@
          6
         ],
         "states": {
-         "2": "current",
          "0": "compare",
-         "1": "compare"
+         "1": "compare",
+         "2": "current"
         },
         "pointers": {
          "i": 2
@@ -1486,11 +1488,11 @@
          6
         ],
         "states": {
-         "4": "current",
          "0": "compare",
          "1": "compare",
          "2": "compare",
-         "3": "compare"
+         "3": "compare",
+         "4": "current"
         },
         "pointers": {
          "i": 4
@@ -1535,12 +1537,12 @@
          6
         ],
         "states": {
-         "5": "current",
          "0": "compare",
          "1": "compare",
          "2": "compare",
          "3": "compare",
-         "4": "compare"
+         "4": "compare",
+         "5": "current"
         },
         "pointers": {
          "i": 5
@@ -1585,9 +1587,9 @@
          6
         ],
         "states": {
-         "6": "current",
          "1": "compare",
-         "3": "compare"
+         "3": "compare",
+         "6": "current"
         },
         "pointers": {
          "i": 6
@@ -1632,13 +1634,13 @@
          6
         ],
         "states": {
-         "7": "current",
          "0": "compare",
          "1": "compare",
          "2": "compare",
          "3": "compare",
          "4": "compare",
-         "6": "compare"
+         "6": "compare",
+         "7": "current"
         },
         "pointers": {
          "i": 7
@@ -1713,16 +1715,17 @@
     "title": "LIS in O(n log n): patience tails on [10,9,2,5,3,7,101,18]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "tails = []",
-      "for x in nums:",
-      "    i = bisect_left(tails, x)",
-      "    if i == len(tails):",
-      "        tails.append(x)",
-      "    else:",
-      "        tails[i] = x",
-      "return len(tails)"
+      "vector<int> tails;",
+      "for (int x : nums) {",
+      "    auto it = lower_bound(tails.begin(), tails.end(), x);",
+      "    if (it == tails.end())",
+      "        tails.push_back(x);",
+      "    else",
+      "        *it = x;",
+      "}",
+      "return tails.size();"
      ]
     },
     "frames": [
@@ -1780,8 +1783,8 @@
          18
         ],
         "states": {
-         "1": "current",
-         "0": "done"
+         "0": "done",
+         "1": "current"
         },
         "pointers": {
          "x": 1
@@ -1820,9 +1823,9 @@
          18
         ],
         "states": {
-         "2": "current",
          "0": "done",
-         "1": "done"
+         "1": "done",
+         "2": "current"
         },
         "pointers": {
          "x": 2
@@ -1861,10 +1864,10 @@
          18
         ],
         "states": {
-         "3": "current",
          "0": "done",
          "1": "done",
-         "2": "done"
+         "2": "done",
+         "3": "current"
         },
         "pointers": {
          "x": 3
@@ -1904,11 +1907,11 @@
          18
         ],
         "states": {
-         "4": "current",
          "0": "done",
          "1": "done",
          "2": "done",
-         "3": "done"
+         "3": "done",
+         "4": "current"
         },
         "pointers": {
          "x": 4
@@ -1948,12 +1951,12 @@
          18
         ],
         "states": {
-         "5": "current",
          "0": "done",
          "1": "done",
          "2": "done",
          "3": "done",
-         "4": "done"
+         "4": "done",
+         "5": "current"
         },
         "pointers": {
          "x": 5
@@ -1994,13 +1997,13 @@
          18
         ],
         "states": {
-         "6": "current",
          "0": "done",
          "1": "done",
          "2": "done",
          "3": "done",
          "4": "done",
-         "5": "done"
+         "5": "done",
+         "6": "current"
         },
         "pointers": {
          "x": 6
@@ -2042,14 +2045,14 @@
          18
         ],
         "states": {
-         "7": "current",
          "0": "done",
          "1": "done",
          "2": "done",
          "3": "done",
          "4": "done",
          "5": "done",
-         "6": "done"
+         "6": "done",
+         "7": "current"
         },
         "pointers": {
          "x": 7
@@ -2109,7 +2112,7 @@
        }
       ],
       "note": "LIS length = len(tails) = 4. Note: tails is NOT itself the subsequence, only its length is meaningful.",
-      "line": 8,
+      "line": 9,
       "vars": {
        "answer": 4
       }
@@ -2174,7 +2177,7 @@
  {
   "id": "edit-distance",
   "section": "Dynamic Programming",
-  "emoji": "\u270f\ufe0f",
+  "emoji": "✏️",
   "title": "Edit Distance (Levenshtein)",
   "summary": "Minimum insertions, deletions and replacements to turn one string into another.",
   "concepts": [
@@ -2209,19 +2212,21 @@
     "title": "Edit distance \"horse\" -> \"ros\"",
     "kind": "grid",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "for i in range(n + 1): dp[i][0] = i",
-      "for j in range(m + 1): dp[0][j] = j",
-      "for i in range(1, n + 1):",
-      "    for j in range(1, m + 1):",
-      "        if a[i-1] == b[j-1]:",
-      "            dp[i][j] = dp[i-1][j-1]",
-      "        else:",
-      "            dp[i][j] = 1 + min(dp[i-1][j],      # delete",
-      "                               dp[i][j-1],      # insert",
-      "                               dp[i-1][j-1])    # replace",
-      "return dp[n][m]"
+      "for (int i = 0; i <= n; i++) dp[i][0] = i;   // delete all",
+      "for (int j = 0; j <= m; j++) dp[0][j] = j;   // insert all",
+      "for (int i = 1; i <= n; i++) {",
+      "    for (int j = 1; j <= m; j++) {",
+      "        if (a[i-1] == b[j-1])",
+      "            dp[i][j] = dp[i-1][j-1];",
+      "        else",
+      "            dp[i][j] = 1 + min({dp[i-1][j],       // delete",
+      "                                dp[i][j-1],       // insert",
+      "                                dp[i-1][j-1]});   // replace",
+      "    }",
+      "}",
+      "return dp[n][m];"
      ]
     },
     "rowLabels": [
@@ -3127,7 +3132,7 @@
        "5,3": "found"
       },
       "note": "Edit distance = 3. Trace back to list the operations.",
-      "line": 11,
+      "line": 13,
       "vars": {
        "answer": 3
       }
@@ -3431,7 +3436,7 @@
  {
   "id": "grid-paths-dp",
   "section": "Dynamic Programming",
-  "emoji": "\ud83d\uddfa\ufe0f",
+  "emoji": "🗺️",
   "title": "Grid Paths & Min Path Sum",
   "summary": "DP on a matrix: each cell depends on the cell above and the cell to the left.",
   "concepts": [
@@ -3465,16 +3470,18 @@
     "title": "Min path sum on a 3x4 grid",
     "kind": "grid",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "dp[0][0] = grid[0][0]",
-      "for i in range(R):",
-      "    for j in range(C):",
-      "        if i == 0 and j == 0: continue",
-      "        up   = dp[i-1][j] if i > 0 else INF",
-      "        left = dp[i][j-1] if j > 0 else INF",
-      "        dp[i][j] = grid[i][j] + min(up, left)",
-      "return dp[R-1][C-1]"
+      "dp[0][0] = grid[0][0];",
+      "for (int i = 0; i < R; i++) {",
+      "    for (int j = 0; j < C; j++) {",
+      "        if (i == 0 && j == 0) continue;",
+      "        int up   = i > 0 ? dp[i-1][j] : INF;",
+      "        int left = j > 0 ? dp[i][j-1] : INF;",
+      "        dp[i][j] = grid[i][j] + min(up, left);",
+      "    }",
+      "}",
+      "return dp[R-1][C-1];"
      ]
     },
     "frames": [
@@ -3929,7 +3936,7 @@
        "2,3": "found"
       },
       "note": "Minimum path sum = 8. Trace back choosing the cheaper predecessor.",
-      "line": 8,
+      "line": 10,
       "vars": {
        "answer": 8
       }
@@ -4105,13 +4112,13 @@
     "title": "Unique paths in a 4x4 grid",
     "kind": "grid",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "dp = [[1] * C for _ in range(R)]",
-      "for i in range(1, R):",
-      "    for j in range(1, C):",
-      "        dp[i][j] = dp[i-1][j] + dp[i][j-1]",
-      "return dp[R-1][C-1]"
+      "vector<vector<int>> dp(R, vector<int>(C, 1));",
+      "for (int i = 1; i < R; i++)",
+      "    for (int j = 1; j < C; j++)",
+      "        dp[i][j] = dp[i-1][j] + dp[i][j-1];",
+      "return dp[R-1][C-1];"
      ]
     },
     "frames": [
@@ -4579,7 +4586,7 @@
  {
   "id": "palindromic-dp",
   "section": "Dynamic Programming",
-  "emoji": "\ud83e\ude9e",
+  "emoji": "🪞",
   "title": "Interval / Palindromic DP (and Matrix Chain)",
   "summary": "DP over substrings s[i..j]: solve small intervals first and grow to the whole string.",
   "concepts": [
@@ -4613,16 +4620,18 @@
     "title": "Longest palindromic subsequence of \"BBCAB\"",
     "kind": "grid",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "for i in range(n - 1, -1, -1):",
-      "    dp[i][i] = 1",
-      "    for j in range(i + 1, n):",
-      "        if s[i] == s[j]:",
-      "            dp[i][j] = dp[i+1][j-1] + 2",
-      "        else:",
-      "            dp[i][j] = max(dp[i+1][j], dp[i][j-1])",
-      "return dp[0][n-1]"
+      "for (int i = n - 1; i >= 0; i--) {",
+      "    dp[i][i] = 1;",
+      "    for (int j = i + 1; j < n; j++) {",
+      "        if (s[i] == s[j])",
+      "            dp[i][j] = dp[i+1][j-1] + 2;",
+      "        else",
+      "            dp[i][j] = max(dp[i+1][j], dp[i][j-1]);",
+      "    }",
+      "}",
+      "return dp[0][n-1];"
      ]
     },
     "rowLabels": [
@@ -5465,7 +5474,7 @@
        "0,4": "found"
       },
       "note": "Answer dp[0][4] = 3.",
-      "line": 8,
+      "line": 10,
       "vars": {
        "answer": 3
       }
@@ -5511,7 +5520,7 @@
  {
   "id": "bitmask-dp",
   "section": "Dynamic Programming",
-  "emoji": "\ud83d\udd22",
+  "emoji": "🔢",
   "title": "DP on Subsets (Bitmask DP)",
   "summary": "Encode \"which items are used\" as the bits of an integer, so a set becomes a DP state. Works for n up to about 20.",
   "concepts": [
@@ -5545,14 +5554,15 @@
     "title": "Bitmask enumeration of subsets of [3,5,7], target 10",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "for mask in range(1 << n):",
-      "    total = 0",
-      "    for i in range(n):",
-      "        if mask >> i & 1:",
-      "            total += items[i]",
-      "    if total == target: return True"
+      "for (int mask = 0; mask < (1 << n); mask++) {",
+      "    int total = 0;",
+      "    for (int i = 0; i < n; i++)",
+      "        if (mask >> i & 1)",
+      "            total += items[i];",
+      "    if (total == target) return true;",
+      "}"
      ]
     },
     "frames": [
@@ -5593,8 +5603,8 @@
        "?"
       ],
       "states": {
-       "1": "active",
-       "0": "done"
+       "0": "done",
+       "1": "active"
       },
       "pointers": {
        "mask": 1
@@ -5619,9 +5629,9 @@
        "?"
       ],
       "states": {
-       "2": "active",
        "0": "done",
-       "1": "done"
+       "1": "done",
+       "2": "active"
       },
       "pointers": {
        "mask": 2
@@ -5646,10 +5656,10 @@
        "?"
       ],
       "states": {
-       "3": "active",
        "0": "done",
        "1": "done",
-       "2": "done"
+       "2": "done",
+       "3": "active"
       },
       "pointers": {
        "mask": 3
@@ -5674,11 +5684,11 @@
        "?"
       ],
       "states": {
-       "4": "active",
        "0": "done",
        "1": "done",
        "2": "done",
-       "3": "done"
+       "3": "done",
+       "4": "active"
       },
       "pointers": {
        "mask": 4
@@ -5703,12 +5713,12 @@
        "?"
       ],
       "states": {
-       "5": "found",
        "0": "done",
        "1": "done",
        "2": "done",
        "3": "done",
-       "4": "done"
+       "4": "done",
+       "5": "found"
       },
       "pointers": {
        "mask": 5
@@ -5764,7 +5774,7 @@
  {
   "id": "dp-approach",
   "section": "Dynamic Programming",
-  "emoji": "\ud83e\udded",
+  "emoji": "🧭",
   "title": "How to Approach Any DP Problem",
   "summary": "A repeatable five-step recipe, plus a table that maps problem clues to the right DP shape.",
   "concepts": [

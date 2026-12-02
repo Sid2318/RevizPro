@@ -2,7 +2,7 @@
  {
   "id": "greedy-intro",
   "section": "Greedy & Divide-and-Conquer",
-  "emoji": "\ud83c\udf6c",
+  "emoji": "🍬",
   "title": "Greedy Algorithms: The Big Idea",
   "summary": "Make the locally best choice at every step and never look back. Fast and simple, but only correct when the problem allows it.",
   "concepts": [
@@ -37,13 +37,14 @@
     "title": "Greedy can fail: coins [4,3,1], amount 6",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "coins.sort(reverse=True)",
-      "picked = []",
-      "for c in coins:",
-      "    while amount >= c:",
-      "        amount -= c; picked.append(c)"
+      "sort(coins.rbegin(), coins.rend());",
+      "vector<int> picked;",
+      "for (int c : coins)",
+      "    while (amount >= c) {",
+      "        amount -= c; picked.push_back(c);",
+      "    }"
      ]
     },
     "frames": [
@@ -201,7 +202,7 @@
  {
   "id": "activity-selection",
   "section": "Greedy & Divide-and-Conquer",
-  "emoji": "\ud83d\udcc5",
+  "emoji": "📅",
   "title": "Activity Selection / Interval Scheduling",
   "summary": "Fit the maximum number of non-overlapping activities in one room: sort by finish time, then sweep.",
   "concepts": [
@@ -235,13 +236,14 @@
     "title": "Activity selection: sort by end time",
     "kind": "timeline",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "acts.sort(key=lambda a: a.end)",
-      "last_end = -inf; picked = []",
-      "for a in acts:",
-      "    if a.start >= last_end:",
-      "        picked.append(a); last_end = a.end"
+      "sort(acts.begin(), acts.end(), [](auto& x, auto& y){ return x.end < y.end; });",
+      "int lastEnd = INT_MIN; vector<Act> picked;",
+      "for (auto& a : acts)",
+      "    if (a.start >= lastEnd) {",
+      "        picked.push_back(a); lastEnd = a.end;",
+      "    }"
      ]
     },
     "rows": [
@@ -487,7 +489,7 @@
  {
   "id": "fractional-knapsack",
   "section": "Greedy & Divide-and-Conquer",
-  "emoji": "\u2696\ufe0f",
+  "emoji": "⚖️",
   "title": "Fractional Knapsack",
   "summary": "When items can be split, greedy by value-per-weight is optimal; contrast with 0/1 knapsack where it fails.",
   "concepts": [
@@ -517,16 +519,19 @@
     "title": "Fractional knapsack, capacity 50",
     "kind": "table",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "items.sort(key=lambda x: x.v / x.w, reverse=True)",
-      "total = 0",
-      "for w, v in items:",
-      "    if W >= w:",
-      "        W -= w; total += v",
-      "    else:",
-      "        total += v * W / w; break",
-      "return total"
+      "sort(items.begin(), items.end(),",
+      "     [](auto& a, auto& b){ return a.v*1.0/a.w > b.v*1.0/b.w; });",
+      "double total = 0;",
+      "for (auto& [w, v] : items) {",
+      "    if (W >= w) {",
+      "        W -= w; total += v;",
+      "    } else {",
+      "        total += v * (double)W / w; break;",
+      "    }",
+      "}",
+      "return total;"
      ]
     },
     "frames": [
@@ -547,7 +552,7 @@
           "A",
           10,
           60,
-          6.0,
+          6,
           "",
           ""
          ],
@@ -555,7 +560,7 @@
           "B",
           20,
           100,
-          5.0,
+          5,
           "",
           ""
          ],
@@ -563,7 +568,7 @@
           "C",
           30,
           120,
-          4.0,
+          4,
           "",
           ""
          ]
@@ -594,7 +599,7 @@
           "A",
           10,
           60,
-          6.0,
+          6,
           "all",
           60
          ],
@@ -602,7 +607,7 @@
           "B",
           20,
           100,
-          5.0,
+          5,
           "",
           ""
          ],
@@ -610,7 +615,7 @@
           "C",
           30,
           120,
-          4.0,
+          4,
           "",
           ""
          ]
@@ -621,7 +626,7 @@
        }
       ],
       "note": "Take all of A: weight 10 fits. Capacity left 40, total 60.",
-      "line": 5,
+      "line": 6,
       "vars": {
        "W left": 40,
        "total": 60
@@ -644,7 +649,7 @@
           "A",
           10,
           60,
-          6.0,
+          6,
           "all",
           60
          ],
@@ -652,7 +657,7 @@
           "B",
           20,
           100,
-          5.0,
+          5,
           "all",
           100
          ],
@@ -660,7 +665,7 @@
           "C",
           30,
           120,
-          4.0,
+          4,
           "",
           ""
          ]
@@ -671,7 +676,7 @@
        }
       ],
       "note": "Take all of B: weight 20 fits. Capacity left 20, total 160.",
-      "line": 5,
+      "line": 6,
       "vars": {
        "W left": 20,
        "total": 160
@@ -694,7 +699,7 @@
           "A",
           10,
           60,
-          6.0,
+          6,
           "all",
           60
          ],
@@ -702,7 +707,7 @@
           "B",
           20,
           100,
-          5.0,
+          5,
           "all",
           100
          ],
@@ -710,9 +715,9 @@
           "C",
           30,
           120,
-          4.0,
+          4,
           "20/30",
-          80.0
+          80
          ]
         ],
         "rowStates": {
@@ -721,10 +726,10 @@
        }
       ],
       "note": "Only 20 kg of room left, so take 20/30 of C: gain 120 x 20/30 = 80.0. Total 240.0. Bag is full.",
-      "line": 7,
+      "line": 8,
       "vars": {
        "W left": 0,
-       "total": 240.0
+       "total": 240
       }
      }
     ]
@@ -767,7 +772,7 @@
  {
   "id": "huffman",
   "section": "Greedy & Divide-and-Conquer",
-  "emoji": "\ud83d\udddc\ufe0f",
+  "emoji": "🗜️",
   "title": "Huffman Coding",
   "summary": "Build the optimal prefix code for compression by repeatedly merging the two rarest symbols.",
   "concepts": [
@@ -801,14 +806,15 @@
     "title": "Huffman tree build for a:5 b:9 c:12 d:13 e:16 f:45",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "heap = [(f, ch) for ch, f in freq]; heapify(heap)",
-      "while len(heap) > 1:",
-      "    f1, a = heappop(heap)",
-      "    f2, b = heappop(heap)",
-      "    heappush(heap, (f1 + f2, Node(a, b)))",
-      "return heap[0]  # root"
+      "priority_queue<Node*, vector<Node*>, ByFreq> heap(freq.begin(), freq.end());",
+      "while (heap.size() > 1) {",
+      "    Node* a = heap.top(); heap.pop();",
+      "    Node* b = heap.top(); heap.pop();",
+      "    heap.push(new Node(a->f + b->f, a, b));",
+      "}",
+      "return heap.top();   // root"
      ]
     },
     "diagram": {
@@ -1377,7 +1383,7 @@
        "N5-N4": "active"
       },
       "note": "Tree complete. Codes read along edges from the root: a=1100, b=1101, c=100, d=101, e=111, f=0. Frequent symbols (f) get the shortest codes.",
-      "line": 6,
+      "line": 7,
       "out": "a=1100, b=1101, c=100, d=101, e=111, f=0",
       "lists": [
        {
@@ -1441,7 +1447,7 @@
  {
   "id": "greedy-jump-gas",
   "section": "Greedy & Divide-and-Conquer",
-  "emoji": "\ud83e\udd98",
+  "emoji": "🦘",
   "title": "Greedy Scans: Jump Game & Gas Station",
   "summary": "One-pass greedy problems: carry a single running value (furthest reach, fuel balance) and decide as you go.",
   "concepts": [
@@ -1475,13 +1481,14 @@
     "title": "Jump game [2,3,1,1,4]: track the furthest reach",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "far = 0",
-      "for i, x in enumerate(nums):",
-      "    if i > far: return False",
-      "    far = max(far, i + x)",
-      "return True"
+      "int far = 0;",
+      "for (int i = 0; i < (int)nums.size(); i++) {",
+      "    if (i > far) return false;",
+      "    far = max(far, i + nums[i]);",
+      "}",
+      "return true;"
      ]
     },
     "frames": [
@@ -1640,7 +1647,7 @@
        "4": "found"
       },
       "note": "far >= last index: reachable. True.",
-      "line": 5,
+      "line": 6,
       "vars": {
        "far": 8
       }
@@ -1651,13 +1658,14 @@
     "title": "Jump game [3,2,1,0,4]: stuck at the zero",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "far = 0",
-      "for i, x in enumerate(nums):",
-      "    if i > far: return False",
-      "    far = max(far, i + x)",
-      "return True"
+      "int far = 0;",
+      "for (int i = 0; i < (int)nums.size(); i++) {",
+      "    if (i > far) return false;",
+      "    far = max(far, i + nums[i]);",
+      "}",
+      "return true;"
      ]
     },
     "frames": [
@@ -1830,7 +1838,7 @@
  {
   "id": "divide-conquer",
   "section": "Greedy & Divide-and-Conquer",
-  "emoji": "\u2702\ufe0f",
+  "emoji": "✂️",
   "title": "Divide & Conquer and the Master Theorem",
   "summary": "Split into smaller copies of the problem, solve each, combine. The Master theorem turns the recurrence into a Big-O.",
   "concepts": [
@@ -2497,7 +2505,7 @@
  {
   "id": "fast-exponentiation",
   "section": "Greedy & Divide-and-Conquer",
-  "emoji": "\u26a1",
+  "emoji": "⚡",
   "title": "Fast Exponentiation (and Closest Pair)",
   "summary": "Compute x^n in O(log n) multiplications by halving the exponent. A tiny but classic divide and conquer.",
   "concepts": [
@@ -2531,15 +2539,16 @@
     "title": "Fast exponentiation 3^13 by squaring (bits shown low to high)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "result = 1",
-      "while exp > 0:",
-      "    if exp & 1:",
-      "        result = result * base",
-      "    base = base * base",
-      "    exp >>= 1",
-      "return result"
+      "long long result = 1;",
+      "while (exp > 0) {",
+      "    if (exp & 1)",
+      "        result = result * base;",
+      "    base = base * base;",
+      "    exp >>= 1;",
+      "}",
+      "return result;"
      ]
     },
     "frames": [
@@ -2753,7 +2762,7 @@
        "3": "found"
       },
       "note": "3^13 = 1594323. Check: 1594323.",
-      "line": 7,
+      "line": 8,
       "vars": {
        "result": 1594323
       }

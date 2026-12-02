@@ -2,7 +2,7 @@
  {
   "id": "intervals",
   "section": "Advanced Patterns",
-  "emoji": "\ud83e\uddf1",
+  "emoji": "🧱",
   "title": "Interval Problems (Merge, Insert)",
   "summary": "Sort by start, sweep once, and compare each interval with the last result. Covers merge, insert, and overlap counting.",
   "concepts": [
@@ -36,15 +36,17 @@
     "title": "Merge intervals [[1,3],[2,6],[8,10],[15,18],[17,20]]",
     "kind": "timeline",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "intervals.sort()",
-      "merged = [intervals[0]]",
-      "for s, e in intervals[1:]:",
-      "    if s <= merged[-1][1]:",
-      "        merged[-1][1] = max(merged[-1][1], e)",
-      "    else:",
-      "        merged.append([s, e])"
+      "sort(intervals.begin(), intervals.end());",
+      "vector<vector<int>> merged = {intervals[0]};",
+      "for (int i = 1; i < (int)intervals.size(); i++) {",
+      "    auto& iv = intervals[i];",
+      "    if (iv[0] <= merged.back()[1])",
+      "        merged.back()[1] = max(merged.back()[1], iv[1]);",
+      "    else",
+      "        merged.push_back(iv);",
+      "}"
      ]
     },
     "rows": [
@@ -129,7 +131,7 @@
      {
       "time": 6,
       "note": "[2,6] starts at 2 <= current end, so they overlap. Extend the end to 6.",
-      "line": 5,
+      "line": 6,
       "vars": {
        "s": 2,
        "e": 6,
@@ -139,7 +141,7 @@
      {
       "time": 10,
       "note": "[8,10] starts after the previous end: a gap. Start a new merged interval.",
-      "line": 7,
+      "line": 8,
       "vars": {
        "s": 8,
        "e": 10,
@@ -149,7 +151,7 @@
      {
       "time": 18,
       "note": "[15,18] starts after the previous end: a gap. Start a new merged interval.",
-      "line": 7,
+      "line": 8,
       "vars": {
        "s": 15,
        "e": 18,
@@ -159,7 +161,7 @@
      {
       "time": 20,
       "note": "[17,20] starts at 17 <= current end, so they overlap. Extend the end to 20.",
-      "line": 5,
+      "line": 6,
       "vars": {
        "s": 17,
        "e": 20,
@@ -215,7 +217,7 @@
  {
   "id": "monotonic-stack",
   "section": "Advanced Patterns",
-  "emoji": "\ud83d\udcda",
+  "emoji": "📚",
   "title": "Monotonic Stack & Queue Problems",
   "summary": "Keep a stack (or deque) in sorted order to answer \"next greater/smaller\" questions in O(n).",
   "concepts": [
@@ -249,14 +251,16 @@
     "title": "Daily temperatures with a monotonic stack",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "res = [0] * n; stack = []   # indices, temps decreasing",
-      "for i, x in enumerate(t):",
-      "    while stack and t[stack[-1]] < x:",
-      "        j = stack.pop()",
-      "        res[j] = i - j",
-      "    stack.append(i)"
+      "vector<int> res(n, 0); stack<int> st;   // indices, temps decreasing",
+      "for (int i = 0; i < n; i++) {",
+      "    while (!st.empty() && t[st.top()] < t[i]) {",
+      "        int j = st.top(); st.pop();",
+      "        res[j] = i - j;",
+      "    }",
+      "    st.push(i);",
+      "}"
      ]
     },
     "frames": [
@@ -347,7 +351,7 @@
        }
       ],
       "note": "Push day 0. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 0,
        "stack (indices)": "[0]"
@@ -429,8 +433,8 @@
          73
         ],
         "states": {
-         "1": "current",
-         "0": "found"
+         "0": "found",
+         "1": "current"
         },
         "pointers": {
          "i": 1
@@ -502,7 +506,7 @@
        }
       ],
       "note": "Push day 1. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 1,
        "stack (indices)": "[1]"
@@ -584,8 +588,8 @@
          73
         ],
         "states": {
-         "2": "current",
-         "1": "found"
+         "1": "found",
+         "2": "current"
         },
         "pointers": {
          "i": 2
@@ -657,7 +661,7 @@
        }
       ],
       "note": "Push day 2. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 2,
        "stack (indices)": "[2]"
@@ -761,7 +765,7 @@
        }
       ],
       "note": "Push day 3. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 3,
        "stack (indices)": "[2, 3]"
@@ -867,7 +871,7 @@
        }
       ],
       "note": "Push day 4. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 4,
        "stack (indices)": "[2, 3, 4]"
@@ -953,8 +957,8 @@
          73
         ],
         "states": {
-         "5": "current",
-         "4": "found"
+         "4": "found",
+         "5": "current"
         },
         "pointers": {
          "i": 5
@@ -1007,8 +1011,8 @@
          73
         ],
         "states": {
-         "5": "current",
-         "3": "found"
+         "3": "found",
+         "5": "current"
         },
         "pointers": {
          "i": 5
@@ -1082,7 +1086,7 @@
        }
       ],
       "note": "Push day 5. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 5,
        "stack (indices)": "[2, 5]"
@@ -1166,8 +1170,8 @@
          73
         ],
         "states": {
-         "6": "current",
-         "5": "found"
+         "5": "found",
+         "6": "current"
         },
         "pointers": {
          "i": 6
@@ -1219,8 +1223,8 @@
          73
         ],
         "states": {
-         "6": "current",
-         "2": "found"
+         "2": "found",
+         "6": "current"
         },
         "pointers": {
          "i": 6
@@ -1292,7 +1296,7 @@
        }
       ],
       "note": "Push day 6. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 6,
        "stack (indices)": "[6]"
@@ -1396,7 +1400,7 @@
        }
       ],
       "note": "Push day 7. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 7,
        "stack (indices)": "[6, 7]"
@@ -1447,7 +1451,7 @@
        }
       ],
       "note": "Days left on the stack never see a warmer day, so they keep 0.",
-      "line": 6,
+      "line": 7,
       "vars": {
        "i": 7,
        "stack (indices)": "[6, 7]"
@@ -1512,7 +1516,7 @@
  {
   "id": "fast-slow-advanced",
   "section": "Advanced Patterns",
-  "emoji": "\ud83d\udc22",
+  "emoji": "🐢",
   "title": "Fast & Slow Pointers Beyond Linked Lists",
   "summary": "Floyd cycle detection works on any sequence defined by a \"next\" function: arrays as graphs, digit sums, and more.",
   "concepts": [
@@ -1546,17 +1550,18 @@
     "title": "Find the duplicate in [1,3,4,2,2] (Floyd on an array)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "slow = fast = nums[0]",
-      "while True:",
-      "    slow = nums[slow]",
-      "    fast = nums[nums[fast]]",
-      "    if slow == fast: break",
-      "slow = nums[0]",
-      "while slow != fast:",
-      "    slow = nums[slow]; fast = nums[fast]",
-      "return slow"
+      "int slow = nums[0], fast = nums[0];",
+      "do {",
+      "    slow = nums[slow];",
+      "    fast = nums[nums[fast]];",
+      "} while (slow != fast);",
+      "slow = nums[0];",
+      "while (slow != fast) {",
+      "    slow = nums[slow]; fast = nums[fast];",
+      "}",
+      "return slow;"
      ]
     },
     "frames": [
@@ -1591,8 +1596,8 @@
        2
       ],
       "states": {
-       "3": "active",
-       "2": "compare"
+       "2": "compare",
+       "3": "active"
       },
       "pointers": {
        "slow": 3,
@@ -1692,7 +1697,7 @@
        "fast": 2
       },
       "note": "Both step once: slow=2, fast=2. Duplicate = 2.",
-      "line": 9,
+      "line": 10,
       "vars": {
        "slow": 2,
        "fast": 2
@@ -1704,14 +1709,15 @@
     "title": "Happy number 19 with fast and slow pointers",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def step(n): return sum(int(d)**2 for d in str(n))",
-      "slow, fast = n, step(n)",
-      "while fast != 1 and slow != fast:",
-      "    slow = step(slow)",
-      "    fast = step(step(fast))",
-      "return fast == 1"
+      "int step(int n) { int s = 0; while (n) { int d = n % 10; s += d*d; n /= 10; } return s; }",
+      "int slow = n, fast = step(n);",
+      "while (fast != 1 && slow != fast) {",
+      "    slow = step(slow);",
+      "    fast = step(step(fast));",
+      "}",
+      "return fast == 1;"
      ]
     },
     "frames": [
@@ -1805,7 +1811,7 @@
        "fast": 4
       },
       "note": "fast reached 1 (a fixed point), so the number is happy. If it never reaches 1, slow meets fast inside a cycle instead.",
-      "line": 6,
+      "line": 7,
       "vars": {
        "fast": 1
       }
@@ -1854,7 +1860,7 @@
  {
   "id": "grid-patterns",
   "section": "Advanced Patterns",
-  "emoji": "\ud83c\udfdd\ufe0f",
+  "emoji": "🏝️",
   "title": "Matrix & Grid Patterns: Flood Fill, Islands",
   "summary": "Treat a grid as a graph: each cell has up to four neighbours. DFS/BFS explores connected regions.",
   "concepts": [
@@ -1888,17 +1894,21 @@
     "title": "Number of islands via flood fill",
     "kind": "grid",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def dfs(r, c):",
-      "    if out of bounds or grid[r][c] != 1: return",
-      "    grid[r][c] = 2          # mark visited",
-      "    dfs(r+1,c); dfs(r-1,c); dfs(r,c+1); dfs(r,c-1)",
-      "islands = 0",
-      "for r in range(R):",
-      "    for c in range(C):",
-      "        if grid[r][c] == 1:",
-      "            islands += 1; dfs(r, c)"
+      "void dfs(int r, int c) {",
+      "    if (r < 0 || r >= R || c < 0 || c >= C || grid[r][c] != 1) return;",
+      "    grid[r][c] = 2;         // mark visited",
+      "    dfs(r+1,c); dfs(r-1,c); dfs(r,c+1); dfs(r,c-1);",
+      "}",
+      "int islands = 0;",
+      "for (int r = 0; r < R; r++) {",
+      "    for (int c = 0; c < C; c++) {",
+      "        if (grid[r][c] == 1) {",
+      "            islands++; dfs(r, c);",
+      "        }",
+      "    }",
+      "}"
      ]
     },
     "frames": [
@@ -1947,7 +1957,7 @@
       ],
       "states": {},
       "note": "Count islands: groups of 1s connected up/down/left/right. We scan every cell; on an unvisited 1 we start a flood fill (DFS) and count one island.",
-      "line": 5,
+      "line": 6,
       "vars": {
        "islands": 0
       }
@@ -1999,7 +2009,7 @@
        "0,0": "active"
       },
       "note": "Cell (0,0) is an unvisited 1: new island #1. Start DFS.",
-      "line": 9,
+      "line": 10,
       "vars": {
        "islands": 1
       }
@@ -2267,7 +2277,7 @@
        "0,5": "active"
       },
       "note": "Cell (0,5) is an unvisited 1: new island #2. Start DFS.",
-      "line": 9,
+      "line": 10,
       "vars": {
        "islands": 2
       }
@@ -2491,7 +2501,7 @@
        "1,3": "active"
       },
       "note": "Cell (1,3) is an unvisited 1: new island #3. Start DFS.",
-      "line": 9,
+      "line": 10,
       "vars": {
        "islands": 3
       }
@@ -2784,7 +2794,7 @@
        "4,0": "active"
       },
       "note": "Cell (4,0) is an unvisited 1: new island #4. Start DFS.",
-      "line": 9,
+      "line": 10,
       "vars": {
        "islands": 4
       }
@@ -3028,7 +3038,7 @@
        "4,4": "active"
       },
       "note": "Cell (4,4) is an unvisited 1: new island #5. Start DFS.",
-      "line": 9,
+      "line": 10,
       "vars": {
        "islands": 5
       }
@@ -3279,7 +3289,7 @@
        "4,5": "done"
       },
       "note": "Scan finished: 5 islands.",
-      "line": 9,
+      "line": 10,
       "vars": {
        "islands": 5
       }
@@ -3333,7 +3343,7 @@
  {
   "id": "kmp",
   "section": "Advanced Patterns",
-  "emoji": "\ud83d\udd0d",
+  "emoji": "🔍",
   "title": "KMP String Matching",
   "summary": "Find a pattern in a text in O(n + m) by never moving the text pointer backwards.",
   "concepts": [
@@ -3368,15 +3378,16 @@
     "title": "KMP: building the prefix table (lps) for ABABCABAB",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "lps = [0] * len(p); k = 0",
-      "for i in range(1, len(p)):",
-      "    while k and p[i] != p[k]:",
-      "        k = lps[k-1]",
-      "    if p[i] == p[k]:",
-      "        k += 1",
-      "    lps[i] = k"
+      "vector<int> lps(p.size(), 0); int k = 0;",
+      "for (int i = 1; i < (int)p.size(); i++) {",
+      "    while (k && p[i] != p[k])",
+      "        k = lps[k-1];",
+      "    if (p[i] == p[k])",
+      "        k++;",
+      "    lps[i] = k;",
+      "}"
      ]
     },
     "frames": [
@@ -3488,8 +3499,8 @@
          "B"
         ],
         "states": {
-         "2": "match",
-         "0": "match"
+         "0": "match",
+         "2": "match"
         },
         "pointers": {
          "i": 2,
@@ -3537,8 +3548,8 @@
          "B"
         ],
         "states": {
-         "3": "match",
-         "1": "match"
+         "1": "match",
+         "3": "match"
         },
         "pointers": {
          "i": 3,
@@ -3586,8 +3597,8 @@
          "B"
         ],
         "states": {
-         "4": "mismatch",
-         "2": "compare"
+         "2": "compare",
+         "4": "mismatch"
         },
         "pointers": {
          "i": 4,
@@ -3681,8 +3692,8 @@
          "B"
         ],
         "states": {
-         "5": "match",
-         "0": "match"
+         "0": "match",
+         "5": "match"
         },
         "pointers": {
          "i": 5,
@@ -3730,8 +3741,8 @@
          "B"
         ],
         "states": {
-         "6": "match",
-         "1": "match"
+         "1": "match",
+         "6": "match"
         },
         "pointers": {
          "i": 6,
@@ -3779,8 +3790,8 @@
          "B"
         ],
         "states": {
-         "7": "match",
-         "2": "match"
+         "2": "match",
+         "7": "match"
         },
         "pointers": {
          "i": 7,
@@ -3828,8 +3839,8 @@
          "B"
         ],
         "states": {
-         "8": "match",
-         "3": "match"
+         "3": "match",
+         "8": "match"
         },
         "pointers": {
          "i": 8,
@@ -3867,15 +3878,17 @@
     "title": "KMP search: pattern ABABC in ABABABCABABC",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "j = 0",
-      "for i, ch in enumerate(text):",
-      "    while j and ch != p[j]:",
-      "        j = lps[j-1]",
-      "    if ch == p[j]: j += 1",
-      "    if j == len(p):",
-      "        report match at i - j + 1; j = lps[j-1]"
+      "int j = 0;",
+      "for (int i = 0; i < (int)text.size(); i++) {",
+      "    while (j && text[i] != p[j])",
+      "        j = lps[j-1];",
+      "    if (text[i] == p[j]) j++;",
+      "    if (j == (int)p.size()) {",
+      "        report(i - j + 1); j = lps[j-1];",
+      "    }",
+      "}"
      ]
     },
     "frames": [
@@ -4710,7 +4723,7 @@
  {
   "id": "rabin-karp",
   "section": "Advanced Patterns",
-  "emoji": "\ud83c\udfb2",
+  "emoji": "🎲",
   "title": "Rabin-Karp Rolling Hash",
   "summary": "Compare hashes of windows instead of letters; the hash updates in O(1) as the window slides.",
   "concepts": [
@@ -4744,13 +4757,14 @@
     "title": "Rabin-Karp: find 159 in 31415926 (base 10, mod 13)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "hp = hash(p); ht = hash(text[:m])",
-      "for i in range(n - m + 1):",
-      "    if hp == ht and text[i:i+m] == p:",
-      "        report match at i",
-      "    ht = (ht - val(text[i]) * high) * base + val(text[i+m])   (mod)"
+      "long long hp = hashOf(p), ht = hashOf(text.substr(0, m));",
+      "for (int i = 0; i <= n - m; i++) {",
+      "    if (hp == ht && text.substr(i, m) == p)",
+      "        report(i);",
+      "    ht = ((ht - val(text[i]) * high) * base + val(text[i+m])) % MOD;",
+      "}"
      ]
     },
     "frames": [
@@ -5088,7 +5102,7 @@
  {
   "id": "z-algorithm",
   "section": "Advanced Patterns",
-  "emoji": "\ud83d\udd24",
+  "emoji": "🔤",
   "title": "Z-Algorithm (Brief)",
   "summary": "Z[i] = how long the match with the string prefix is at position i. Pattern search in O(n + m).",
   "concepts": [
@@ -5118,14 +5132,15 @@
     "title": "Z-array of \"aabxaab\"",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "z = [0] * n; l = r = 0",
-      "for i in range(1, n):",
-      "    if i < r: z[i] = min(r - i, z[i - l])",
-      "    while i + z[i] < n and s[z[i]] == s[i + z[i]]:",
-      "        z[i] += 1",
-      "    if i + z[i] > r: l, r = i, i + z[i]"
+      "vector<int> z(n, 0); int l = 0, r = 0;",
+      "for (int i = 1; i < n; i++) {",
+      "    if (i < r) z[i] = min(r - i, z[i - l]);",
+      "    while (i + z[i] < n && s[z[i]] == s[i + z[i]])",
+      "        z[i]++;",
+      "    if (i + z[i] > r) { l = i; r = i + z[i]; }",
+      "}"
      ]
     },
     "frames": [
@@ -5178,8 +5193,8 @@
          "b"
         ],
         "states": {
-         "1": "match",
-         "0": "compare"
+         "0": "compare",
+         "1": "match"
         },
         "pointers": {
          "i": 1,
@@ -5313,12 +5328,12 @@
          "b"
         ],
         "states": {
-         "4": "match",
-         "5": "match",
-         "6": "match",
          "0": "compare",
          "1": "compare",
-         "2": "compare"
+         "2": "compare",
+         "4": "match",
+         "5": "match",
+         "6": "match"
         },
         "pointers": {
          "i": 4,
@@ -5364,8 +5379,8 @@
          "b"
         ],
         "states": {
-         "5": "match",
-         "0": "compare"
+         "0": "compare",
+         "5": "match"
         },
         "pointers": {
          "i": 5,

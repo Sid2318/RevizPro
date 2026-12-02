@@ -1,0 +1,156 @@
+[
+ {
+  "id": "search-2d-matrix",
+  "section": "Searching",
+  "emoji": "🪜",
+  "title": "Search in a 2D Matrix",
+  "summary": "In a matrix sorted along rows and columns, walk from a corner to find a target in O(rows + cols).",
+  "concepts": [
+   {
+    "h": "Setup",
+    "p": "The matrix is sorted so every row increases left-to-right and every column increases top-to-bottom. A plain scan is O(rows*cols); we can do much better by exploiting both orderings at once."
+   },
+   {
+    "h": "The staircase walk",
+    "p": "Start at the top-right corner. That cell is the largest in its row and the smallest in its column. If it is bigger than the target, the whole column is too big — move left. If it is smaller, the whole row is too small — move down. Each step removes a full row or column.",
+    "analogy": "Standing at a corner of a sorted grid, each comparison lets you discard an entire line."
+   },
+   {
+    "h": "Why it works",
+    "p": "Moving left only discards values larger than target; moving down only discards values smaller. You never skip the answer. At most rows + cols steps, so O(rows + cols) time and O(1) space."
+   }
+  ],
+  "complexity": { "time": "O(rows + cols)", "space": "O(1)", "notes": "rows & columns both sorted" },
+  "visuals": [
+   {
+    "title": "Find 5 by staircase search",
+    "kind": "grid",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "using namespace std;",
+      "",
+      "bool searchMatrix(vector<vector<int>>& mat, int target) {",
+      "    int rows = mat.size(), cols = mat[0].size();",
+      "    int r = 0, c = cols - 1;          // start at top-right",
+      "    while (r < rows && c >= 0) {",
+      "        if (mat[r][c] == target) return true;",
+      "        else if (mat[r][c] > target) c--;   // too big: go left",
+      "        else r++;                           // too small: go down",
+      "    }",
+      "    return false;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Start at the top-right corner (0,3) = 11. Target = 5.", "line": 6, "grid": [[1,4,7,11],[2,5,8,12],[3,6,9,16],[10,13,14,17]], "states": { "0,3": "compare" } },
+     { "note": "11 > 5: the whole column is too big, move left to (0,2) = 7.", "line": [8,9], "states": { "0,3": "swap", "0,2": "compare" } },
+     { "note": "7 > 5: move left again to (0,1) = 4.", "line": [8,9], "states": { "0,3": "swap", "0,2": "swap", "0,1": "compare" } },
+     { "note": "4 < 5: the whole row is too small, move down to (1,1) = 5.", "line": [8,10], "states": { "0,1": "swap", "1,1": "compare" } },
+     { "note": "5 == 5: found it at (1,1).", "line": 8, "states": { "1,1": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Fully-sorted matrix (row-major order)",
+    "problem": "When the matrix is sorted as one flattened sorted list, a single binary search works.",
+    "codes": {
+     "cpp": "bool searchMatrix(vector<vector<int>>& m, int target) {\n    int rows = m.size(), cols = m[0].size();\n    int lo = 0, hi = rows * cols - 1;\n    while (lo <= hi) {\n        int mid = (lo + hi) / 2;\n        int v = m[mid / cols][mid % cols];   // map 1D index to 2D\n        if (v == target) return true;\n        else if (v < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return false;\n}"
+    },
+    "explanation": "If each row's first element is greater than the previous row's last, the matrix behaves like one sorted array. Index mid maps to (mid / cols, mid % cols). This is O(log(rows*cols))."
+   }
+  ],
+  "takeaways": [
+   "Start at a corner that is max of its row and min of its column (top-right).",
+   "Bigger than target → go left; smaller → go down; each step drops a line.",
+   "O(rows + cols) for row/column-sorted; O(log(rc)) binary search if fully sorted."
+  ],
+  "pitfalls": [
+   "Starting at top-left or bottom-right gives no useful decision — both neighbors move the same way.",
+   "Confusing the two sortedness conditions: the staircase needs each row and each column sorted."
+  ]
+ },
+ {
+  "id": "find-peak-2d",
+  "section": "Searching",
+  "emoji": "⛰️",
+  "title": "Find a Peak in 2D",
+  "summary": "A 2D peak is a cell no smaller than its four neighbors; binary search on columns finds one in O(rows log cols).",
+  "concepts": [
+   {
+    "h": "What is a peak",
+    "p": "A cell is a peak if it is greater than or equal to its up, down, left and right neighbors (edges treat missing neighbors as -∞). At least one peak always exists."
+   },
+   {
+    "h": "Binary search on columns",
+    "p": "Pick the middle column and find its maximum cell. Compare that cell with its left and right neighbors. If a neighbor is larger, a peak is guaranteed to exist on that side, so recurse into that half of the columns. Otherwise the cell itself is a peak.",
+    "analogy": "Follow the steepest uphill direction; because the grid is finite you must eventually reach a top."
+   },
+   {
+    "h": "Why it works",
+    "p": "The column maximum is already the tallest in its column, so it can only be beaten horizontally. Moving toward the taller side keeps a peak trapped in the remaining columns. Each step halves the columns and scans one column: O(rows log cols)."
+   }
+  ],
+  "complexity": { "time": "O(rows · log cols)", "space": "O(1)", "notes": "a peak always exists" },
+  "visuals": [
+   {
+    "title": "Binary search across columns",
+    "kind": "grid",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "using namespace std;",
+      "",
+      "pair<int,int> findPeak(vector<vector<int>>& m) {",
+      "    int rows = m.size(), cols = m[0].size();",
+      "    int lo = 0, hi = cols - 1;",
+      "    while (lo <= hi) {",
+      "        int mid = (lo + hi) / 2;",
+      "        int row = 0;",
+      "        for (int r = 1; r < rows; r++)",
+      "            if (m[r][mid] > m[row][mid]) row = r;",
+      "        int left  = mid > 0        ? m[row][mid-1] : -1;",
+      "        int right = mid < cols - 1 ? m[row][mid+1] : -1;",
+      "        if (m[row][mid] >= left && m[row][mid] >= right)",
+      "            return {row, mid};",
+      "        else if (right > m[row][mid]) lo = mid + 1;",
+      "        else hi = mid - 1;",
+      "    }",
+      "    return {-1, -1};",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "lo=0, hi=3, mid=1. Scan column 1 for its maximum.", "line": 8, "grid": [[3,6,9,12],[2,5,8,11],[1,4,7,10]], "states": { "0,1": "compare", "1,1": "compare", "2,1": "compare" }, "vars": { "lo": 0, "hi": 3, "mid": 1 } },
+     { "note": "Column 1's maximum is 6 at row 0.", "line": [10,11], "states": { "0,1": "match" } },
+     { "note": "Right neighbor 9 > 6, so a peak lies to the right. lo = mid + 1 = 2.", "line": [12,13,16], "states": { "0,1": "swap", "0,2": "compare" }, "vars": { "lo": 2, "hi": 3 } },
+     { "note": "mid=2. Column 2's maximum is 9 at row 0.", "line": [8,10,11], "states": { "0,2": "match" }, "vars": { "mid": 2 } },
+     { "note": "Right neighbor 12 > 9, go further right. lo = 3.", "line": 16, "states": { "0,2": "swap", "0,3": "compare" }, "vars": { "lo": 3, "hi": 3 } },
+     { "note": "mid=3. Column 3 max is 12; no right neighbor and left 9 < 12. Peak at (0,3).", "line": [14,15], "states": { "0,3": "match" }, "vars": { "peak": "(0,3)=12" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "1D peak (the base case)",
+    "problem": "Find any index that is a peak in a 1D array.",
+    "codes": {
+     "cpp": "int peak(vector<int>& a) {\n    int lo = 0, hi = a.size() - 1;\n    while (lo < hi) {\n        int mid = (lo + hi) / 2;\n        if (a[mid] < a[mid + 1]) lo = mid + 1;   // climb right\n        else hi = mid;                           // peak is mid or left\n    }\n    return lo;\n}"
+    },
+    "explanation": "Always step toward the larger neighbor. The search space shrinks by half each time, and a peak is guaranteed because you keep climbing uphill. This is the 1D idea the 2D version applies column-wise."
+   }
+  ],
+  "takeaways": [
+   "A peak is ≥ all four neighbors; one always exists.",
+   "Binary-search columns: take the column max, move toward the taller horizontal neighbor.",
+   "O(rows · log cols) time, O(1) space."
+  ],
+  "pitfalls": [
+   "Comparing against the wrong row — you must use the maximum cell of the chosen column.",
+   "Forgetting edge columns have only one horizontal neighbor."
+  ]
+ }
+]

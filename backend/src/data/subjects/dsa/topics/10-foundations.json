@@ -2,7 +2,7 @@
  {
   "id": "time-space-complexity",
   "section": "Foundations",
-  "emoji": "\u23f1\ufe0f",
+  "emoji": "⏱️",
   "title": "Time & Space Complexity",
   "summary": "Big-O describes how the work (or memory) of an algorithm grows as the input grows.",
   "concepts": [
@@ -534,13 +534,13 @@
     "title": "Nested loops: counting operations (n = 3)",
     "kind": "code",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "count = 0",
-      "for i in range(3):",
-      "    for j in range(3):",
-      "        count += 1",
-      "print(count)"
+      "int count = 0;",
+      "for (int i = 0; i < 3; i++)",
+      "    for (int j = 0; j < 3; j++)",
+      "        count++;",
+      "cout << count;"
      ]
     },
     "frames": [
@@ -697,13 +697,14 @@
     "title": "Halving loop: why it is O(log n)",
     "kind": "code",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "n = 16",
-      "steps = 0",
-      "while n > 1:",
-      "    n = n // 2",
-      "    steps += 1"
+      "int n = 16;",
+      "int steps = 0;",
+      "while (n > 1) {",
+      "    n = n / 2;",
+      "    steps++;",
+      "}"
      ]
     },
     "frames": [
@@ -850,7 +851,7 @@
  {
   "id": "arrays-strings",
   "section": "Foundations",
-  "emoji": "\ud83d\udce6",
+  "emoji": "📦",
   "title": "Arrays & Strings Basics",
   "summary": "Arrays store items in consecutive memory, giving instant access by index but costly insertions.",
   "concepts": [
@@ -886,14 +887,16 @@
     "title": "Insert 25 at index 2: shifting elements right",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def insert(a, n, idx, val):",
-      "    i = n",
-      "    while i > idx:",
-      "        a[i] = a[i - 1]",
-      "        i -= 1",
-      "    a[idx] = val"
+      "void insert(vector<int>& a, int n, int idx, int val) {",
+      "    int i = n;",
+      "    while (i > idx) {",
+      "        a[i] = a[i - 1];",
+      "        i--;",
+      "    }",
+      "    a[idx] = val;",
+      "}"
      ]
     },
     "frames": [
@@ -935,8 +938,8 @@
       "note": "Copy a[4] into a[5]. This makes room by shifting right.",
       "line": 4,
       "states": {
-       "5": "swap",
-       "4": "compare"
+       "4": "compare",
+       "5": "swap"
       },
       "cells": [
        10,
@@ -972,8 +975,8 @@
       "note": "Copy a[3] into a[4]. This makes room by shifting right.",
       "line": 4,
       "states": {
-       "4": "swap",
-       "3": "compare"
+       "3": "compare",
+       "4": "swap"
       },
       "cells": [
        10,
@@ -1009,8 +1012,8 @@
       "note": "Copy a[2] into a[3]. This makes room by shifting right.",
       "line": 4,
       "states": {
-       "3": "swap",
-       "2": "compare"
+       "2": "compare",
+       "3": "swap"
       },
       "cells": [
        10,
@@ -1044,7 +1047,7 @@
      },
      {
       "note": "The gap is at index 2. Write 25 there. Cost: up to n shifts, so insert is O(n).",
-      "line": 6,
+      "line": 7,
       "cells": [
        10,
        20,
@@ -1069,14 +1072,16 @@
     "title": "Reverse in place with two indices (O(1) extra space)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def reverse(a):",
-      "    l, r = 0, len(a) - 1",
-      "    while l < r:",
-      "        a[l], a[r] = a[r], a[l]",
-      "        l += 1",
-      "        r -= 1"
+      "void reverse(vector<int>& a) {",
+      "    int l = 0, r = a.size() - 1;",
+      "    while (l < r) {",
+      "        swap(a[l], a[r]);",
+      "        l++;",
+      "        r--;",
+      "    }",
+      "}"
      ]
     },
     "frames": [
@@ -1300,7 +1305,7 @@
  {
   "id": "recursion",
   "section": "Foundations",
-  "emoji": "\ud83d\udd01",
+  "emoji": "🔁",
   "title": "Recursion",
   "summary": "A function that calls itself on a smaller problem until a base case stops it.",
   "concepts": [
@@ -1336,12 +1341,13 @@
     "title": "Call stack for fact(3)",
     "kind": "code",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def fact(n):",
-      "    if n == 0:",
-      "        return 1",
-      "    return n * fact(n - 1)"
+      "int fact(int n) {",
+      "    if (n == 0)",
+      "        return 1;",
+      "    return n * fact(n - 1);",
+      "}"
      ]
     },
     "frames": [

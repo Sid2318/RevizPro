@@ -29,13 +29,14 @@
     "title": "Inorder traversal (Left, Node, Right)",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def inorder(node):",
-      "    if node is None: return",
-      "    inorder(node.left)",
-      "    visit(node)",
-      "    inorder(node.right)"
+      "void inorder(Node* node) {",
+      "    if (node == nullptr) return;",
+      "    inorder(node->left);",
+      "    visit(node);",
+      "    inorder(node->right);",
+      "}"
      ]
     },
     "diagram": {
@@ -737,13 +738,14 @@
     "title": "Preorder traversal (Node, Left, Right)",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def preorder(node):",
-      "    if node is None: return",
-      "    visit(node)",
-      "    preorder(node.left)",
-      "    preorder(node.right)"
+      "void preorder(Node* node) {",
+      "    if (node == nullptr) return;",
+      "    visit(node);",
+      "    preorder(node->left);",
+      "    preorder(node->right);",
+      "}"
      ]
     },
     "diagram": {
@@ -1453,13 +1455,14 @@
     "title": "Postorder traversal (Left, Right, Node)",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def postorder(node):",
-      "    if node is None: return",
-      "    postorder(node.left)",
-      "    postorder(node.right)",
-      "    visit(node)"
+      "void postorder(Node* node) {",
+      "    if (node == nullptr) return;",
+      "    postorder(node->left);",
+      "    postorder(node->right);",
+      "    visit(node);",
+      "}"
      ]
     },
     "diagram": {
@@ -2157,16 +2160,18 @@
     "title": "Level-order (BFS) traversal with a queue",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def level_order(root):",
-      "    q = deque([root]); out = []",
-      "    while q:",
-      "        node = q.popleft()",
-      "        out.append(node.val)",
-      "        if node.left: q.append(node.left)",
-      "        if node.right: q.append(node.right)",
-      "    return out"
+      "vector<int> levelOrder(Node* root) {",
+      "    queue<Node*> q; q.push(root); vector<int> out;",
+      "    while (!q.empty()) {",
+      "        Node* node = q.front(); q.pop();",
+      "        out.push_back(node->val);",
+      "        if (node->left) q.push(node->left);",
+      "        if (node->right) q.push(node->right);",
+      "    }",
+      "    return out;",
+      "}"
      ]
     },
     "diagram": {
@@ -2808,7 +2813,7 @@
      },
      {
       "note": "Queue empty. Output is level by level: A | B C | D E F.",
-      "line": 8,
+      "line": 9,
       "vars": {
        "node": "-"
       },
@@ -2921,13 +2926,15 @@
     "title": "BST search for 7",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def search(node, key):",
-      "    while node:",
-      "        if key == node.val: return node",
-      "        node = node.left if key < node.val else node.right",
-      "    return None"
+      "Node* search(Node* node, int key) {",
+      "    while (node) {",
+      "        if (key == node->val) return node;",
+      "        node = key < node->val ? node->left : node->right;",
+      "    }",
+      "    return nullptr;",
+      "}"
      ]
     },
     "diagram": {
@@ -3060,8 +3067,8 @@
        "key": 7
       },
       "states": {
-       "8": "visited",
-       "3": "current"
+       "3": "current",
+       "8": "visited"
       },
       "edgeStates": {
        "8-3": "active"
@@ -3078,9 +3085,9 @@
        "key": 7
       },
       "states": {
-       "8": "visited",
        "3": "visited",
-       "6": "current"
+       "6": "current",
+       "8": "visited"
       },
       "edgeStates": {
        "3-6": "active"
@@ -3095,10 +3102,10 @@
       },
       "out": "found",
       "states": {
-       "8": "visited",
        "3": "visited",
        "6": "visited",
-       "7": "found"
+       "7": "found",
+       "8": "visited"
       },
       "edgeStates": {
        "6-7": "active"
@@ -3110,13 +3117,14 @@
     "title": "BST insert 5",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def insert(node, key):",
-      "    if node is None: return Node(key)",
-      "    if key < node.val: node.left = insert(node.left, key)",
-      "    elif key > node.val: node.right = insert(node.right, key)",
-      "    return node"
+      "Node* insert(Node* node, int key) {",
+      "    if (node == nullptr) return new Node(key);",
+      "    if (key < node->val) node->left = insert(node->left, key);",
+      "    else if (key > node->val) node->right = insert(node->right, key);",
+      "    return node;",
+      "}"
      ]
     },
     "diagram": {
@@ -3265,9 +3273,9 @@
        "node": 3
       },
       "states": {
+       "3": "current",
        "5": "dim",
-       "8": "visited",
-       "3": "current"
+       "8": "visited"
       },
       "edgeStates": {
        "4-5": "dim",
@@ -3285,10 +3293,10 @@
        "node": 6
       },
       "states": {
-       "5": "dim",
-       "8": "visited",
        "3": "visited",
-       "6": "current"
+       "5": "dim",
+       "6": "current",
+       "8": "visited"
       },
       "edgeStates": {
        "4-5": "dim",
@@ -3303,11 +3311,11 @@
        "node": 4
       },
       "states": {
-       "5": "dim",
-       "8": "visited",
        "3": "visited",
+       "4": "current",
+       "5": "dim",
        "6": "visited",
-       "4": "current"
+       "8": "visited"
       },
       "edgeStates": {
        "4-5": "dim",
@@ -3343,20 +3351,22 @@
     "title": "BST delete: leaf, one child, two children",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def delete(node, key):",
-      "    if not node: return None",
-      "    if key < node.val: node.left = delete(node.left, key)",
-      "    elif key > node.val: node.right = delete(node.right, key)",
-      "    else:",
-      "        if not node.left: return node.right",
-      "        if not node.right: return node.left",
-      "        succ = node.right",
-      "        while succ.left: succ = succ.left",
-      "        node.val = succ.val",
-      "        node.right = delete(node.right, succ.val)",
-      "    return node"
+      "Node* deleteNode(Node* node, int key) {",
+      "    if (!node) return nullptr;",
+      "    if (key < node->val) node->left = deleteNode(node->left, key);",
+      "    else if (key > node->val) node->right = deleteNode(node->right, key);",
+      "    else {",
+      "        if (!node->left) return node->right;",
+      "        if (!node->right) return node->left;",
+      "        Node* succ = node->right;",
+      "        while (succ->left) succ = succ->left;",
+      "        node->val = succ->val;",
+      "        node->right = deleteNode(node->right, succ->val);",
+      "    }",
+      "    return node;",
+      "}"
      ]
     },
     "diagram": {
@@ -3479,10 +3489,10 @@
        "key": 7
       },
       "states": {
-       "8": "visited",
        "3": "visited",
        "6": "visited",
-       "7": "current"
+       "7": "current",
+       "8": "visited"
       },
       "edgeStates": {
        "10-13": "dim",
@@ -3510,7 +3520,7 @@
      },
      {
       "note": "Leaf removed. Easiest case.",
-      "line": 12,
+      "line": 13,
       "states": {
        "7": "dim"
       },
@@ -3552,8 +3562,8 @@
       },
       "states": {
        "7": "dim",
-       "14": "remove",
-       "13": "new"
+       "13": "new",
+       "14": "remove"
       },
       "edgeStates": {
        "10-13": "new",
@@ -3563,11 +3573,11 @@
      },
      {
       "note": "14 is gone, 13 took its place. Case 2 is \"skip over the node\".",
-      "line": 12,
+      "line": 13,
       "states": {
-       "14": "dim",
        "7": "dim",
-       "13": "done"
+       "13": "done",
+       "14": "dim"
       },
       "edgeStates": {
        "10-13": "done",
@@ -3586,10 +3596,10 @@
        "key": 3
       },
       "states": {
-       "14": "dim",
+       "3": "current",
        "7": "dim",
        "8": "visited",
-       "3": "current"
+       "14": "dim"
       },
       "edgeStates": {
        "10-13": "done",
@@ -3601,14 +3611,12 @@
      },
      {
       "note": "Both children exist, so we cannot just skip 3. Find the inorder successor: the smallest node in the right subtree. Go right to 6.",
-      "line": [
-       8
-      ],
+      "line": 8,
       "states": {
-       "14": "dim",
-       "7": "dim",
        "3": "current",
-       "6": "compare"
+       "6": "compare",
+       "7": "dim",
+       "14": "dim"
       },
       "edgeStates": {
        "10-13": "done",
@@ -3622,11 +3630,11 @@
       "note": "Keep going left while possible: 6 -> 4. 4 has no left child, so the successor is 4.",
       "line": 9,
       "states": {
-       "14": "dim",
-       "7": "dim",
        "3": "current",
+       "4": "found",
        "6": "visited",
-       "4": "found"
+       "7": "dim",
+       "14": "dim"
       },
       "edgeStates": {
        "10-13": "done",
@@ -3641,10 +3649,10 @@
       "note": "Copy the successor value into the node: the node that held 3 now holds 4.",
       "line": 10,
       "states": {
-       "14": "dim",
-       "7": "dim",
        "3": "new",
-       "4": "found"
+       "4": "found",
+       "7": "dim",
+       "14": "dim"
       },
       "labels": {
        "3": "now 4"
@@ -3660,10 +3668,10 @@
       "note": "Delete the old successor 4 from the right subtree. It is a leaf, so this is case 1.",
       "line": 11,
       "states": {
-       "14": "dim",
-       "7": "dim",
        "3": "new",
-       "4": "remove"
+       "4": "remove",
+       "7": "dim",
+       "14": "dim"
       },
       "labels": {
        "3": "now 4"
@@ -3678,13 +3686,13 @@
      },
      {
       "note": "Done. Inorder is still sorted: 1 4 6 8 10 13.",
-      "line": 12,
+      "line": 13,
       "out": "inorder: 1 4 6 8 10 13",
       "states": {
-       "14": "dim",
+       "3": "done",
        "4": "dim",
        "7": "dim",
-       "3": "done"
+       "14": "dim"
       },
       "labels": {
        "3": "now 4"
@@ -3777,19 +3785,17 @@
     "title": "Height and diameter in one postorder pass",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def diameter(root):",
-      "    best = 0",
-      "    def height(node):",
-      "        nonlocal best",
-      "        if not node: return 0",
-      "        lh = height(node.left)",
-      "        rh = height(node.right)",
-      "        best = max(best, lh + rh)",
-      "        return 1 + max(lh, rh)",
-      "    height(root)",
-      "    return best"
+      "int best = 0;",
+      "int height(Node* node) {",
+      "    if (!node) return 0;",
+      "    int lh = height(node->left);",
+      "    int rh = height(node->right);",
+      "    best = max(best, lh + rh);        // longest path through this node",
+      "    return 1 + max(lh, rh);",
+      "}",
+      "// call height(root); the diameter is left in best"
      ]
     },
     "diagram": {
@@ -3872,9 +3878,9 @@
      {
       "note": "height(1) called. First compute the heights of both children.",
       "line": [
-       5,
-       6,
-       7
+       3,
+       4,
+       5
       ],
       "vars": {
        "best": 0
@@ -3896,9 +3902,9 @@
      {
       "note": "height(2) called. First compute the heights of both children.",
       "line": [
-       5,
-       6,
-       7
+       3,
+       4,
+       5
       ],
       "vars": {
        "best": 0
@@ -3922,9 +3928,9 @@
      {
       "note": "height(4) called. First compute the heights of both children.",
       "line": [
-       5,
-       6,
-       7
+       3,
+       4,
+       5
       ],
       "vars": {
        "best": 0
@@ -3950,9 +3956,9 @@
      {
       "note": "height(6) called. First compute the heights of both children.",
       "line": [
-       5,
-       6,
-       7
+       3,
+       4,
+       5
       ],
       "vars": {
        "best": 0
@@ -3980,8 +3986,8 @@
      {
       "note": "Node 6: left height 0, right height 0. Longest path through it = 0+0 = 0; best = 0. Its own height = 1.",
       "line": [
-       8,
-       9
+       6,
+       7
       ],
       "vars": {
        "best": 0,
@@ -4013,8 +4019,8 @@
      {
       "note": "Node 4: left height 1, right height 0. Longest path through it = 1+0 = 1; best = 1. Its own height = 2.",
       "line": [
-       8,
-       9
+       6,
+       7
       ],
       "vars": {
        "best": 1,
@@ -4033,22 +4039,22 @@
        }
       ],
       "states": {
-       "6": "done",
        "1": "active",
        "2": "active",
-       "4": "current"
+       "4": "current",
+       "6": "done"
       },
       "labels": {
-       "6": "h=1",
-       "4": "h=2"
+       "4": "h=2",
+       "6": "h=1"
       }
      },
      {
       "note": "height(5) called. First compute the heights of both children.",
       "line": [
-       5,
-       6,
-       7
+       3,
+       4,
+       5
       ],
       "vars": {
        "best": 1
@@ -4065,23 +4071,23 @@
        }
       ],
       "states": {
-       "4": "done",
-       "6": "done",
        "1": "active",
        "2": "active",
-       "5": "current"
+       "4": "done",
+       "5": "current",
+       "6": "done"
       },
       "labels": {
-       "6": "h=1",
-       "4": "h=2"
+       "4": "h=2",
+       "6": "h=1"
       }
      },
      {
       "note": "height(7) called. First compute the heights of both children.",
       "line": [
-       5,
-       6,
-       7
+       3,
+       4,
+       5
       ],
       "vars": {
        "best": 1
@@ -4099,23 +4105,23 @@
        }
       ],
       "states": {
-       "4": "done",
-       "6": "done",
        "1": "active",
        "2": "active",
+       "4": "done",
        "5": "active",
+       "6": "done",
        "7": "current"
       },
       "labels": {
-       "6": "h=1",
-       "4": "h=2"
+       "4": "h=2",
+       "6": "h=1"
       }
      },
      {
       "note": "Node 7: left height 0, right height 0. Longest path through it = 0+0 = 0; best = 1. Its own height = 1.",
       "line": [
-       8,
-       9
+       6,
+       7
       ],
       "vars": {
        "best": 1,
@@ -4135,24 +4141,24 @@
        }
       ],
       "states": {
-       "4": "done",
-       "6": "done",
        "1": "active",
        "2": "active",
+       "4": "done",
        "5": "active",
+       "6": "done",
        "7": "current"
       },
       "labels": {
-       "6": "h=1",
        "4": "h=2",
+       "6": "h=1",
        "7": "h=1"
       }
      },
      {
       "note": "Node 5: left height 0, right height 1. Longest path through it = 0+1 = 1; best = 1. Its own height = 2.",
       "line": [
-       8,
-       9
+       6,
+       7
       ],
       "vars": {
        "best": 1,
@@ -4171,25 +4177,25 @@
        }
       ],
       "states": {
-       "7": "done",
-       "4": "done",
-       "6": "done",
        "1": "active",
        "2": "active",
-       "5": "current"
+       "4": "done",
+       "5": "current",
+       "6": "done",
+       "7": "done"
       },
       "labels": {
-       "6": "h=1",
        "4": "h=2",
-       "7": "h=1",
-       "5": "h=2"
+       "5": "h=2",
+       "6": "h=1",
+       "7": "h=1"
       }
      },
      {
       "note": "Node 2: left height 2, right height 2. Longest path through it = 2+2 = 4; best = 4. Its own height = 3.",
       "line": [
-       8,
-       9
+       6,
+       7
       ],
       "vars": {
        "best": 4,
@@ -4207,27 +4213,27 @@
        }
       ],
       "states": {
-       "7": "done",
+       "1": "active",
+       "2": "current",
        "4": "done",
        "5": "done",
        "6": "done",
-       "1": "active",
-       "2": "current"
+       "7": "done"
       },
       "labels": {
-       "6": "h=1",
+       "2": "h=3",
        "4": "h=2",
-       "7": "h=1",
        "5": "h=2",
-       "2": "h=3"
+       "6": "h=1",
+       "7": "h=1"
       }
      },
      {
       "note": "height(3) called. First compute the heights of both children.",
       "line": [
-       5,
-       6,
-       7
+       3,
+       4,
+       5
       ],
       "vars": {
        "best": 4
@@ -4243,27 +4249,27 @@
        }
       ],
       "states": {
+       "1": "active",
        "2": "done",
+       "3": "current",
        "4": "done",
        "5": "done",
        "6": "done",
-       "7": "done",
-       "1": "active",
-       "3": "current"
+       "7": "done"
       },
       "labels": {
-       "6": "h=1",
+       "2": "h=3",
        "4": "h=2",
-       "7": "h=1",
        "5": "h=2",
-       "2": "h=3"
+       "6": "h=1",
+       "7": "h=1"
       }
      },
      {
       "note": "Node 3: left height 0, right height 0. Longest path through it = 0+0 = 0; best = 4. Its own height = 1.",
       "line": [
-       8,
-       9
+       6,
+       7
       ],
       "vars": {
        "best": 4,
@@ -4281,28 +4287,28 @@
        }
       ],
       "states": {
+       "1": "active",
        "2": "done",
+       "3": "current",
        "4": "done",
        "5": "done",
        "6": "done",
-       "7": "done",
-       "1": "active",
-       "3": "current"
+       "7": "done"
       },
       "labels": {
-       "6": "h=1",
-       "4": "h=2",
-       "7": "h=1",
-       "5": "h=2",
        "2": "h=3",
-       "3": "h=1"
+       "3": "h=1",
+       "4": "h=2",
+       "5": "h=2",
+       "6": "h=1",
+       "7": "h=1"
       }
      },
      {
       "note": "Node 1: left height 3, right height 1. Longest path through it = 3+1 = 4; best = 4. Its own height = 4.",
       "line": [
-       8,
-       9
+       6,
+       7
       ],
       "vars": {
        "best": 4,
@@ -4319,27 +4325,27 @@
        }
       ],
       "states": {
+       "1": "current",
        "2": "done",
        "3": "done",
        "4": "done",
        "5": "done",
        "6": "done",
-       "7": "done",
-       "1": "current"
+       "7": "done"
       },
       "labels": {
-       "6": "h=1",
-       "4": "h=2",
-       "7": "h=1",
-       "5": "h=2",
+       "1": "h=4",
        "2": "h=3",
        "3": "h=1",
-       "1": "h=4"
+       "4": "h=2",
+       "5": "h=2",
+       "6": "h=1",
+       "7": "h=1"
       }
      },
      {
       "note": "Diameter = 4 edges: 6 - 4 - 2 - 5 - 7. It does not pass through the root here, which is why we check every node.",
-      "line": 11,
+      "line": 9,
       "vars": {
        "best": 4
       },
@@ -4354,13 +4360,13 @@
        "7": "done"
       },
       "labels": {
-       "6": "h=1",
-       "4": "h=2",
-       "7": "h=1",
-       "5": "h=2",
+       "1": "h=4",
        "2": "h=3",
        "3": "h=1",
-       "1": "h=4"
+       "4": "h=2",
+       "5": "h=2",
+       "6": "h=1",
+       "7": "h=1"
       }
      }
     ]
@@ -4369,14 +4375,15 @@
     "title": "Lowest common ancestor of 6 and 7",
     "kind": "diagram",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def lca(node, p, q):",
-      "    if not node or node is p or node is q: return node",
-      "    left = lca(node.left, p, q)",
-      "    right = lca(node.right, p, q)",
-      "    if left and right: return node",
-      "    return left or right"
+      "Node* lca(Node* node, Node* p, Node* q) {",
+      "    if (!node || node == p || node == q) return node;",
+      "    Node* left = lca(node->left, p, q);",
+      "    Node* right = lca(node->right, p, q);",
+      "    if (left && right) return node;",
+      "    return left ? left : right;",
+      "}"
      ]
     },
     "diagram": {
@@ -4599,8 +4606,8 @@
        "7": "match"
       },
       "labels": {
-       "6": "ret 6",
-       "4": "ret 6"
+       "4": "ret 6",
+       "6": "ret 6"
       }
      },
      {
@@ -4632,8 +4639,8 @@
        "7": "match"
       },
       "labels": {
-       "6": "ret 6",
-       "4": "ret 6"
+       "4": "ret 6",
+       "6": "ret 6"
       }
      },
      {
@@ -4659,12 +4666,12 @@
        "1": "active",
        "2": "active",
        "5": "active",
-       "7": "current",
-       "6": "match"
+       "6": "match",
+       "7": "current"
       },
       "labels": {
-       "6": "ret 6",
        "4": "ret 6",
+       "6": "ret 6",
        "7": "ret 7"
       }
      },
@@ -4697,10 +4704,10 @@
        "7": "match"
       },
       "labels": {
-       "6": "ret 6",
        "4": "ret 6",
-       "7": "ret 7",
-       "5": "ret 7"
+       "5": "ret 7",
+       "6": "ret 6",
+       "7": "ret 7"
       }
      },
      {
@@ -4730,11 +4737,11 @@
        "7": "match"
       },
       "labels": {
-       "6": "ret 6",
+       "2": "ret 2",
        "4": "ret 6",
-       "7": "ret 7",
        "5": "ret 7",
-       "2": "ret 2"
+       "6": "ret 6",
+       "7": "ret 7"
       }
      },
      {
@@ -4764,11 +4771,11 @@
        "7": "match"
       },
       "labels": {
-       "6": "ret 6",
+       "2": "ret 2",
        "4": "ret 6",
-       "7": "ret 7",
        "5": "ret 7",
-       "2": "ret 2"
+       "6": "ret 6",
+       "7": "ret 7"
       }
      },
      {
@@ -4798,12 +4805,12 @@
        "7": "match"
       },
       "labels": {
-       "6": "ret 6",
-       "4": "ret 6",
-       "7": "ret 7",
-       "5": "ret 7",
        "2": "ret 2",
-       "3": "ret None"
+       "3": "ret None",
+       "4": "ret 6",
+       "5": "ret 7",
+       "6": "ret 6",
+       "7": "ret 7"
       }
      },
      {
@@ -4831,13 +4838,13 @@
        "7": "match"
       },
       "labels": {
-       "6": "ret 6",
-       "4": "ret 6",
-       "7": "ret 7",
-       "5": "ret 7",
+       "1": "ret 2",
        "2": "ret 2",
        "3": "ret None",
-       "1": "ret 2"
+       "4": "ret 6",
+       "5": "ret 7",
+       "6": "ret 6",
+       "7": "ret 7"
       }
      },
      {
@@ -4854,13 +4861,13 @@
        "7": "visited"
       },
       "labels": {
-       "6": "ret 6",
-       "4": "ret 6",
-       "7": "ret 7",
-       "5": "ret 7",
+       "1": "ret 2",
        "2": "ret 2",
        "3": "ret None",
-       "1": "ret 2"
+       "4": "ret 6",
+       "5": "ret 7",
+       "6": "ret 6",
+       "7": "ret 7"
       }
      }
     ]

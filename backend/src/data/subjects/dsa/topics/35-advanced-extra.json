@@ -1,0 +1,242 @@
+[
+ {
+  "id": "difference-array",
+  "section": "Core Patterns",
+  "emoji": "➕",
+  "title": "Difference Array",
+  "summary": "Apply many range updates in O(1) each by recording only the boundaries, then one prefix sum materializes the array.",
+  "concepts": [
+   {
+    "h": "The trick",
+    "p": "To add val to every element in range [l, r], instead of touching r-l+1 cells, record diff[l] += val and diff[r+1] -= val. The change starts at l and is cancelled right after r."
+   },
+   {
+    "h": "Materialize with a prefix sum",
+    "p": "After all updates, take the running prefix sum of the diff array. At index i the accumulated value is exactly the total added at i, so the prefix sum reconstructs the final array."
+   },
+   {
+    "h": "Why it is fast",
+    "p": "Each of q range updates is O(1); one final O(n) pass builds the result. Total O(n + q) versus O(n·q) for naive per-element updates. It is the inverse of a prefix sum — see prefix-sum.",
+    "analogy": "Flip a switch on at l and off at r+1; the prefix sum replays which switches are on at each point."
+   }
+  ],
+  "complexity": { "time": "O(n + q)", "space": "O(n)", "notes": "q range updates, offline" },
+  "visuals": [
+   {
+    "title": "Two range updates, then prefix-sum",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "#include <array>",
+      "using namespace std;",
+      "",
+      "vector<int> rangeUpdates(int n, vector<array<int,3>>& ops) {",
+      "    vector<int> diff(n + 1, 0);",
+      "    for (auto& op : ops) {",
+      "        int l = op[0], r = op[1], val = op[2];",
+      "        diff[l]     += val;",
+      "        diff[r + 1] -= val;",
+      "    }",
+      "    vector<int> res(n);",
+      "    int run = 0;",
+      "    for (int i = 0; i < n; i++) {",
+      "        run += diff[i];        // prefix sum of the difference array",
+      "        res[i] = run;",
+      "    }",
+      "    return res;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "n = 6. Difference array of size n+1 = 7, all zero. Result not built yet.", "line": 6, "arrays": [ { "name": "diff", "cells": [0,0,0,0,0,0,0] }, { "name": "result", "cells": [0,0,0,0,0,0] } ] },
+     { "note": "Update 1: add 3 to [1,3]. diff[1] += 3, diff[4] -= 3.", "line": [9,10], "arrays": [ { "name": "diff", "cells": [0,3,0,0,-3,0,0], "states": { "1": "swap", "4": "swap" } }, { "name": "result", "cells": [0,0,0,0,0,0] } ] },
+     { "note": "Update 2: add 5 to [2,4]. diff[2] += 5, diff[5] -= 5.", "line": [9,10], "arrays": [ { "name": "diff", "cells": [0,3,5,0,-3,-5,0], "states": { "2": "swap", "5": "swap" } }, { "name": "result", "cells": [0,0,0,0,0,0] } ] },
+     { "note": "Prefix-sum the diff array: running total gives each final value.", "line": [15,16], "arrays": [ { "name": "diff", "cells": [0,3,5,0,-3,-5,0] }, { "name": "result", "cells": [0,3,8,8,5,0], "states": { "1": "match", "2": "match", "3": "match", "4": "match" } } ] },
+     { "note": "Done: [1,3] got +3, [2,4] got +5. Two updates in O(1), one O(n) build.", "line": 18, "arrays": [ { "name": "diff", "cells": [0,3,5,0,-3,-5,0] }, { "name": "result", "cells": [0,3,8,8,5,0] } ] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "2D difference array",
+    "problem": "Add val to every cell in a submatrix (r1,c1)..(r2,c2) for many queries.",
+    "codes": {
+     "cpp": "// mark the 4 corners, then 2D prefix-sum\nvoid update(vector<vector<long long>>& d, int r1, int c1, int r2, int c2, int val) {\n    d[r1][c1]       += val;\n    d[r2+1][c1]     -= val;\n    d[r1][c2+1]     -= val;\n    d[r2+1][c2+1]   += val;\n}\n// after all updates: prefix-sum rows, then columns (or combined):\n// grid[i][j] += grid[i-1][j] + grid[i][j-1] - grid[i-1][j-1];"
+    },
+    "explanation": "The 1D idea extends to 2D by marking four corners per update: start adding at the top-left corner and cancel along the far row and column, re-adding the double-cancelled corner. A 2D prefix sum then materializes the grid."
+   }
+  ],
+  "takeaways": [
+   "Range add [l,r] += val becomes diff[l] += val and diff[r+1] -= val.",
+   "A prefix sum of the diff array rebuilds the updated array.",
+   "O(n + q) for q offline range updates; extends to 2D with four corner marks."
+  ],
+  "pitfalls": [
+   "Sizing diff as n instead of n+1 — diff[r+1] can index one past the end.",
+   "Trying to read intermediate values before the prefix-sum pass; the array is only correct after it."
+  ]
+ },
+ {
+  "id": "expand-around-center",
+  "section": "Advanced Patterns",
+  "emoji": "🪞",
+  "title": "Expand Around Center",
+  "summary": "Find the longest palindromic substring by growing outward from each possible center.",
+  "concepts": [
+   {
+    "h": "Centers",
+    "p": "Every palindrome has a center: a single character for odd lengths, or the gap between two characters for even lengths. A string of length n has 2n-1 possible centers."
+   },
+   {
+    "h": "Expand",
+    "p": "From each center, move two pointers outward while the characters match and stay in bounds. The widest match at any center is a palindrome; track the longest across all centers."
+   },
+   {
+    "h": "Cost",
+    "p": "Each of the 2n-1 centers expands up to O(n), giving O(n^2) time and O(1) extra space. Manacher's algorithm improves this to O(n) but expand-around-center is simpler and usually enough.",
+    "analogy": "Grow a palindrome like ripples from a stone until the mirror symmetry breaks."
+   }
+  ],
+  "complexity": { "time": "O(n^2)", "space": "O(1)", "notes": "Manacher does O(n)" },
+  "visuals": [
+   {
+    "title": "Longest palindrome in \"babad\"",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <string>",
+      "using namespace std;",
+      "",
+      "void expand(string& s, int l, int r, int& start, int& best);",
+      "",
+      "string longestPalindrome(string s) {",
+      "    int start = 0, best = 0;",
+      "    for (int c = 0; c < (int)s.size(); c++) {",
+      "        expand(s, c, c,     start, best);   // odd length",
+      "        expand(s, c, c + 1, start, best);   // even length",
+      "    }",
+      "    return s.substr(start, best);",
+      "}",
+      "",
+      "void expand(string& s, int l, int r, int& start, int& best) {",
+      "    while (l >= 0 && r < (int)s.size() && s[l] == s[r]) {",
+      "        l--; r++;",
+      "    }",
+      "    int len = r - l - 1;                    // matched width",
+      "    if (len > best) { best = len; start = l + 1; }",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "s = babad. Try each index (and gap) as a palindrome center.", "line": 8, "cells": ["b","a","b","a","d"] },
+     { "note": "Odd center at index 1 ('a'). Neighbors s[0]='b' and s[2]='b' match — expand.", "line": [9,16], "cells": ["b","a","b","a","d"], "pointers": { "l": 0, "r": 2 }, "states": { "1": "match" } },
+     { "note": "l → -1, r → 3: out of bounds, stop. Matched s[0..2] = 'bab', length 3.", "line": [19,20], "cells": ["b","a","b","a","d"], "pointers": { "l": 0, "r": 2 }, "states": { "0": "match", "1": "match", "2": "match" }, "vars": { "best": 3, "start": 0 } },
+     { "note": "Other centers (e.g. index 2 gives 'aba') also reach length 3, not more.", "line": [8,9], "cells": ["b","a","b","a","d"], "vars": { "best": 3 } },
+     { "note": "Answer: s.substr(0, 3) = 'bab'.", "line": 12, "cells": ["b","a","b","a","d"], "states": { "0": "match", "1": "match", "2": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Count all palindromic substrings",
+    "problem": "How many substrings of s are palindromes?",
+    "codes": {
+     "cpp": "int countPalindromes(string s) {\n    int n = s.size(), total = 0;\n    auto grow = [&](int l, int r) {\n        while (l >= 0 && r < n && s[l] == s[r]) { total++; l--; r++; }\n    };\n    for (int c = 0; c < n; c++) {\n        grow(c, c);        // odd centers\n        grow(c, c + 1);    // even centers\n    }\n    return total;\n}"
+    },
+    "explanation": "Every successful expansion step is one more palindromic substring, so just count the matches instead of tracking the longest. Same O(n^2) sweep over all 2n-1 centers."
+   }
+  ],
+  "takeaways": [
+   "Every palindrome grows from a center; there are 2n-1 of them (odd + even).",
+   "Expand two pointers while characters match and stay in bounds.",
+   "O(n^2) time, O(1) space; Manacher's algorithm is the O(n) upgrade."
+  ],
+  "pitfalls": [
+   "Forgetting even-length centers (the gap between two equal characters).",
+   "Computing the matched length wrong — after the loop it is r - l - 1, since l and r overshot by one."
+  ]
+ },
+ {
+  "id": "sweep-line",
+  "section": "Advanced Patterns",
+  "emoji": "🧹",
+  "title": "Sweep Line",
+  "summary": "Turn intervals into +1/-1 events, sort by position, and sweep a running counter to find overlaps.",
+  "concepts": [
+   {
+    "h": "Events",
+    "p": "Replace each interval [start, end] with two events: a +1 at start and a -1 at end. Sorting all events by position lets you process the timeline left to right."
+   },
+   {
+    "h": "The sweep",
+    "p": "Carry a running counter. Each +1 opens an interval, each -1 closes one. The counter is the number of intervals active at that moment; its maximum is the peak overlap (e.g. the minimum number of meeting rooms needed)."
+   },
+   {
+    "h": "Tie-breaking",
+    "p": "When a start and an end share the same position, process the end first if touching intervals are allowed to share a boundary (meeting ends and another begins). Sorting (pos, delta) achieves this because -1 sorts before +1.",
+    "analogy": "A vertical line sweeping across the timeline, tallying how many intervals it currently crosses."
+   }
+  ],
+  "complexity": { "time": "O(n log n)", "space": "O(n)", "notes": "dominated by sorting events" },
+  "visuals": [
+   {
+    "title": "Peak overlap of 4 intervals",
+    "kind": "array",
+    "code": {
+     "lang": "cpp",
+     "lines": [
+      "#include <vector>",
+      "#include <algorithm>",
+      "using namespace std;",
+      "",
+      "int maxOverlap(vector<pair<int,int>>& iv) {",
+      "    vector<pair<int,int>> ev;              // (time, +1 start / -1 end)",
+      "    for (auto& p : iv) {",
+      "        ev.push_back({p.first,  1});",
+      "        ev.push_back({p.second, -1});",
+      "    }",
+      "    sort(ev.begin(), ev.end());            // ties: -1 (end) before +1",
+      "    int cur = 0, best = 0;",
+      "    for (auto& e : ev) {",
+      "        cur += e.second;",
+      "        best = max(best, cur);",
+      "    }",
+      "    return best;",
+      "}"
+     ]
+    },
+    "frames": [
+     { "note": "Intervals [1,4], [2,5], [3,6], [7,9]. Make +1/-1 events and sort by time.", "line": 11, "cells": ["1+","2+","3+","4-","5-","6-","7+","9-"] },
+     { "note": "t=1 start: cur = 1, best = 1.", "line": [14,15], "cells": ["1+","2+","3+","4-","5-","6-","7+","9-"], "pointers": { "i": 0 }, "states": { "0": "compare" }, "vars": { "cur": 1, "best": 1 } },
+     { "note": "t=2 start: cur = 2, best = 2.", "line": [14,15], "pointers": { "i": 1 }, "states": { "1": "compare" }, "vars": { "cur": 2, "best": 2 } },
+     { "note": "t=3 start: cur = 3, best = 3 — peak overlap.", "line": [14,15], "pointers": { "i": 2 }, "states": { "2": "match" }, "vars": { "cur": 3, "best": 3 } },
+     { "note": "t=4,5,6 are ends: cur drops 2 → 1 → 0.", "line": 14, "pointers": { "i": 5 }, "states": { "3": "swap", "4": "swap", "5": "swap" }, "vars": { "cur": 0, "best": 3 } },
+     { "note": "t=7 start cur=1, t=9 end cur=0. Nothing beats 3.", "line": 14, "pointers": { "i": 7 }, "vars": { "cur": 0, "best": 3 } },
+     { "note": "Maximum concurrent intervals = 3, so 3 rooms are needed.", "line": 17, "vars": { "best": 3 } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Merge overlapping intervals",
+    "problem": "Combine overlapping intervals into disjoint ones.",
+    "codes": {
+     "cpp": "vector<pair<int,int>> merge(vector<pair<int,int>> iv) {\n    sort(iv.begin(), iv.end());\n    vector<pair<int,int>> out;\n    for (auto& x : iv) {\n        if (!out.empty() && x.first <= out.back().second)\n            out.back().second = max(out.back().second, x.second);\n        else\n            out.push_back(x);\n    }\n    return out;\n}"
+    },
+    "explanation": "A close cousin of the sweep: sort by start, then extend the last interval whenever the next one overlaps it, otherwise begin a new one. See intervals for more interval techniques."
+   }
+  ],
+  "takeaways": [
+   "Convert intervals into +1 (start) and -1 (end) events, then sort by position.",
+   "A running counter over the events gives active count; its max is the peak overlap.",
+   "O(n log n), dominated by the sort; tie-break ends before starts for touching intervals."
+  ],
+  "pitfalls": [
+   "Getting the tie-break wrong at equal positions, counting touching intervals as overlapping.",
+   "Forgetting that the answer is the maximum counter value, not the final one."
+  ]
+ }
+]

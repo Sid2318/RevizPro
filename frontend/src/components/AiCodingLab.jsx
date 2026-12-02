@@ -125,7 +125,7 @@ export default function AiCodingLab({ id }) {
     <>
       {node.dirOrder.map((d) => (
         <React.Fragment key={'d' + depth + d}>
-          <div className="vs-tree-folder" style={{ paddingLeft: 0.7 + depth * 0.85 + 'rem' }}>▾ {d}</div>
+          <div className="vs-tree-folder" style={{ paddingLeft: 0.7 + depth * 0.7 + 'rem' }}>▾ {d}</div>
           {renderNode(node.dirs[d], depth + 1)}
         </React.Fragment>
       ))}
@@ -133,7 +133,7 @@ export default function AiCodingLab({ id }) {
         <button
           key={p}
           className={'vs-tree-file' + (active === p ? ' active' : '')}
-          style={{ paddingLeft: 1.4 + depth * 0.85 + 'rem' }}
+          style={{ paddingLeft: 1.4 + depth * 0.7 + 'rem' }}
           onClick={() => openFile(p)}
         >
           <span className={chipClass(p)}>{chipLabel(p)}</span>

@@ -2,7 +2,7 @@
  {
   "id": "linear-binary-search",
   "section": "Searching",
-  "emoji": "\ud83d\udd0d",
+  "emoji": "🔍",
   "title": "Linear & Binary Search",
   "summary": "Linear search checks everything; binary search halves a sorted array each step.",
   "concepts": [
@@ -39,13 +39,14 @@
     "title": "Linear search for 9 in [8, 3, 5, 9, 2, 7]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def linear_search(a, target):",
-      "    for i in range(len(a)):",
-      "        if a[i] == target:",
-      "            return i",
-      "    return -1"
+      "int linearSearch(vector<int>& a, int target) {",
+      "    for (int i = 0; i < (int)a.size(); i++)",
+      "        if (a[i] == target)",
+      "            return i;",
+      "    return -1;",
+      "}"
      ]
     },
     "frames": [
@@ -82,8 +83,8 @@
       "note": "Is a[1] = 3 equal to 9? No, move on.",
       "line": 3,
       "states": {
-       "1": "compare",
-       "0": "done"
+       "0": "done",
+       "1": "compare"
       },
       "pointers": {
        "i": 1
@@ -97,9 +98,9 @@
       "note": "Is a[2] = 5 equal to 9? No, move on.",
       "line": 3,
       "states": {
-       "2": "compare",
        "0": "done",
-       "1": "done"
+       "1": "done",
+       "2": "compare"
       },
       "pointers": {
        "i": 2
@@ -117,10 +118,10 @@
        4
       ],
       "states": {
-       "3": "found",
        "0": "done",
        "1": "done",
-       "2": "done"
+       "2": "done",
+       "3": "found"
       },
       "pointers": {
        "i": 3
@@ -136,19 +137,21 @@
     "title": "Binary search for 23",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def binary_search(a, target):",
-      "    lo, hi = 0, len(a) - 1",
-      "    while lo <= hi:",
-      "        mid = (lo + hi) // 2",
-      "        if a[mid] == target:",
-      "            return mid",
-      "        elif a[mid] < target:",
-      "            lo = mid + 1",
-      "        else:",
-      "            hi = mid - 1",
-      "    return -1"
+      "int binarySearch(vector<int>& a, int target) {",
+      "    int lo = 0, hi = a.size() - 1;",
+      "    while (lo <= hi) {",
+      "        int mid = (lo + hi) / 2;",
+      "        if (a[mid] == target)",
+      "            return mid;",
+      "        else if (a[mid] < target)",
+      "            lo = mid + 1;",
+      "        else",
+      "            hi = mid - 1;",
+      "    }",
+      "    return -1;",
+      "}"
      ]
     },
     "frames": [
@@ -281,10 +284,10 @@
        "2": "dim",
        "3": "dim",
        "4": "dim",
+       "5": "compare",
        "7": "dim",
        "8": "dim",
-       "9": "dim",
-       "5": "compare"
+       "9": "dim"
       },
       "pointers": {
        "lo": 5,
@@ -309,10 +312,10 @@
        "2": "dim",
        "3": "dim",
        "4": "dim",
+       "5": "found",
        "7": "dim",
        "8": "dim",
-       "9": "dim",
-       "5": "found"
+       "9": "dim"
       },
       "pointers": {
        "mid": 5
@@ -328,19 +331,21 @@
     "title": "Binary search for a missing value (6)",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def binary_search(a, target):",
-      "    lo, hi = 0, len(a) - 1",
-      "    while lo <= hi:",
-      "        mid = (lo + hi) // 2",
-      "        if a[mid] == target:",
-      "            return mid",
-      "        elif a[mid] < target:",
-      "            lo = mid + 1",
-      "        else:",
-      "            hi = mid - 1",
-      "    return -1"
+      "int binarySearch(vector<int>& a, int target) {",
+      "    int lo = 0, hi = a.size() - 1;",
+      "    while (lo <= hi) {",
+      "        int mid = (lo + hi) / 2;",
+      "        if (a[mid] == target)",
+      "            return mid;",
+      "        else if (a[mid] < target)",
+      "            lo = mid + 1;",
+      "        else",
+      "            hi = mid - 1;",
+      "    }",
+      "    return -1;",
+      "}"
      ]
     },
     "frames": [
@@ -460,9 +465,9 @@
        "0": "dim",
        "1": "dim",
        "2": "dim",
+       "3": "compare",
        "4": "dim",
-       "5": "dim",
-       "3": "compare"
+       "5": "dim"
       },
       "pointers": {
        "lo": 3,
@@ -500,7 +505,7 @@
      },
      {
       "note": "lo > hi: window empty, target is not in the array. Return -1.",
-      "line": 11,
+      "line": 12,
       "states": {
        "0": "dim",
        "1": "dim",
@@ -568,7 +573,7 @@
  {
   "id": "binary-search-variants",
   "section": "Searching",
-  "emoji": "\ud83c\udfaf",
+  "emoji": "🎯",
   "title": "Binary Search Variants",
   "summary": "First/last occurrence, lower/upper bound and searching a rotated array.",
   "concepts": [
@@ -603,20 +608,23 @@
     "title": "First occurrence of 2 in [1, 2, 2, 2, 3, 5, 8]",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def first_occurrence(a, t):",
-      "    lo, hi, ans = 0, len(a) - 1, -1",
-      "    while lo <= hi:",
-      "        mid = (lo + hi) // 2",
-      "        if a[mid] == t:",
-      "            ans = mid",
-      "            hi = mid - 1",
-      "        elif a[mid] < t:",
-      "            lo = mid + 1",
-      "        else:",
-      "            hi = mid - 1",
-      "    return ans"
+      "int firstOccurrence(vector<int>& a, int t) {",
+      "    int lo = 0, hi = a.size() - 1, ans = -1;",
+      "    while (lo <= hi) {",
+      "        int mid = (lo + hi) / 2;",
+      "        if (a[mid] == t) {",
+      "            ans = mid;",
+      "            hi = mid - 1;",
+      "        } else if (a[mid] < t) {",
+      "            lo = mid + 1;",
+      "        } else {",
+      "            hi = mid - 1;",
+      "        }",
+      "    }",
+      "    return ans;",
+      "}"
      ]
     },
     "frames": [
@@ -687,11 +695,11 @@
       "note": "mid = 1, a[mid] = 2.",
       "line": 4,
       "states": {
+       "1": "compare",
        "3": "dim",
        "4": "dim",
        "5": "dim",
-       "6": "dim",
-       "1": "compare"
+       "6": "dim"
       },
       "pointers": {
        "lo": 0,
@@ -734,13 +742,13 @@
       "note": "mid = 0, a[mid] = 1.",
       "line": 4,
       "states": {
+       "0": "compare",
        "1": "dim",
        "2": "dim",
        "3": "dim",
        "4": "dim",
        "5": "dim",
-       "6": "dim",
-       "0": "compare"
+       "6": "dim"
       },
       "pointers": {
        "lo": 0,
@@ -781,7 +789,7 @@
      },
      {
       "note": "Window empty. First occurrence of 2 is index 1.",
-      "line": 12,
+      "line": 14,
       "states": {
        "1": "found"
       },
@@ -796,20 +804,23 @@
     "title": "Rotated sorted array [4, 5, 6, 7, 0, 1, 2], target 0",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def search_rotated(a, t):",
-      "    lo, hi = 0, len(a) - 1",
-      "    while lo <= hi:",
-      "        mid = (lo + hi) // 2",
-      "        if a[mid] == t: return mid",
-      "        if a[lo] <= a[mid]:            # left half sorted",
-      "            if a[lo] <= t < a[mid]: hi = mid - 1",
-      "            else: lo = mid + 1",
-      "        else:                          # right half sorted",
-      "            if a[mid] < t <= a[hi]: lo = mid + 1",
-      "            else: hi = mid - 1",
-      "    return -1"
+      "int searchRotated(vector<int>& a, int t) {",
+      "    int lo = 0, hi = a.size() - 1;",
+      "    while (lo <= hi) {",
+      "        int mid = (lo + hi) / 2;",
+      "        if (a[mid] == t) return mid;",
+      "        if (a[lo] <= a[mid]) {                 // left half sorted",
+      "            if (a[lo] <= t && t < a[mid]) hi = mid - 1;",
+      "            else lo = mid + 1;",
+      "        } else {                               // right half sorted",
+      "            if (a[mid] < t && t <= a[hi]) lo = mid + 1;",
+      "            else hi = mid - 1;",
+      "        }",
+      "    }",
+      "    return -1;",
+      "}"
      ]
     },
     "frames": [
@@ -934,9 +945,9 @@
        "1": "dim",
        "2": "dim",
        "3": "dim",
+       "4": "compare",
        "5": "dim",
-       "6": "dim",
-       "4": "compare"
+       "6": "dim"
       },
       "pointers": {
        "lo": 4,
@@ -957,9 +968,9 @@
        "1": "dim",
        "2": "dim",
        "3": "dim",
+       "4": "found",
        "5": "dim",
-       "6": "dim",
-       "4": "found"
+       "6": "dim"
       },
       "out": "4"
      }
@@ -1029,7 +1040,7 @@
  {
   "id": "binary-search-on-answer",
   "section": "Searching",
-  "emoji": "\ud83c\udf4c",
+  "emoji": "🍌",
   "title": "Binary Search on Answer",
   "summary": "When \"is X enough?\" flips from false to true as X grows, binary search over X itself.",
   "concepts": [
@@ -1061,18 +1072,21 @@
     "title": "Koko eats bananas: piles [3, 6, 7, 11], h = 8 hours",
     "kind": "array",
     "code": {
-     "lang": "python",
+     "lang": "cpp",
      "lines": [
-      "def min_speed(piles, h):",
-      "    lo, hi = 1, max(piles)",
-      "    while lo < hi:",
-      "        mid = (lo + hi) // 2",
-      "        hours = sum(ceil(p / mid) for p in piles)",
-      "        if hours <= h:",
-      "            hi = mid",
-      "        else:",
-      "            lo = mid + 1",
-      "    return lo"
+      "int minSpeed(vector<int>& piles, int h) {",
+      "    int lo = 1, hi = *max_element(piles.begin(), piles.end());",
+      "    while (lo < hi) {",
+      "        int mid = (lo + hi) / 2;",
+      "        long long hours = 0;",
+      "        for (int p : piles) hours += (p + mid - 1) / mid;   // ceil(p/mid)",
+      "        if (hours <= h)",
+      "            hi = mid;",
+      "        else",
+      "            lo = mid + 1;",
+      "    }",
+      "    return lo;",
+      "}"
      ]
     },
     "frames": [
@@ -1106,7 +1120,7 @@
       "note": "Try speed 6: hours = 1 + 1 + 2 + 2 = 6.",
       "line": [
        4,
-       5
+       6
       ],
       "states": {
        "5": "compare"
@@ -1126,8 +1140,8 @@
      {
       "note": "6 <= 8: speed 6 works. Maybe a smaller speed works too, so hi = 6.",
       "line": [
-       6,
-       7
+       7,
+       8
       ],
       "states": {
        "6": "dim",
@@ -1150,15 +1164,15 @@
       "note": "Try speed 3: hours = 1 + 2 + 3 + 4 = 10.",
       "line": [
        4,
-       5
+       6
       ],
       "states": {
+       "2": "compare",
        "6": "dim",
        "7": "dim",
        "8": "dim",
        "9": "dim",
-       "10": "dim",
-       "2": "compare"
+       "10": "dim"
       },
       "pointers": {
        "lo": 0,
@@ -1175,8 +1189,8 @@
      {
       "note": "10 > 8: speed 3 is too slow. lo = 4.",
       "line": [
-       8,
-       9
+       9,
+       10
       ],
       "states": {
        "0": "dim",
@@ -1202,18 +1216,18 @@
       "note": "Try speed 5: hours = 1 + 2 + 2 + 3 = 8.",
       "line": [
        4,
-       5
+       6
       ],
       "states": {
        "0": "dim",
        "1": "dim",
        "2": "dim",
+       "4": "compare",
        "6": "dim",
        "7": "dim",
        "8": "dim",
        "9": "dim",
-       "10": "dim",
-       "4": "compare"
+       "10": "dim"
       },
       "pointers": {
        "lo": 3,
@@ -1230,8 +1244,8 @@
      {
       "note": "8 <= 8: speed 5 works. Maybe a smaller speed works too, so hi = 5.",
       "line": [
-       6,
-       7
+       7,
+       8
       ],
       "states": {
        "0": "dim",
@@ -1258,19 +1272,19 @@
       "note": "Try speed 4: hours = 1 + 2 + 2 + 3 = 8.",
       "line": [
        4,
-       5
+       6
       ],
       "states": {
        "0": "dim",
        "1": "dim",
        "2": "dim",
+       "3": "compare",
        "5": "dim",
        "6": "dim",
        "7": "dim",
        "8": "dim",
        "9": "dim",
-       "10": "dim",
-       "3": "compare"
+       "10": "dim"
       },
       "pointers": {
        "lo": 3,
@@ -1287,8 +1301,8 @@
      {
       "note": "8 <= 8: speed 4 works. Maybe a smaller speed works too, so hi = 4.",
       "line": [
-       6,
-       7
+       7,
+       8
       ],
       "states": {
        "0": "dim",
@@ -1314,7 +1328,7 @@
      },
      {
       "note": "lo == hi == 4: the minimum speed is 4 bananas/hour.",
-      "line": 10,
+      "line": 12,
       "states": {
        "3": "found"
       },

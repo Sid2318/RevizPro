@@ -305,3 +305,36 @@ a { color:#8b9cff; }
   .controls { gap:.3rem; } .ctl { padding:.4rem .55rem; } .scrub { order:9; flex-basis:100%; } .speed { margin-left:auto; }
   .pager { flex-direction:column; gap:.6rem; }
 }
+
+/* ── Ai Coding lab ───────────────────────────────────────────────── */
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.lab .btn.primary { background: var(--accent); }
+.lab .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.lab-grid { display:grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap:1.2rem; margin-top:1rem; align-items:start; }
+.lab-tabs { display:flex; gap:.4rem; margin-bottom:.5rem; }
+.lab-tabs button { background:#1a2340; color:var(--muted); border:1px solid var(--line); border-radius:8px 8px 0 0; padding:.4rem .8rem; cursor:pointer; font-weight:600; font-size:.85rem; }
+.lab-tabs button.on { background:var(--card); color:var(--ink); border-bottom-color:var(--card); }
+.editor { width:100%; min-height:360px; resize:vertical; background:#0d1428; color:#e5e9f5; border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:.9rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.86rem; line-height:1.5; tab-size:2; white-space:pre; overflow:auto; }
+.editor:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+.readme-pane { background:#0d1428; border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:.9rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.84rem; color:#cbd5e1; white-space:pre-wrap; min-height:360px; margin:0; }
+.test-panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:.6rem .9rem; margin-top:.6rem; }
+.test-panel.all-pass { border-color: var(--ok); }
+.test-summary { font-weight:700; margin-bottom:.5rem; }
+.test-row { display:flex; gap:.6rem; padding:.3rem 0; font-size:.9rem; align-items:flex-start; }
+.test-row .dot { font-weight:800; }
+.test-row.pass .dot { color:var(--ok); }
+.test-row.fail .dot { color:var(--bad); }
+.test-row .tmsg { font-family: ui-monospace, monospace; font-size:.78rem; color:#fca5a5; margin-top:.15rem; white-space:pre-wrap; }
+.lab-ai { background:var(--card); border:1px solid var(--line); border-radius:10px; display:flex; flex-direction:column; min-height:430px; position:sticky; top:1rem; }
+.ai-head { padding:.7rem .9rem; border-bottom:1px solid var(--line); font-weight:700; display:flex; gap:.5rem; align-items:baseline; }
+.ai-head .muted { font-size:.75rem; font-weight:500; }
+.ai-log { flex:1; overflow:auto; padding:.8rem; display:flex; flex-direction:column; gap:.55rem; max-height:430px; }
+.ai-hint-tip { font-size:.82rem; color:var(--muted); background:#0d1428; border:1px dashed var(--line); border-radius:8px; padding:.6rem .7rem; }
+.ai-hint-tip code, .ai-head code { background:#0d1428; padding:.05rem .3rem; border-radius:4px; font-size:.8rem; }
+.bubble { padding:.5rem .7rem; border-radius:10px; font-size:.88rem; max-width:92%; white-space:pre-wrap; }
+.bubble.you { align-self:flex-end; background:var(--accent); color:#06281f; font-weight:500; }
+.bubble.ai { align-self:flex-start; background:#1a2340; color:var(--ink); }
+.ai-input { display:flex; gap:.4rem; padding:.6rem; border-top:1px solid var(--line); }
+.ai-input input { flex:1; background:#0d1428; border:1px solid var(--line); border-radius:8px; color:var(--ink); padding:.5rem .7rem; font-size:.88rem; }
+.ai-input input:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+@media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } .lab-ai { position:static; } }

@@ -1,4 +1,4 @@
-# algoura
+# RevizPro
 
 Dark-themed, responsive site for learning System Design, DSA, Operating Systems, Computer Networks,
 OOP and DBMS, with animated step-by-step visualizations, code, worked examples, quizzes and cheat sheets.

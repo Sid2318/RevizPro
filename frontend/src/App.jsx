@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getTopics, getCases, getSubjects, getSubject, getOA } from './api.js';
+import { getTopics, getCases, getSubjects, getSubject } from './api.js';
 import Topic from './components/Topic.jsx';
 import Cheatsheet from './components/Cheatsheet.jsx';
 import Practice from './components/Practice.jsx';
@@ -9,8 +9,9 @@ import SubjectHome, { groupBySection } from './components/SubjectHome.jsx';
 import SubjectTopic from './components/SubjectTopic.jsx';
 import SubjectQuiz from './components/SubjectQuiz.jsx';
 import SubjectCheat from './components/SubjectCheat.jsx';
-import OAHome from './components/OAHome.jsx';
-import OADetail from './components/OADetail.jsx';
+import AiCodingHome from './components/AiCodingHome.jsx';
+import AiCodingLab from './components/AiCodingLab.jsx';
+import { AI_META, CHALLENGES } from './data/aicoding.js';
 import Logo from './components/Logo.jsx';
 
 const useHash = () => {
@@ -24,18 +25,16 @@ const useHash = () => {
 };
 
 const SD_META = { id: 'sd', emoji: '🏗️', name: 'System Design', tagline: 'Scaling, caching, databases and 10 full case studies', color: '#6366f1' };
-const OA_META = { id: 'oa', emoji: '🧑‍💻', name: 'OA Practice', tagline: '9 full-stack debugging mocks for AI-assisted assessments', color: '#14b8a6' };
 
 export default function App() {
   const route = useHash();
   const parts = route.split('/').filter(Boolean);
-  const area = parts[0] === 'sd' ? 'sd' : parts[0] === 'oa' ? 'oa' : parts[0] === 's' ? parts[1] : null; // 'sd' | 'oa' | subject id | null (home)
+  const area = parts[0] === 'sd' ? 'sd' : parts[0] === 'ai' ? 'ai' : parts[0] === 's' ? parts[1] : null; // 'sd' | 'ai' | subject id | null (home)
 
   const [subjects, setSubjects] = useState([]);
   const [subject, setSubject] = useState(null); // details of the currently opened subject
   const [topics, setTopics] = useState([]);
   const [cases, setCases] = useState([]);
-  const [oa, setOa] = useState(null);
   const [err, setErr] = useState(null);
   const [menu, setMenu] = useState(false);
 
@@ -43,19 +42,18 @@ export default function App() {
     getSubjects().then(setSubjects).catch((e) => setErr(e.message));
     getTopics().then(setTopics).catch((e) => setErr(e.message));
     getCases().then(setCases).catch((e) => setErr(e.message));
-    getOA().then(setOa).catch((e) => setErr(e.message));
   }, []);
 
   useEffect(() => {
-    if (!area || area === 'sd' || area === 'oa') { setSubject(null); return; }
+    if (!area || area === 'sd' || area === 'ai') { setSubject(null); return; }
     setSubject(null);
     getSubject(area).then(setSubject).catch((e) => setErr(e.message));
   }, [area]);
 
   useEffect(() => { setMenu(false); }, [route]);
 
-  const all = [SD_META, ...subjects, OA_META];
-  const theme = area === 'sd' ? SD_META : area === 'oa' ? OA_META : subjects.find((s) => s.id === area);
+  const all = [SD_META, ...subjects, AI_META];
+  const theme = area === 'sd' ? SD_META : area === 'ai' ? AI_META : subjects.find((s) => s.id === area);
   const accent = theme ? theme.color : '#6366f1';
 
   let page, side = null;
@@ -79,13 +77,13 @@ export default function App() {
         <a href="#/sd/cheatsheet" className={sub === 'cheatsheet' ? 'active' : ''}>📋 Cheat Sheet</a>
       </>
     );
-  } else if (area === 'oa') {
+  } else if (area === 'ai') {
     const mid = parts[1];
-    page = mid ? <OADetail id={mid} mocks={oa ? oa.mocks : []} /> : <OAHome oa={oa} err={err} />;
-    side = oa && (
+    page = mid ? <AiCodingLab id={mid} /> : <AiCodingHome />;
+    side = (
       <>
-        <div className="nav-title">Mocks</div>
-        {oa.mocks.map((m) => <a key={m.id} href={`#/oa/${m.id}`} className={mid === m.id ? 'active' : ''}>{m.emoji} {m.title}</a>)}
+        <div className="nav-title">Challenges</div>
+        {CHALLENGES.map((m) => <a key={m.id} href={`#/ai/${m.id}`} className={mid === m.id ? 'active' : ''}>{m.emoji} {m.title}</a>)}
       </>
     );
   } else if (area) {
@@ -111,15 +109,15 @@ export default function App() {
     page = <Home all={all} err={err} />;
   }
 
-  const href = (s) => (s.id === 'sd' ? '#/sd' : s.id === 'oa' ? '#/oa' : `#/s/${s.id}`);
+  const href = (s) => (s.id === 'sd' ? '#/sd' : s.id === 'ai' ? '#/ai' : `#/s/${s.id}`);
 
   return (
     <div className="app" style={{ '--accent': accent }}>
       <header className="topbar">
         {side && <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu">☰</button>}
-        <a className="brand" href="#/"><Logo size={26} /> algoura</a>
+        <a className="brand" href="#/"><Logo size={26} /> RevizPro</a>
         <nav className="tabs">
-          {all.map((s) => <a key={s.id} href={href(s)} className={'tab' + (area === s.id ? ' on' : '')} style={area === s.id ? { borderColor: s.color, color: '#fff' } : undefined}>{s.emoji} <span>{s.id === 'sd' ? 'System Design' : s.id === 'oa' ? 'OA Practice' : s.id.toUpperCase()}</span></a>)}
+          {all.map((s) => <a key={s.id} href={href(s)} className={'tab' + (area === s.id ? ' on' : '')} style={area === s.id ? { borderColor: s.color, color: '#fff' } : undefined}>{s.emoji} <span>{s.id === 'sd' ? 'System Design' : s.id === 'ai' ? 'Ai Coding' : s.id.toUpperCase()}</span></a>)}
         </nav>
       </header>
       <div className="layout">
@@ -135,13 +133,13 @@ function Home({ all, err }) {
   return (
     <div>
       <div className="hero">
-        <h1><Logo size={40} /> algoura</h1>
+        <h1><Logo size={40} /> RevizPro</h1>
         <p className="lead">Learn core computer science visually: animated dry runs, interactive demos, code and worked examples, then test yourself with quizzes and cheat sheets.</p>
       </div>
       {err && <p className="error">API error: {err}. Is the server running on port 4000?</p>}
       <div className="grid subjects">
         {all.map((s) => (
-          <a key={s.id} className="card subject-card" style={{ '--c': s.color }} href={s.id === 'sd' ? '#/sd' : `#/s/${s.id}`}>
+          <a key={s.id} className="card subject-card" style={{ '--c': s.color }} href={s.id === 'sd' ? '#/sd' : s.id === 'ai' ? '#/ai' : `#/s/${s.id}`}>
             <div className="big-emoji">{s.emoji}</div>
             <h3>{s.name}</h3>
             <p className="muted">{s.tagline}</p>

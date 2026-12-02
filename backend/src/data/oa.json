@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "id": "oa",
+    "emoji": "🧑‍💻",
+    "name": "OA Practice",
+    "tagline": "9 full-stack debugging mocks for AI-assisted assessments",
+    "color": "#14b8a6"
+  },
+  "intro": "Practice mocks for AI-assisted coding online assessments: an unfamiliar full-stack repo with failing tests and an AI assistant in the editor. About 60 minutes to find the bugs and make the tests pass. Each mock's server code lives under backend/oa-practice/ and its client (when it has one) under frontend/oa-practice/; each card below also links to a downloadable copy.",
+  "howTo": [
+    "Get one mock. Click its zip link in the table above and unzip it. (Or use Code, then Download ZIP for the whole repo and take one folder.)",
+    "Open that mock's folder in VS Code (File, then Open Folder). Open the mock folder itself, not the repo root.",
+    "Install and run the tests from inside that mock folder, using the steps for its stack in Set up by stack below. All tests should fail at first.",
+    "Start a 60-minute timer. Read the mock's `README.md` first, then the tests.",
+    "Use an AI assistant in your editor (Claude Code, Copilot Chat, Cursor, Codex, Gemini or similar) with the mock folder open. Your first message to it must be: \"Read AI_ASSISTANT_RULES.md and follow it.\" That file makes the assistant act as a read-only assessment helper: it points you to likely problems by file and line, keeps its answers short, doesn't teach or explain concepts, and never edits your code. Do this before asking anything else. If your tool suggests follow-up prompts, ignore them or turn them off, since they can hint at what to work on next.",
+    "Make every edit yourself. If the mock has a `frontend/` folder, don't run it. It is there for reference only.",
+    "When the timer ends or all tests pass, check your fixes against the solutions repo."
+  ],
+  "rules": [
+    "The AI assistant acts as a read-only assessment helper: it reads the repo and your pasted output, but never edits files, runs commands, or writes the fix.",
+    "It points to the likely problem by file and line (path:start-end) and says how the code differs from the README — it does not give step-by-step fixes or exact lines to type.",
+    "It does not teach, summarize tests, name which test to do next, or say how many bugs there are.",
+    "Your first message to it must be: \"Read AI_ASSISTANT_RULES.md and follow it.\""
+  ],
+  "mocks": [
+    {
+      "id": "mock-01-returns-desk",
+      "n": 1,
+      "emoji": "📦",
+      "title": "Returns Desk",
+      "domain": "Returns desk: returns, items, status workflow",
+      "stack": "Django",
+      "tests": 6,
+      "description": "A back-office tool for a retailer's returns team. Agents log a customer's return request, add the returned items, move the request through an approval workflow, and watch a filterable list and a summary of everything in flight.",
+      "backendPath": "backend/oa-practice/mock-01-returns-desk",
+      "frontendPath": "frontend/oa-practice/mock-01-returns-desk",
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-01-returns-desk.zip"
+    },
+    {
+      "id": "mock-02-leave-desk",
+      "n": 2,
+      "emoji": "🏖️",
+      "title": "Leave Desk",
+      "domain": "Leave desk: time-off requests, balances, approvals",
+      "stack": "Django",
+      "tests": 6,
+      "description": "An internal tool where employees request time off and managers approve or reject it. The desk tracks each employee's annual leave balance, shows who is out on a given day, and reports leave by department.",
+      "backendPath": "backend/oa-practice/mock-02-leave-desk",
+      "frontendPath": "frontend/oa-practice/mock-02-leave-desk",
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-02-leave-desk.zip"
+    },
+    {
+      "id": "mock-03-stock-count-desk",
+      "n": 3,
+      "emoji": "📊",
+      "title": "Stock Count Desk",
+      "domain": "Stock count desk: cycle count sessions, counted lines, approval, shortage report",
+      "stack": "Django",
+      "tests": 6,
+      "description": "An internal tool for warehouse cycle counts. A manager schedules a count session for a storage location, the assigned counter records the quantity found for each product, submits the session, and a different person approves it, which updates the stock levels. The desk also reports shortages by location.",
+      "backendPath": "backend/oa-practice/mock-03-stock-count-desk",
+      "frontendPath": "frontend/oa-practice/mock-03-stock-count-desk",
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-03-stock-count-desk.zip"
+    },
+    {
+      "id": "mock-04-help-desk",
+      "n": 4,
+      "emoji": "🎫",
+      "title": "Help Desk",
+      "domain": "Help desk: support tickets, SLA deadlines, comments, history",
+      "stack": "Django",
+      "tests": 6,
+      "description": "An internal tool for a support team. Agents log tickets for requesters, assign them, move them through a status workflow, exchange comments, and watch how well resolution deadlines are met.",
+      "backendPath": "backend/oa-practice/mock-04-help-desk",
+      "frontendPath": "frontend/oa-practice/mock-04-help-desk",
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-04-help-desk.zip"
+    },
+    {
+      "id": "mock-05-equipment-loan-desk",
+      "n": 5,
+      "emoji": "🎒",
+      "title": "Equipment Loan Desk",
+      "domain": "Equipment loan desk: loans, availability, late fees, extensions, borrower summary",
+      "stack": "Django",
+      "tests": 6,
+      "description": "An internal tool for a shared equipment cage. A clerk lends out laptops, cameras, audio gear and tools to borrowers, extends loans, takes items back, charges late fees, and reviews what each borrower has used.",
+      "backendPath": "backend/oa-practice/mock-05-equipment-loan-desk",
+      "frontendPath": "frontend/oa-practice/mock-05-equipment-loan-desk",
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-05-equipment-loan-desk.zip"
+    },
+    {
+      "id": "mock-06-shift-roster-desk",
+      "n": 6,
+      "emoji": "🗓️",
+      "title": "Shift Roster Desk",
+      "domain": "Shift roster desk: shift requests, rest and weekly limits, overtime pay, summary",
+      "stack": "C++",
+      "tests": 6,
+      "description": "A small command-line tool for a store that staffs its shifts. Staff members ask to take shifts. The tool reads the staff list, the open shifts, the requests and a few house rules, decides each request in order, works out the pay for every approved shift, and writes a results file and a per-person summary.",
+      "backendPath": "backend/oa-practice/mock-06-shift-roster-desk",
+      "frontendPath": null,
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-06-shift-roster-desk.zip"
+    },
+    {
+      "id": "mock-07-event-signup-desk",
+      "n": 7,
+      "emoji": "🎟️",
+      "title": "Event Sign-up Desk",
+      "domain": "Event sign-up desk: events, registrations with guests, waitlist promotion, organizer summary",
+      "stack": "Node.js",
+      "tests": 6,
+      "description": "An internal tool for a community center. Organizers publish events with a limited number of seats, attendees sign up (optionally bringing guests), and people who do not fit go on a waitlist that fills up as seats free up.",
+      "backendPath": "backend/oa-practice/mock-07-event-signup-desk",
+      "frontendPath": "frontend/oa-practice/mock-07-event-signup-desk",
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-07-event-signup-desk.zip"
+    },
+    {
+      "id": "mock-08-work-order-desk",
+      "n": 8,
+      "emoji": "🛠️",
+      "title": "Work Order Desk",
+      "domain": "Work order desk: work orders, search and filters, role rules, status workflow, parts used, history",
+      "stack": "Spring Boot",
+      "tests": 6,
+      "description": "An internal tool for a building maintenance team. People report jobs as work orders, a manager assigns them, technicians move them through a simple workflow and record the parts they use, and every change is kept in a history.",
+      "backendPath": "backend/oa-practice/mock-08-work-order-desk",
+      "frontendPath": null,
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-08-work-order-desk.zip"
+    },
+    {
+      "id": "mock-09-room-booking-desk",
+      "n": 9,
+      "emoji": "🏢",
+      "title": "Room Booking Desk",
+      "domain": "Room booking desk: bookings with overlap checks, idempotent create, cancellation fees, availability, monthly report",
+      "stack": "Spring Boot",
+      "tests": 6,
+      "description": "An internal tool for an office with meeting rooms. People book a room for a time slot, retry safely if their request is repeated, cancel with a fee that depends on how late they cancel, and a manager reads availability and monthly figures for each room.",
+      "backendPath": "backend/oa-practice/mock-09-room-booking-desk",
+      "frontendPath": null,
+      "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-09-room-booking-desk.zip"
+    }
+  ]
+}

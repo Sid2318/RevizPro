@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "install:all": "npm install && npm install --prefix client && pip install -r server/requirements.txt",
-    "api": "python -m uvicorn main:app --reload --port 4000 --app-dir server",
-    "web": "npm run dev --prefix client",
+    "install:all": "npm install && npm install --prefix frontend && npm install --prefix backend",
+    "api": "npm run dev --prefix backend",
+    "web": "npm run dev --prefix frontend",
     "dev": "concurrently -n api,web -c yellow,cyan \"npm run api\" \"npm run web\"",
-    "build": "npm run build --prefix client",
-    "start": "npm run build && python -m uvicorn main:app --port 4000 --app-dir server"
+    "build": "npm run build --prefix frontend",
+    "start": "npm run build && npm start --prefix backend"
   },
   "devDependencies": { "concurrently": "^9.0.0" }
 }

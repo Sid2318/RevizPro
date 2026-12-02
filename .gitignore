@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Builds / artifacts
+dist/
+build/
+target/
+*.class
+*.o
+*.obj
+*.exe
+
+# Env / secrets
+.env
+.env.*
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.log

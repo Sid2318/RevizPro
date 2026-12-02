@@ -1,0 +1,5047 @@
+[
+ {
+  "id": "sql-categories",
+  "section": "SQL",
+  "emoji": "📚",
+  "title": "SQL Categories: DDL, DML, DCL, TCL",
+  "summary": "SQL commands fall into four families depending on what they act on.",
+  "concepts": [
+   {
+    "h": "DDL: Data Definition",
+    "p": "Defines structure: CREATE, ALTER, DROP, TRUNCATE, RENAME. Usually auto-commits and cannot be rolled back in many systems.",
+    "analogy": "Building and renovating the shelves."
+   },
+   {
+    "h": "DML: Data Manipulation",
+    "p": "Changes rows: INSERT, UPDATE, DELETE (and SELECT, sometimes called DQL). Can be rolled back.",
+    "analogy": "Putting books on shelves and removing them."
+   },
+   {
+    "h": "DCL: Data Control",
+    "p": "Permissions: GRANT and REVOKE.",
+    "analogy": "Handing out and taking back library cards."
+   },
+   {
+    "h": "TCL: Transaction Control",
+    "p": "COMMIT, ROLLBACK, SAVEPOINT, SET TRANSACTION. Group DML statements into one all-or-nothing unit."
+   },
+   {
+    "h": "DELETE vs TRUNCATE vs DROP",
+    "p": "DELETE removes chosen rows (WHERE allowed, logged, rollback possible). TRUNCATE empties the whole table fast, keeps structure. DROP removes the table itself."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "DELETE vs TRUNCATE vs DROP",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Start: table Item.",
+      "tables": [
+       {
+        "name": "Item",
+        "columns": [
+         "id",
+         "name"
+        ],
+        "rows": [
+         [
+          1,
+          "pen"
+         ],
+         [
+          2,
+          "ink"
+         ],
+         [
+          3,
+          "pad"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "DELETE FROM Item WHERE id=2 removes one row.",
+      "tables": [
+       {
+        "name": "Item",
+        "columns": [
+         "id",
+         "name"
+        ],
+        "rows": [
+         [
+          1,
+          "pen"
+         ],
+         [
+          2,
+          "ink"
+         ],
+         [
+          3,
+          "pad"
+         ]
+        ],
+        "rowStates": {
+         "1": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "TRUNCATE TABLE Item removes ALL rows, structure remains.",
+      "tables": [
+       {
+        "name": "Item",
+        "columns": [
+         "id",
+         "name"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "DROP TABLE Item: even the empty shell is gone (nothing to show).",
+      "tables": [
+       {
+        "name": "(table no longer exists)",
+        "columns": [
+         "-"
+        ],
+        "rows": []
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "One of each",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TABLE Item(id INT PRIMARY KEY, name TEXT);  -- DDL\nINSERT INTO Item VALUES (1,'pen');            -- DML\nGRANT SELECT ON Item TO clerk;                -- DCL\nCOMMIT;                                       -- TCL"
+    }
+   }
+  ],
+  "takeaways": [
+   "DDL=structure, DML=data, DCL=permissions, TCL=transactions",
+   "TRUNCATE is DDL-like and fast; DELETE is DML"
+  ]
+ },
+ {
+  "id": "select-where",
+  "section": "SQL",
+  "emoji": "🔎",
+  "title": "SELECT, WHERE, ORDER BY, LIMIT",
+  "summary": "The core of querying: choose columns, filter rows, sort, and cut the output.",
+  "concepts": [
+   {
+    "h": "SELECT and FROM",
+    "p": "SELECT picks columns, FROM names the table. SELECT * means all columns. DISTINCT removes duplicate result rows. AS gives an alias."
+   },
+   {
+    "h": "WHERE",
+    "p": "Filters rows before grouping. Operators: =, <>, <, >, BETWEEN, IN, LIKE ('A%' starts with A, '_' one character), IS NULL, AND/OR/NOT.",
+    "analogy": "A sieve that keeps only matching rows."
+   },
+   {
+    "h": "ORDER BY and LIMIT",
+    "p": "ORDER BY sorts (ASC default, DESC). LIMIT n keeps the first n rows; OFFSET m skips m rows first (used for pagination). Without ORDER BY the row order is not guaranteed."
+   },
+   {
+    "h": "Pattern matching",
+    "p": "LIKE '%an%' contains 'an'. In standard SQL, strings are case sensitive depending on collation."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Filter, sort, limit",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "emp table. Query: SELECT name, salary FROM emp WHERE dept='Eng' AND salary>=75 ORDER BY salary DESC LIMIT 2;",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "WHERE dept='Eng': keep Engineering rows.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "dim",
+         "4": "dim",
+         "5": "dim",
+         "6": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "AND salary>=75: only Ann(90) and Gus(80) survive.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim",
+         "4": "dim",
+         "5": "dim",
+         "6": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "ORDER BY salary DESC then LIMIT 2: sorted, take the first 2.",
+      "tables": [
+       {
+        "name": "result",
+        "columns": [
+         "name",
+         "salary"
+        ],
+        "rows": [
+         [
+          "Ann",
+          90
+         ],
+         [
+          "Gus",
+          80
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Run it",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name, salary\nFROM emp\nWHERE dept = 'Eng' AND salary >= 75\nORDER BY salary DESC\nLIMIT 2;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Ann, 90); (Gus, 80)"
+     }
+    ]
+   },
+   {
+    "title": "LIKE and IN",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name FROM emp WHERE name LIKE '%y' OR dept IN ('HR','Ops');"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Cy); (Di); (Eve); (Fay)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "WHERE filters rows; ORDER BY sorts; LIMIT trims",
+   "Always add ORDER BY with LIMIT"
+  ],
+  "pitfalls": [
+   "Using = NULL instead of IS NULL"
+  ]
+ },
+ {
+  "id": "aggregates-groupby",
+  "section": "SQL",
+  "emoji": "🧮",
+  "title": "Aggregates, GROUP BY & HAVING",
+  "summary": "Summarise many rows into one value per group.",
+  "concepts": [
+   {
+    "h": "Aggregate functions",
+    "p": "COUNT, SUM, AVG, MIN, MAX collapse many rows into one. They ignore NULLs, except COUNT(*), which counts rows. COUNT(col) counts non-NULL values."
+   },
+   {
+    "h": "GROUP BY",
+    "p": "Splits rows into groups with equal values in the listed columns and computes aggregates per group. Every selected column must be either grouped or inside an aggregate.",
+    "analogy": "Sorting laundry into piles by colour, then counting each pile."
+   },
+   {
+    "h": "HAVING vs WHERE",
+    "p": "WHERE filters individual rows BEFORE grouping and cannot use aggregates. HAVING filters whole groups AFTER aggregation."
+   },
+   {
+    "h": "Aggregates on empty or NULL data",
+    "p": "SUM of no rows is NULL, COUNT of no rows is 0. AVG ignores NULLs, so AVG(bonus) differs from SUM(bonus)/COUNT(*)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Grouping animation",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Query: SELECT dept, COUNT(*), AVG(salary) FROM emp GROUP BY dept HAVING COUNT(*) >= 2;",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "GROUP BY dept: rows are bucketed by department (colours show buckets).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "0": "active",
+         "1": "active",
+         "2": "active",
+         "3": "found",
+         "4": "found",
+         "5": "compare",
+         "6": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Aggregate bucket Eng: COUNT and AVG computed per group.",
+      "tables": [
+       {
+        "name": "group Eng",
+        "columns": [
+         "dept",
+         "cnt",
+         "avg_sal"
+        ],
+        "rows": [
+         [
+          "Eng",
+          4,
+          77.5
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Aggregate bucket HR: COUNT and AVG computed per group.",
+      "tables": [
+       {
+        "name": "group HR",
+        "columns": [
+         "dept",
+         "cnt",
+         "avg_sal"
+        ],
+        "rows": [
+         [
+          "HR",
+          2,
+          55.0
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Aggregate bucket Ops: COUNT and AVG computed per group.",
+      "tables": [
+       {
+        "name": "group Ops",
+        "columns": [
+         "dept",
+         "cnt",
+         "avg_sal"
+        ],
+        "rows": [
+         [
+          "Ops",
+          1,
+          40.0
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "All groups before HAVING.",
+      "tables": [
+       {
+        "name": "groups",
+        "columns": [
+         "dept",
+         "cnt",
+         "avg_sal"
+        ],
+        "rows": [
+         [
+          "Eng",
+          4,
+          77.5
+         ],
+         [
+          "HR",
+          2,
+          55.0
+         ],
+         [
+          "Ops",
+          1,
+          40.0
+         ]
+        ],
+        "rowStates": {
+         "2": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "HAVING COUNT(*)>=2 drops group Ops (1 row). HAVING filters groups, WHERE filters rows.",
+      "tables": [
+       {
+        "name": "final",
+        "columns": [
+         "dept",
+         "cnt",
+         "avg_sal"
+        ],
+        "rows": [
+         [
+          "Eng",
+          4,
+          77.5
+         ],
+         [
+          "HR",
+          2,
+          55.0
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Per department",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT dept, COUNT(*) AS cnt, AVG(salary) AS avg_sal\nFROM emp\nGROUP BY dept\nHAVING COUNT(*) >= 2;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Eng, 4, 77.5); (HR, 2, 55.0)"
+     }
+    ]
+   },
+   {
+    "title": "NULL and aggregates",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT COUNT(*), COUNT(bonus), SUM(bonus), AVG(bonus) FROM emp;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(7, 3, 23, 7.666666666666667)"
+     },
+     {
+      "step": "Why",
+      "state": "bonus has 4 NULLs; AVG = 23/3, not 23/7"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "WHERE before groups, HAVING after",
+   "COUNT(*) counts rows; COUNT(col) skips NULLs"
+  ],
+  "pitfalls": [
+   "Selecting a non-grouped column in a GROUP BY query"
+  ]
+ },
+ {
+  "id": "sql-joins",
+  "section": "SQL",
+  "emoji": "🤝",
+  "title": "All JOINs",
+  "summary": "Combine rows from tables by matching columns: inner, left, right, full, cross, self.",
+  "concepts": [
+   {
+    "h": "INNER JOIN",
+    "p": "Returns only pairs that satisfy the ON condition. Unmatched rows on either side disappear.",
+    "analogy": "Only couples who both said yes."
+   },
+   {
+    "h": "LEFT / RIGHT / FULL OUTER",
+    "p": "LEFT keeps every left row, filling NULLs where the right has no match. RIGHT is the mirror. FULL keeps unmatched rows from both. Use LEFT JOIN ... WHERE right.key IS NULL to find rows with no match (anti join)."
+   },
+   {
+    "h": "CROSS JOIN",
+    "p": "Cartesian product: every left row with every right row. n x m rows. Often a bug when you forget ON."
+   },
+   {
+    "h": "SELF JOIN",
+    "p": "A table joined with itself using aliases, e.g. employee and manager. NATURAL JOIN and USING are shortcuts for joining on same-named columns."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Animated joins on Students / Courses",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Tables Students (stu) and Courses (crs). Student Cy has no course; course C3 has no student.",
+      "tables": [
+       {
+        "name": "stu",
+        "columns": [
+         "sid",
+         "name",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1"
+         ],
+         [
+          2,
+          "Bob",
+          "C2"
+         ],
+         [
+          3,
+          "Cy",
+          null
+         ],
+         [
+          4,
+          "Di",
+          "C1"
+         ]
+        ]
+       },
+       {
+        "name": "crs",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ],
+         [
+          "C3",
+          "ML"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "INNER JOIN stu ON stu.cid=crs.cid. For each student row, look for matching courses.",
+      "tables": [
+       {
+        "name": "stu",
+        "columns": [
+         "sid",
+         "name",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1"
+         ],
+         [
+          2,
+          "Bob",
+          "C2"
+         ],
+         [
+          3,
+          "Cy",
+          null
+         ],
+         [
+          4,
+          "Di",
+          "C1"
+         ]
+        ]
+       },
+       {
+        "name": "crs",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ],
+         [
+          "C3",
+          "ML"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Student Ann: cid C1 matches course DB, emit a row.",
+      "tables": [
+       {
+        "name": "stu",
+        "columns": [
+         "sid",
+         "name",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1"
+         ],
+         [
+          2,
+          "Bob",
+          "C2"
+         ],
+         [
+          3,
+          "Cy",
+          null
+         ],
+         [
+          4,
+          "Di",
+          "C1"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       },
+       {
+        "name": "crs",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ],
+         [
+          "C3",
+          "ML"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "INNER result",
+        "columns": [
+         "sid",
+         "name",
+         "stu.cid",
+         "crs.cid",
+         "title"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1",
+          "C1",
+          "DB"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Student Bob: cid C2 matches course OS, emit a row.",
+      "tables": [
+       {
+        "name": "stu",
+        "columns": [
+         "sid",
+         "name",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1"
+         ],
+         [
+          2,
+          "Bob",
+          "C2"
+         ],
+         [
+          3,
+          "Cy",
+          null
+         ],
+         [
+          4,
+          "Di",
+          "C1"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       },
+       {
+        "name": "crs",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ],
+         [
+          "C3",
+          "ML"
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "INNER result",
+        "columns": [
+         "sid",
+         "name",
+         "stu.cid",
+         "crs.cid",
+         "title"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          2,
+          "Bob",
+          "C2",
+          "C2",
+          "OS"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Student Cy: cid is NULL, nothing matches; row is dropped in INNER JOIN.",
+      "tables": [
+       {
+        "name": "stu",
+        "columns": [
+         "sid",
+         "name",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1"
+         ],
+         [
+          2,
+          "Bob",
+          "C2"
+         ],
+         [
+          3,
+          "Cy",
+          null
+         ],
+         [
+          4,
+          "Di",
+          "C1"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       },
+       {
+        "name": "crs",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ],
+         [
+          "C3",
+          "ML"
+         ]
+        ]
+       },
+       {
+        "name": "INNER result",
+        "columns": [
+         "sid",
+         "name",
+         "stu.cid",
+         "crs.cid",
+         "title"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          2,
+          "Bob",
+          "C2",
+          "C2",
+          "OS"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Student Di: cid C1 matches course DB, emit a row.",
+      "tables": [
+       {
+        "name": "stu",
+        "columns": [
+         "sid",
+         "name",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1"
+         ],
+         [
+          2,
+          "Bob",
+          "C2"
+         ],
+         [
+          3,
+          "Cy",
+          null
+         ],
+         [
+          4,
+          "Di",
+          "C1"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "crs",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ],
+         [
+          "C3",
+          "ML"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "INNER result",
+        "columns": [
+         "sid",
+         "name",
+         "stu.cid",
+         "crs.cid",
+         "title"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          2,
+          "Bob",
+          "C2",
+          "C2",
+          "OS"
+         ],
+         [
+          4,
+          "Di",
+          "C1",
+          "C1",
+          "DB"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Inner join done: only matching pairs (3 rows). Cy and ML vanish.",
+      "tables": [
+       {
+        "name": "INNER JOIN",
+        "columns": [
+         "sid",
+         "name",
+         "stu.cid",
+         "crs.cid",
+         "title"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          2,
+          "Bob",
+          "C2",
+          "C2",
+          "OS"
+         ],
+         [
+          4,
+          "Di",
+          "C1",
+          "C1",
+          "DB"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "LEFT JOIN: keep ALL students; unmatched get NULLs on the course side.",
+      "tables": [
+       {
+        "name": "LEFT JOIN",
+        "columns": [
+         "sid",
+         "name",
+         "stu.cid",
+         "crs.cid",
+         "title"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          2,
+          "Bob",
+          "C2",
+          "C2",
+          "OS"
+         ],
+         [
+          3,
+          "Cy",
+          null,
+          null,
+          null
+         ],
+         [
+          4,
+          "Di",
+          "C1",
+          "C1",
+          "DB"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "mismatch",
+         "3": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "RIGHT JOIN: keep ALL courses; ML has no student, so student columns are NULL.",
+      "tables": [
+       {
+        "name": "RIGHT JOIN",
+        "columns": [
+         "sid",
+         "name",
+         "stu.cid",
+         "crs.cid",
+         "title"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          2,
+          "Bob",
+          "C2",
+          "C2",
+          "OS"
+         ],
+         [
+          4,
+          "Di",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          null,
+          null,
+          null,
+          "C3",
+          "ML"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "mismatch"
+        }
+       }
+      ]
+     },
+     {
+      "note": "FULL JOIN: union of left and right joins. Both Cy and ML appear.",
+      "tables": [
+       {
+        "name": "FULL JOIN",
+        "columns": [
+         "sid",
+         "name",
+         "stu.cid",
+         "crs.cid",
+         "title"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          2,
+          "Bob",
+          "C2",
+          "C2",
+          "OS"
+         ],
+         [
+          3,
+          "Cy",
+          null,
+          null,
+          null
+         ],
+         [
+          4,
+          "Di",
+          "C1",
+          "C1",
+          "DB"
+         ],
+         [
+          null,
+          null,
+          null,
+          "C3",
+          "ML"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "mismatch",
+         "3": "match",
+         "4": "mismatch"
+        }
+       }
+      ]
+     },
+     {
+      "note": "CROSS JOIN: every student with every course = 4 x 3 = 12 rows, no ON condition.",
+      "tables": [
+       {
+        "name": "CROSS JOIN",
+        "columns": [
+         "name",
+         "title"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "DB"
+         ],
+         [
+          "Ann",
+          "OS"
+         ],
+         [
+          "Ann",
+          "ML"
+         ],
+         [
+          "Bob",
+          "DB"
+         ],
+         [
+          "Bob",
+          "OS"
+         ],
+         [
+          "Bob",
+          "ML"
+         ],
+         [
+          "Cy",
+          "DB"
+         ],
+         [
+          "Cy",
+          "OS"
+         ],
+         [
+          "Cy",
+          "ML"
+         ],
+         [
+          "Di",
+          "DB"
+         ],
+         [
+          "Di",
+          "OS"
+         ],
+         [
+          "Di",
+          "ML"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "SELF JOIN: emp joined to itself (aliases a and b) to pair each employee with their manager.",
+      "tables": [
+       {
+        "name": "emp a JOIN emp b ON a.mgr=b.id",
+        "columns": [
+         "emp",
+         "boss"
+        ],
+        "rows": [
+         [
+          "Bob",
+          "Ann"
+         ],
+         [
+          "Cy",
+          "Ann"
+         ],
+         [
+          "Di",
+          "Ann"
+         ],
+         [
+          "Eve",
+          "Di"
+         ],
+         [
+          "Fay",
+          "Di"
+         ],
+         [
+          "Gus",
+          "Bob"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match",
+         "4": "match",
+         "5": "match"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Students and their courses",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT s.name, c.title\nFROM stu s\nLEFT JOIN crs c ON s.cid = c.cid;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Ann, DB); (Bob, OS); (Cy, None); (Di, DB)"
+     }
+    ]
+   },
+   {
+    "title": "Anti join: courses nobody takes",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT c.title FROM crs c\nLEFT JOIN stu s ON s.cid = c.cid\nWHERE s.sid IS NULL;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "ML"
+     }
+    ]
+   },
+   {
+    "title": "Self join",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT a.name AS emp, b.name AS boss\nFROM emp a JOIN emp b ON a.mgr = b.id;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Bob, Ann); (Cy, Ann); (Di, Ann); (Eve, Di); (Fay, Di); (Gus, Bob)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "INNER = matches only; OUTER keeps unmatched with NULL",
+   "CROSS = n x m rows",
+   "Self join needs aliases"
+  ],
+  "pitfalls": [
+   "Filtering the right table in WHERE turns a LEFT JOIN into an inner join; put the condition in ON"
+  ]
+ },
+ {
+  "id": "subqueries",
+  "section": "SQL",
+  "emoji": "🪆",
+  "title": "Subqueries: Correlated vs Non-correlated, EXISTS, IN",
+  "summary": "A query inside a query. Correlated ones re-run for every outer row.",
+  "concepts": [
+   {
+    "h": "Non-correlated subquery",
+    "p": "Independent inner query that runs once and hands its result to the outer query. Example: salary > (SELECT AVG(salary) FROM emp).",
+    "analogy": "Look up the class average once, then compare everyone."
+   },
+   {
+    "h": "Correlated subquery",
+    "p": "The inner query refers to a column of the outer row, so it conceptually runs once per outer row. Example: employees earning more than the average of THEIR OWN department.",
+    "analogy": "For each student, recompute the average of their own class."
+   },
+   {
+    "h": "IN vs EXISTS",
+    "p": "IN compares to a list of values. EXISTS only checks whether the subquery returns any row and stops at the first. NOT IN misbehaves if the list contains NULL (returns no rows); NOT EXISTS is safe."
+   },
+   {
+    "h": "Where subqueries go",
+    "p": "WHERE/HAVING (filter), FROM (derived table, needs alias), SELECT (scalar subquery, must return one value). ANY/ALL compare to a set."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Correlated subquery, row by row",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Query: employees earning more than their department average.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Outer row Ann (Eng): inner query computes AVG over dept Eng = 77.5. Keep (salary 90).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        },
+        "cellStates": {
+         "0,3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Outer row Bob (Eng): inner query computes AVG over dept Eng = 77.5. Drop (salary 70).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        },
+        "cellStates": {
+         "1,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Outer row Cy (Eng): inner query computes AVG over dept Eng = 77.5. Drop (salary 70).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        },
+        "cellStates": {
+         "2,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Outer row Di (HR): inner query computes AVG over dept HR = 55.0. Drop (salary 50).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        },
+        "cellStates": {
+         "3,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Outer row Eve (HR): inner query computes AVG over dept HR = 55.0. Keep (salary 60).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "4": "active"
+        },
+        "cellStates": {
+         "4,3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Outer row Fay (Ops): inner query computes AVG over dept Ops = 40.0. Drop (salary 40).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "5": "active"
+        },
+        "cellStates": {
+         "5,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Outer row Gus (Eng): inner query computes AVG over dept Eng = 77.5. Keep (salary 80).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "6": "active"
+        },
+        "cellStates": {
+         "6,3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Final answer.",
+      "tables": [
+       {
+        "name": "result",
+        "columns": [
+         "name",
+         "dept",
+         "salary"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Eng",
+          90
+         ],
+         [
+          "Eve",
+          "HR",
+          60
+         ],
+         [
+          "Gus",
+          "Eng",
+          80
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new",
+         "2": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Correlated",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name, dept, salary\nFROM emp e\nWHERE salary > (SELECT AVG(salary) FROM emp WHERE dept = e.dept);"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Ann, Eng, 90); (Eve, HR, 60); (Gus, Eng, 80)"
+     }
+    ]
+   },
+   {
+    "title": "EXISTS",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT d.dname FROM dept d\nWHERE EXISTS (SELECT 1 FROM emp e WHERE e.dept = d.dname);"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Eng); (HR); (Ops)"
+     }
+    ]
+   },
+   {
+    "title": "NOT IN trap",
+    "code": {
+     "lang": "sql",
+     "text": "-- emp.mgr contains NULL (Ann has no manager)\nSELECT name FROM emp WHERE id NOT IN (SELECT mgr FROM emp);"
+    },
+    "dryRun": [
+     {
+      "step": "NOT IN result",
+      "state": "(no rows!)"
+     },
+     {
+      "step": "NOT EXISTS result",
+      "state": "(Cy); (Eve); (Fay); (Gus)"
+     }
+    ],
+    "explanation": "NOT IN returns nothing because id <> NULL is UNKNOWN. NOT EXISTS correctly finds non-managers."
+   }
+  ],
+  "takeaways": [
+   "Correlated = depends on outer row, runs per row",
+   "Use EXISTS/NOT EXISTS over IN/NOT IN when NULLs are possible"
+  ],
+  "pitfalls": [
+   "NOT IN with a NULL in the list returns an empty result"
+  ]
+ },
+ {
+  "id": "set-operations",
+  "section": "SQL",
+  "emoji": "🔵",
+  "title": "Set Operations: UNION, INTERSECT, EXCEPT",
+  "summary": "Combine whole result sets vertically.",
+  "concepts": [
+   {
+    "h": "UNION / UNION ALL",
+    "p": "UNION stacks two results and removes duplicates. UNION ALL keeps duplicates and is faster (no sort/hash)."
+   },
+   {
+    "h": "INTERSECT",
+    "p": "Rows present in both results.",
+    "analogy": "Overlap of two Venn circles."
+   },
+   {
+    "h": "EXCEPT / MINUS",
+    "p": "Rows in the first result that are not in the second. Order matters."
+   },
+   {
+    "h": "Rules",
+    "p": "Both queries need the same number of columns with compatible types. Column names come from the first query. ORDER BY goes once at the end."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "A = Engineers, B = salary>=70",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Set A (Eng) and set B (salary >= 70).",
+      "tables": [
+       {
+        "name": "A",
+        "columns": [
+         "name"
+        ],
+        "rows": [
+         [
+          "Ann"
+         ],
+         [
+          "Bob"
+         ],
+         [
+          "Cy"
+         ],
+         [
+          "Gus"
+         ]
+        ]
+       },
+       {
+        "name": "B",
+        "columns": [
+         "name"
+        ],
+        "rows": [
+         [
+          "Ann"
+         ],
+         [
+          "Bob"
+         ],
+         [
+          "Cy"
+         ],
+         [
+          "Gus"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "UNION: all names from either, no duplicates.",
+      "tables": [
+       {
+        "name": "A UNION B",
+        "columns": [
+         "name"
+        ],
+        "rows": [
+         [
+          "Ann"
+         ],
+         [
+          "Bob"
+         ],
+         [
+          "Cy"
+         ],
+         [
+          "Gus"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new",
+         "2": "new",
+         "3": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "INTERSECT: names in both.",
+      "tables": [
+       {
+        "name": "A INTERSECT B",
+        "columns": [
+         "name"
+        ],
+        "rows": [
+         [
+          "Ann"
+         ],
+         [
+          "Bob"
+         ],
+         [
+          "Cy"
+         ],
+         [
+          "Gus"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "EXCEPT: in A but not in B.",
+      "tables": [
+       {
+        "name": "A EXCEPT B",
+        "columns": [
+         "name"
+        ],
+        "rows": []
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "UNION vs UNION ALL",
+    "code": {
+     "lang": "sql",
+     "text": "select name from emp where dept='Eng'\nUNION ALL\nselect name from emp where salary>=70;"
+    },
+    "dryRun": [
+     {
+      "step": "UNION ALL count",
+      "state": "8"
+     },
+     {
+      "step": "UNION count",
+      "state": "4"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "UNION removes duplicates; UNION ALL does not",
+   "Same column count and types required"
+  ]
+ },
+ {
+  "id": "window-functions",
+  "section": "SQL",
+  "emoji": "🪟",
+  "title": "Window Functions",
+  "summary": "Compute per-row values over a window of related rows without collapsing them.",
+  "concepts": [
+   {
+    "h": "OVER clause",
+    "p": "func() OVER (PARTITION BY ... ORDER BY ...) computes a value for each row using its partition. Unlike GROUP BY, all rows stay.",
+    "analogy": "Each student keeps their own row but also sees their class rank."
+   },
+   {
+    "h": "ROW_NUMBER, RANK, DENSE_RANK",
+    "p": "ROW_NUMBER gives 1,2,3 uniquely. RANK gives ties the same number then skips (1,2,2,4). DENSE_RANK does not skip (1,2,2,3)."
+   },
+   {
+    "h": "Running totals and moving windows",
+    "p": "SUM(x) OVER (ORDER BY d) is a running total. Frame: ROWS BETWEEN 2 PRECEDING AND CURRENT ROW gives a 3-row moving average."
+   },
+   {
+    "h": "LAG / LEAD, NTILE",
+    "p": "LAG(x) reads the previous row's value, LEAD the next; useful for differences. NTILE(n) splits into n buckets."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Rank vs dense_rank with ties",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Salaries sorted; two people earn 70, two earn 70 in Eng. Watch rnk vs drnk.",
+      "tables": [
+       {
+        "name": "ranked",
+        "columns": [
+         "name",
+         "dept",
+         "salary",
+         "rn",
+         "rnk",
+         "drnk"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Eng",
+          90,
+          1,
+          1,
+          1
+         ],
+         [
+          "Gus",
+          "Eng",
+          80,
+          2,
+          2,
+          2
+         ],
+         [
+          "Bob",
+          "Eng",
+          70,
+          3,
+          3,
+          3
+         ],
+         [
+          "Cy",
+          "Eng",
+          70,
+          4,
+          3,
+          3
+         ],
+         [
+          "Eve",
+          "HR",
+          60,
+          1,
+          5,
+          4
+         ],
+         [
+          "Di",
+          "HR",
+          50,
+          2,
+          6,
+          5
+         ],
+         [
+          "Fay",
+          "Ops",
+          40,
+          1,
+          7,
+          6
+         ]
+        ],
+        "cellStates": {
+         "0,4": "active",
+         "1,4": "active",
+         "2,4": "active",
+         "3,4": "active",
+         "4,4": "active",
+         "5,4": "active",
+         "6,4": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "RANK jumps after ties; DENSE_RANK does not. ROW_NUMBER (rn) restarts per dept.",
+      "tables": [
+       {
+        "name": "ranked",
+        "columns": [
+         "name",
+         "dept",
+         "salary",
+         "rn",
+         "rnk",
+         "drnk"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Eng",
+          90,
+          1,
+          1,
+          1
+         ],
+         [
+          "Gus",
+          "Eng",
+          80,
+          2,
+          2,
+          2
+         ],
+         [
+          "Bob",
+          "Eng",
+          70,
+          3,
+          3,
+          3
+         ],
+         [
+          "Cy",
+          "Eng",
+          70,
+          4,
+          3,
+          3
+         ],
+         [
+          "Eve",
+          "HR",
+          60,
+          1,
+          5,
+          4
+         ],
+         [
+          "Di",
+          "HR",
+          50,
+          2,
+          6,
+          5
+         ],
+         [
+          "Fay",
+          "Ops",
+          40,
+          1,
+          7,
+          6
+         ]
+        ],
+        "cellStates": {
+         "0,5": "found",
+         "1,5": "found",
+         "2,5": "found",
+         "3,5": "found",
+         "4,5": "found",
+         "5,5": "found",
+         "6,5": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Running total of salary ordered by id.",
+      "tables": [
+       {
+        "name": "running",
+        "columns": [
+         "id",
+         "name",
+         "salary",
+         "running"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          90,
+          90
+         ],
+         [
+          2,
+          "Bob",
+          70,
+          160
+         ],
+         [
+          3,
+          "Cy",
+          70,
+          230
+         ],
+         [
+          4,
+          "Di",
+          50,
+          280
+         ],
+         [
+          5,
+          "Eve",
+          60,
+          340
+         ],
+         [
+          6,
+          "Fay",
+          40,
+          380
+         ],
+         [
+          7,
+          "Gus",
+          80,
+          460
+         ]
+        ],
+        "cellStates": {
+         "0,3": "active",
+         "1,3": "active",
+         "2,3": "active",
+         "3,3": "active",
+         "4,3": "active",
+         "5,3": "active",
+         "6,3": "active"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Top earner per department",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT * FROM (\n  SELECT name, dept, salary,\n    ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn\n  FROM emp) t\nWHERE rn = 1;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Ann, Eng, 90); (Eve, HR, 60); (Fay, Ops, 40)"
+     }
+    ]
+   },
+   {
+    "title": "LAG difference",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT id, salary, salary - LAG(salary) OVER (ORDER BY id) AS diff FROM emp;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(1, 90, None); (2, 70, -20); (3, 70, 0); (4, 50, -20); (5, 60, 10); (6, 40, -20); (7, 80, 40)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Window functions keep all rows",
+   "RANK skips after ties, DENSE_RANK does not",
+   "Running total = SUM() OVER (ORDER BY ...)"
+  ],
+  "pitfalls": [
+   "Window functions cannot be used directly in WHERE; wrap in a subquery"
+  ]
+ },
+ {
+  "id": "ctes",
+  "section": "SQL",
+  "emoji": "🔁",
+  "title": "CTEs & Recursive CTEs",
+  "summary": "WITH gives a query a named temporary result; WITH RECURSIVE walks hierarchies.",
+  "concepts": [
+   {
+    "h": "Basic CTE",
+    "p": "WITH name AS (SELECT ...) SELECT ... FROM name. It makes long queries readable and lets you reuse a result in the same statement.",
+    "analogy": "Naming an intermediate step on a recipe card."
+   },
+   {
+    "h": "Why not subqueries?",
+    "p": "A CTE can be referenced several times and reads top to bottom. Many systems treat it like an inline view; some materialise it."
+   },
+   {
+    "h": "Recursive CTE",
+    "p": "Has an anchor member (starting rows) UNION ALL a recursive member that refers to the CTE itself. It repeats until no new rows appear. Perfect for trees: org charts, categories, bill of materials."
+   },
+   {
+    "h": "Safety",
+    "p": "Always make sure the recursion terminates (cycles in data loop forever). Use UNION instead of UNION ALL or a depth limit."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Recursive CTE iterations",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Org chart: emp(id,name,mgr). Goal: all reports (direct and indirect) of Ann (id 1) with level.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "mgr"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          null
+         ],
+         [
+          2,
+          "Bob",
+          1
+         ],
+         [
+          3,
+          "Cy",
+          1
+         ],
+         [
+          4,
+          "Di",
+          1
+         ],
+         [
+          5,
+          "Eve",
+          4
+         ],
+         [
+          6,
+          "Fay",
+          4
+         ],
+         [
+          7,
+          "Gus",
+          2
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Anchor member: start with Ann at level 0.",
+      "tables": [
+       {
+        "name": "result so far",
+        "columns": [
+         "id",
+         "name",
+         "level"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Recursive step 1: join emp to the previous level to find their direct reports.",
+      "tables": [
+       {
+        "name": "result so far",
+        "columns": [
+         "id",
+         "name",
+         "level"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          0
+         ],
+         [
+          2,
+          "Bob",
+          1
+         ],
+         [
+          3,
+          "Cy",
+          1
+         ],
+         [
+          4,
+          "Di",
+          1
+         ]
+        ],
+        "rowStates": {
+         "1": "new",
+         "2": "new",
+         "3": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Recursive step 2: join emp to the previous level to find their direct reports.",
+      "tables": [
+       {
+        "name": "result so far",
+        "columns": [
+         "id",
+         "name",
+         "level"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          0
+         ],
+         [
+          2,
+          "Bob",
+          1
+         ],
+         [
+          3,
+          "Cy",
+          1
+         ],
+         [
+          4,
+          "Di",
+          1
+         ],
+         [
+          5,
+          "Eve",
+          2
+         ],
+         [
+          6,
+          "Fay",
+          2
+         ],
+         [
+          7,
+          "Gus",
+          2
+         ]
+        ],
+        "rowStates": {
+         "4": "new",
+         "5": "new",
+         "6": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Recursive step finds no new rows: recursion stops. UNION ALL of all steps is the result.",
+      "tables": [
+       {
+        "name": "final",
+        "columns": [
+         "id",
+         "name",
+         "level"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          0
+         ],
+         [
+          2,
+          "Bob",
+          1
+         ],
+         [
+          3,
+          "Cy",
+          1
+         ],
+         [
+          4,
+          "Di",
+          1
+         ],
+         [
+          5,
+          "Eve",
+          2
+         ],
+         [
+          6,
+          "Fay",
+          2
+         ],
+         [
+          7,
+          "Gus",
+          2
+         ]
+        ],
+        "rowStates": {
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done",
+         "4": "done",
+         "5": "done",
+         "6": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Recursive org chart",
+    "code": {
+     "lang": "sql",
+     "text": "WITH RECURSIVE t(id, name, level) AS (\n  SELECT id, name, 0 FROM emp WHERE id = 1\n  UNION ALL\n  SELECT e.id, e.name, t.level + 1\n  FROM emp e JOIN t ON e.mgr = t.id\n)\nSELECT * FROM t;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(1, Ann, 0); (2, Bob, 1); (3, Cy, 1); (4, Di, 1); (7, Gus, 2); (5, Eve, 2); (6, Fay, 2)"
+     }
+    ]
+   },
+   {
+    "title": "Plain CTE",
+    "code": {
+     "lang": "sql",
+     "text": "WITH avg_s AS (SELECT dept, AVG(salary) a FROM emp GROUP BY dept)\nSELECT e.name FROM emp e JOIN avg_s USING (dept) WHERE e.salary > avg_s.a;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Ann); (Eve); (Gus)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "CTE = named temporary result for one statement",
+   "Recursive CTE = anchor + recursive member"
+  ]
+ },
+ {
+  "id": "sql-views",
+  "section": "SQL",
+  "emoji": "👓",
+  "title": "Views",
+  "summary": "A saved query that behaves like a virtual table.",
+  "concepts": [
+   {
+    "h": "What a view is",
+    "p": "CREATE VIEW v AS SELECT ... stores the query, not the data. Each time you read v the query runs on the base tables.",
+    "analogy": "A window onto the data, not a copy."
+   },
+   {
+    "h": "Why use views",
+    "p": "Hide columns (security), simplify complex joins, keep old table shapes (logical data independence)."
+   },
+   {
+    "h": "Updatable views",
+    "p": "Simple views over one table without aggregates or DISTINCT can accept INSERT/UPDATE/DELETE that pass through to the base table. WITH CHECK OPTION blocks rows leaving the view."
+   },
+   {
+    "h": "Materialized views",
+    "p": "Store the result physically and refresh it periodically. Fast reads, stale data possible."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "View follows its base table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "View eng_view = Engineers only (id, name, salary).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ]
+       },
+       {
+        "name": "eng_view",
+        "columns": [
+         "id",
+         "name",
+         "salary"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          90
+         ],
+         [
+          2,
+          "Bob",
+          70
+         ],
+         [
+          3,
+          "Cy",
+          70
+         ],
+         [
+          7,
+          "Gus",
+          80
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "UPDATE emp SET salary=95 WHERE id=2; the view shows it immediately since it is a query.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "cellStates": {
+         "1,3": "new"
+        }
+       },
+       {
+        "name": "eng_view",
+        "columns": [
+         "id",
+         "name",
+         "salary"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          90
+         ],
+         [
+          2,
+          "Bob",
+          95
+         ],
+         [
+          3,
+          "Cy",
+          70
+         ],
+         [
+          7,
+          "Gus",
+          80
+         ]
+        ],
+        "cellStates": {
+         "1,2": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Create and use",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE VIEW eng_view AS\n  SELECT id, name, salary FROM emp WHERE dept = 'Eng';\nSELECT * FROM eng_view WHERE salary > 75;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(1, Ann, 90); (7, Gus, 80)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "View = stored query, no data copy",
+   "Materialized view stores the result"
+  ]
+ },
+ {
+  "id": "sql-indexes",
+  "section": "SQL",
+  "emoji": "📇",
+  "title": "Indexes in SQL",
+  "summary": "A separate sorted structure that lets the database jump to rows instead of scanning.",
+  "concepts": [
+   {
+    "h": "What an index does",
+    "p": "An index on a column stores its values in sorted order (usually a B+ tree) with pointers to rows. Lookup costs O(log n) instead of scanning all n rows.",
+    "analogy": "The index at the back of a textbook."
+   },
+   {
+    "h": "Creating and choosing",
+    "p": "CREATE INDEX idx ON t(col). Composite index (a,b) helps WHERE a=.. and WHERE a=.. AND b=.. (leftmost prefix rule) but not WHERE b=.. alone. UNIQUE index enforces uniqueness. Primary keys are indexed automatically."
+   },
+   {
+    "h": "The cost",
+    "p": "Indexes take space and every INSERT/UPDATE/DELETE must update them. Index columns that are filtered, joined or sorted often, with high selectivity."
+   },
+   {
+    "h": "When indexes are ignored",
+    "p": "Functions on the column (WHERE UPPER(name)=..), leading wildcards (LIKE '%abc'), low selectivity (gender), and tiny tables."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Reading EXPLAIN before and after an index",
+    "kind": "code",
+    "code": {
+     "lang": "sql",
+     "lines": [
+      "SELECT * FROM big WHERE city = 'c7';",
+      "-- EXPLAIN: full scan of big",
+      "CREATE INDEX idx_city ON big(city);",
+      "SELECT * FROM big WHERE city = 'c7';",
+      "-- EXPLAIN: index search"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Table big has 1000 rows. Query without an index.",
+      "line": 1
+     },
+     {
+      "note": "Plan: SCAN big. Every row is read.",
+      "line": 2,
+      "out": "SCAN big"
+     },
+     {
+      "note": "Create an index on city.",
+      "line": 3
+     },
+     {
+      "note": "Same query again.",
+      "line": 4
+     },
+     {
+      "note": "Plan: SEARCH big USING INDEX idx_city (city=?). The B+ tree jumps straight to matching rows.",
+      "line": 5,
+      "out": "SEARCH big USING INDEX idx_city (city=?)"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Composite index",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE INDEX idx_dept_sal ON emp(dept, salary);\n-- uses index:     WHERE dept='Eng' AND salary>70\n-- uses index:     WHERE dept='Eng'\n-- cannot use well: WHERE salary>70"
+    },
+    "dryRun": [
+     {
+      "step": "Rule",
+      "state": "Leftmost prefix"
+     }
+    ]
+   },
+   {
+    "title": "Real SQLite plan output",
+    "code": {
+     "lang": "sql",
+     "text": "-- before: SCAN big\n-- after:  SEARCH big USING INDEX idx_city (city=?)"
+    },
+    "explanation": "Produced by running EXPLAIN QUERY PLAN in the generator."
+   }
+  ],
+  "takeaways": [
+   "Index = sorted pointer structure, speeds reads, slows writes",
+   "Composite index obeys leftmost prefix"
+  ],
+  "pitfalls": [
+   "Wrapping an indexed column in a function disables the index"
+  ]
+ },
+ {
+  "id": "triggers-procedures",
+  "section": "SQL",
+  "emoji": "⚡",
+  "title": "Triggers & Stored Procedures",
+  "summary": "Code that lives inside the database and runs on demand or automatically.",
+  "concepts": [
+   {
+    "h": "Stored procedure",
+    "p": "A named block of SQL and control flow saved in the database. You CALL it with parameters. Benefits: fewer network round trips, reuse, central security. Functions are similar but return a value usable inside queries.",
+    "analogy": "A saved macro."
+   },
+   {
+    "h": "Trigger",
+    "p": "Code that fires automatically BEFORE or AFTER INSERT, UPDATE or DELETE on a table, per row or per statement. Uses OLD and NEW row values. Great for audit logs and derived values.",
+    "analogy": "A motion-sensor light."
+   },
+   {
+    "h": "Use with care",
+    "p": "Triggers are invisible to application developers, can cascade, and slow writes. Prefer constraints when they can do the job."
+   },
+   {
+    "h": "Cursors",
+    "p": "A cursor walks a result row by row inside procedures. It is slow compared with set-based SQL."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Audit trigger firing",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Trigger: AFTER UPDATE ON acct, insert (old, new) into audit.",
+      "tables": [
+       {
+        "name": "acct",
+        "columns": [
+         "id",
+         "bal"
+        ],
+        "rows": [
+         [
+          1,
+          100
+         ]
+        ]
+       },
+       {
+        "name": "audit",
+        "columns": [
+         "acct",
+         "old",
+         "new"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "UPDATE acct SET bal=150: row changes, trigger fires.",
+      "tables": [
+       {
+        "name": "acct",
+        "columns": [
+         "id",
+         "bal"
+        ],
+        "rows": [
+         [
+          1,
+          150
+         ]
+        ],
+        "cellStates": {
+         "0,1": "new"
+        }
+       },
+       {
+        "name": "audit",
+        "columns": [
+         "acct",
+         "old",
+         "new"
+        ],
+        "rows": [
+         [
+          1,
+          100,
+          150
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Second update fires it again.",
+      "tables": [
+       {
+        "name": "acct",
+        "columns": [
+         "id",
+         "bal"
+        ],
+        "rows": [
+         [
+          1,
+          120
+         ]
+        ],
+        "cellStates": {
+         "0,1": "new"
+        }
+       },
+       {
+        "name": "audit",
+        "columns": [
+         "acct",
+         "old",
+         "new"
+        ],
+        "rows": [
+         [
+          1,
+          100,
+          150
+         ],
+         [
+          1,
+          150,
+          120
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Trigger and procedure",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TRIGGER trg AFTER UPDATE ON acct\nBEGIN\n  INSERT INTO audit VALUES (OLD.id, OLD.bal, NEW.bal);\nEND;\n\n-- MySQL style procedure\nCREATE PROCEDURE raise_pay(IN p_dept VARCHAR(20), IN pct INT)\nBEGIN\n  UPDATE emp SET salary = salary * (100 + pct) / 100 WHERE dept = p_dept;\nEND;\nCALL raise_pay('Eng', 10);"
+    },
+    "dryRun": [
+     {
+      "step": "audit rows (really executed)",
+      "state": "(1, 100, 150); (1, 150, 120)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Triggers fire automatically on DML events",
+   "Procedures are called explicitly"
+  ]
+ },
+ {
+  "id": "null-3vl",
+  "section": "SQL",
+  "emoji": "❓",
+  "title": "NULL Handling & Three-Valued Logic",
+  "summary": "NULL means unknown, so comparisons can be TRUE, FALSE or UNKNOWN.",
+  "concepts": [
+   {
+    "h": "What NULL is",
+    "p": "NULL is not zero or an empty string. It means missing or unknown. Any arithmetic or comparison with NULL gives NULL/UNKNOWN. Even NULL = NULL is UNKNOWN; use IS NULL.",
+    "analogy": "Asking 'is your unknown number equal to my unknown number?' has no answer."
+   },
+   {
+    "h": "Three-valued logic",
+    "p": "AND: FALSE wins (UNKNOWN AND FALSE = FALSE). OR: TRUE wins (UNKNOWN OR TRUE = TRUE). NOT UNKNOWN = UNKNOWN. WHERE keeps only rows where the condition is TRUE."
+   },
+   {
+    "h": "Handling tools",
+    "p": "IS NULL / IS NOT NULL, COALESCE(a,b,...) returns the first non-NULL, NULLIF(a,b) returns NULL if equal, IFNULL/NVL are vendor versions."
+   },
+   {
+    "h": "Where NULLs bite",
+    "p": "NOT IN with NULL, COUNT(col) skipping NULLs, aggregates ignoring NULLs, ORDER BY placement (NULLS FIRST/LAST), GROUP BY puts all NULLs in one group, UNIQUE allows several NULLs in most systems."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "WHERE only keeps TRUE",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "bonus: Bob has NULL. Query: WHERE bonus <> 5.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Rows with NULL bonus give UNKNOWN, so they are dropped, not kept. Only rows with a real bonus not equal to 5 remain.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "mismatch",
+         "2": "mismatch",
+         "3": "mismatch",
+         "4": "match",
+         "5": "mismatch",
+         "6": "mismatch"
+        },
+        "cellStates": {
+         "1,5": "error",
+         "3,5": "error",
+         "5,5": "error",
+         "6,5": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "To include NULLs ask explicitly: bonus <> 5 OR bonus IS NULL.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "mismatch",
+         "3": "match",
+         "4": "match",
+         "5": "match",
+         "6": "match"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Truth table pieces (computed by SQLite)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Expressions with NULL.",
+      "tables": [
+       {
+        "name": "results",
+        "columns": [
+         "expression",
+         "result"
+        ],
+        "rows": [
+         [
+          "NULL = NULL",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "NULL <> 1",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "NULL AND 0",
+          0
+         ],
+         [
+          "NULL AND 1",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "NULL OR 1",
+          1
+         ],
+         [
+          "NULL OR 0",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "NOT NULL",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "1+NULL",
+          "NULL(UNKNOWN)"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Remember: FALSE beats UNKNOWN in AND; TRUE beats UNKNOWN in OR.",
+      "tables": [
+       {
+        "name": "results",
+        "columns": [
+         "expression",
+         "result"
+        ],
+        "rows": [
+         [
+          "NULL = NULL",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "NULL <> 1",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "NULL AND 0",
+          0
+         ],
+         [
+          "NULL AND 1",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "NULL OR 1",
+          1
+         ],
+         [
+          "NULL OR 0",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "NOT NULL",
+          "NULL(UNKNOWN)"
+         ],
+         [
+          "1+NULL",
+          "NULL(UNKNOWN)"
+         ]
+        ],
+        "rowStates": {
+         "2": "found",
+         "5": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "COALESCE",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name, COALESCE(bonus, 0) AS bonus FROM emp;"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "(Ann, 10); (Bob, 0); (Cy, 5); (Di, 0); (Eve, 8); (Fay, 0); (Gus, 0)"
+     }
+    ]
+   },
+   {
+    "title": "WHERE with NULL",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name FROM emp WHERE bonus <> 5;\nSELECT name FROM emp WHERE bonus <> 5 OR bonus IS NULL;"
+    },
+    "dryRun": [
+     {
+      "step": "first",
+      "state": "(Ann); (Eve)"
+     },
+     {
+      "step": "second",
+      "state": "(Ann); (Bob); (Di); (Eve); (Fay); (Gus)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "NULL = NULL is UNKNOWN; use IS NULL",
+   "WHERE keeps only TRUE rows",
+   "COALESCE replaces NULLs"
+  ]
+ },
+ {
+  "id": "order-of-execution",
+  "section": "SQL",
+  "emoji": "🧭",
+  "title": "SQL Order of Execution",
+  "summary": "The order SQL runs differs from the order you write it.",
+  "concepts": [
+   {
+    "h": "Written vs logical order",
+    "p": "You write SELECT first, but logically: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT.",
+    "analogy": "You write the menu's headline first, but the kitchen starts with ingredients."
+   },
+   {
+    "h": "Consequences",
+    "p": "WHERE cannot use aliases defined in SELECT or aggregates. HAVING can use aggregates. ORDER BY can use aliases. Window functions run after HAVING, inside the SELECT step."
+   },
+   {
+    "h": "Row counts shrink",
+    "p": "Each step reduces or reshapes rows, so filter early with WHERE rather than HAVING when possible. Optimisers may reorder physically but must give the same answer."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "The logical pipeline",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "s0",
+       "x": 50,
+       "y": 90,
+       "label": "FROM / JOIN",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "s1",
+       "x": 230,
+       "y": 90,
+       "label": "WHERE",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "s2",
+       "x": 410,
+       "y": 90,
+       "label": "GROUP BY",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "s3",
+       "x": 590,
+       "y": 90,
+       "label": "HAVING",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "s4",
+       "x": 50,
+       "y": 240,
+       "label": "SELECT",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "s5",
+       "x": 230,
+       "y": 240,
+       "label": "DISTINCT",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "s6",
+       "x": 410,
+       "y": 240,
+       "label": "ORDER BY",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "s7",
+       "x": 590,
+       "y": 240,
+       "label": "LIMIT",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "s0",
+       "to": "s1",
+       "directed": true
+      },
+      {
+       "from": "s1",
+       "to": "s2",
+       "directed": true
+      },
+      {
+       "from": "s2",
+       "to": "s3",
+       "directed": true
+      },
+      {
+       "from": "s3",
+       "to": "s4",
+       "directed": true
+      },
+      {
+       "from": "s4",
+       "to": "s5",
+       "directed": true
+      },
+      {
+       "from": "s5",
+       "to": "s6",
+       "directed": true
+      },
+      {
+       "from": "s6",
+       "to": "s7",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "1. FROM and JOINs build the working row set.",
+      "states": {
+       "s0": "active",
+       "s1": "dim",
+       "s2": "dim",
+       "s3": "dim",
+       "s4": "dim",
+       "s5": "dim",
+       "s6": "dim",
+       "s7": "dim"
+      }
+     },
+     {
+      "note": "2. WHERE removes rows (no aliases or aggregates yet).",
+      "states": {
+       "s0": "done",
+       "s1": "active",
+       "s2": "dim",
+       "s3": "dim",
+       "s4": "dim",
+       "s5": "dim",
+       "s6": "dim",
+       "s7": "dim"
+      }
+     },
+     {
+      "note": "3. GROUP BY forms groups.",
+      "states": {
+       "s0": "done",
+       "s1": "done",
+       "s2": "active",
+       "s3": "dim",
+       "s4": "dim",
+       "s5": "dim",
+       "s6": "dim",
+       "s7": "dim"
+      }
+     },
+     {
+      "note": "4. HAVING removes groups; aggregates allowed.",
+      "states": {
+       "s0": "done",
+       "s1": "done",
+       "s2": "done",
+       "s3": "active",
+       "s4": "dim",
+       "s5": "dim",
+       "s6": "dim",
+       "s7": "dim"
+      }
+     },
+     {
+      "note": "5. SELECT computes expressions and aliases. This is why WHERE cannot use a SELECT alias.",
+      "states": {
+       "s0": "done",
+       "s1": "done",
+       "s2": "done",
+       "s3": "done",
+       "s4": "active",
+       "s5": "dim",
+       "s6": "dim",
+       "s7": "dim"
+      }
+     },
+     {
+      "note": "6. DISTINCT removes duplicate rows.",
+      "states": {
+       "s0": "done",
+       "s1": "done",
+       "s2": "done",
+       "s3": "done",
+       "s4": "done",
+       "s5": "active",
+       "s6": "dim",
+       "s7": "dim"
+      }
+     },
+     {
+      "note": "7. ORDER BY sorts; it CAN use aliases.",
+      "states": {
+       "s0": "done",
+       "s1": "done",
+       "s2": "done",
+       "s3": "done",
+       "s4": "done",
+       "s5": "done",
+       "s6": "active",
+       "s7": "dim"
+      }
+     },
+     {
+      "note": "8. LIMIT/OFFSET cuts the final rows.",
+      "states": {
+       "s0": "done",
+       "s1": "done",
+       "s2": "done",
+       "s3": "done",
+       "s4": "done",
+       "s5": "done",
+       "s6": "done",
+       "s7": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Rows through the pipeline",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Query: SELECT dept, COUNT(*) c FROM emp WHERE salary>=50 GROUP BY dept HAVING COUNT(*)>=2. FROM gives all 7 rows.",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "WHERE salary>=50 keeps 6 rows (Fay with 40 is dropped).",
+      "tables": [
+       {
+        "name": "emp",
+        "columns": [
+         "id",
+         "name",
+         "dept",
+         "salary",
+         "mgr",
+         "bonus"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Eng",
+          90,
+          null,
+          10
+         ],
+         [
+          2,
+          "Bob",
+          "Eng",
+          70,
+          1,
+          null
+         ],
+         [
+          3,
+          "Cy",
+          "Eng",
+          70,
+          1,
+          5
+         ],
+         [
+          4,
+          "Di",
+          "HR",
+          50,
+          1,
+          null
+         ],
+         [
+          5,
+          "Eve",
+          "HR",
+          60,
+          4,
+          8
+         ],
+         [
+          6,
+          "Fay",
+          "Ops",
+          40,
+          4,
+          null
+         ],
+         [
+          7,
+          "Gus",
+          "Eng",
+          80,
+          2,
+          null
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match",
+         "4": "match",
+         "5": "remove",
+         "6": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "GROUP BY dept then HAVING COUNT(*)>=2 leaves groups Eng and HR.",
+      "tables": [
+       {
+        "name": "result",
+        "columns": [
+         "dept",
+         "c"
+        ],
+        "rows": [
+         [
+          "Eng",
+          4
+         ],
+         [
+          "HR",
+          2
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Alias trap",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT salary*12 AS yearly FROM emp WHERE yearly > 600;  -- error: yearly not known yet\nSELECT salary*12 AS yearly FROM emp WHERE salary*12 > 600 ORDER BY yearly;  -- ok"
+    },
+    "explanation": "ORDER BY runs after SELECT so it can see the alias."
+   }
+  ],
+  "takeaways": [
+   "FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> DISTINCT -> ORDER BY -> LIMIT",
+   "Aliases are visible only after SELECT"
+  ]
+ },
+ {
+  "id": "interview-sql",
+  "section": "SQL",
+  "emoji": "🎯",
+  "title": "15 Classic Interview SQL Queries",
+  "summary": "Nth highest salary, duplicates, top-N per group and other patterns you must know.",
+  "concepts": [
+   {
+    "h": "Pattern: ranking",
+    "p": "Nth highest uses LIMIT/OFFSET, a subquery on MAX, or DENSE_RANK. Top-N per group uses ROW_NUMBER with PARTITION BY."
+   },
+   {
+    "h": "Pattern: anti join",
+    "p": "'Without any ...' is LEFT JOIN ... IS NULL or NOT EXISTS."
+   },
+   {
+    "h": "Pattern: group and filter",
+    "p": "'More than one' means GROUP BY plus HAVING COUNT(*) > 1. Duplicates are found and deleted this way."
+   },
+   {
+    "h": "Pattern: self join",
+    "p": "Compare a row with a related row in the same table: employee vs manager."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "2nd highest salary",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Goal: 2nd highest salary. Start with all salaries.",
+      "tables": [
+       {
+        "name": "emp salaries",
+        "columns": [
+         "name",
+         "salary"
+        ],
+        "rows": [
+         [
+          "Ann",
+          90
+         ],
+         [
+          "Gus",
+          80
+         ],
+         [
+          "Bob",
+          70
+         ],
+         [
+          "Cy",
+          70
+         ],
+         [
+          "Eve",
+          60
+         ],
+         [
+          "Di",
+          50
+         ],
+         [
+          "Fay",
+          40
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "DISTINCT collapses ties: 90, 80, 70, 60, 50, 40.",
+      "tables": [
+       {
+        "name": "distinct salaries desc",
+        "columns": [
+         "salary"
+        ],
+        "rows": [
+         [
+          90
+         ],
+         [
+          80
+         ],
+         [
+          70
+         ],
+         [
+          60
+         ],
+         [
+          50
+         ],
+         [
+          40
+         ]
+        ],
+        "rowStates": {
+         "0": "active",
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "OFFSET 1 skips the top salary, LIMIT 1 takes the next: 80.",
+      "tables": [
+       {
+        "name": "answer",
+        "columns": [
+         "salary"
+        ],
+        "rows": [
+         [
+          80
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Find duplicates",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Find duplicate emails. Table person.",
+      "tables": [
+       {
+        "name": "person",
+        "columns": [
+         "id",
+         "email"
+        ],
+        "rows": [
+         [
+          1,
+          "a@x"
+         ],
+         [
+          2,
+          "b@x"
+         ],
+         [
+          3,
+          "a@x"
+         ],
+         [
+          4,
+          "c@x"
+         ],
+         [
+          5,
+          "b@x"
+         ],
+         [
+          6,
+          "a@x"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "GROUP BY email, COUNT(*): a@x=3, b@x=2, c@x=1.",
+      "tables": [
+       {
+        "name": "groups",
+        "columns": [
+         "email",
+         "cnt"
+        ],
+        "rows": [
+         [
+          "a@x",
+          3
+         ],
+         [
+          "b@x",
+          2
+         ],
+         [
+          "c@x",
+          1
+         ]
+        ],
+        "rowStates": {
+         "0": "active",
+         "1": "active",
+         "2": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "HAVING COUNT(*)>1 keeps a@x and b@x.",
+      "tables": [
+       {
+        "name": "answer",
+        "columns": [
+         "email",
+         "cnt"
+        ],
+        "rows": [
+         [
+          "a@x",
+          3
+         ],
+         [
+          "b@x",
+          2
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "1. Nth highest salary (N=2)",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT DISTINCT salary FROM emp\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "80"
+     }
+    ]
+   },
+   {
+    "title": "2. Nth highest with DENSE_RANK",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT salary FROM (\n  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) r FROM emp\n) WHERE r = 2 GROUP BY salary;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "80"
+     }
+    ]
+   },
+   {
+    "title": "3. Second highest without LIMIT",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT MAX(salary) FROM emp\nWHERE salary < (SELECT MAX(salary) FROM emp);"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "80"
+     }
+    ]
+   },
+   {
+    "title": "4. Find duplicate emails",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT email, COUNT(*) FROM person\nGROUP BY email HAVING COUNT(*) > 1;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(a@x, 3); (b@x, 2)"
+     }
+    ]
+   },
+   {
+    "title": "5. Delete duplicates, keep lowest id",
+    "code": {
+     "lang": "sql",
+     "text": "DELETE FROM person WHERE id NOT IN (\n  SELECT MIN(id) FROM person GROUP BY email);\nSELECT * FROM person;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(1, a@x); (2, b@x); (4, c@x)"
+     }
+    ]
+   },
+   {
+    "title": "6. Employees earning more than their manager",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT e.name FROM emp e JOIN emp m ON e.mgr = m.id\nWHERE e.salary > m.salary;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(Eve); (Gus)"
+     }
+    ]
+   },
+   {
+    "title": "7. Department with highest average salary",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT dept FROM emp GROUP BY dept\nORDER BY AVG(salary) DESC LIMIT 1;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "Eng"
+     }
+    ]
+   },
+   {
+    "title": "8. Departments with no employees",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT d.dname FROM dept d\nLEFT JOIN emp e ON e.dept = d.dname\nWHERE e.id IS NULL;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "Law"
+     }
+    ]
+   },
+   {
+    "title": "9. Top 2 earners per department",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT dept, name, salary FROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) rn FROM emp\n) WHERE rn <= 2;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(Eng, Ann, 90); (Eng, Gus, 80); (HR, Eve, 60); (HR, Di, 50); (Ops, Fay, 40)"
+     }
+    ]
+   },
+   {
+    "title": "10. Running total of salary",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name, salary, SUM(salary) OVER (ORDER BY id) AS running FROM emp;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(Ann, 90, 90); (Bob, 70, 160); (Cy, 70, 230); (Di, 50, 280); (Eve, 60, 340); (Fay, 40, 380); (Gus, 80, 460)"
+     }
+    ]
+   },
+   {
+    "title": "11. Employee count per department incl. zero",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT d.dname, COUNT(e.id) FROM dept d\nLEFT JOIN emp e ON e.dept = d.dname GROUP BY d.dname;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(Eng, 4); (HR, 2); (Law, 0); (Ops, 1)"
+     }
+    ]
+   },
+   {
+    "title": "12. Median salary",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT AVG(salary) FROM (\n  SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) rn, COUNT(*) OVER () c FROM emp\n) WHERE rn IN ((c+1)/2, (c+2)/2);"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "70.0"
+     }
+    ]
+   },
+   {
+    "title": "13. Pivot with CASE: headcount by dept as columns",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT SUM(CASE WHEN dept='Eng' THEN 1 ELSE 0 END) AS eng,\n       SUM(CASE WHEN dept='HR'  THEN 1 ELSE 0 END) AS hr,\n       SUM(CASE WHEN dept='Ops' THEN 1 ELSE 0 END) AS ops\nFROM emp;"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(4, 2, 1)"
+     }
+    ]
+   },
+   {
+    "title": "14. Managers (people with at least one report)",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name FROM emp e\nWHERE EXISTS (SELECT 1 FROM emp x WHERE x.mgr = e.id);"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(Ann); (Bob); (Di)"
+     }
+    ]
+   },
+   {
+    "title": "15. Employees with salary above overall average",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name, salary FROM emp\nWHERE salary > (SELECT AVG(salary) FROM emp);"
+    },
+    "dryRun": [
+     {
+      "step": "Result (executed)",
+      "state": "(Ann, 90); (Bob, 70); (Cy, 70); (Gus, 80)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Learn the patterns, not the queries",
+   "Prefer DENSE_RANK for 'Nth highest' with ties"
+  ]
+ }
+]

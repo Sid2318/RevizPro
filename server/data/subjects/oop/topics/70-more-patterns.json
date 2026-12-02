@@ -1,0 +1,2700 @@
+[
+ {
+  "id": "chain-of-responsibility",
+  "section": "Patterns: More",
+  "emoji": "⛓️",
+  "title": "Chain of Responsibility",
+  "summary": "Pass a request along a chain of handlers until one handles it.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Give several objects a chance to handle a request. The sender does not know which handler will act; each handler either handles or forwards.",
+    "analogy": "Expense approval: clerk, manager, director."
+   },
+   {
+    "h": "Structure",
+    "p": "Handler interface with handle(req) and a next link. Concrete handlers decide: process, or call next.handle(req)."
+   },
+   {
+    "h": "When to use",
+    "p": "More than one object may handle a request, the handler is not known up front, or the set of handlers changes at runtime (middleware, logging levels, validation)."
+   },
+   {
+    "h": "Watch out",
+    "p": "A request may fall off the end unhandled. Long chains are hard to debug."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Chain of Responsibility UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "C",
+       "x": 100,
+       "y": 60,
+       "label": "Client",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "A",
+       "x": 100,
+       "y": 190,
+       "label": "Clerk",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "limit 100"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 330,
+       "y": 190,
+       "label": "Manager",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "limit 500"
+       ]
+      },
+      {
+       "id": "D",
+       "x": 560,
+       "y": 190,
+       "label": "Director",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "no limit"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "A",
+       "directed": true,
+       "label": "handle"
+      },
+      {
+       "from": "A",
+       "to": "B",
+       "directed": true,
+       "label": "next"
+      },
+      {
+       "from": "B",
+       "to": "D",
+       "directed": true,
+       "label": "next"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Client sends 300 to the first handler.",
+      "states": {
+       "C": "current"
+      },
+      "edgeStates": {
+       "C-A": "active"
+      }
+     },
+     {
+      "note": "Clerk cannot approve (limit 100): forwards.",
+      "states": {
+       "A": "compare"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "Manager approves 300.",
+      "states": {
+       "B": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Approval chain trace (80 then 300)",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "abstract class Approver {",
+      "    Approver next;",
+      "    Approver setNext(Approver n) { next = n; return n; }",
+      "    void handle(int amt) {",
+      "        if (amt <= limit()) approve(amt);",
+      "        else if (next != null) next.handle(amt);",
+      "        else System.out.println(\"rejected\");",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Clerk.handle(80) is called.",
+      "line": 4,
+      "vars": {
+       "handler": "Clerk",
+       "amt": 80
+      }
+     },
+     {
+      "note": "80 <= Clerk limit, so Clerk approves and the chain stops.",
+      "line": 5,
+      "vars": {
+       "handler": "Clerk",
+       "amt": 80
+      },
+      "out": "Clerk approved 80"
+     },
+     {
+      "note": "Clerk.handle(300) is called.",
+      "line": 4,
+      "vars": {
+       "handler": "Clerk",
+       "amt": 300
+      },
+      "out": "Clerk approved 80"
+     },
+     {
+      "note": "300 is above Clerk limit: pass to next.",
+      "line": 6,
+      "vars": {
+       "handler": "Clerk",
+       "amt": 300
+      },
+      "out": "Clerk approved 80"
+     },
+     {
+      "note": "Manager.handle(300) is called.",
+      "line": 4,
+      "vars": {
+       "handler": "Manager",
+       "amt": 300
+      },
+      "out": "Clerk approved 80"
+     },
+     {
+      "note": "300 <= Manager limit, so Manager approves and the chain stops.",
+      "line": 5,
+      "vars": {
+       "handler": "Manager",
+       "amt": 300
+      },
+      "out": "Clerk approved 80\nManager approved 300"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Chain of Responsibility code",
+    "codes": {
+     "java": "abstract class Approver {\n    Approver next;\n    Approver setNext(Approver n) { next = n; return n; }\n    abstract int limit();\n    void handle(int amt) {\n        if (amt <= limit()) System.out.println(getClass().getSimpleName() + \" approves \" + amt);\n        else if (next != null) next.handle(amt);\n        else System.out.println(\"rejected\");\n    }\n}\nclass Clerk extends Approver { int limit() { return 100; } }\nclass Manager extends Approver { int limit() { return 500; } }\n// clerk.setNext(manager); clerk.handle(300);  -> Manager approves 300",
+     "python": "class Approver:\n    def __init__(self, limit): self.limit, self.next = limit, None\n    def handle(self, amt):\n        if amt <= self.limit: return self\n        return self.next.handle(amt) if self.next else None"
+    }
+   }
+  ],
+  "takeaways": [
+   "Pass a request along a chain of handlers until one handles it.",
+   "Use when: More than one object may handle a request, the handler is not known up front, or the set of handlers changes at runtime (middleware, logging levels, validation)."
+  ],
+  "pitfalls": [
+   "A request may fall off the end unhandled. Long chains are hard to debug."
+  ]
+ },
+ {
+  "id": "mediator",
+  "section": "Patterns: More",
+  "emoji": "📡",
+  "title": "Mediator",
+  "summary": "Centralise how objects talk so they do not reference each other.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Define an object that encapsulates how a set of objects interact. Colleagues talk only to the mediator, which turns many-to-many links into one-to-many.",
+    "analogy": "Air traffic control: planes never talk to each other directly."
+   },
+   {
+    "h": "Structure",
+    "p": "Mediator interface; ConcreteMediator knows all colleagues; each Colleague holds a mediator reference and notifies it on events."
+   },
+   {
+    "h": "When to use",
+    "p": "Many objects are tightly interconnected (chat rooms, dialog widgets, UI forms) and you want to reuse them separately."
+   },
+   {
+    "h": "Watch out",
+    "p": "The mediator can grow into a god object with all the logic."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Mediator UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 100,
+       "y": 70,
+       "label": "Ann",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 100,
+       "y": 270,
+       "label": "Bob",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "Cy",
+       "x": 580,
+       "y": 170,
+       "label": "Cy",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "M",
+       "x": 340,
+       "y": 170,
+       "label": "ChatRoom",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "+ send(from, msg)"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "M",
+       "directed": true,
+       "label": "send"
+      },
+      {
+       "from": "M",
+       "to": "B",
+       "directed": true,
+       "label": "receive",
+       "dashed": true
+      },
+      {
+       "from": "M",
+       "to": "Cy",
+       "directed": true,
+       "label": "receive",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Ann sends to the mediator only.",
+      "states": {
+       "A": "current",
+       "M": "active"
+      },
+      "edgeStates": {
+       "A-M": "active"
+      }
+     },
+     {
+      "note": "Mediator relays to the others.",
+      "states": {
+       "M": "found",
+       "B": "new",
+       "Cy": "new"
+      },
+      "edgeStates": {
+       "M-B": "active",
+       "M-Cy": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Chat room trace",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class ChatRoom {",
+      "    Map<String, User> users = new HashMap<>();",
+      "    void send(String from, String msg) {",
+      "        for (User u : users.values())",
+      "            if (!u.name.equals(from)) u.receive(from + \": \" + msg);",
+      "    }",
+      "}",
+      "class User {",
+      "    void say(String msg) { room.send(name, msg); }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Ann calls say(\"hi\"). She knows only the room, not Bob or Cy.",
+      "line": 9,
+      "vars": {
+       "user": "Ann",
+       "msg": "hi"
+      }
+     },
+     {
+      "note": "The message goes to the mediator.",
+      "line": 9,
+      "vars": {
+       "from": "Ann"
+      }
+     },
+     {
+      "note": "The mediator loops over all registered users.",
+      "line": 4,
+      "vars": {
+       "users": [
+        "Ann",
+        "Bob",
+        "Cy"
+       ]
+      }
+     },
+     {
+      "note": "Mediator delivers to Bob. Ann is skipped.",
+      "line": 5,
+      "vars": {
+       "to": "Bob",
+       "inbox": [
+        "Ann: hi"
+       ]
+      },
+      "out": "Bob got: Ann: hi"
+     },
+     {
+      "note": "Mediator delivers to Cy. Ann is skipped.",
+      "line": 5,
+      "vars": {
+       "to": "Cy",
+       "inbox": [
+        "Ann: hi"
+       ]
+      },
+      "out": "Bob got: Ann: hi\nCy got: Ann: hi"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Mediator code",
+    "code": {
+     "lang": "java",
+     "text": "interface Mediator { void send(String from, String msg); }\nclass ChatRoom implements Mediator {\n    Map<String, User> users = new HashMap<>();\n    public void send(String from, String msg) {\n        for (User u : users.values()) if (!u.name.equals(from)) u.receive(from + \": \" + msg);\n    }\n}\nclass User {\n    String name; Mediator room;\n    void say(String m) { room.send(name, m); }\n    void receive(String m) { System.out.println(name + \" got \" + m); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Centralise how objects talk so they do not reference each other.",
+   "Use when: Many objects are tightly interconnected (chat rooms, dialog widgets, UI forms) and you want to reuse them separately."
+  ],
+  "pitfalls": [
+   "The mediator can grow into a god object with all the logic."
+  ]
+ },
+ {
+  "id": "memento",
+  "section": "Patterns: More",
+  "emoji": "💾",
+  "title": "Memento",
+  "summary": "Capture and restore an object state without breaking encapsulation.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "The originator creates an opaque snapshot (memento) of its internal state. A caretaker stores snapshots and hands them back for undo.",
+    "analogy": "A save-game slot."
+   },
+   {
+    "h": "Structure",
+    "p": "Originator: save() / restore(m). Memento: immutable state holder. Caretaker: keeps the list of mementos, never looks inside."
+   },
+   {
+    "h": "When to use",
+    "p": "Undo/redo, checkpoints, transactions rollback."
+   },
+   {
+    "h": "Watch out",
+    "p": "Many or large snapshots eat memory. Make the memento immutable and consider storing diffs."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Memento UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "O",
+       "x": 130,
+       "y": 80,
+       "label": "Editor",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- text",
+        "+ save()",
+        "+ restore(m)"
+       ]
+      },
+      {
+       "id": "M",
+       "x": 130,
+       "y": 260,
+       "label": "Memento",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- state (final)"
+       ]
+      },
+      {
+       "id": "Ca",
+       "x": 480,
+       "y": 170,
+       "label": "History",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- stack<Memento>"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "O",
+       "to": "M",
+       "directed": true,
+       "label": "creates",
+       "dashed": true
+      },
+      {
+       "from": "Ca",
+       "to": "M",
+       "directed": true,
+       "label": "holds"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Editor creates a Memento of its state.",
+      "states": {
+       "O": "active",
+       "M": "new"
+      },
+      "edgeStates": {
+       "O-M": "active"
+      }
+     },
+     {
+      "note": "History stores it without opening it.",
+      "states": {
+       "Ca": "current"
+      },
+      "edgeStates": {
+       "Ca-M": "active"
+      }
+     },
+     {
+      "note": "restore(m) puts the state back.",
+      "states": {
+       "O": "found"
+      },
+      "edgeStates": {
+       "O-M": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Undo with snapshots",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Editor {",
+      "    private String text = \"\";",
+      "    void type(String s) { text += s; }",
+      "    Memento save() { return new Memento(text); }",
+      "    void restore(Memento m) { text = m.state; }",
+      "}",
+      "// caretaker",
+      "history.push(editor.save());",
+      "editor.restore(history.pop());"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Before typing \"a\", caretaker saves a snapshot ''.",
+      "line": 8,
+      "vars": {
+       "text": "",
+       "history": [
+        ""
+       ]
+      }
+     },
+     {
+      "note": "type(\"a\"): text becomes 'a'.",
+      "line": 3,
+      "vars": {
+       "text": "a",
+       "history": [
+        ""
+       ]
+      }
+     },
+     {
+      "note": "Before typing \"b\", caretaker saves a snapshot 'a'.",
+      "line": 8,
+      "vars": {
+       "text": "a",
+       "history": [
+        "",
+        "a"
+       ]
+      }
+     },
+     {
+      "note": "type(\"b\"): text becomes 'ab'.",
+      "line": 3,
+      "vars": {
+       "text": "ab",
+       "history": [
+        "",
+        "a"
+       ]
+      }
+     },
+     {
+      "note": "Before typing \"c\", caretaker saves a snapshot 'ab'.",
+      "line": 8,
+      "vars": {
+       "text": "ab",
+       "history": [
+        "",
+        "a",
+        "ab"
+       ]
+      }
+     },
+     {
+      "note": "type(\"c\"): text becomes 'abc'.",
+      "line": 3,
+      "vars": {
+       "text": "abc",
+       "history": [
+        "",
+        "a",
+        "ab"
+       ]
+      }
+     },
+     {
+      "note": "Undo: pop snapshot, restore text to 'ab'.",
+      "line": 9,
+      "vars": {
+       "text": "ab",
+       "history": [
+        "",
+        "a"
+       ]
+      },
+      "out": "undo -> 'ab'"
+     },
+     {
+      "note": "Undo: pop snapshot, restore text to 'a'.",
+      "line": 9,
+      "vars": {
+       "text": "a",
+       "history": [
+        ""
+       ]
+      },
+      "out": "undo -> 'ab'\nundo -> 'a'"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Memento code",
+    "codes": {
+     "java": "class Editor {\n    private String text = \"\";\n    void type(String s) { text += s; }\n    Memento save() { return new Memento(text); }\n    void restore(Memento m) { text = m.state; }\n    static class Memento {\n        private final String state;\n        private Memento(String s) { state = s; }\n    }\n}\nDeque<Editor.Memento> history = new ArrayDeque<>();\nhistory.push(ed.save()); ed.type(\"a\");\ned.restore(history.pop());   // undo",
+     "python": "class Editor:\n    def __init__(self): self.text = \"\"\n    def save(self): return self.text      # immutable str\n    def restore(self, m): self.text = m"
+    }
+   }
+  ],
+  "takeaways": [
+   "Capture and restore an object state without breaking encapsulation.",
+   "Use when: Undo/redo, checkpoints, transactions rollback."
+  ],
+  "pitfalls": [
+   "Many or large snapshots eat memory. Make the memento immutable and consider storing diffs."
+  ]
+ },
+ {
+  "id": "visitor",
+  "section": "Patterns: More",
+  "emoji": "🧳",
+  "title": "Visitor",
+  "summary": "Add new operations to a class hierarchy without changing the classes.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Move an operation into a separate visitor object. Each element has accept(visitor) that calls visitor.visitX(this). This is double dispatch: the call depends on both the element type and the visitor type.",
+    "analogy": "A taxi driver (visitor) visiting different houses (elements) and acting differently at each."
+   },
+   {
+    "h": "Structure",
+    "p": "Visitor interface with one visit method per element class; elements implement accept; ConcreteVisitors implement operations (area, export, tax)."
+   },
+   {
+    "h": "When to use",
+    "p": "The element hierarchy is stable but you keep adding operations (AST processing, file system tree reports)."
+   },
+   {
+    "h": "Watch out",
+    "p": "Adding a new element class forces changes in every visitor. It can break encapsulation by exposing internals."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Visitor UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "S",
+       "x": 130,
+       "y": 60,
+       "label": "<<interface>> Shape",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ accept(v)"
+       ]
+      },
+      {
+       "id": "Ci",
+       "x": 80,
+       "y": 230,
+       "label": "Circle",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ accept(v)"
+       ]
+      },
+      {
+       "id": "Sq",
+       "x": 260,
+       "y": 230,
+       "label": "Square",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ accept(v)"
+       ]
+      },
+      {
+       "id": "V",
+       "x": 520,
+       "y": 60,
+       "label": "<<interface>> Visitor",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ visitCircle()",
+        "+ visitSquare()"
+       ]
+      },
+      {
+       "id": "AV",
+       "x": 520,
+       "y": 250,
+       "label": "AreaVisitor",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "Ci",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Sq",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "AV",
+       "to": "V",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Ci",
+       "to": "V",
+       "directed": true,
+       "label": "visitCircle",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Shapes know only the Visitor interface.",
+      "states": {
+       "S": "active",
+       "V": "active"
+      }
+     },
+     {
+      "note": "Circle.accept calls visitCircle(this).",
+      "states": {
+       "Ci": "current"
+      },
+      "edgeStates": {
+       "Ci-V": "active"
+      }
+     },
+     {
+      "note": "AreaVisitor holds the real operation.",
+      "states": {
+       "AV": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Double dispatch trace",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Shape { <R> R accept(Visitor<R> v); }",
+      "class Circle implements Shape {",
+      "    double r;",
+      "    public <R> R accept(Visitor<R> v) { return v.visitCircle(this); }",
+      "}",
+      "class Square implements Shape {",
+      "    double a;",
+      "    public <R> R accept(Visitor<R> v) { return v.visitSquare(this); }",
+      "}",
+      "class AreaVisitor implements Visitor<Double> {",
+      "    public Double visitCircle(Circle c) { return Math.PI * c.r * c.r; }",
+      "    public Double visitSquare(Square s) { return s.a * s.a; }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Circle(r=1).accept(v) calls back the matching visit method (double dispatch).",
+      "line": 4,
+      "vars": {
+       "shape": "Circle(r=1)",
+       "visitor": "AreaVisitor"
+      }
+     },
+     {
+      "note": "AreaVisitor computes 3.14.",
+      "line": 11,
+      "vars": {
+       "shape": "Circle(r=1)",
+       "result": 3.14
+      },
+      "out": "Circle(r=1) area = 3.14"
+     },
+     {
+      "note": "Square(a=2).accept(v) calls back the matching visit method (double dispatch).",
+      "line": 8,
+      "vars": {
+       "shape": "Square(a=2)",
+       "visitor": "AreaVisitor"
+      },
+      "out": "Circle(r=1) area = 3.14"
+     },
+     {
+      "note": "AreaVisitor computes 4.",
+      "line": 12,
+      "vars": {
+       "shape": "Square(a=2)",
+       "result": 4
+      },
+      "out": "Circle(r=1) area = 3.14\nSquare(a=2) area = 4"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Visitor code",
+    "codes": {
+     "java": "Shape s = new Circle(1);\ndouble area = s.accept(new AreaVisitor());   // 1st dispatch: accept (by Shape type)\n// 2nd dispatch inside accept: v.visitCircle(this) (by Visitor type)\n// Adding PerimeterVisitor needs no change to Circle or Square.",
+     "python": "class Circle:\n    def __init__(self, r): self.r = r\n    def accept(self, v): return v.visit_circle(self)\nclass Area:\n    def visit_circle(self, c): return 3.14159 * c.r ** 2"
+    }
+   }
+  ],
+  "takeaways": [
+   "Add new operations to a class hierarchy without changing the classes.",
+   "Use when: The element hierarchy is stable but you keep adding operations (AST processing, file system tree reports)."
+  ],
+  "pitfalls": [
+   "Adding a new element class forces changes in every visitor. It can break encapsulation by exposing internals."
+  ]
+ },
+ {
+  "id": "interpreter",
+  "section": "Patterns: More",
+  "emoji": "🔤",
+  "title": "Interpreter (brief)",
+  "summary": "Represent a small grammar as a class tree and evaluate it.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Each grammar rule becomes a class with an interpret/eval method. A sentence is parsed into a tree of these objects and evaluated recursively. It is the Composite pattern applied to a language.",
+    "analogy": "Sheet music: symbols with rules, played by evaluating each one."
+   },
+   {
+    "h": "Structure",
+    "p": "AbstractExpression.eval(); TerminalExpression (numbers, variables); NonTerminalExpression (Add, Mul) holding child expressions."
+   },
+   {
+    "h": "When to use",
+    "p": "A small, stable grammar: rule engines, simple formulas, search filters."
+   },
+   {
+    "h": "Watch out",
+    "p": "Large grammars give huge class counts and slow code. Use a parser generator instead."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Interpreter (brief) UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "E",
+       "x": 330,
+       "y": 50,
+       "label": "Add (+)",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "N3",
+       "x": 130,
+       "y": 190,
+       "label": "Num 3",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "M",
+       "x": 480,
+       "y": 190,
+       "label": "Mul (*)",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "N4",
+       "x": 380,
+       "y": 310,
+       "label": "Num 4",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "N2",
+       "x": 580,
+       "y": 310,
+       "label": "Num 2",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "E",
+       "to": "N3",
+       "directed": true
+      },
+      {
+       "from": "E",
+       "to": "M",
+       "directed": true
+      },
+      {
+       "from": "M",
+       "to": "N4",
+       "directed": true
+      },
+      {
+       "from": "M",
+       "to": "N2",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Expression 3 + 4 * 2 as a tree.",
+      "states": {
+       "E": "active"
+      }
+     },
+     {
+      "note": "Leaves return their value.",
+      "states": {
+       "N3": "found",
+       "N4": "found",
+       "N2": "found"
+      }
+     },
+     {
+      "note": "Mul evaluates first: 4*2 = 8.",
+      "states": {
+       "M": "found",
+       "N4": "visited",
+       "N2": "visited"
+      }
+     },
+     {
+      "note": "Add finishes: 3 + 8 = 11.",
+      "states": {
+       "E": "done"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Evaluate 3 + 4 * 2",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Expr { int eval(); }",
+      "class Num implements Expr {",
+      "    int v;",
+      "    public int eval() { return v; }",
+      "}",
+      "class Add implements Expr {",
+      "    Expr l, r;",
+      "    public int eval() { return l.eval() + r.eval(); }",
+      "}",
+      "class Mul implements Expr {",
+      "    Expr l, r;",
+      "    public int eval() { return l.eval() * r.eval(); }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Leaf Num returns 3.",
+      "line": 4,
+      "vars": {
+       "node": "Num(3)",
+       "depth": 1
+      }
+     },
+     {
+      "note": "Leaf Num returns 4.",
+      "line": 4,
+      "vars": {
+       "node": "Num(4)",
+       "depth": 2
+      }
+     },
+     {
+      "note": "Leaf Num returns 2.",
+      "line": 4,
+      "vars": {
+       "node": "Num(2)",
+       "depth": 2
+      }
+     },
+     {
+      "note": "Mul combines 4 * 2 = 8.",
+      "line": 12,
+      "vars": {
+       "node": "Mul",
+       "l": 4,
+       "r": 2
+      },
+      "out": "Mul = 8"
+     },
+     {
+      "note": "Add combines 3 + 8 = 11.",
+      "line": 8,
+      "vars": {
+       "node": "Add",
+       "l": 3,
+       "r": 8
+      },
+      "out": "Mul = 8\nAdd = 11"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Interpreter (brief) code",
+    "codes": {
+     "java": "Expr e = new Add(new Num(3), new Mul(new Num(4), new Num(2)));\nSystem.out.println(e.eval());   // 11",
+     "python": "class Num:\n    def __init__(s, v): s.v = v\n    def eval(s): return s.v\nclass Add:\n    def __init__(s, l, r): s.l, s.r = l, r\n    def eval(s): return s.l.eval() + s.r.eval()"
+    }
+   }
+  ],
+  "takeaways": [
+   "Represent a small grammar as a class tree and evaluate it.",
+   "Use when: A small, stable grammar: rule engines, simple formulas, search filters."
+  ],
+  "pitfalls": [
+   "Large grammars give huge class counts and slow code. Use a parser generator instead."
+  ]
+ },
+ {
+  "id": "null-object",
+  "section": "Patterns: More",
+  "emoji": "🫥",
+  "title": "Null Object",
+  "summary": "Use a do-nothing object instead of null.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Provide an object that implements the interface with neutral behaviour. Callers stop checking for null because a valid object always exists.",
+    "analogy": "A dummy phone line that just stays silent."
+   },
+   {
+    "h": "Structure",
+    "p": "Interface; RealObject; NullObject with empty or default implementations; the factory/lookup returns NullObject when nothing is found."
+   },
+   {
+    "h": "When to use",
+    "p": "Optional collaborators (logger, discount, listener) where \"do nothing\" is a sensible default."
+   },
+   {
+    "h": "Watch out",
+    "p": "It can hide bugs by silently ignoring a missing dependency. Do not use when absence must be an error."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Null Object UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "I",
+       "x": 330,
+       "y": 50,
+       "label": "<<interface>> Logger",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ log(m)"
+       ]
+      },
+      {
+       "id": "R",
+       "x": 160,
+       "y": 230,
+       "label": "FileLogger",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "N",
+       "x": 500,
+       "y": 230,
+       "label": "NullLogger",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "log: no-op"
+       ]
+      },
+      {
+       "id": "Cl",
+       "x": 330,
+       "y": 150,
+       "label": "Client",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "R",
+       "to": "I",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N",
+       "to": "I",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Cl",
+       "to": "I",
+       "directed": true,
+       "label": "uses"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Client depends on Logger only.",
+      "states": {
+       "Cl": "active",
+       "I": "active"
+      }
+     },
+     {
+      "note": "Real logger when configured.",
+      "states": {
+       "R": "found"
+      },
+      "edgeStates": {
+       "R-I": "active"
+      }
+     },
+     {
+      "note": "Null logger otherwise: no if (lg != null).",
+      "states": {
+       "N": "found"
+      },
+      "edgeStates": {
+       "N-I": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Real vs null logger",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Logger { void log(String m); }",
+      "class FileLogger implements Logger {",
+      "    public void log(String m) { System.out.println(\"LOG \" + m); }",
+      "}",
+      "class NullLogger implements Logger {",
+      "    public void log(String m) { }   // does nothing",
+      "}",
+      "Logger lg = find(name);",
+      "lg.log(\"start\");"
+     ]
+    },
+    "frames": [
+     {
+      "note": "find(\"file\") returns a Logger, never null.",
+      "line": 8,
+      "vars": {
+       "name": "file",
+       "lg": "Logger"
+      }
+     },
+     {
+      "note": "Caller uses it with no null check. It prints.",
+      "line": 9,
+      "vars": {
+       "lg": "Logger"
+      },
+      "out": "LOG start"
+     },
+     {
+      "note": "find(\"none\") returns a NullLogger, never null.",
+      "line": 8,
+      "vars": {
+       "name": "none",
+       "lg": "NullLogger"
+      },
+      "out": "LOG start"
+     },
+     {
+      "note": "Caller uses it with no null check. Nothing happens, safely.",
+      "line": 9,
+      "vars": {
+       "lg": "NullLogger"
+      },
+      "out": "LOG start"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Null Object code",
+    "codes": {
+     "java": "Logger lg = config.has(\"log\") ? new FileLogger() : new NullLogger();\nlg.log(\"start\");   // no null check needed\n// Java alternative for return values: Optional<T>",
+     "python": "class NullLogger:\n    def log(self, m): pass"
+    }
+   }
+  ],
+  "takeaways": [
+   "Use a do-nothing object instead of null.",
+   "Use when: Optional collaborators (logger, discount, listener) where \"do nothing\" is a sensible default."
+  ],
+  "pitfalls": [
+   "It can hide bugs by silently ignoring a missing dependency. Do not use when absence must be an error."
+  ]
+ },
+ {
+  "id": "bridge",
+  "section": "Patterns: More",
+  "emoji": "🌉",
+  "title": "Bridge",
+  "summary": "Separate an abstraction from its implementation so both can vary.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Split a class that varies in two dimensions into two hierarchies joined by composition. The abstraction holds a reference to an implementor interface.",
+    "analogy": "A remote control (abstraction) works with any TV brand (implementation)."
+   },
+   {
+    "h": "Structure",
+    "p": "Abstraction has an Implementor field; RefinedAbstractions extend it; ConcreteImplementors implement the Implementor interface."
+   },
+   {
+    "h": "When to use",
+    "p": "You face a class explosion like Circle x Raster, Circle x Vector, Square x Raster, ... (M x N classes become M + N)."
+   },
+   {
+    "h": "Watch out",
+    "p": "Extra indirection. Do not use when only one dimension varies."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Bridge UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "Sh",
+       "x": 150,
+       "y": 70,
+       "label": "Shape",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "# r: Renderer",
+        "+ draw()"
+       ]
+      },
+      {
+       "id": "Ci",
+       "x": 150,
+       "y": 250,
+       "label": "Circle",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "Re",
+       "x": 510,
+       "y": 70,
+       "label": "<<interface>> Renderer",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ draw(what)"
+       ]
+      },
+      {
+       "id": "Ra",
+       "x": 420,
+       "y": 250,
+       "label": "Raster",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "Ve",
+       "x": 600,
+       "y": 250,
+       "label": "Vector",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "Ci",
+       "to": "Sh",
+       "directed": true
+      },
+      {
+       "from": "Sh",
+       "to": "Re",
+       "directed": true,
+       "label": "bridge"
+      },
+      {
+       "from": "Ra",
+       "to": "Re",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Ve",
+       "to": "Re",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two separate hierarchies.",
+      "states": {
+       "Sh": "active",
+       "Re": "active"
+      }
+     },
+     {
+      "note": "The bridge is the Renderer field.",
+      "states": {
+       "Sh": "current"
+      },
+      "edgeStates": {
+       "Sh-Re": "active"
+      }
+     },
+     {
+      "note": "Any shape combines with any renderer.",
+      "states": {
+       "Ci": "found",
+       "Ra": "found",
+       "Ve": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Same shape, two renderers",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Renderer { String draw(String what); }",
+      "class Raster implements Renderer { public String draw(String w) { return \"raster(\" + w + \")\"; } }",
+      "class Vector implements Renderer { public String draw(String w) { return \"vector(\" + w + \")\"; } }",
+      "abstract class Shape {",
+      "    protected Renderer r;",
+      "    Shape(Renderer r) { this.r = r; }",
+      "    abstract String draw();",
+      "}",
+      "class Circle extends Shape {",
+      "    String draw() { return r.draw(\"circle\"); }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Circle is built with a Raster renderer (chosen at runtime).",
+      "line": 9,
+      "vars": {
+       "shape": "Circle",
+       "renderer": "Raster"
+      }
+     },
+     {
+      "note": "Circle delegates drawing to the Raster implementation.",
+      "line": 10,
+      "vars": {
+       "shape": "Circle",
+       "renderer": "Raster"
+      },
+      "out": "circle:raster(circle)"
+     },
+     {
+      "note": "Circle is built with a Vector renderer (chosen at runtime).",
+      "line": 9,
+      "vars": {
+       "shape": "Circle",
+       "renderer": "Vector"
+      },
+      "out": "circle:raster(circle)"
+     },
+     {
+      "note": "Circle delegates drawing to the Vector implementation.",
+      "line": 10,
+      "vars": {
+       "shape": "Circle",
+       "renderer": "Vector"
+      },
+      "out": "circle:raster(circle)\ncircle:vector(circle)"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Bridge code",
+    "codes": {
+     "java": "Shape s = new Circle(new VectorRenderer());\ns.draw();   // 2 shapes x 2 renderers = 4 combos from 4 classes, not 4 subclasses per combo",
+     "python": "class Circle:\n    def __init__(self, renderer): self.r = renderer\n    def draw(self): return self.r.draw(\"circle\")"
+    }
+   }
+  ],
+  "takeaways": [
+   "Separate an abstraction from its implementation so both can vary.",
+   "Use when: You face a class explosion like Circle x Raster, Circle x Vector, Square x Raster, ."
+  ],
+  "pitfalls": [
+   "Extra indirection. Do not use when only one dimension varies."
+  ]
+ },
+ {
+  "id": "flyweight",
+  "section": "Patterns: More",
+  "emoji": "🪶",
+  "title": "Flyweight",
+  "summary": "Share common state between many objects to save memory.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Split object state into intrinsic (shared, immutable) and extrinsic (unique per use, passed in or stored outside). A factory hands out shared flyweights.",
+    "analogy": "Fonts: one glyph shape reused for every letter A on a page."
+   },
+   {
+    "h": "Structure",
+    "p": "Flyweight (immutable intrinsic data); FlyweightFactory with a cache; Context objects hold extrinsic state plus a flyweight reference."
+   },
+   {
+    "h": "When to use",
+    "p": "Huge numbers of similar objects (trees in a game, characters in a document, particles)."
+   },
+   {
+    "h": "Watch out",
+    "p": "Shared objects must be immutable. More complex code, trades CPU for memory. Java Integer cache and String pool are examples."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Flyweight UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "F",
+       "x": 130,
+       "y": 70,
+       "label": "TreeFactory",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- cache",
+        "+ get(name,color)"
+       ]
+      },
+      {
+       "id": "FW",
+       "x": 480,
+       "y": 70,
+       "label": "TreeType",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "name, color",
+        "(shared)"
+       ]
+      },
+      {
+       "id": "T1",
+       "x": 100,
+       "y": 260,
+       "label": "Tree (x,y)",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "T2",
+       "x": 330,
+       "y": 260,
+       "label": "Tree (x,y)",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "T3",
+       "x": 560,
+       "y": 260,
+       "label": "Tree (x,y)",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "F",
+       "to": "FW",
+       "directed": true,
+       "label": "creates",
+       "dashed": true
+      },
+      {
+       "from": "T1",
+       "to": "FW",
+       "directed": true
+      },
+      {
+       "from": "T2",
+       "to": "FW",
+       "directed": true
+      },
+      {
+       "from": "T3",
+       "to": "FW",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Factory keeps one TreeType per kind.",
+      "states": {
+       "F": "active",
+       "FW": "new"
+      }
+     },
+     {
+      "note": "Thousands of Tree objects point to the same TreeType.",
+      "states": {
+       "T1": "current",
+       "T2": "current",
+       "T3": "current"
+      },
+      "edgeStates": {
+       "T1-FW": "active",
+       "T2-FW": "active",
+       "T3-FW": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Cache hits and misses",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class TreeType {            // flyweight: shared, immutable",
+      "    final String name, color;",
+      "}",
+      "class TreeFactory {",
+      "    static Map<String, TreeType> cache = new HashMap<>();",
+      "    static TreeType get(String n, String c) {",
+      "        return cache.computeIfAbsent(n + c, k -> new TreeType(n, c));",
+      "    }",
+      "}",
+      "class Tree { int x, y; TreeType type; }   // extrinsic state per tree"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Tree #1 asks for Oak/green: cache MISS, create it once.",
+      "line": 6,
+      "vars": {
+       "request": "Oak/green",
+       "cache size": 1,
+       "TreeType objects": 1
+      }
+     },
+     {
+      "note": "Tree #2 asks for Pine/dark: cache MISS, create it once.",
+      "line": 6,
+      "vars": {
+       "request": "Pine/dark",
+       "cache size": 2,
+       "TreeType objects": 2
+      }
+     },
+     {
+      "note": "Tree #3 asks for Oak/green: cache HIT, reuse the shared object.",
+      "line": 6,
+      "vars": {
+       "request": "Oak/green",
+       "cache size": 2,
+       "TreeType objects": 2
+      }
+     },
+     {
+      "note": "Tree #4 asks for Oak/green: cache HIT, reuse the shared object.",
+      "line": 6,
+      "vars": {
+       "request": "Oak/green",
+       "cache size": 2,
+       "TreeType objects": 2
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Flyweight code",
+    "codes": {
+     "java": "TreeType oak = TreeFactory.get(\"Oak\", \"green\");\nTree t1 = new Tree(10, 20, oak);\nTree t2 = new Tree(50, 90, oak);   // same TreeType object\nSystem.out.println(t1.type == t2.type);   // true",
+     "python": "cache = {}\ndef get_type(n, c):\n    return cache.setdefault((n, c), TreeType(n, c))"
+    }
+   }
+  ],
+  "takeaways": [
+   "Share common state between many objects to save memory.",
+   "Use when: Huge numbers of similar objects (trees in a game, characters in a document, particles)."
+  ],
+  "pitfalls": [
+   "Shared objects must be immutable. More complex code, trades CPU for memory. Java Integer cache and String pool are examples."
+  ]
+ },
+ {
+  "id": "object-pool",
+  "section": "Patterns: More",
+  "emoji": "🏊",
+  "title": "Object Pool",
+  "summary": "Reuse expensive objects instead of creating and destroying them.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Keep a set of initialised objects ready. Clients borrow one, use it, then return it. Good when creation is costly (DB connections, threads, buffers).",
+    "analogy": "A bike-share station: take a bike, return it for the next rider."
+   },
+   {
+    "h": "Structure",
+    "p": "Pool with free and in-use collections; acquire() and release(); optional max size, timeout and reset-on-return."
+   },
+   {
+    "h": "When to use",
+    "p": "Creation is expensive and objects are used briefly: connection pools, thread pools."
+   },
+   {
+    "h": "Watch out",
+    "p": "Must be thread-safe. Reset state on release. Leaked (never released) objects drain the pool. Do not pool cheap objects."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Object Pool UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "P",
+       "x": 330,
+       "y": 60,
+       "label": "Pool",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- free, inUse",
+        "+ acquire()",
+        "+ release(c)"
+       ]
+      },
+      {
+       "id": "C1",
+       "x": 130,
+       "y": 250,
+       "label": "Conn C1",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "C2",
+       "x": 330,
+       "y": 250,
+       "label": "Conn C2",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "Cl",
+       "x": 540,
+       "y": 250,
+       "label": "Client",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "P",
+       "to": "C1",
+       "directed": true,
+       "label": "owns"
+      },
+      {
+       "from": "P",
+       "to": "C2",
+       "directed": true,
+       "label": "owns"
+      },
+      {
+       "from": "Cl",
+       "to": "P",
+       "directed": true,
+       "label": "acquire/release",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Pool owns pre-built connections.",
+      "states": {
+       "P": "active",
+       "C1": "new",
+       "C2": "new"
+      }
+     },
+     {
+      "note": "Client acquires C1.",
+      "states": {
+       "Cl": "current",
+       "C1": "active"
+      },
+      "edgeStates": {
+       "Cl-P": "active"
+      }
+     },
+     {
+      "note": "Client releases it back.",
+      "states": {
+       "C1": "done"
+      },
+      "edgeStates": {
+       "Cl-P": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Acquire and release",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Pool {",
+      "    private final Deque<Conn> free = new ArrayDeque<>();",
+      "    Pool(int n) { for (int i = 1; i <= n; i++) free.add(new Conn(\"C\" + i)); }",
+      "    synchronized Conn acquire() {",
+      "        return free.poll();          // null if empty",
+      "    }",
+      "    synchronized void release(Conn c) { free.add(c); }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Pool starts with 2 ready connections.",
+      "line": 3,
+      "vars": {
+       "free": [
+        "C1",
+        "C2"
+       ],
+       "in use": []
+      }
+     },
+     {
+      "note": "Client A acquires C1.",
+      "line": 5,
+      "vars": {
+       "free": [
+        "C2"
+       ],
+       "in use": [
+        "C1"
+       ]
+      }
+     },
+     {
+      "note": "Client B acquires C2.",
+      "line": 5,
+      "vars": {
+       "free": [],
+       "in use": [
+        "C1",
+        "C2"
+       ]
+      }
+     },
+     {
+      "note": "Client C acquires: pool is empty, gets null (or must wait).",
+      "line": 5,
+      "vars": {
+       "free": [],
+       "in use": [
+        "C1",
+        "C2"
+       ]
+      },
+      "out": "C waits / null"
+     },
+     {
+      "note": "A releases C1; it is reusable.",
+      "line": 7,
+      "vars": {
+       "free": [
+        "C1"
+       ],
+       "in use": [
+        "C2"
+       ]
+      },
+      "out": "C waits / null"
+     },
+     {
+      "note": "C now acquires C1.",
+      "line": 5,
+      "vars": {
+       "free": [],
+       "in use": [
+        "C2",
+        "C1"
+       ]
+      },
+      "out": "C waits / null"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Object Pool code",
+    "codes": {
+     "java": "class Pool {\n    private final BlockingQueue<Conn> free;\n    Pool(int n) { free = new ArrayBlockingQueue<>(n); for (int i = 0; i < n; i++) free.add(new Conn()); }\n    Conn acquire() throws InterruptedException { return free.take(); }   // blocks when empty\n    void release(Conn c) { c.reset(); free.add(c); }\n}\n// try { use(c) } finally { pool.release(c); }",
+     "python": "from queue import Queue\nclass Pool:\n    def __init__(self, n):\n        self.q = Queue()\n        for i in range(n): self.q.put(Conn(i))\n    def acquire(self): return self.q.get()\n    def release(self, c): self.q.put(c)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Reuse expensive objects instead of creating and destroying them.",
+   "Use when: Creation is expensive and objects are used briefly: connection pools, thread pools."
+  ],
+  "pitfalls": [
+   "Must be thread-safe. Reset state on release. Leaked (never released) objects drain the pool. Do not pool cheap objects."
+  ]
+ },
+ {
+  "id": "dependency-injection",
+  "section": "Patterns: More",
+  "emoji": "💉",
+  "title": "Dependency Injection",
+  "summary": "Hand a class its collaborators instead of letting it create them.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "A class receives dependencies from outside (constructor, setter or method) rather than calling new. It is the practical way to apply the Dependency Inversion Principle.",
+    "analogy": "A cook is given ingredients instead of growing them."
+   },
+   {
+    "h": "Structure",
+    "p": "Service depends on an interface; a composition root (or a container like Spring) creates concrete objects and wires them in."
+   },
+   {
+    "h": "When to use",
+    "p": "You want testable code, swappable implementations and loose coupling."
+   },
+   {
+    "h": "Watch out",
+    "p": "Prefer constructor injection (immutable, required deps explicit). Too many constructor args signal an SRP problem. Containers add magic, so avoid service locators."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Dependency Injection UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "S",
+       "x": 150,
+       "y": 70,
+       "label": "SignupService",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- mailer: Mailer"
+       ]
+      },
+      {
+       "id": "M",
+       "x": 480,
+       "y": 70,
+       "label": "<<interface>> Mailer",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ send(to)"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 400,
+       "y": 250,
+       "label": "SmtpMailer",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 600,
+       "y": 250,
+       "label": "FakeMailer",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "Co",
+       "x": 150,
+       "y": 250,
+       "label": "Composition root",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "wires objects"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "S",
+       "to": "M",
+       "directed": true,
+       "label": "uses"
+      },
+      {
+       "from": "A",
+       "to": "M",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "B",
+       "to": "M",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Co",
+       "to": "S",
+       "directed": true,
+       "label": "injects",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Service knows only the interface.",
+      "states": {
+       "S": "active",
+       "M": "active"
+      },
+      "edgeStates": {
+       "S-M": "active"
+      }
+     },
+     {
+      "note": "Root injects SmtpMailer in production.",
+      "states": {
+       "Co": "current",
+       "A": "found"
+      },
+      "edgeStates": {
+       "Co-S": "active"
+      }
+     },
+     {
+      "note": "Tests inject FakeMailer: no real emails.",
+      "states": {
+       "B": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Swap implementations",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Mailer { String send(String to); }",
+      "class SmtpMailer implements Mailer { ... }",
+      "class FakeMailer implements Mailer { ... }",
+      "class SignupService {",
+      "    private final Mailer mailer;",
+      "    SignupService(Mailer mailer) { this.mailer = mailer; }",
+      "    String run(String to) { return mailer.send(to); }",
+      "}",
+      "new SignupService(new SmtpMailer());   // production",
+      "new SignupService(new FakeMailer());   // test"
+     ]
+    },
+    "frames": [
+     {
+      "note": "The composition root builds SignupService with SmtpMailer.",
+      "line": 6,
+      "vars": {
+       "injected": "SmtpMailer"
+      }
+     },
+     {
+      "note": "The service calls the interface and never names a concrete class.",
+      "line": 7,
+      "vars": {
+       "injected": "SmtpMailer"
+      },
+      "out": "smtp -> a@x.com"
+     },
+     {
+      "note": "The composition root builds SignupService with FakeMailer.",
+      "line": 6,
+      "vars": {
+       "injected": "FakeMailer"
+      },
+      "out": "smtp -> a@x.com"
+     },
+     {
+      "note": "The service calls the interface and never names a concrete class.",
+      "line": 7,
+      "vars": {
+       "injected": "FakeMailer"
+      },
+      "out": "smtp -> a@x.com\nfake recorded a@x.com"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Dependency Injection code",
+    "codes": {
+     "java": "class SignupService {\n    private final Mailer mailer;\n    SignupService(Mailer mailer) { this.mailer = mailer; }   // constructor injection\n}\n// Bad: private Mailer mailer = new SmtpMailer();  // hard-wired, untestable\n// Spring: @Service class SignupService { SignupService(Mailer m) {...} }",
+     "python": "class SignupService:\n    def __init__(self, mailer):\n        self.mailer = mailer"
+    }
+   }
+  ],
+  "takeaways": [
+   "Hand a class its collaborators instead of letting it create them.",
+   "Use when: You want testable code, swappable implementations and loose coupling."
+  ],
+  "pitfalls": [
+   "Prefer constructor injection (immutable, required deps explicit). Too many constructor args signal an SRP problem. Containers add magic, so avoid service locators."
+  ]
+ },
+ {
+  "id": "uml-class-diagram",
+  "section": "UML & Concurrency",
+  "emoji": "📐",
+  "title": "UML Class Diagram Notation",
+  "summary": "Read and draw the boxes and arrows used to describe class designs.",
+  "concepts": [
+   {
+    "h": "The class box",
+    "p": "Three compartments: name, attributes, methods. Visibility marks: + public, - private, # protected, ~ package. Static members are underlined, abstract names italic. Format: name: Type and method(args): Return.",
+    "analogy": "A blueprint card."
+   },
+   {
+    "h": "Relationship arrows",
+    "p": "Inheritance: solid line, hollow triangle to the parent. Realization: dashed line, hollow triangle to the interface. Association: plain line or open arrow. Dependency: dashed open arrow. Aggregation: hollow diamond at the whole. Composition: filled diamond at the whole."
+   },
+   {
+    "h": "Multiplicity and roles",
+    "p": "Numbers at line ends: 1, 0..1, *, 1..*. Example: Order 1 ---- * OrderLine means one order has many lines. Role names (items, owner) label the ends."
+   },
+   {
+    "h": "Stereotypes",
+    "p": "<<interface>>, <<abstract>>, <<enumeration>> go above the name. Notes and constraints go in braces like {unique}."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Notation in one picture",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "I",
+       "x": 130,
+       "y": 50,
+       "label": "<<interface>> Payable",
+       "shape": "box",
+       "w": 210,
+       "h": 40,
+       "sub": [
+        "+ pay(amt: int): void"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 130,
+       "y": 190,
+       "label": "Account",
+       "shape": "box",
+       "w": 210,
+       "h": 40,
+       "sub": [
+        "- balance: int",
+        "# id: String",
+        "+ pay(amt: int)",
+        "+ static count: int"
+       ]
+      },
+      {
+       "id": "Sv",
+       "x": 500,
+       "y": 190,
+       "label": "Savings",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- rate: double"
+       ]
+      },
+      {
+       "id": "O",
+       "x": 500,
+       "y": 50,
+       "label": "Owner",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- name: String"
+       ]
+      },
+      {
+       "id": "L",
+       "x": 330,
+       "y": 320,
+       "label": "Logger",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "I",
+       "directed": true,
+       "label": "realizes",
+       "dashed": true
+      },
+      {
+       "from": "Sv",
+       "to": "A",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "A",
+       "to": "O",
+       "directed": true,
+       "label": "1 .. 0..*"
+      },
+      {
+       "from": "A",
+       "to": "L",
+       "directed": true,
+       "label": "uses",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A class box: name, attributes, methods with visibility.",
+      "states": {
+       "A": "active"
+      }
+     },
+     {
+      "note": "Account realizes the interface (dashed, hollow triangle).",
+      "states": {
+       "I": "found",
+       "A": "active"
+      },
+      "edgeStates": {
+       "A-I": "active"
+      }
+     },
+     {
+      "note": "Savings inherits Account (solid, hollow triangle).",
+      "states": {
+       "Sv": "found"
+      },
+      "edgeStates": {
+       "Sv-A": "active"
+      }
+     },
+     {
+      "note": "Association with multiplicity: one Owner, many Accounts.",
+      "states": {
+       "O": "found"
+      },
+      "edgeStates": {
+       "A-O": "active"
+      }
+     },
+     {
+      "note": "Dependency: dashed arrow, short-lived use.",
+      "states": {
+       "L": "found"
+      },
+      "edgeStates": {
+       "A-L": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Arrow cheat table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Structural links: inheritance, realization.",
+      "tables": [
+       {
+        "name": "Relationships",
+        "columns": [
+         "Relation",
+         "Line",
+         "Meaning",
+         "In code"
+        ],
+        "rows": [
+         [
+          "Inheritance",
+          "solid + hollow triangle",
+          "is-a",
+          "class B extends A"
+         ],
+         [
+          "Realization",
+          "dashed + hollow triangle",
+          "implements",
+          "class B implements I"
+         ],
+         [
+          "Association",
+          "solid line",
+          "has a reference",
+          "field of type A"
+         ],
+         [
+          "Aggregation",
+          "hollow diamond",
+          "has-a, parts live on",
+          "list passed in"
+         ],
+         [
+          "Composition",
+          "filled diamond",
+          "owns, dies together",
+          "created inside"
+         ],
+         [
+          "Dependency",
+          "dashed arrow",
+          "uses briefly",
+          "parameter or local"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Object links: association, aggregation, composition, dependency.",
+      "tables": [
+       {
+        "name": "Relationships",
+        "columns": [
+         "Relation",
+         "Line",
+         "Meaning",
+         "In code"
+        ],
+        "rows": [
+         [
+          "Inheritance",
+          "solid + hollow triangle",
+          "is-a",
+          "class B extends A"
+         ],
+         [
+          "Realization",
+          "dashed + hollow triangle",
+          "implements",
+          "class B implements I"
+         ],
+         [
+          "Association",
+          "solid line",
+          "has a reference",
+          "field of type A"
+         ],
+         [
+          "Aggregation",
+          "hollow diamond",
+          "has-a, parts live on",
+          "list passed in"
+         ],
+         [
+          "Composition",
+          "filled diamond",
+          "owns, dies together",
+          "created inside"
+         ],
+         [
+          "Dependency",
+          "dashed arrow",
+          "uses briefly",
+          "parameter or local"
+         ]
+        ],
+        "rowStates": {
+         "2": "active",
+         "3": "active",
+         "4": "active",
+         "5": "active"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Class to UML",
+    "code": {
+     "lang": "java",
+     "text": "class Account implements Payable {\n    private int balance;          // - balance: int\n    protected String id;          // # id: String\n    public static int count;      // + count: int (underlined)\n    public void pay(int amt) { }  // + pay(amt: int): void\n}\nclass Savings extends Account { }   // Savings --|> Account"
+    },
+    "explanation": "Each field and method maps to one line in the box. extends becomes a solid arrow, implements a dashed arrow."
+   }
+  ],
+  "takeaways": [
+   "Name, attributes, methods; +, -, #, ~ for visibility.",
+   "Hollow triangle = inheritance/realization; diamonds = whole-part.",
+   "Draw dependencies sparingly or the diagram turns to spaghetti."
+  ],
+  "pitfalls": [
+   "Mixing up aggregation (hollow) and composition (filled)."
+  ]
+ },
+ {
+  "id": "concurrency-basics",
+  "section": "UML & Concurrency",
+  "emoji": "🧵",
+  "title": "Concurrency Basics & Thread-Safe Singleton",
+  "summary": "Why shared mutable state breaks under threads, and the tools that fix it.",
+  "concepts": [
+   {
+    "h": "Race condition",
+    "p": "When two threads read-modify-write shared data without coordination, one update can overwrite the other. count++ is three steps (read, add, write), not one atomic step.",
+    "analogy": "Two people editing one document copy and both saving."
+   },
+   {
+    "h": "Tools",
+    "p": "synchronized (mutual exclusion and visibility), volatile (visibility and ordering, no atomicity), AtomicInteger (lock-free atomic ops), ReentrantLock (explicit locks), concurrent collections."
+   },
+   {
+    "h": "Safe by design",
+    "p": "Immutable objects are always thread-safe. Prefer confinement (no sharing), immutability, then locks. Keep critical sections small; always lock in a consistent order to avoid deadlock."
+   },
+   {
+    "h": "Thread-safe Singleton",
+    "p": "Lazy creation is a race: two threads may both see null. Fix with the holder idiom, an enum, or double-checked locking with a volatile field. volatile stops another thread seeing a half-constructed object."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Lost update on count++",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Counter {",
+      "    int count = 0;",
+      "    void inc() {",
+      "        int tmp = count;     // read",
+      "        count = tmp + 1;     // write",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Thread A reads count and sees 0.",
+      "line": 4,
+      "vars": {
+       "thread": "A",
+       "tmpA": 0,
+       "tmpB": null,
+       "count": 0
+      }
+     },
+     {
+      "note": "Thread B reads count and sees 0.",
+      "line": 4,
+      "vars": {
+       "thread": "B",
+       "tmpA": 0,
+       "tmpB": 0,
+       "count": 0
+      }
+     },
+     {
+      "note": "Thread A writes count = 0+1 = 1.",
+      "line": 5,
+      "vars": {
+       "thread": "A",
+       "tmpA": 0,
+       "tmpB": 0,
+       "count": 1
+      }
+     },
+     {
+      "note": "Thread B writes count = 0+1 = 1. Lost update: final is 1, not 2!",
+      "line": 5,
+      "vars": {
+       "thread": "B",
+       "tmpA": 0,
+       "tmpB": 0,
+       "count": 1
+      }
+     }
+    ]
+   },
+   {
+    "title": "Double-checked locking (safe)",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Config {",
+      "    private static volatile Config inst;",
+      "    private Config() { }",
+      "    static Config get() {",
+      "        Config r = inst;",
+      "        if (r == null) {",
+      "            synchronized (Config.class) {",
+      "                r = inst;",
+      "                if (r == null) inst = r = new Config();",
+      "            }",
+      "        }",
+      "        return r;",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two threads call get() at the same moment, inst is null.",
+      "line": 4,
+      "vars": {
+       "T1": "enter",
+       "T2": "enter"
+      }
+     },
+     {
+      "note": "Both pass the first, unlocked check.",
+      "line": 6,
+      "vars": {
+       "T1": "null",
+       "T2": "null"
+      }
+     },
+     {
+      "note": "T1 takes the lock; T2 blocks.",
+      "line": 7,
+      "vars": {
+       "lock holder": "T1"
+      }
+     },
+     {
+      "note": "T1 re-checks inside the lock and creates the single instance (volatile write).",
+      "line": 9,
+      "vars": {
+       "inst": "->Config#1"
+      }
+     },
+     {
+      "note": "T2 gets the lock later and re-reads inst: not null now.",
+      "line": 5,
+      "vars": {
+       "lock holder": "T2",
+       "inst": "->Config#1"
+      }
+     },
+     {
+      "note": "Both threads return the same object.",
+      "line": 12,
+      "vars": {
+       "T1": "->Config#1",
+       "T2": "->Config#1"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Fixing the counter",
+    "code": {
+     "lang": "java",
+     "text": "class Counter {\n    private final AtomicInteger count = new AtomicInteger();\n    void inc() { count.incrementAndGet(); }      // atomic\n}\nclass Counter2 {\n    private int count;\n    synchronized void inc() { count++; }         // mutual exclusion\n}\n// Simplest thread-safe singleton:\nenum Registry { INSTANCE }"
+    },
+    "explanation": "Either make the read-modify-write atomic or guard it with one lock."
+   },
+   {
+    "title": "Holder idiom",
+    "code": {
+     "lang": "java",
+     "text": "class Logger {\n    private Logger() { }\n    private static class Holder { static final Logger I = new Logger(); }\n    static Logger get() { return Holder.I; }   // JVM class init is thread-safe and lazy\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "count++ is not atomic.",
+   "volatile gives visibility, not atomicity.",
+   "Prefer immutability, then atomics, then locks.",
+   "Singleton: enum or holder idiom first; DCL needs volatile."
+  ],
+  "pitfalls": [
+   "Locking different locks in different orders gives deadlock.",
+   "Synchronizing getInstance() fully works but is slow."
+  ]
+ }
+]

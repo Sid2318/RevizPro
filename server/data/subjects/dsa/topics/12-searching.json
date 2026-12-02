@@ -1,0 +1,1378 @@
+[
+ {
+  "id": "linear-binary-search",
+  "section": "Searching",
+  "emoji": "\ud83d\udd0d",
+  "title": "Linear & Binary Search",
+  "summary": "Linear search checks everything; binary search halves a sorted array each step.",
+  "concepts": [
+   {
+    "h": "Linear search",
+    "p": "Check each item from left to right until you find the target. Works on any array, sorted or not. Worst case you check all n items: O(n).",
+    "analogy": "Looking for a book on an unsorted pile."
+   },
+   {
+    "h": "Binary search needs sorted data",
+    "p": "Compare the target with the middle item. If the middle is too small, the target can only be on the right; if too big, only on the left. Throw away half each time.",
+    "analogy": "Guessing a number from 1 to 100 with \"higher / lower\" hints."
+   },
+   {
+    "h": "Three pointers",
+    "p": "lo and hi bound the window that could still contain the answer. mid = (lo + hi) // 2. Loop while lo <= hi. After a miss, move lo = mid + 1 or hi = mid - 1 (skip mid itself, it was checked)."
+   },
+   {
+    "h": "Complexity",
+    "p": "The window halves each step, so at most log2(n) + 1 steps: a million items need about 20 comparisons. O(log n) time, O(1) space for the loop version."
+   },
+   {
+    "h": "Overflow tip",
+    "p": "In Java/C++ write mid = lo + (hi - lo) / 2 to avoid integer overflow when lo + hi is huge."
+   }
+  ],
+  "complexity": {
+   "time": "linear O(n), binary O(log n)",
+   "space": "O(1)",
+   "notes": "binary search needs sorted input"
+  },
+  "visuals": [
+   {
+    "title": "Linear search for 9 in [8, 3, 5, 9, 2, 7]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def linear_search(a, target):",
+      "    for i in range(len(a)):",
+      "        if a[i] == target:",
+      "            return i",
+      "    return -1"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Look for 9 by checking items one by one from the left.",
+      "line": 1,
+      "cells": [
+       8,
+       3,
+       5,
+       9,
+       2,
+       7
+      ],
+      "vars": {
+       "target": 9
+      }
+     },
+     {
+      "note": "Is a[0] = 8 equal to 9? No, move on.",
+      "line": 3,
+      "states": {
+       "0": "compare"
+      },
+      "pointers": {
+       "i": 0
+      },
+      "vars": {
+       "i": 0,
+       "target": 9
+      }
+     },
+     {
+      "note": "Is a[1] = 3 equal to 9? No, move on.",
+      "line": 3,
+      "states": {
+       "1": "compare",
+       "0": "done"
+      },
+      "pointers": {
+       "i": 1
+      },
+      "vars": {
+       "i": 1,
+       "target": 9
+      }
+     },
+     {
+      "note": "Is a[2] = 5 equal to 9? No, move on.",
+      "line": 3,
+      "states": {
+       "2": "compare",
+       "0": "done",
+       "1": "done"
+      },
+      "pointers": {
+       "i": 2
+      },
+      "vars": {
+       "i": 2,
+       "target": 9
+      }
+     },
+     {
+      "note": "Is a[3] = 9 equal to 9? Yes, found it!",
+      "line": [
+       2,
+       3,
+       4
+      ],
+      "states": {
+       "3": "found",
+       "0": "done",
+       "1": "done",
+       "2": "done"
+      },
+      "pointers": {
+       "i": 3
+      },
+      "vars": {
+       "i": 3,
+       "target": 9
+      }
+     }
+    ]
+   },
+   {
+    "title": "Binary search for 23",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def binary_search(a, target):",
+      "    lo, hi = 0, len(a) - 1",
+      "    while lo <= hi:",
+      "        mid = (lo + hi) // 2",
+      "        if a[mid] == target:",
+      "            return mid",
+      "        elif a[mid] < target:",
+      "            lo = mid + 1",
+      "        else:",
+      "            hi = mid - 1",
+      "    return -1"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Sorted array, target 23. Search window is the whole array.",
+      "line": 2,
+      "cells": [
+       2,
+       5,
+       8,
+       12,
+       16,
+       23,
+       38,
+       56,
+       72,
+       91
+      ],
+      "pointers": {
+       "lo": 0,
+       "hi": 9
+      },
+      "vars": {
+       "lo": 0,
+       "hi": 9,
+       "target": 23
+      }
+     },
+     {
+      "note": "mid = (0 + 9) // 2 = 4. Look at a[4] = 16.",
+      "line": [
+       3,
+       4
+      ],
+      "states": {
+       "4": "compare"
+      },
+      "pointers": {
+       "lo": 0,
+       "mid": 4,
+       "hi": 9
+      },
+      "vars": {
+       "lo": 0,
+       "mid": 4,
+       "hi": 9
+      }
+     },
+     {
+      "note": "16 < 23: the target must be on the right. Discard the left half: lo = 5.",
+      "line": [
+       7,
+       8
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim"
+      },
+      "pointers": {
+       "lo": 5,
+       "hi": 9
+      },
+      "vars": {
+       "lo": 5,
+       "hi": 9
+      }
+     },
+     {
+      "note": "mid = (5 + 9) // 2 = 7. Look at a[7] = 56.",
+      "line": [
+       3,
+       4
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "7": "compare"
+      },
+      "pointers": {
+       "lo": 5,
+       "mid": 7,
+       "hi": 9
+      },
+      "vars": {
+       "lo": 5,
+       "mid": 7,
+       "hi": 9
+      }
+     },
+     {
+      "note": "56 > 23: the target must be on the left. Discard the right half: hi = 6.",
+      "line": [
+       9,
+       10
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim"
+      },
+      "pointers": {
+       "lo": 5,
+       "hi": 6
+      },
+      "vars": {
+       "lo": 5,
+       "hi": 6
+      }
+     },
+     {
+      "note": "mid = (5 + 6) // 2 = 5. Look at a[5] = 23.",
+      "line": [
+       3,
+       4
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "5": "compare"
+      },
+      "pointers": {
+       "lo": 5,
+       "mid": 5,
+       "hi": 6
+      },
+      "vars": {
+       "lo": 5,
+       "mid": 5,
+       "hi": 6
+      }
+     },
+     {
+      "note": "a[5] == 23. Found at index 5.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "5": "found"
+      },
+      "pointers": {
+       "mid": 5
+      },
+      "vars": {
+       "mid": 5
+      },
+      "out": "index 5"
+     }
+    ]
+   },
+   {
+    "title": "Binary search for a missing value (6)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def binary_search(a, target):",
+      "    lo, hi = 0, len(a) - 1",
+      "    while lo <= hi:",
+      "        mid = (lo + hi) // 2",
+      "        if a[mid] == target:",
+      "            return mid",
+      "        elif a[mid] < target:",
+      "            lo = mid + 1",
+      "        else:",
+      "            hi = mid - 1",
+      "    return -1"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Sorted array, target 6. Search window is the whole array.",
+      "line": 2,
+      "cells": [
+       1,
+       3,
+       5,
+       7,
+       9,
+       11
+      ],
+      "pointers": {
+       "lo": 0,
+       "hi": 5
+      },
+      "vars": {
+       "lo": 0,
+       "hi": 5,
+       "target": 6
+      }
+     },
+     {
+      "note": "mid = (0 + 5) // 2 = 2. Look at a[2] = 5.",
+      "line": [
+       3,
+       4
+      ],
+      "states": {
+       "2": "compare"
+      },
+      "pointers": {
+       "lo": 0,
+       "mid": 2,
+       "hi": 5
+      },
+      "vars": {
+       "lo": 0,
+       "mid": 2,
+       "hi": 5
+      }
+     },
+     {
+      "note": "5 < 6: the target must be on the right. Discard the left half: lo = 3.",
+      "line": [
+       7,
+       8
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim"
+      },
+      "pointers": {
+       "lo": 3,
+       "hi": 5
+      },
+      "vars": {
+       "lo": 3,
+       "hi": 5
+      }
+     },
+     {
+      "note": "mid = (3 + 5) // 2 = 4. Look at a[4] = 9.",
+      "line": [
+       3,
+       4
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "4": "compare"
+      },
+      "pointers": {
+       "lo": 3,
+       "mid": 4,
+       "hi": 5
+      },
+      "vars": {
+       "lo": 3,
+       "mid": 4,
+       "hi": 5
+      }
+     },
+     {
+      "note": "9 > 6: the target must be on the left. Discard the right half: hi = 3.",
+      "line": [
+       9,
+       10
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "4": "dim",
+       "5": "dim"
+      },
+      "pointers": {
+       "lo": 3,
+       "hi": 3
+      },
+      "vars": {
+       "lo": 3,
+       "hi": 3
+      }
+     },
+     {
+      "note": "mid = (3 + 3) // 2 = 3. Look at a[3] = 7.",
+      "line": [
+       3,
+       4
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "4": "dim",
+       "5": "dim",
+       "3": "compare"
+      },
+      "pointers": {
+       "lo": 3,
+       "mid": 3,
+       "hi": 3
+      },
+      "vars": {
+       "lo": 3,
+       "mid": 3,
+       "hi": 3
+      }
+     },
+     {
+      "note": "7 > 6: the target must be on the left. Discard the right half: hi = 2.",
+      "line": [
+       9,
+       10
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "5": "dim"
+      },
+      "pointers": {
+       "lo": 3,
+       "hi": 2
+      },
+      "vars": {
+       "lo": 3,
+       "hi": 2
+      }
+     },
+     {
+      "note": "lo > hi: window empty, target is not in the array. Return -1.",
+      "line": 11,
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "5": "dim"
+      },
+      "out": "-1"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Binary search (iterative)",
+    "codes": {
+     "python": "def binary_search(a, target):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == target:\n            return mid\n        elif a[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\nprint(binary_search([2, 5, 8, 12, 16, 23, 38, 56, 72, 91], 23))   # 5",
+     "java": "static int binarySearch(int[] a, int target) {\n    int lo = 0, hi = a.length - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == target) return mid;\n        else if (a[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}",
+     "cpp": "int binarySearch(vector<int>& a, int target) {\n    int lo = 0, hi = (int)a.size() - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == target) return mid;\n        else if (a[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "Sorted array, target 23. Search window is the whole array.",
+      "state": "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]  lo=0, hi=9, target=23"
+     },
+     {
+      "step": "mid = (0 + 9) // 2 = 4. Look at a[4] = 16.",
+      "state": "lo=0, mid=4, hi=9"
+     },
+     {
+      "step": "16 < 23: the target must be on the right. Discard the left half: lo = 5.",
+      "state": "lo=5, hi=9"
+     },
+     {
+      "step": "mid = (5 + 9) // 2 = 7. Look at a[7] = 56.",
+      "state": "lo=5, mid=7, hi=9"
+     },
+     {
+      "step": "56 > 23: the target must be on the left. Discard the right half: hi = 6.",
+      "state": "lo=5, hi=6"
+     },
+     {
+      "step": "mid = (5 + 6) // 2 = 5. Look at a[5] = 23.",
+      "state": "lo=5, mid=5, hi=6"
+     },
+     {
+      "step": "a[5] == 23. Found at index 5.",
+      "state": "mid=5"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Binary search requires sorted data.",
+   "O(log n) vs O(n) for linear.",
+   "Loop while lo <= hi and always move past mid."
+  ],
+  "pitfalls": [
+   "Infinite loop from lo = mid instead of mid + 1.",
+   "Using it on unsorted data.",
+   "Overflow in (lo + hi) in Java/C++."
+  ]
+ },
+ {
+  "id": "binary-search-variants",
+  "section": "Searching",
+  "emoji": "\ud83c\udfaf",
+  "title": "Binary Search Variants",
+  "summary": "First/last occurrence, lower/upper bound and searching a rotated array.",
+  "concepts": [
+   {
+    "h": "Do not stop at the first match",
+    "p": "To find the first occurrence, when a[mid] == t save the index and keep searching left (hi = mid - 1). For the last occurrence keep searching right (lo = mid + 1)."
+   },
+   {
+    "h": "Lower and upper bound",
+    "p": "lower_bound(t) = first index with a[i] >= t. upper_bound(t) = first index with a[i] > t. Count of t = upper_bound - lower_bound. Python: bisect_left and bisect_right. C++: lower_bound and upper_bound."
+   },
+   {
+    "h": "Insertion position",
+    "p": "lower_bound also tells you where to insert a missing value to keep the array sorted. If every item is smaller it returns n."
+   },
+   {
+    "h": "Rotated sorted array",
+    "p": "In [4,5,6,7,0,1,2] one half around mid is always sorted. Check which half is sorted, test whether the target lies inside it, and keep that half or discard it. Still O(log n) (distinct values)."
+   },
+   {
+    "h": "Template thinking",
+    "p": "Many problems are \"find the first index where condition becomes true\". Keep the invariant: answer is always inside [lo, hi], and shrink toward the boundary."
+   }
+  ],
+  "complexity": {
+   "time": "O(log n)",
+   "space": "O(1)",
+   "notes": "same halving idea, different update rules"
+  },
+  "visuals": [
+   {
+    "title": "First occurrence of 2 in [1, 2, 2, 2, 3, 5, 8]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def first_occurrence(a, t):",
+      "    lo, hi, ans = 0, len(a) - 1, -1",
+      "    while lo <= hi:",
+      "        mid = (lo + hi) // 2",
+      "        if a[mid] == t:",
+      "            ans = mid",
+      "            hi = mid - 1",
+      "        elif a[mid] < t:",
+      "            lo = mid + 1",
+      "        else:",
+      "            hi = mid - 1",
+      "    return ans"
+     ]
+    },
+    "frames": [
+     {
+      "note": "We want the leftmost 2. When we find a 2 we remember it but keep searching left.",
+      "line": 2,
+      "cells": [
+       1,
+       2,
+       2,
+       2,
+       3,
+       5,
+       8
+      ],
+      "pointers": {
+       "lo": 0,
+       "hi": 6
+      },
+      "vars": {
+       "lo": 0,
+       "hi": 6,
+       "ans": -1
+      }
+     },
+     {
+      "note": "mid = 3, a[mid] = 2.",
+      "line": 4,
+      "states": {
+       "3": "compare"
+      },
+      "pointers": {
+       "lo": 0,
+       "mid": 3,
+       "hi": 6
+      },
+      "vars": {
+       "lo": 0,
+       "mid": 3,
+       "hi": 6,
+       "ans": -1
+      }
+     },
+     {
+      "note": "Match! Save ans = 3, then look further left: hi = 2.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "3": "found",
+       "4": "dim",
+       "5": "dim",
+       "6": "dim"
+      },
+      "pointers": {
+       "lo": 0,
+       "hi": 2
+      },
+      "vars": {
+       "lo": 0,
+       "hi": 2,
+       "ans": 3
+      }
+     },
+     {
+      "note": "mid = 1, a[mid] = 2.",
+      "line": 4,
+      "states": {
+       "3": "dim",
+       "4": "dim",
+       "5": "dim",
+       "6": "dim",
+       "1": "compare"
+      },
+      "pointers": {
+       "lo": 0,
+       "mid": 1,
+       "hi": 2
+      },
+      "vars": {
+       "lo": 0,
+       "mid": 1,
+       "hi": 2,
+       "ans": 3
+      }
+     },
+     {
+      "note": "Match! Save ans = 1, then look further left: hi = 0.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "1": "found",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "5": "dim",
+       "6": "dim"
+      },
+      "pointers": {
+       "lo": 0,
+       "hi": 0
+      },
+      "vars": {
+       "lo": 0,
+       "hi": 0,
+       "ans": 1
+      }
+     },
+     {
+      "note": "mid = 0, a[mid] = 1.",
+      "line": 4,
+      "states": {
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "5": "dim",
+       "6": "dim",
+       "0": "compare"
+      },
+      "pointers": {
+       "lo": 0,
+       "mid": 0,
+       "hi": 0
+      },
+      "vars": {
+       "lo": 0,
+       "mid": 0,
+       "hi": 0,
+       "ans": 1
+      }
+     },
+     {
+      "note": "Too small. lo = 1.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "4": "dim",
+       "5": "dim",
+       "6": "dim"
+      },
+      "pointers": {
+       "lo": 1,
+       "hi": 0
+      },
+      "vars": {
+       "lo": 1,
+       "hi": 0,
+       "ans": 1
+      }
+     },
+     {
+      "note": "Window empty. First occurrence of 2 is index 1.",
+      "line": 12,
+      "states": {
+       "1": "found"
+      },
+      "vars": {
+       "ans": 1
+      },
+      "out": "1"
+     }
+    ]
+   },
+   {
+    "title": "Rotated sorted array [4, 5, 6, 7, 0, 1, 2], target 0",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def search_rotated(a, t):",
+      "    lo, hi = 0, len(a) - 1",
+      "    while lo <= hi:",
+      "        mid = (lo + hi) // 2",
+      "        if a[mid] == t: return mid",
+      "        if a[lo] <= a[mid]:            # left half sorted",
+      "            if a[lo] <= t < a[mid]: hi = mid - 1",
+      "            else: lo = mid + 1",
+      "        else:                          # right half sorted",
+      "            if a[mid] < t <= a[hi]: lo = mid + 1",
+      "            else: hi = mid - 1",
+      "    return -1"
+     ]
+    },
+    "frames": [
+     {
+      "note": "The sorted array was rotated. At least one half around mid is always sorted.",
+      "line": 2,
+      "cells": [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ],
+      "pointers": {
+       "lo": 0,
+       "hi": 6
+      },
+      "vars": {
+       "lo": 0,
+       "hi": 6,
+       "target": 0
+      }
+     },
+     {
+      "note": "mid = 3, a[mid] = 7.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "3": "compare"
+      },
+      "pointers": {
+       "lo": 0,
+       "mid": 3,
+       "hi": 6
+      },
+      "vars": {
+       "lo": 0,
+       "mid": 3,
+       "hi": 6
+      }
+     },
+     {
+      "note": "Left half is sorted but does not contain 0: go right, lo = 4.",
+      "line": [
+       6,
+       8
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim"
+      },
+      "pointers": {
+       "lo": 4,
+       "hi": 6
+      },
+      "vars": {
+       "lo": 4,
+       "hi": 6
+      }
+     },
+     {
+      "note": "mid = 5, a[mid] = 1.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "5": "compare"
+      },
+      "pointers": {
+       "lo": 4,
+       "mid": 5,
+       "hi": 6
+      },
+      "vars": {
+       "lo": 4,
+       "mid": 5,
+       "hi": 6
+      }
+     },
+     {
+      "note": "Left half [0..1] is sorted and contains 0: hi = 4.",
+      "line": [
+       6,
+       7
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "5": "dim",
+       "6": "dim"
+      },
+      "pointers": {
+       "lo": 4,
+       "hi": 4
+      },
+      "vars": {
+       "lo": 4,
+       "hi": 4
+      }
+     },
+     {
+      "note": "mid = 4, a[mid] = 0.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "5": "dim",
+       "6": "dim",
+       "4": "compare"
+      },
+      "pointers": {
+       "lo": 4,
+       "mid": 4,
+       "hi": 4
+      },
+      "vars": {
+       "lo": 4,
+       "mid": 4,
+       "hi": 4
+      }
+     },
+     {
+      "note": "Found 0 at index 4.",
+      "line": 5,
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "3": "dim",
+       "5": "dim",
+       "6": "dim",
+       "4": "found"
+      },
+      "out": "4"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Lower bound, upper bound, count",
+    "codes": {
+     "python": "def lower_bound(a, t):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo          # first index with a[i] >= t\n\ndef upper_bound(a, t):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] <= t:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo          # first index with a[i] > t\n\na = [1, 2, 2, 2, 3, 5, 8]\nprint(lower_bound(a, 2), upper_bound(a, 2))   # 1 4  -> count 3",
+     "java": "static int lowerBound(int[] a, int t) {\n    int lo = 0, hi = a.length;\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] < t) lo = mid + 1; else hi = mid;\n    }\n    return lo;\n}\nstatic int upperBound(int[] a, int t) {\n    int lo = 0, hi = a.length;\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] <= t) lo = mid + 1; else hi = mid;\n    }\n    return lo;\n}",
+     "cpp": "// built in\nint lo = lower_bound(a.begin(), a.end(), 2) - a.begin();   // 1\nint hi = upper_bound(a.begin(), a.end(), 2) - a.begin();   // 4\nint count = hi - lo;                                        // 3"
+    },
+    "dryRun": [
+     {
+      "step": "lower_bound(2)",
+      "state": "first index with a[i] >= 2 -> 1"
+     },
+     {
+      "step": "upper_bound(2)",
+      "state": "first index with a[i] > 2 -> 4"
+     },
+     {
+      "step": "count",
+      "state": "4 - 1 = 3 copies of 2"
+     }
+    ]
+   },
+   {
+    "title": "Rotated array search",
+    "codes": {
+     "python": "def search_rotated(a, t):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == t: return mid\n        if a[lo] <= a[mid]:\n            if a[lo] <= t < a[mid]: hi = mid - 1\n            else: lo = mid + 1\n        else:\n            if a[mid] < t <= a[hi]: lo = mid + 1\n            else: hi = mid - 1\n    return -1",
+     "java": "static int searchRotated(int[] a, int t) {\n    int lo = 0, hi = a.length - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == t) return mid;\n        if (a[lo] <= a[mid]) {\n            if (a[lo] <= t && t < a[mid]) hi = mid - 1; else lo = mid + 1;\n        } else {\n            if (a[mid] < t && t <= a[hi]) lo = mid + 1; else hi = mid - 1;\n        }\n    }\n    return -1;\n}",
+     "cpp": "int searchRotated(vector<int>& a, int t) {\n    int lo = 0, hi = a.size() - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == t) return mid;\n        if (a[lo] <= a[mid]) {\n            if (a[lo] <= t && t < a[mid]) hi = mid - 1; else lo = mid + 1;\n        } else {\n            if (a[mid] < t && t <= a[hi]) lo = mid + 1; else hi = mid - 1;\n        }\n    }\n    return -1;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "The sorted array was rotated. At least one half around mid is always sorted.",
+      "state": "[4, 5, 6, 7, 0, 1, 2]  lo=0, hi=6, target=0"
+     },
+     {
+      "step": "Left half is sorted but does not contain 0: go right, lo = 4.",
+      "state": "lo=4, hi=6"
+     },
+     {
+      "step": "Left half [0..1] is sorted and contains 0: hi = 4.",
+      "state": "lo=4, hi=4"
+     },
+     {
+      "step": "Found 0 at index 4.",
+      "state": "Found 0 at index 4."
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Save the candidate and keep shrinking to find boundaries.",
+   "lower_bound is the workhorse: first index with a[i] >= t.",
+   "In a rotated array, decide which half is sorted first."
+  ],
+  "pitfalls": [
+   "Mixing the hi = n and hi = n - 1 conventions.",
+   "Using the rotated template with duplicates (worst case becomes O(n))."
+  ]
+ },
+ {
+  "id": "binary-search-on-answer",
+  "section": "Searching",
+  "emoji": "\ud83c\udf4c",
+  "title": "Binary Search on Answer",
+  "summary": "When \"is X enough?\" flips from false to true as X grows, binary search over X itself.",
+  "concepts": [
+   {
+    "h": "The idea",
+    "p": "Sometimes the array is not sorted, but the answer lives in a range and feasibility is monotonic: if speed 5 works, speed 6 also works. Then binary search the range for the smallest value that works.",
+    "analogy": "Finding the lowest oven temperature that cooks the cake in time."
+   },
+   {
+    "h": "Recipe",
+    "p": "1) Define the range [lo, hi] of possible answers. 2) Write feasible(x) as a fast check, usually O(n). 3) If feasible(mid): hi = mid (try smaller). Else lo = mid + 1. 4) Return lo."
+   },
+   {
+    "h": "Typical problems",
+    "p": "Koko eating bananas, minimum ship capacity to deliver in D days, split array largest sum, smallest divisor, integer square root, aggressive cows."
+   },
+   {
+    "h": "Complexity",
+    "p": "O(n log R) where R is the size of the answer range: log R binary search steps, each running an O(n) feasibility check."
+   }
+  ],
+  "complexity": {
+   "time": "O(n log R)",
+   "space": "O(1)",
+   "notes": "R = size of the answer range"
+  },
+  "visuals": [
+   {
+    "title": "Koko eats bananas: piles [3, 6, 7, 11], h = 8 hours",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def min_speed(piles, h):",
+      "    lo, hi = 1, max(piles)",
+      "    while lo < hi:",
+      "        mid = (lo + hi) // 2",
+      "        hours = sum(ceil(p / mid) for p in piles)",
+      "        if hours <= h:",
+      "            hi = mid",
+      "        else:",
+      "            lo = mid + 1",
+      "    return lo"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Search over the ANSWER (eating speed 1..11), not over the piles. Slow speed = too many hours, fast speed = enough time.",
+      "line": 2,
+      "cells": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "pointers": {
+       "lo": 0,
+       "hi": 10
+      },
+      "vars": {
+       "lo": 1,
+       "hi": 11,
+       "h": 8
+      }
+     },
+     {
+      "note": "Try speed 6: hours = 1 + 1 + 2 + 2 = 6.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "5": "compare"
+      },
+      "pointers": {
+       "lo": 0,
+       "mid": 5,
+       "hi": 10
+      },
+      "vars": {
+       "lo": 1,
+       "mid": 6,
+       "hi": 11,
+       "hours": 6
+      }
+     },
+     {
+      "note": "6 <= 8: speed 6 works. Maybe a smaller speed works too, so hi = 6.",
+      "line": [
+       6,
+       7
+      ],
+      "states": {
+       "6": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "10": "dim"
+      },
+      "pointers": {
+       "lo": 0,
+       "hi": 5
+      },
+      "vars": {
+       "lo": 1,
+       "hi": 6,
+       "hours": 6
+      }
+     },
+     {
+      "note": "Try speed 3: hours = 1 + 2 + 3 + 4 = 10.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "6": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "10": "dim",
+       "2": "compare"
+      },
+      "pointers": {
+       "lo": 0,
+       "mid": 2,
+       "hi": 5
+      },
+      "vars": {
+       "lo": 1,
+       "mid": 3,
+       "hi": 6,
+       "hours": 10
+      }
+     },
+     {
+      "note": "10 > 8: speed 3 is too slow. lo = 4.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "6": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "10": "dim"
+      },
+      "pointers": {
+       "lo": 3,
+       "hi": 5
+      },
+      "vars": {
+       "lo": 4,
+       "hi": 6,
+       "hours": 10
+      }
+     },
+     {
+      "note": "Try speed 5: hours = 1 + 2 + 2 + 3 = 8.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "6": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "10": "dim",
+       "4": "compare"
+      },
+      "pointers": {
+       "lo": 3,
+       "mid": 4,
+       "hi": 5
+      },
+      "vars": {
+       "lo": 4,
+       "mid": 5,
+       "hi": 6,
+       "hours": 8
+      }
+     },
+     {
+      "note": "8 <= 8: speed 5 works. Maybe a smaller speed works too, so hi = 5.",
+      "line": [
+       6,
+       7
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "5": "dim",
+       "6": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "10": "dim"
+      },
+      "pointers": {
+       "lo": 3,
+       "hi": 4
+      },
+      "vars": {
+       "lo": 4,
+       "hi": 5,
+       "hours": 8
+      }
+     },
+     {
+      "note": "Try speed 4: hours = 1 + 2 + 2 + 3 = 8.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "5": "dim",
+       "6": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "10": "dim",
+       "3": "compare"
+      },
+      "pointers": {
+       "lo": 3,
+       "mid": 3,
+       "hi": 4
+      },
+      "vars": {
+       "lo": 4,
+       "mid": 4,
+       "hi": 5,
+       "hours": 8
+      }
+     },
+     {
+      "note": "8 <= 8: speed 4 works. Maybe a smaller speed works too, so hi = 4.",
+      "line": [
+       6,
+       7
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "2": "dim",
+       "4": "dim",
+       "5": "dim",
+       "6": "dim",
+       "7": "dim",
+       "8": "dim",
+       "9": "dim",
+       "10": "dim"
+      },
+      "pointers": {
+       "lo": 3,
+       "hi": 3
+      },
+      "vars": {
+       "lo": 4,
+       "hi": 4,
+       "hours": 8
+      }
+     },
+     {
+      "note": "lo == hi == 4: the minimum speed is 4 bananas/hour.",
+      "line": 10,
+      "states": {
+       "3": "found"
+      },
+      "pointers": {
+       "ans": 3
+      },
+      "vars": {
+       "answer": 4
+      },
+      "out": "4"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Koko eating bananas",
+    "codes": {
+     "python": "from math import ceil\n\ndef min_speed(piles, h):\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        hours = sum(ceil(p / mid) for p in piles)\n        if hours <= h:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n\nprint(min_speed([3, 6, 7, 11], 8))   # 4",
+     "java": "static int minSpeed(int[] piles, int h) {\n    int lo = 1, hi = 0;\n    for (int p : piles) hi = Math.max(hi, p);\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        long hours = 0;\n        for (int p : piles) hours += (p + mid - 1) / mid;\n        if (hours <= h) hi = mid; else lo = mid + 1;\n    }\n    return lo;\n}",
+     "cpp": "int minSpeed(vector<int>& piles, int h) {\n    int lo = 1, hi = *max_element(piles.begin(), piles.end());\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        long long hours = 0;\n        for (int p : piles) hours += (p + mid - 1) / mid;\n        if (hours <= h) hi = mid; else lo = mid + 1;\n    }\n    return lo;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "Search over the ANSWER (eating speed 1..11), not over the piles. Slow speed = too many hours, fast speed = enough time.",
+      "state": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  lo=1, hi=11, h=8"
+     },
+     {
+      "step": "Try speed 6: hours = 1 + 1 + 2 + 2 = 6.",
+      "state": "lo=1, mid=6, hi=11, hours=6"
+     },
+     {
+      "step": "Try speed 3: hours = 1 + 2 + 3 + 4 = 10.",
+      "state": "lo=1, mid=3, hi=6, hours=10"
+     },
+     {
+      "step": "Try speed 5: hours = 1 + 2 + 2 + 3 = 8.",
+      "state": "lo=4, mid=5, hi=6, hours=8"
+     },
+     {
+      "step": "Try speed 4: hours = 1 + 2 + 2 + 3 = 8.",
+      "state": "lo=4, mid=4, hi=5, hours=8"
+     },
+     {
+      "step": "lo == hi == 4: the minimum speed is 4 bananas/hour.",
+      "state": "answer=4"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Look for \"minimum X such that ...\" or \"maximum X such that ...\".",
+   "Feasibility must be monotonic.",
+   "Cost is O(n log range)."
+  ],
+  "pitfalls": [
+   "Wrong range (lo too high or hi too low).",
+   "Using hi = mid - 1 when the answer itself might be mid."
+  ]
+ }
+]

@@ -1,0 +1,2089 @@
+[
+ {
+  "id": "symmetric-crypto",
+  "section": "Network Security",
+  "emoji": "🗝️",
+  "title": "Symmetric Encryption",
+  "summary": "Symmetric ciphers use one shared secret key for both encryption and decryption; they are fast and used for bulk data.",
+  "concepts": [
+   {
+    "h": "Security goals (CIA)",
+    "p": "Confidentiality (only intended readers), Integrity (no undetected change), Availability (service stays up). Plus authentication and non-repudiation."
+   },
+   {
+    "h": "Symmetric idea",
+    "p": "Sender and receiver share a secret key K. C = E(K, P), P = D(K, C). Fast (AES runs at many Gbps in hardware). Problem: how do the two parties share K safely? (key distribution)",
+    "analogy": "A padlock with copies of the same key."
+   },
+   {
+    "h": "Block and stream ciphers",
+    "p": "AES: 128-bit blocks, keys of 128/192/256 bits. DES (56-bit key) is broken; 3DES is obsolete. Stream ciphers (ChaCha20) XOR a keystream. A block cipher needs a MODE: ECB leaks patterns (never use), CBC chains blocks with an IV, GCM/CTR give authenticated encryption."
+   },
+   {
+    "h": "Key count",
+    "p": "n people who all want private channels need n(n-1)/2 keys: 10 people = 45, 1000 people = 499,500. This is why asymmetric cryptography exists."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Caesar cipher HELLO with key 3",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Caesar cipher: shift each letter by the key k = 3. It is the simplest symmetric cipher (same key encrypts and decrypts) and trivially broken: only 25 keys.",
+      "cells": [
+       "H",
+       "E",
+       "L",
+       "L",
+       "O"
+      ]
+     },
+     {
+      "note": "H (7) + 3 = 10 -> K.",
+      "cells": [
+       "K",
+       "E",
+       "L",
+       "L",
+       "O"
+      ],
+      "states": {
+       "0": "new"
+      }
+     },
+     {
+      "note": "E (4) + 3 = 7 -> H.",
+      "cells": [
+       "K",
+       "H",
+       "L",
+       "L",
+       "O"
+      ],
+      "states": {
+       "1": "new"
+      }
+     },
+     {
+      "note": "L (11) + 3 = 14 -> O.",
+      "cells": [
+       "K",
+       "H",
+       "O",
+       "L",
+       "O"
+      ],
+      "states": {
+       "2": "new"
+      }
+     },
+     {
+      "note": "L (11) + 3 = 14 -> O.",
+      "cells": [
+       "K",
+       "H",
+       "O",
+       "O",
+       "O"
+      ],
+      "states": {
+       "3": "new"
+      }
+     },
+     {
+      "note": "O (14) + 3 = 17 -> R.",
+      "cells": [
+       "K",
+       "H",
+       "O",
+       "O",
+       "R"
+      ],
+      "states": {
+       "4": "new"
+      }
+     },
+     {
+      "note": "Ciphertext KHOOR. Decryption uses the SAME key backwards (shift by -3). Real ciphers like AES use the same principle (shared secret) but with strong substitution/permutation rounds.",
+      "cells": [
+       "K",
+       "H",
+       "O",
+       "O",
+       "R"
+      ],
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found",
+       "3": "found",
+       "4": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "XOR keystream encryption",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "XOR stream idea: ciphertext = plaintext XOR keystream; XOR again with the same keystream gives the plaintext back. Stream ciphers (ChaCha20) generate the keystream from the key.",
+      "cells": [
+       "01001000",
+       "01101001"
+      ]
+     },
+     {
+      "note": "Keystream bytes: 10110010, 01101100",
+      "cells": [
+       "10110010",
+       "01101100"
+      ]
+     },
+     {
+      "note": "XOR them: ciphertext = 11111010, 00000101.",
+      "cells": [
+       "11111010",
+       "00000101"
+      ],
+      "states": {
+       "0": "new",
+       "1": "new"
+      }
+     },
+     {
+      "note": "XOR the ciphertext with the same keystream again: 'H' and 'i' come back. Reusing a keystream is fatal (two-time pad).",
+      "cells": [
+       "01001000",
+       "01101001"
+      ],
+      "states": {
+       "0": "found",
+       "1": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "AES-GCM and key counting",
+    "code": {
+     "lang": "python",
+     "text": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport os\nkey = AESGCM.generate_key(bit_length=256)\nnonce = os.urandom(12)          # never reuse with the same key\nct = AESGCM(key).encrypt(nonce, b'attack at dawn', b'header')\nprint(AESGCM(key).decrypt(nonce, ct, b'header'))\n\nn = 1000\nprint(n * (n - 1) // 2)   # 499500 keys for full mesh"
+    },
+    "dryRun": [
+     {
+      "step": "Caesar",
+      "state": "HELLO -> KHOOR"
+     },
+     {
+      "step": "keys for 10 users",
+      "state": "10 x 9 / 2 = 45"
+     },
+     {
+      "step": "keys for 1000 users",
+      "state": "499500"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Same key encrypts and decrypts; fast.",
+   "AES is the standard; never ECB; prefer GCM.",
+   "Key distribution is the problem: n(n-1)/2 keys."
+  ],
+  "pitfalls": [
+   "Reusing a nonce/IV or keystream with the same key."
+  ]
+ },
+ {
+  "id": "asymmetric-crypto",
+  "section": "Network Security",
+  "emoji": "🔑",
+  "title": "Asymmetric Cryptography: RSA and Diffie-Hellman",
+  "summary": "A key PAIR (public, private) solves key distribution: anyone can encrypt for you, only you can decrypt.",
+  "concepts": [
+   {
+    "h": "Key pair",
+    "p": "Public key: shared with everybody. Private key: kept secret. What one key does, only the other can undo. Encrypt with the receiver's public key -> only the receiver (private key) can read. Sign with your private key -> anyone can verify with your public key.",
+    "analogy": "A mailbox: anyone can drop letters in, only the owner has the key to open it."
+   },
+   {
+    "h": "RSA",
+    "p": "Based on the difficulty of factoring n = p x q. Public (e, n), private (d, n) with e x d = 1 mod phi(n). Encrypt c = m^e mod n, decrypt m = c^d mod n. Real keys: 2048-4096 bits. Slow, so used only for small data like session keys and signatures."
+   },
+   {
+    "h": "Diffie-Hellman",
+    "p": "Two parties agree on a shared secret over a public channel using modular exponentiation. Does not authenticate: a man-in-the-middle can sit between, so it is combined with certificates/signatures. ECDH does the same with elliptic curves and shorter keys."
+   },
+   {
+    "h": "Hybrid",
+    "p": "Real protocols (TLS, SSH, PGP) use asymmetric crypto to authenticate and agree on a session key, then switch to symmetric encryption for the data."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Toy RSA with p=61, q=53",
+    "kind": "code",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "p, q = 61, 53",
+      "n = p * q",
+      "phi = (p-1) * (q-1)",
+      "e = 17",
+      "d = inverse of e mod phi",
+      "c = m ** e % n",
+      "m2 = c ** d % n"
+     ]
+    },
+    "frames": [
+     {
+      "line": 1,
+      "note": "Pick two secret primes p = 61 and q = 53 (real ones have 1024+ bits each).",
+      "vars": {
+       "p": 61,
+       "q": 53
+      }
+     },
+     {
+      "line": 2,
+      "note": "n = p x q = 3233 is the modulus, part of the public key.",
+      "vars": {
+       "n": 3233
+      }
+     },
+     {
+      "line": 3,
+      "note": "phi = 60 x 52 = 3120. It is only computable if you know p and q: that is why factoring n is the attack.",
+      "vars": {
+       "phi": 3120
+      }
+     },
+     {
+      "line": 4,
+      "note": "Choose public exponent e = 17 (coprime with phi). PUBLIC KEY = (e=17, n=3233).",
+      "vars": {
+       "e": 17
+      }
+     },
+     {
+      "line": 5,
+      "note": "d = e^-1 mod phi: 17 x 2753 = 46801 = 15 x 3120 + 1. PRIVATE KEY = (d=2753, n).",
+      "vars": {
+       "d": 2753
+      }
+     },
+     {
+      "line": 6,
+      "note": "Encrypt message m = 65 with the public key: c = 65^17 mod 3233 = 2790.",
+      "vars": {
+       "m": 65,
+       "c": 2790
+      }
+     },
+     {
+      "line": 7,
+      "note": "Decrypt with the private key: c^2753 mod 3233 = 65. Only the holder of d can do this.",
+      "vars": {
+       "c": 2790,
+       "m2": 65
+      },
+      "out": "65"
+     }
+    ]
+   },
+   {
+    "title": "Diffie-Hellman key exchange (p=23, g=5)",
+    "kind": "sequence",
+    "actors": [
+     "Alice",
+     "Bob"
+    ],
+    "messages": [
+     {
+      "from": "Alice",
+      "to": "Bob",
+      "label": "p=23, g=5, A = 5^6 mod 23 = 8"
+     },
+     {
+      "from": "Bob",
+      "to": "Alice",
+      "label": "B = 5^15 mod 23 = 19"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Alice": "secret a=6",
+       "Bob": "secret b=15"
+      }
+     },
+     {
+      "step": 1,
+      "note": "Alice picks a secret a = 6 and sends A = g^a mod p = 8. An eavesdropper sees p, g, A.",
+      "vars": {
+       "Alice": "secret a=6",
+       "Bob": "secret b=15"
+      }
+     },
+     {
+      "step": 2,
+      "note": "Bob picks secret b = 15 and sends B = g^b mod p = 19. Alice computes B^a = 19^6 mod 23 = 2; Bob computes A^b = 8^15 mod 23 = 2. Same shared secret 2 without ever sending it. Recovering a from A is the discrete log problem.",
+      "vars": {
+       "Alice": "K = 19^6 mod 23 = 2",
+       "Bob": "K = 8^15 mod 23 = 2"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Toy RSA and DH in Python",
+    "code": {
+     "lang": "python",
+     "text": "p, q = 61, 53\nn, phi = p * q, (p - 1) * (q - 1)\ne = 17\nd = pow(e, -1, phi)       # 2753\nc = pow(65, e, n)         # 2790\nprint(pow(c, d, n))       # 65\n\nP, g, a, b = 23, 5, 6, 15\nA, B = pow(g, a, P), pow(g, b, P)\nprint(pow(B, a, P), pow(A, b, P))   # 2 2"
+    },
+    "dryRun": [
+     {
+      "step": "n, phi",
+      "state": "3233, 3120"
+     },
+     {
+      "step": "d",
+      "state": "2753"
+     },
+     {
+      "step": "cipher of 65",
+      "state": "2790"
+     },
+     {
+      "step": "DH A, B",
+      "state": "8, 19"
+     },
+     {
+      "step": "shared",
+      "state": "2"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Public encrypts/verifies, private decrypts/signs.",
+   "RSA security = factoring; DH = discrete log.",
+   "Hybrid: asymmetric for keys, symmetric for data."
+  ],
+  "pitfalls": [
+   "Thinking RSA encrypts bulk data: it is far too slow (and needs padding such as OAEP)."
+  ]
+ },
+ {
+  "id": "hash-signatures",
+  "section": "Network Security",
+  "emoji": "✍️",
+  "title": "Hashes, MACs and Digital Signatures",
+  "summary": "Hashes fingerprint data; MACs and signatures add proof of who created it and that it was not changed.",
+  "concepts": [
+   {
+    "h": "Hash properties",
+    "p": "Deterministic, fast, fixed-size output, one-way (preimage resistance), collision resistant, avalanche effect. SHA-256 and SHA-3 are safe; MD5 and SHA-1 are broken for security use. Uses: integrity checks, password storage (with salt and slow hashes: bcrypt, Argon2), blockchains.",
+    "analogy": "A fingerprint of a document."
+   },
+   {
+    "h": "MAC / HMAC",
+    "p": "Hash plus a shared secret key: tag = HMAC(K, M). Proves integrity and that someone with K made it. Cannot prove WHICH of the two key holders did it."
+   },
+   {
+    "h": "Digital signature",
+    "p": "Hash the message and encrypt the digest with the private key. Anyone verifies with the public key. Gives integrity, authentication and non-repudiation. Certificates are signatures of a CA over a public key."
+   },
+   {
+    "h": "Putting it together",
+    "p": "TLS record = encrypt + MAC/AEAD (confidentiality + integrity). Software updates = signature (authenticity). Passwords = salted slow hash (never stored in clear)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "SHA-256: tiny change, completely different hash",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "A hash function maps any input to a fixed-size digest (SHA-256 = 256 bits).",
+      "tables": [
+       {
+        "name": "SHA-256",
+        "columns": [
+         "input",
+         "digest (first 8 bytes)"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Input 'hello' -> 2cf24dba5fb0a30e.... Adding or changing one character changes about half the output bits (avalanche effect).",
+      "tables": [
+       {
+        "name": "SHA-256",
+        "columns": [
+         "input",
+         "digest (first 8 bytes)"
+        ],
+        "rows": [
+         [
+          "hello",
+          "2cf24dba5fb0a30e..."
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Input 'hello!' -> ce06092fb948d9ff.... Adding or changing one character changes about half the output bits (avalanche effect).",
+      "tables": [
+       {
+        "name": "SHA-256",
+        "columns": [
+         "input",
+         "digest (first 8 bytes)"
+        ],
+        "rows": [
+         [
+          "hello",
+          "2cf24dba5fb0a30e..."
+         ],
+         [
+          "hello!",
+          "ce06092fb948d9ff..."
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Input 'Hello' -> 185f8db32271fe25.... Adding or changing one character changes about half the output bits (avalanche effect).",
+      "tables": [
+       {
+        "name": "SHA-256",
+        "columns": [
+         "input",
+         "digest (first 8 bytes)"
+        ],
+        "rows": [
+         [
+          "hello",
+          "2cf24dba5fb0a30e..."
+         ],
+         [
+          "hello!",
+          "ce06092fb948d9ff..."
+         ],
+         [
+          "Hello",
+          "185f8db32271fe25..."
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Digital signature",
+    "kind": "sequence",
+    "actors": [
+     "Alice",
+     "Bob"
+    ],
+    "messages": [
+     {
+      "from": "Alice",
+      "to": "Bob",
+      "label": "message M + Sig = Sign_priv(Hash(M))"
+     },
+     {
+      "from": "Bob",
+      "to": "Alice",
+      "label": "(verify) Hash(M) == Decrypt_pub(Sig)?",
+      "dashed": true
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "Alice hashes M, then signs the digest with HER PRIVATE key and sends both."
+     },
+     {
+      "step": 2,
+      "note": "Bob hashes M himself and uses Alice's PUBLIC key to open the signature. If the digests match, M is unmodified (integrity), Alice sent it (authentication) and she cannot deny it (non-repudiation)."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "hashlib and hmac",
+    "code": {
+     "lang": "python",
+     "text": "import hashlib, hmac\nprint(hashlib.sha256(b'hello').hexdigest())\ntag = hmac.new(b'secret', b'pay 100 to Bob', hashlib.sha256).hexdigest()\nprint(tag[:16])   # c9352a40572867b7\nprint(hmac.compare_digest(tag, tag))"
+    },
+    "dryRun": [
+     {
+      "step": "sha256('hello')",
+      "state": "2cf24dba5fb0a30e..."
+     },
+     {
+      "step": "HMAC tag",
+      "state": "c9352a40572867b7..."
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Hash = fingerprint, one-way.",
+   "HMAC = hash + shared key; signature = hash + private key.",
+   "Signature gives non-repudiation, HMAC does not."
+  ],
+  "pitfalls": [
+   "Using plain MD5/SHA-1 or an unsalted fast hash for passwords."
+  ]
+ },
+ {
+  "id": "firewalls",
+  "section": "Network Security",
+  "emoji": "🧱",
+  "title": "Firewalls",
+  "summary": "A firewall enforces which traffic may cross a network boundary, using ordered rules.",
+  "concepts": [
+   {
+    "h": "Role",
+    "p": "Sits between networks of different trust (Internet / LAN / DMZ) and allows or blocks traffic by policy. Best practice: default deny, allow only what is needed.",
+    "analogy": "A security guard with a guest list."
+   },
+   {
+    "h": "Packet filter",
+    "p": "Checks each packet against rules on source/destination IP, protocol, ports, flags. Stateless, fast, simple. First matching rule decides, so order matters."
+   },
+   {
+    "h": "Stateful and application level",
+    "p": "Stateful firewalls remember connections (a table like NAT): returning packets of an allowed connection pass without extra rules. Application firewalls/WAFs inspect HTTP and similar protocols; proxies terminate and re-create connections."
+   },
+   {
+    "h": "DMZ and IDS/IPS",
+    "p": "A DMZ network holds public servers (web, mail) between two firewalls so a hacked server cannot reach the inner LAN. IDS detects attacks and alerts; IPS also blocks them."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Rule matching, top to bottom",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "A packet filter checks rules TOP TO BOTTOM; the first match wins. Last rule = default policy.",
+      "tables": [
+       {
+        "name": "Rules",
+        "columns": [
+         "#",
+         "action",
+         "proto",
+         "source",
+         "dst port",
+         "comment"
+        ],
+        "rows": [
+         [
+          1,
+          "allow",
+          "tcp",
+          "any",
+          80,
+          "web in"
+         ],
+         [
+          2,
+          "allow",
+          "tcp",
+          "10.0.0.0/8",
+          22,
+          "ssh from inside"
+         ],
+         [
+          3,
+          "deny",
+          "tcp",
+          "any",
+          23,
+          "no telnet"
+         ],
+         [
+          4,
+          "deny",
+          "any",
+          "any",
+          "any",
+          "default deny"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Packet tcp from 203.0.113.9 to port 80 -> first match is rule 1 (web in): ALLOW.",
+      "tables": [
+       {
+        "name": "Rules",
+        "columns": [
+         "#",
+         "action",
+         "proto",
+         "source",
+         "dst port",
+         "comment"
+        ],
+        "rows": [
+         [
+          1,
+          "allow",
+          "tcp",
+          "any",
+          80,
+          "web in"
+         ],
+         [
+          2,
+          "allow",
+          "tcp",
+          "10.0.0.0/8",
+          22,
+          "ssh from inside"
+         ],
+         [
+          3,
+          "deny",
+          "tcp",
+          "any",
+          23,
+          "no telnet"
+         ],
+         [
+          4,
+          "deny",
+          "any",
+          "any",
+          "any",
+          "default deny"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Packet tcp from 203.0.113.9 to port 22 -> first match is rule 4 (default deny): DENY.",
+      "tables": [
+       {
+        "name": "Rules",
+        "columns": [
+         "#",
+         "action",
+         "proto",
+         "source",
+         "dst port",
+         "comment"
+        ],
+        "rows": [
+         [
+          1,
+          "allow",
+          "tcp",
+          "any",
+          80,
+          "web in"
+         ],
+         [
+          2,
+          "allow",
+          "tcp",
+          "10.0.0.0/8",
+          22,
+          "ssh from inside"
+         ],
+         [
+          3,
+          "deny",
+          "tcp",
+          "any",
+          23,
+          "no telnet"
+         ],
+         [
+          4,
+          "deny",
+          "any",
+          "any",
+          "any",
+          "default deny"
+         ]
+        ],
+        "rowStates": {
+         "3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Packet tcp from 10.1.2.3 to port 22 -> first match is rule 2 (ssh from inside): ALLOW.",
+      "tables": [
+       {
+        "name": "Rules",
+        "columns": [
+         "#",
+         "action",
+         "proto",
+         "source",
+         "dst port",
+         "comment"
+        ],
+        "rows": [
+         [
+          1,
+          "allow",
+          "tcp",
+          "any",
+          80,
+          "web in"
+         ],
+         [
+          2,
+          "allow",
+          "tcp",
+          "10.0.0.0/8",
+          22,
+          "ssh from inside"
+         ],
+         [
+          3,
+          "deny",
+          "tcp",
+          "any",
+          23,
+          "no telnet"
+         ],
+         [
+          4,
+          "deny",
+          "any",
+          "any",
+          "any",
+          "default deny"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Packet udp from 198.51.100.7 to port 53 -> first match is rule 4 (default deny): DENY.",
+      "tables": [
+       {
+        "name": "Rules",
+        "columns": [
+         "#",
+         "action",
+         "proto",
+         "source",
+         "dst port",
+         "comment"
+        ],
+        "rows": [
+         [
+          1,
+          "allow",
+          "tcp",
+          "any",
+          80,
+          "web in"
+         ],
+         [
+          2,
+          "allow",
+          "tcp",
+          "10.0.0.0/8",
+          22,
+          "ssh from inside"
+         ],
+         [
+          3,
+          "deny",
+          "tcp",
+          "any",
+          23,
+          "no telnet"
+         ],
+         [
+          4,
+          "deny",
+          "any",
+          "any",
+          "any",
+          "default deny"
+         ]
+        ],
+        "rowStates": {
+         "3": "error"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Firewall types",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Types by depth of inspection.",
+      "tables": [
+       {
+        "name": "Firewalls",
+        "columns": [
+         "Type",
+         "Looks at",
+         "Remembers state?"
+        ],
+        "rows": [
+         [
+          "Packet filter",
+          "IP, port, flags",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "A stateful firewall tracks connections: replies to allowed outbound connections are let in automatically.",
+      "tables": [
+       {
+        "name": "Firewalls",
+        "columns": [
+         "Type",
+         "Looks at",
+         "Remembers state?"
+        ],
+        "rows": [
+         [
+          "Packet filter",
+          "IP, port, flags",
+          "no"
+         ],
+         [
+          "Stateful",
+          "connection table (TCP state)",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Application / proxy / next-gen firewalls understand protocols (HTTP, TLS SNI), users and malware signatures.",
+      "tables": [
+       {
+        "name": "Firewalls",
+        "columns": [
+         "Type",
+         "Looks at",
+         "Remembers state?"
+        ],
+        "rows": [
+         [
+          "Packet filter",
+          "IP, port, flags",
+          "no"
+         ],
+         [
+          "Stateful",
+          "connection table (TCP state)",
+          "yes"
+         ],
+         [
+          "Application / NGFW / WAF",
+          "layer 7 content",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Linux iptables ruleset",
+    "code": {
+     "lang": "bash",
+     "text": "iptables -P INPUT DROP                              # default deny\niptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT\niptables -A INPUT -p tcp --dport 80  -j ACCEPT\niptables -A INPUT -p tcp -s 10.0.0.0/8 --dport 22 -j ACCEPT\niptables -A INPUT -p tcp --dport 23 -j DROP"
+    },
+    "explanation": "Rule order matters: the first match wins."
+   },
+   {
+    "title": "Rule matcher",
+    "code": {
+     "lang": "python",
+     "text": "import ipaddress\ndef match(rule, proto, src, port):\n    a, pr, s, pt = rule\n    return (pr in ('any', proto) and\n            (s == 'any' or ipaddress.ip_address(src) in ipaddress.ip_network(s)) and\n            pt in ('any', port))\n# first rule that matches decides"
+    }
+   }
+  ],
+  "takeaways": [
+   "Default deny, first match wins.",
+   "Stateful firewalls track connections.",
+   "DMZ isolates public servers."
+  ],
+  "pitfalls": [
+   "Putting a broad allow rule above a specific deny."
+  ]
+ },
+ {
+  "id": "vpn",
+  "section": "Network Security",
+  "emoji": "🕳️",
+  "title": "VPN and IPsec",
+  "summary": "A VPN builds an encrypted tunnel across an untrusted network so remote hosts behave as if on the private LAN.",
+  "concepts": [
+   {
+    "h": "What it is",
+    "p": "Virtual Private Network: encapsulate and encrypt packets between two endpoints. Types: remote access (laptop to company) and site-to-site (office to office gateways).",
+    "analogy": "An armoured pipe through a public street."
+   },
+   {
+    "h": "IPsec",
+    "p": "Network-layer VPN suite. AH = integrity + authentication only; ESP = encryption + integrity (the one used). Transport mode protects only the payload (host-to-host); tunnel mode wraps the whole original packet in a new IP header (gateway-to-gateway). IKE negotiates keys and Security Associations (SA)."
+   },
+   {
+    "h": "Other VPNs",
+    "p": "TLS-based (OpenVPN, SSL VPN), WireGuard (modern, small, UDP), SSH tunnels. They work at higher layers or as virtual interfaces, but follow the same encapsulate + encrypt idea."
+   },
+   {
+    "h": "What it does not do",
+    "p": "It protects traffic between you and the VPN gateway, not beyond it, and it moves your trust to the VPN operator. It adds overhead (extra header, lower effective MTU)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "IPsec/OpenVPN-style tunnel",
+    "kind": "sequence",
+    "actors": [
+     "Laptop (home)",
+     "VPN Gateway",
+     "Office server 10.0.0.5"
+    ],
+    "messages": [
+     {
+      "from": "Laptop (home)",
+      "to": "VPN Gateway",
+      "label": "key exchange + authentication (IKE / TLS)"
+     },
+     {
+      "from": "Laptop (home)",
+      "to": "VPN Gateway",
+      "label": "outer IP: laptop -> gateway | ENCRYPTED{ inner IP: 10.8.0.2 -> 10.0.0.5 | data }"
+     },
+     {
+      "from": "VPN Gateway",
+      "to": "Office server 10.0.0.5",
+      "label": "decrypted inner packet 10.8.0.2 -> 10.0.0.5"
+     },
+     {
+      "from": "Office server 10.0.0.5",
+      "to": "VPN Gateway",
+      "label": "reply 10.0.0.5 -> 10.8.0.2"
+     },
+     {
+      "from": "VPN Gateway",
+      "to": "Laptop (home)",
+      "label": "outer IP: gateway -> laptop | ENCRYPTED{ reply }"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Laptop (home)": "no tunnel"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The client and gateway authenticate each other (certificates, pre-shared key or user login) and agree on session keys.",
+      "vars": {
+       "Laptop (home)": "tunnel up"
+      }
+     },
+     {
+      "step": 2,
+      "note": "Every packet to the office network is encapsulated: the WHOLE original packet is encrypted and put inside a new packet addressed to the gateway. The Internet sees only laptop <-> gateway.",
+      "vars": {
+       "Laptop (home)": "tunnel up"
+      }
+     },
+     {
+      "step": 3,
+      "note": "The gateway decrypts and forwards the inner packet into the private network.",
+      "vars": {
+       "Laptop (home)": "tunnel up"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The server replies to the VPN address of the laptop.",
+      "vars": {
+       "Laptop (home)": "tunnel up"
+      }
+     },
+     {
+      "step": 5,
+      "note": "The gateway encrypts and tunnels the reply back.",
+      "vars": {
+       "Laptop (home)": "tunnel up"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "WireGuard config (client)",
+    "code": {
+     "lang": "text",
+     "text": "[Interface]\nPrivateKey = <client-private-key>\nAddress = 10.8.0.2/24\n\n[Peer]\nPublicKey = <gateway-public-key>\nEndpoint = vpn.example.com:51820\nAllowedIPs = 10.0.0.0/24   # only office traffic goes through the tunnel"
+    }
+   }
+  ],
+  "takeaways": [
+   "VPN = tunnel + encryption + authentication.",
+   "IPsec ESP tunnel mode wraps the entire packet.",
+   "Overhead lowers MTU."
+  ],
+  "pitfalls": [
+   "Thinking a VPN makes you anonymous: it relocates trust, it does not remove it."
+  ]
+ },
+ {
+  "id": "network-attacks",
+  "section": "Network Security",
+  "emoji": "🦠",
+  "title": "Common Network Attacks and Defences",
+  "summary": "Know the typical attacks on each layer and the standard countermeasures.",
+  "concepts": [
+   {
+    "h": "Attack classes",
+    "p": "Passive (eavesdropping, traffic analysis) vs active (modification, replay, impersonation, denial of service). Always ask which of confidentiality, integrity, availability is hit."
+   },
+   {
+    "h": "DoS and DDoS",
+    "p": "SYN flood fills the TCP backlog; defence SYN cookies. Volumetric floods and reflection/amplification (DNS, NTP, memcached) saturate links; defence rate limiting, scrubbing, CDNs, anycast."
+   },
+   {
+    "h": "Spoofing and MITM",
+    "p": "ARP spoofing, DNS poisoning, rogue Wi-Fi, IP spoofing put an attacker in the path. TLS with valid certificates, DNSSEC and ingress filtering reduce the risk."
+   },
+   {
+    "h": "Application attacks",
+    "p": "SQL injection, XSS, CSRF, session hijacking. Defence is in the code: validate input, parameterised queries, HttpOnly/SameSite cookies, CSP."
+   },
+   {
+    "h": "Defence in depth",
+    "p": "Layer firewalls, IDS/IPS, patching, least privilege, strong authentication (MFA), encryption everywhere, monitoring and backups."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "SYN flood against a backlog of 5 half-open connections",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "The server keeps each half-open connection (SYN_RCVD) until the final ACK arrives or it times out (about 60 s). Backlog size = 5 in this toy model.",
+      "tables": [
+       {
+        "name": "Backlog",
+        "columns": [
+         "slot",
+         "client"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "legit A SYN -> queued (SYN_RCVD). Spoofed sources never reply with an ACK, so their slots stay occupied (legitimate client C is turned away).",
+      "tables": [
+       {
+        "name": "Backlog",
+        "columns": [
+         "slot",
+         "client"
+        ],
+        "rows": [
+         [
+          1,
+          "A"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "legit B SYN -> queued (SYN_RCVD). Spoofed sources never reply with an ACK, so their slots stay occupied (legitimate client C is turned away).",
+      "tables": [
+       {
+        "name": "Backlog",
+        "columns": [
+         "slot",
+         "client"
+        ],
+        "rows": [
+         [
+          1,
+          "A"
+         ],
+         [
+          2,
+          "B"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "spoofed SYN x1 -> queued (SYN_RCVD). Spoofed sources never reply with an ACK, so their slots stay occupied (legitimate client C is turned away).",
+      "tables": [
+       {
+        "name": "Backlog",
+        "columns": [
+         "slot",
+         "client"
+        ],
+        "rows": [
+         [
+          1,
+          "A"
+         ],
+         [
+          2,
+          "B"
+         ],
+         [
+          3,
+          "x1"
+         ]
+        ],
+        "rowStates": {
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "spoofed SYN x2 -> queued (SYN_RCVD). Spoofed sources never reply with an ACK, so their slots stay occupied (legitimate client C is turned away).",
+      "tables": [
+       {
+        "name": "Backlog",
+        "columns": [
+         "slot",
+         "client"
+        ],
+        "rows": [
+         [
+          1,
+          "A"
+         ],
+         [
+          2,
+          "B"
+         ],
+         [
+          3,
+          "x1"
+         ],
+         [
+          4,
+          "x2"
+         ]
+        ],
+        "rowStates": {
+         "2": "error",
+         "3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "spoofed SYN x3 -> queued (SYN_RCVD). Spoofed sources never reply with an ACK, so their slots stay occupied (legitimate client C is turned away).",
+      "tables": [
+       {
+        "name": "Backlog",
+        "columns": [
+         "slot",
+         "client"
+        ],
+        "rows": [
+         [
+          1,
+          "A"
+         ],
+         [
+          2,
+          "B"
+         ],
+         [
+          3,
+          "x1"
+         ],
+         [
+          4,
+          "x2"
+         ],
+         [
+          5,
+          "x3"
+         ]
+        ],
+        "rowStates": {
+         "2": "error",
+         "3": "error",
+         "4": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "legit C SYN -> DROPPED, backlog full. Spoofed sources never reply with an ACK, so their slots stay occupied (legitimate client C is turned away).",
+      "tables": [
+       {
+        "name": "Backlog",
+        "columns": [
+         "slot",
+         "client"
+        ],
+        "rows": [
+         [
+          1,
+          "A"
+         ],
+         [
+          2,
+          "B"
+         ],
+         [
+          3,
+          "x1"
+         ],
+         [
+          4,
+          "x2"
+         ],
+         [
+          5,
+          "x3"
+         ]
+        ],
+        "rowStates": {
+         "2": "error",
+         "3": "error",
+         "4": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "spoofed SYN x4 -> DROPPED, backlog full. Spoofed sources never reply with an ACK, so their slots stay occupied (legitimate client C is turned away).",
+      "tables": [
+       {
+        "name": "Backlog",
+        "columns": [
+         "slot",
+         "client"
+        ],
+        "rows": [
+         [
+          1,
+          "A"
+         ],
+         [
+          2,
+          "B"
+         ],
+         [
+          3,
+          "x1"
+         ],
+         [
+          4,
+          "x2"
+         ],
+         [
+          5,
+          "x3"
+         ]
+        ],
+        "rowStates": {
+         "2": "error",
+         "3": "error",
+         "4": "error"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Reflection/amplification DDoS (DNS)",
+    "kind": "sequence",
+    "actors": [
+     "Attacker (botnet)",
+     "Open DNS resolver",
+     "Victim"
+    ],
+    "messages": [
+     {
+      "from": "Attacker (botnet)",
+      "to": "Open DNS resolver",
+      "label": "small query, source IP = VICTIM (60 B)"
+     },
+     {
+      "from": "Open DNS resolver",
+      "to": "Victim",
+      "label": "huge answer (about 3000 B)"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "The attacker spoofs the victim's address and sends a tiny query to many open resolvers."
+     },
+     {
+      "step": 2,
+      "note": "Each resolver sends a large answer to the victim: amplification factor about 3000/60 = 50x. The victim is flooded by traffic it never requested, and the attacker's own bandwidth is hidden."
+     }
+    ]
+   },
+   {
+    "title": "Common attacks and defences",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Attacks map to the layers they abuse.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Eavesdropping / sniffing: read traffic on shared medium or Wi-Fi. Defence: encryption (TLS, VPN).",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "ARP spoofing / MITM: attacker answers ARP, sits in the middle. Defence: dynamic ARP inspection, TLS.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ],
+         [
+          "ARP spoofing / MITM",
+          "attacker answers ARP, sits in the middle",
+          "dynamic ARP inspection, TLS"
+         ]
+        ],
+        "rowStates": {
+         "1": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "IP spoofing: forged source address. Defence: ingress filtering, authentication.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ],
+         [
+          "ARP spoofing / MITM",
+          "attacker answers ARP, sits in the middle",
+          "dynamic ARP inspection, TLS"
+         ],
+         [
+          "IP spoofing",
+          "forged source address",
+          "ingress filtering, authentication"
+         ]
+        ],
+        "rowStates": {
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DoS / DDoS: exhaust bandwidth or resources (SYN flood, UDP/DNS amplification). Defence: rate limiting, SYN cookies, CDN/scrubbing.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ],
+         [
+          "ARP spoofing / MITM",
+          "attacker answers ARP, sits in the middle",
+          "dynamic ARP inspection, TLS"
+         ],
+         [
+          "IP spoofing",
+          "forged source address",
+          "ingress filtering, authentication"
+         ],
+         [
+          "DoS / DDoS",
+          "exhaust bandwidth or resources (SYN flood, UDP/DNS amplification)",
+          "rate limiting, SYN cookies, CDN/scrubbing"
+         ]
+        ],
+        "rowStates": {
+         "3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DNS cache poisoning: fake answers in resolver cache. Defence: DNSSEC, random ports and IDs.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ],
+         [
+          "ARP spoofing / MITM",
+          "attacker answers ARP, sits in the middle",
+          "dynamic ARP inspection, TLS"
+         ],
+         [
+          "IP spoofing",
+          "forged source address",
+          "ingress filtering, authentication"
+         ],
+         [
+          "DoS / DDoS",
+          "exhaust bandwidth or resources (SYN flood, UDP/DNS amplification)",
+          "rate limiting, SYN cookies, CDN/scrubbing"
+         ],
+         [
+          "DNS cache poisoning",
+          "fake answers in resolver cache",
+          "DNSSEC, random ports and IDs"
+         ]
+        ],
+        "rowStates": {
+         "4": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Phishing / social engineering: trick the user. Defence: training, MFA, SPF/DKIM/DMARC.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ],
+         [
+          "ARP spoofing / MITM",
+          "attacker answers ARP, sits in the middle",
+          "dynamic ARP inspection, TLS"
+         ],
+         [
+          "IP spoofing",
+          "forged source address",
+          "ingress filtering, authentication"
+         ],
+         [
+          "DoS / DDoS",
+          "exhaust bandwidth or resources (SYN flood, UDP/DNS amplification)",
+          "rate limiting, SYN cookies, CDN/scrubbing"
+         ],
+         [
+          "DNS cache poisoning",
+          "fake answers in resolver cache",
+          "DNSSEC, random ports and IDs"
+         ],
+         [
+          "Phishing / social engineering",
+          "trick the user",
+          "training, MFA, SPF/DKIM/DMARC"
+         ]
+        ],
+        "rowStates": {
+         "5": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Malware / ransomware: malicious software. Defence: patching, backups, endpoint protection.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ],
+         [
+          "ARP spoofing / MITM",
+          "attacker answers ARP, sits in the middle",
+          "dynamic ARP inspection, TLS"
+         ],
+         [
+          "IP spoofing",
+          "forged source address",
+          "ingress filtering, authentication"
+         ],
+         [
+          "DoS / DDoS",
+          "exhaust bandwidth or resources (SYN flood, UDP/DNS amplification)",
+          "rate limiting, SYN cookies, CDN/scrubbing"
+         ],
+         [
+          "DNS cache poisoning",
+          "fake answers in resolver cache",
+          "DNSSEC, random ports and IDs"
+         ],
+         [
+          "Phishing / social engineering",
+          "trick the user",
+          "training, MFA, SPF/DKIM/DMARC"
+         ],
+         [
+          "Malware / ransomware",
+          "malicious software",
+          "patching, backups, endpoint protection"
+         ]
+        ],
+        "rowStates": {
+         "6": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "SQL injection / XSS: untrusted input becomes code. Defence: parameterised queries, output escaping, CSP.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ],
+         [
+          "ARP spoofing / MITM",
+          "attacker answers ARP, sits in the middle",
+          "dynamic ARP inspection, TLS"
+         ],
+         [
+          "IP spoofing",
+          "forged source address",
+          "ingress filtering, authentication"
+         ],
+         [
+          "DoS / DDoS",
+          "exhaust bandwidth or resources (SYN flood, UDP/DNS amplification)",
+          "rate limiting, SYN cookies, CDN/scrubbing"
+         ],
+         [
+          "DNS cache poisoning",
+          "fake answers in resolver cache",
+          "DNSSEC, random ports and IDs"
+         ],
+         [
+          "Phishing / social engineering",
+          "trick the user",
+          "training, MFA, SPF/DKIM/DMARC"
+         ],
+         [
+          "Malware / ransomware",
+          "malicious software",
+          "patching, backups, endpoint protection"
+         ],
+         [
+          "SQL injection / XSS",
+          "untrusted input becomes code",
+          "parameterised queries, output escaping, CSP"
+         ]
+        ],
+        "rowStates": {
+         "7": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Password attacks: brute force, credential stuffing. Defence: hashing+salt, MFA, lockout.",
+      "tables": [
+       {
+        "name": "Attacks",
+        "columns": [
+         "Attack",
+         "How",
+         "Defence"
+        ],
+        "rows": [
+         [
+          "Eavesdropping / sniffing",
+          "read traffic on shared medium or Wi-Fi",
+          "encryption (TLS, VPN)"
+         ],
+         [
+          "ARP spoofing / MITM",
+          "attacker answers ARP, sits in the middle",
+          "dynamic ARP inspection, TLS"
+         ],
+         [
+          "IP spoofing",
+          "forged source address",
+          "ingress filtering, authentication"
+         ],
+         [
+          "DoS / DDoS",
+          "exhaust bandwidth or resources (SYN flood, UDP/DNS amplification)",
+          "rate limiting, SYN cookies, CDN/scrubbing"
+         ],
+         [
+          "DNS cache poisoning",
+          "fake answers in resolver cache",
+          "DNSSEC, random ports and IDs"
+         ],
+         [
+          "Phishing / social engineering",
+          "trick the user",
+          "training, MFA, SPF/DKIM/DMARC"
+         ],
+         [
+          "Malware / ransomware",
+          "malicious software",
+          "patching, backups, endpoint protection"
+         ],
+         [
+          "SQL injection / XSS",
+          "untrusted input becomes code",
+          "parameterised queries, output escaping, CSP"
+         ],
+         [
+          "Password attacks",
+          "brute force, credential stuffing",
+          "hashing+salt, MFA, lockout"
+         ]
+        ],
+        "rowStates": {
+         "8": "error"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "SQL injection and its fix",
+    "code": {
+     "lang": "python",
+     "text": "# vulnerable\nquery = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\n# name = \"x' OR '1'='1\" returns every row\n\n# safe: parameterised\ncur.execute('SELECT * FROM users WHERE name = ?', (name,))"
+    }
+   },
+   {
+    "title": "Amplification factor",
+    "dryRun": [
+     {
+      "step": "query 60 B, answer 3000 B",
+      "state": "factor 50"
+     },
+     {
+      "step": "botnet sends 100 Mbps of queries",
+      "state": "victim receives about 5 Gbps"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "SYN flood: half-open backlog; fix SYN cookies.",
+   "Amplification = small spoofed request, large reply to victim.",
+   "Use TLS, MFA, patching, least privilege, defence in depth."
+  ],
+  "pitfalls": [
+   "Believing a firewall alone is enough."
+  ]
+ },
+ {
+  "id": "socket-programming",
+  "section": "Socket Programming",
+  "emoji": "🔌",
+  "title": "Socket Programming Basics",
+  "summary": "A socket is the programming interface to TCP/UDP: bind, listen, accept, connect, send, recv.",
+  "concepts": [
+   {
+    "h": "What a socket is",
+    "p": "An OS endpoint identified by IP + port + protocol. Programs use the Berkeley sockets API (same functions in C, Python, Java). Types: SOCK_STREAM = TCP, SOCK_DGRAM = UDP."
+   },
+   {
+    "h": "TCP server and client",
+    "p": "Server: socket, bind, listen, accept (returns a new socket per client), recv/send, close. Client: socket, connect, send/recv, close. connect() triggers the handshake."
+   },
+   {
+    "h": "UDP",
+    "p": "No connection: server socket + bind, then recvfrom() gives data and sender address, sendto() replies. Client just calls sendto(). No listen/accept."
+   },
+   {
+    "h": "Practical points",
+    "p": "TCP is a byte stream, so define message boundaries (length prefix or delimiter). recv/accept block; for many clients use threads, select/poll/epoll or asyncio. Convert integers with network byte order (big-endian): struct.pack('!I', n). Use SO_REUSEADDR to restart quickly."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "TCP socket API call sequence",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "Server"
+    ],
+    "messages": [
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "socket(), bind(port), listen(): server waits",
+      "dashed": true
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "socket(), connect() -> SYN"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "accept() returns a NEW connected socket (SYN+ACK, ACK)"
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "send(b'GET /')"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "recv() then send(b'200 OK')"
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "close() -> FIN"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "recv() returns b'' then close()"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Server": "CLOSED"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The server creates a socket, binds it to a port and starts listening (state LISTEN). Nothing is on the wire yet.",
+      "vars": {
+       "Server": "LISTEN"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The client creates a socket and connect() starts the three-way handshake.",
+      "vars": {
+       "Server": "LISTEN"
+      }
+     },
+     {
+      "step": 3,
+      "note": "accept() blocks until a connection is complete and returns a NEW socket for that client; the listening socket keeps listening.",
+      "vars": {
+       "Client": "ESTABLISHED",
+       "Server": "ESTABLISHED"
+      }
+     },
+     {
+      "step": 4,
+      "note": "send() writes bytes into the stream.",
+      "vars": {
+       "Client": "ESTABLISHED",
+       "Server": "ESTABLISHED"
+      }
+     },
+     {
+      "step": 5,
+      "note": "recv() reads bytes; TCP gives a STREAM, so one send may arrive as several recv() calls (or two sends as one): the app must frame messages.",
+      "vars": {
+       "Client": "ESTABLISHED",
+       "Server": "ESTABLISHED"
+      }
+     },
+     {
+      "step": 6,
+      "note": "close() sends FIN.",
+      "vars": {
+       "Client": "ESTABLISHED",
+       "Server": "ESTABLISHED"
+      }
+     },
+     {
+      "step": 7,
+      "note": "recv() returning empty bytes means the peer closed; the server closes too.",
+      "vars": {
+       "Client": "ESTABLISHED",
+       "Server": "ESTABLISHED"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Python TCP server, line by line",
+    "kind": "code",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "import socket",
+      "srv = socket.socket(AF_INET, SOCK_STREAM)",
+      "srv.bind(('0.0.0.0', 8080))",
+      "srv.listen(5)",
+      "while True:",
+      "    conn, addr = srv.accept()",
+      "    data = conn.recv(1024)",
+      "    conn.sendall(data.upper())",
+      "    conn.close()"
+     ]
+    },
+    "frames": [
+     {
+      "line": 2,
+      "note": "Create a TCP socket (SOCK_STREAM). No address yet.",
+      "vars": {
+       "state": "created"
+      }
+     },
+     {
+      "line": 3,
+      "note": "bind: attach the socket to local IP 0.0.0.0 (all interfaces) and port 8080.",
+      "vars": {
+       "local": "0.0.0.0:8080"
+      }
+     },
+     {
+      "line": 4,
+      "note": "listen: switch to LISTEN state; the kernel completes handshakes and queues up to 5 pending connections.",
+      "vars": {
+       "state": "LISTEN",
+       "backlog": 5
+      }
+     },
+     {
+      "line": [
+       5,
+       6
+      ],
+      "note": "accept blocks. A client connects from 10.0.0.5:51000; accept returns a new socket conn.",
+      "vars": {
+       "addr": "10.0.0.5:51000",
+       "state": "ESTABLISHED"
+      }
+     },
+     {
+      "line": 7,
+      "note": "recv reads up to 1024 bytes: b'hello'.",
+      "vars": {
+       "data": "b'hello'"
+      }
+     },
+     {
+      "line": 8,
+      "note": "sendall writes the reply b'HELLO'.",
+      "vars": {
+       "sent": "b'HELLO'"
+      },
+      "out": "HELLO sent"
+     },
+     {
+      "line": 9,
+      "note": "close the client's socket (FIN) and loop back to accept(). One client at a time: use threads, select/epoll or asyncio for many.",
+      "vars": {
+       "state": "CLOSED conn; srv still LISTEN"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "TCP client and length-prefixed messages",
+    "code": {
+     "lang": "python",
+     "text": "import socket, struct\ns = socket.create_connection(('127.0.0.1', 8080))\nmsg = b'hello'\ns.sendall(struct.pack('!I', len(msg)) + msg)   # 4-byte length, big-endian\nprint(s.recv(1024))\ns.close()\n\ndef recv_exact(sock, n):\n    buf = b''\n    while len(buf) < n:\n        chunk = sock.recv(n - len(buf))\n        if not chunk: raise EOFError\n        buf += chunk\n    return buf"
+    },
+    "explanation": "recv may return fewer bytes than asked, so loop until n bytes arrived."
+   },
+   {
+    "title": "Threaded echo server",
+    "code": {
+     "lang": "python",
+     "text": "import socket, threading\ndef handle(conn):\n    with conn:\n        while (d := conn.recv(1024)):\n            conn.sendall(d)\nsrv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\nsrv.bind(('', 9000)); srv.listen()\nwhile True:\n    c, _ = srv.accept()\n    threading.Thread(target=handle, args=(c,), daemon=True).start()"
+    }
+   }
+  ],
+  "takeaways": [
+   "Server: socket, bind, listen, accept. Client: socket, connect.",
+   "accept returns a new socket; TCP = stream, UDP = datagram.",
+   "recv may return partial data: frame your messages."
+  ],
+  "pitfalls": [
+   "Assuming one send equals one recv."
+  ]
+ }
+]

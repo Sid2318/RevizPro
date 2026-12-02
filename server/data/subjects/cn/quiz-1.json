@@ -1,0 +1,974 @@
+[
+ {
+  "topic": "Delays",
+  "q": "A 1500-byte packet is sent on a 10 Mbps link that is 2000 km long (signal speed 2 x 10^8 m/s). What are the transmission and propagation delays?",
+  "options": [
+   "1.2 ms and 10 ms",
+   "12 ms and 1 ms",
+   "1.2 ms and 100 ms",
+   "0.12 ms and 10 ms"
+  ],
+  "answer": 0,
+  "explain": "Transmission = 12000 bits / 10^7 bps = 1.2 ms. Propagation = 2x10^6 m / 2x10^8 m/s = 10 ms."
+ },
+ {
+  "topic": "Switching",
+  "q": "A 1000-byte packet crosses 3 links in series, each 1 Mbps, store-and-forward, ignoring propagation and queuing. End-to-end delay?",
+  "options": [
+   "8 ms",
+   "24 ms",
+   "16 ms",
+   "32 ms"
+  ],
+  "answer": 1,
+  "explain": "Each hop needs L/R = 8000/10^6 = 8 ms, and the packet is fully received before forwarding: 3 x 8 = 24 ms."
+ },
+ {
+  "topic": "Switching",
+  "q": "Which statement about packet switching versus circuit switching is TRUE?",
+  "options": [
+   "Circuit switching needs no set-up phase",
+   "Packet switching reserves bandwidth for each call",
+   "Packet switching shares links statistically, so it supports more users with bursty traffic",
+   "Circuit switching has variable per-packet delay"
+  ],
+  "answer": 2,
+  "explain": "Packet switching multiplexes statistically and has queuing delay; circuit switching reserves capacity after a set-up phase."
+ },
+ {
+  "topic": "OSI and TCP/IP",
+  "q": "Which layer of the TCP/IP model is responsible for process-to-process delivery?",
+  "options": [
+   "Network (Internet)",
+   "Link",
+   "Application",
+   "Transport"
+  ],
+  "answer": 3,
+  "explain": "IP delivers host to host; the transport layer uses ports to reach the right process."
+ },
+ {
+  "topic": "OSI and TCP/IP",
+  "q": "In the OSI model, which layer handles encryption/compression and data representation?",
+  "options": [
+   "Presentation",
+   "Session",
+   "Transport",
+   "Data link"
+  ],
+  "answer": 0,
+  "explain": "Presentation (layer 6) deals with syntax, encryption and compression; in TCP/IP it is part of the application layer."
+ },
+ {
+  "topic": "Encapsulation",
+  "q": "The unit of data at the data link layer is called a",
+  "options": [
+   "Segment",
+   "Frame",
+   "Packet",
+   "Bit stream"
+  ],
+  "answer": 1,
+  "explain": "Link layer: frame; network: packet/datagram; transport: segment (TCP) or datagram (UDP)."
+ },
+ {
+  "topic": "Network Devices",
+  "q": "A device that forwards frames using MAC addresses and creates a separate collision domain per port is a",
+  "options": [
+   "Hub",
+   "Repeater",
+   "Switch",
+   "Router"
+  ],
+  "answer": 2,
+  "explain": "Hubs and repeaters share one collision domain; routers work at layer 3 and separate broadcast domains."
+ },
+ {
+  "topic": "Network Devices",
+  "q": "Which device separates broadcast domains (without VLANs)?",
+  "options": [
+   "Switch",
+   "Hub",
+   "Bridge",
+   "Router"
+  ],
+  "answer": 3,
+  "explain": "Broadcasts are not forwarded by routers; switches, hubs and bridges flood them."
+ },
+ {
+  "topic": "Error Detection",
+  "q": "Compute the CRC for data 1101011011 with generator 10011 (x^4+x+1). The 4-bit remainder appended is",
+  "options": [
+   "1110",
+   "0000",
+   "1001",
+   "0101"
+  ],
+  "answer": 0,
+  "explain": "Append 4 zeros, divide by 10011 using XOR (mod-2); remainder = 1110 (verified by code). Transmitted word: 11010110111110."
+ },
+ {
+  "topic": "Error Detection",
+  "q": "A CRC with a generator of degree r (r check bits) can detect all burst errors of length",
+  "options": [
+   "up to r/2 bits",
+   "up to r bits",
+   "up to 2r bits",
+   "of any length"
+  ],
+  "answer": 1,
+  "explain": "Burst errors of length <= r are always detected; longer bursts are detected with probability 1 - 2^-r (approx)."
+ },
+ {
+  "topic": "Error Detection",
+  "q": "Even parity is added to the data 1011001. Which is the transmitted 8-bit word?",
+  "options": [
+   "10110011",
+   "01011001",
+   "10110010",
+   "11011001"
+  ],
+  "answer": 2,
+  "explain": "1011001 has four 1s (even already), so the parity bit is 0."
+ },
+ {
+  "topic": "Error Detection",
+  "q": "What is the 16-bit one's-complement checksum idea used by IP, TCP and UDP?",
+  "options": [
+   "XOR all bytes",
+   "Polynomial division by a generator",
+   "Count the number of 1 bits",
+   "Add all 16-bit words with carry wrap-around, then complement the sum"
+  ],
+  "answer": 3,
+  "explain": "The receiver sums everything including the checksum; the result must be all ones."
+ },
+ {
+  "topic": "Error Correction",
+  "q": "How many parity (check) bits does a Hamming code need for 11 data bits?",
+  "options": [
+   "4",
+   "3",
+   "5",
+   "6"
+  ],
+  "answer": 0,
+  "explain": "Need 2^r >= m + r + 1: 2^4 = 16 >= 11 + 4 + 1 = 16."
+ },
+ {
+  "topic": "Error Correction",
+  "q": "The minimum Hamming distance of a code is 5. How many errors can it detect and correct (max)?",
+  "options": [
+   "detect 5, correct 2",
+   "detect 4, correct 2",
+   "detect 2, correct 4",
+   "detect 4, correct 4"
+  ],
+  "answer": 1,
+  "explain": "Detect d-1 = 4 errors; correct floor((d-1)/2) = 2."
+ },
+ {
+  "topic": "Flow Control",
+  "q": "With a k-bit sequence number, the maximum sender window of Go-Back-N is",
+  "options": [
+   "2^k",
+   "2^(k-1)",
+   "2^k - 1",
+   "k"
+  ],
+  "answer": 2,
+  "explain": "GBN window <= 2^k - 1; Selective Repeat window <= 2^(k-1)."
+ },
+ {
+  "topic": "Flow Control",
+  "q": "With 3-bit sequence numbers, the maximum sender window in Selective Repeat is",
+  "options": [
+   "7",
+   "8",
+   "2",
+   "4"
+  ],
+  "answer": 3,
+  "explain": "SR needs sender window + receiver window <= 2^k, so each is 2^(k-1) = 4."
+ },
+ {
+  "topic": "Flow Control",
+  "q": "Stop-and-wait: frame 1000 bytes, link 1 Mbps, one-way propagation 50 ms. What is the link utilisation (ignore ack size)?",
+  "options": [
+   "7.4%",
+   "50%",
+   "8%",
+   "0.8%"
+  ],
+  "answer": 0,
+  "explain": "T_t = 8 ms, cycle = 8 + 2 x 50 = 108 ms. U = 8/108 = 7.4%."
+ },
+ {
+  "topic": "Flow Control",
+  "q": "For the same link (T_t = 8 ms, RTT = 100 ms), what window size is needed in a sliding-window protocol for 100% utilisation?",
+  "options": [
+   "8",
+   "14",
+   "13",
+   "100"
+  ],
+  "answer": 1,
+  "explain": "W >= 1 + 2 x T_p/T_t = 1 + 100/8 = 13.5, so 14 frames."
+ },
+ {
+  "topic": "MAC Protocols",
+  "q": "The maximum efficiency of pure ALOHA and slotted ALOHA are respectively",
+  "options": [
+   "36.8% and 18.4%",
+   "50% and 100%",
+   "18.4% and 36.8%",
+   "18.4% and 50%"
+  ],
+  "answer": 2,
+  "explain": "Pure: G e^(-2G) max 1/(2e); slotted: G e^(-G) max 1/e."
+ },
+ {
+  "topic": "MAC Protocols",
+  "q": "In CSMA/CD on a 10 Mbps LAN with a round-trip propagation time of 51.2 microseconds, the minimum frame size is",
+  "options": [
+   "32 bytes",
+   "128 bytes",
+   "512 bytes",
+   "64 bytes"
+  ],
+  "answer": 3,
+  "explain": "Frame time must be >= RTT: 10^7 x 51.2x10^-6 = 512 bits = 64 bytes."
+ },
+ {
+  "topic": "MAC Protocols",
+  "q": "After the 3rd collision, an Ethernet station chooses K at random from",
+  "options": [
+   "0 .. 7",
+   "0 .. 3",
+   "0 .. 2",
+   "0 .. 15"
+  ],
+  "answer": 0,
+  "explain": "Binary exponential backoff: after n collisions K is in 0..2^n - 1; n=3 gives 0..7."
+ },
+ {
+  "topic": "Ethernet",
+  "q": "What is the minimum Ethernet frame size (header + payload + FCS) and the maximum payload (MTU)?",
+  "options": [
+   "46 bytes and 1500 bytes",
+   "64 bytes and 1500 bytes",
+   "64 bytes and 1518 bytes",
+   "72 bytes and 1500 bytes"
+  ],
+  "answer": 1,
+  "explain": "Min frame 64 B (so min payload 46 B, padded); max payload 1500 B; max frame 1518 B."
+ },
+ {
+  "topic": "ARP",
+  "q": "ARP is used to",
+  "options": [
+   "map a MAC address to a domain name",
+   "assign IP addresses automatically",
+   "map a known IP address to a MAC address on the local network",
+   "find the route to a remote network"
+  ],
+  "answer": 2,
+  "explain": "ARP request is a broadcast, reply is unicast; it works inside one broadcast domain."
+ },
+ {
+  "topic": "Switching Basics",
+  "q": "When a switch receives a frame whose destination MAC is not in its table, it",
+  "options": [
+   "drops it",
+   "sends it back on the incoming port",
+   "sends it to the router",
+   "floods it out of all ports except the incoming one"
+  ],
+  "answer": 3,
+  "explain": "Unknown unicast is flooded; the source MAC is learned from the incoming port."
+ },
+ {
+  "topic": "VLANs",
+  "q": "The 802.1Q tag inserted in a frame carries a VLAN ID of how many bits?",
+  "options": [
+   "12 bits (4094 usable VLANs)",
+   "8 bits",
+   "16 bits",
+   "10 bits (1022 VLANs)"
+  ],
+  "answer": 0,
+  "explain": "802.1Q: 4-byte tag with 12-bit VID, 0 and 4095 reserved."
+ },
+ {
+  "topic": "CIDR and Subnetting",
+  "q": "What are the network and broadcast addresses of 192.168.10.77/26?",
+  "options": [
+   "192.168.10.0 and 192.168.10.63",
+   "192.168.10.64 and 192.168.10.127",
+   "192.168.10.64 and 192.168.10.255",
+   "192.168.10.77 and 192.168.10.127"
+  ],
+  "answer": 1,
+  "explain": "Block size 64: 77 lies in 64..127. Network .64, broadcast .127, hosts .65-.126 (62)."
+ },
+ {
+  "topic": "CIDR and Subnetting",
+  "q": "What is the network address of 172.16.35.200/20?",
+  "options": [
+   "172.16.32.1",
+   "172.16.35.0",
+   "172.16.32.0",
+   "172.16.48.0"
+  ],
+  "answer": 2,
+  "explain": "Third octet 35 in blocks of 16: 32. Network 172.16.32.0, broadcast 172.16.47.255."
+ },
+ {
+  "topic": "CIDR and Subnetting",
+  "q": "How many usable host addresses does a /27 network have?",
+  "options": [
+   "32",
+   "62",
+   "27",
+   "30"
+  ],
+  "answer": 3,
+  "explain": "32 - 27 = 5 host bits; 2^5 - 2 = 30."
+ },
+ {
+  "topic": "CIDR and Subnetting",
+  "q": "A department needs 500 hosts. What is the longest prefix (smallest block) that fits?",
+  "options": [
+   "/23",
+   "/24",
+   "/22",
+   "/25"
+  ],
+  "answer": 0,
+  "explain": "2^9 - 2 = 510 >= 500 needs 9 host bits, prefix 32 - 9 = 23. /24 gives only 254."
+ },
+ {
+  "topic": "CIDR and Subnetting",
+  "q": "Summarise 192.168.0.0/24 and 192.168.1.0/24 into one route.",
+  "options": [
+   "192.168.0.0/25",
+   "192.168.0.0/23",
+   "192.168.0.0/22",
+   "192.168.1.0/23"
+  ],
+  "answer": 1,
+  "explain": "Adjacent, aligned blocks merge by dropping one prefix bit: 192.168.0.0/23."
+ },
+ {
+  "topic": "IPv4 Addressing",
+  "q": "Which of these is a private IPv4 address?",
+  "options": [
+   "172.32.4.9",
+   "192.169.1.1",
+   "172.31.4.9",
+   "11.0.0.1"
+  ],
+  "answer": 2,
+  "explain": "Private: 10/8, 172.16.0.0-172.31.255.255 (172.16/12), 192.168/16."
+ },
+ {
+  "topic": "IPv4 Addressing",
+  "q": "Class B addresses have a first octet in the range",
+  "options": [
+   "1 - 126",
+   "192 - 223",
+   "224 - 239",
+   "128 - 191"
+  ],
+  "answer": 3,
+  "explain": "A 1-126, B 128-191, C 192-223, D 224-239 multicast, E 240-255."
+ },
+ {
+  "topic": "IPv6",
+  "q": "The IPv6 address 2001:0db8:0000:0000:0000:ff00:0042:8329 is shortened to",
+  "options": [
+   "2001:db8::ff00:42:8329",
+   "2001:db8:0:0::ff00:42:8329",
+   "2001:db8::ff00::8329",
+   "2001:db8:ff00:42:8329"
+  ],
+  "answer": 0,
+  "explain": "Drop leading zeros and replace ONE run of zero groups with ::."
+ },
+ {
+  "topic": "IPv6",
+  "q": "Which statement about IPv6 is FALSE?",
+  "options": [
+   "There is no broadcast",
+   "Routers fragment oversized packets",
+   "NDP replaces ARP",
+   "The header has a fixed 40-byte length"
+  ],
+  "answer": 1,
+  "explain": "In IPv6 only the source fragments (after Path MTU Discovery); routers do not."
+ },
+ {
+  "topic": "IP Fragmentation",
+  "q": "A 4000-byte IP datagram (20-byte header) passes a link with MTU 1500. What are the offset field and MF flag of the LAST fragment?",
+  "options": [
+   "offset 2960, MF = 0",
+   "offset 370, MF = 1",
+   "offset 370, MF = 0",
+   "offset 185, MF = 0"
+  ],
+  "answer": 2,
+  "explain": "Data per fragment = 1480; the last starts at 2960 bytes: 2960/8 = 370. It carries 1020 bytes of data and has MF = 0."
+ },
+ {
+  "topic": "IP Fragmentation",
+  "q": "What does a router do when TTL reaches 0?",
+  "options": [
+   "Forwards it with TTL reset",
+   "Fragments it",
+   "Sends it back to the previous router only",
+   "Drops the packet and sends ICMP Time Exceeded to the source"
+  ],
+  "answer": 3,
+  "explain": "This prevents loops and powers traceroute."
+ },
+ {
+  "topic": "NAT",
+  "q": "In PAT (NAT overload), how does the router distinguish replies for different internal hosts sharing one public IP?",
+  "options": [
+   "By the translated port number in its NAT table",
+   "By the MAC address",
+   "By the TTL value",
+   "By the DNS name"
+  ],
+  "answer": 0,
+  "explain": "Each connection gets a unique public port; the table maps it back to private IP:port."
+ },
+ {
+  "topic": "DHCP",
+  "q": "The correct order of DHCP messages is",
+  "options": [
+   "Request, Offer, Discover, Acknowledge",
+   "Discover, Offer, Request, Acknowledge",
+   "Offer, Discover, Acknowledge, Request",
+   "Discover, Request, Offer, Acknowledge"
+  ],
+  "answer": 1,
+  "explain": "DORA over UDP 67/68; first two are broadcast because the client has no IP."
+ },
+ {
+  "topic": "ICMP",
+  "q": "Traceroute discovers routers on the path by sending packets with increasing",
+  "options": [
+   "packet sizes",
+   "port numbers",
+   "TTL values",
+   "sequence numbers"
+  ],
+  "answer": 2,
+  "explain": "Each router that reduces TTL to 0 reports itself with ICMP Time Exceeded."
+ },
+ {
+  "topic": "Routing",
+  "q": "Distance-vector routing (RIP) is limited to a maximum hop count of",
+  "options": [
+   "16",
+   "255",
+   "100",
+   "15"
+  ],
+  "answer": 3,
+  "explain": "RIP treats 16 as infinity. This bounds count-to-infinity."
+ },
+ {
+  "topic": "Link-State and OSPF",
+  "q": "Dijkstra's algorithm, as used in OSPF, runs on",
+  "options": [
+   "the complete topology each router learns by flooding LSAs",
+   "only neighbour distance vectors",
+   "the AS-path of BGP",
+   "the routing table of the default gateway"
+  ],
+  "answer": 0,
+  "explain": "Link-state routers each hold the whole map and compute shortest paths."
+ },
+ {
+  "topic": "BGP",
+  "q": "BGP is classified as a",
+  "options": [
+   "distance-vector protocol over UDP",
+   "path-vector protocol running over TCP port 179",
+   "link-state protocol over IP",
+   "path-vector protocol over UDP 520"
+  ],
+  "answer": 1,
+  "explain": "BGP uses AS paths and policy to choose routes between autonomous systems."
+ },
+ {
+  "topic": "Ports and Multiplexing",
+  "q": "A TCP connection is uniquely identified by",
+  "options": [
+   "destination IP and port only",
+   "source port and destination port",
+   "source IP, source port, destination IP, destination port",
+   "MAC addresses"
+  ],
+  "answer": 2,
+  "explain": "UDP sockets use only destination IP and port; TCP uses the full 4-tuple."
+ },
+ {
+  "topic": "UDP",
+  "q": "The UDP header is how many bytes, and which of these fields is NOT in it?",
+  "options": [
+   "20 bytes; sequence number",
+   "8 bytes; checksum",
+   "8 bytes; length",
+   "8 bytes; sequence number"
+  ],
+  "answer": 3,
+  "explain": "UDP header: source port, destination port, length, checksum (4 x 2 bytes)."
+ },
+ {
+  "topic": "TCP Segment",
+  "q": "A TCP segment with seq = 5001 carries 1000 bytes of data. The ACK number sent by the receiver is",
+  "options": [
+   "6001",
+   "6000",
+   "5002",
+   "1000"
+  ],
+  "answer": 0,
+  "explain": "Ack = next expected byte = 5001 + 1000."
+ },
+ {
+  "topic": "TCP Connection",
+  "q": "In a three-way handshake the client sends SYN with seq = 100. The server replies with",
+  "options": [
+   "ACK with ack = 100",
+   "SYN+ACK with ack = 101",
+   "SYN+ACK with ack = 100",
+   "ACK with ack = 101 only"
+  ],
+  "answer": 1,
+  "explain": "The SYN consumes one sequence number, so ack = 101."
+ },
+ {
+  "topic": "TCP Connection",
+  "q": "Which TCP state does the side that closes first end in, before CLOSED?",
+  "options": [
+   "CLOSE_WAIT",
+   "LAST_ACK",
+   "TIME_WAIT",
+   "FIN_WAIT_1"
+  ],
+  "answer": 2,
+  "explain": "TIME_WAIT lasts 2 x MSL so the final ACK can be re-sent and old segments expire."
+ },
+ {
+  "topic": "TCP States",
+  "q": "A server shows thousands of sockets stuck in CLOSE_WAIT. The most likely cause is",
+  "options": [
+   "a SYN flood",
+   "network congestion",
+   "clock skew",
+   "the application is not closing sockets after the peer closed"
+  ],
+  "answer": 3,
+  "explain": "CLOSE_WAIT means the peer's FIN was acknowledged but the local app has not called close()."
+ },
+ {
+  "topic": "TCP Sliding Window",
+  "q": "Link 10 Mbps, RTT 40 ms, segment 1500 bytes. About how many segments must be in flight to fill the pipe (BDP)?",
+  "options": [
+   "34",
+   "4",
+   "12",
+   "400"
+  ],
+  "answer": 0,
+  "explain": "BDP = 10^7 x 0.04 = 400,000 bits = 33.3 segments of 12,000 bits, so 34."
+ },
+ {
+  "topic": "TCP Flow Control",
+  "q": "The receiver has a 5000-byte buffer, LastByteRcvd = 4000 and LastByteRead = 3000. The advertised window is",
+  "options": [
+   "1000",
+   "4000",
+   "5000",
+   "2000"
+  ],
+  "answer": 1,
+  "explain": "rwnd = RcvBuffer - (LastByteRcvd - LastByteRead) = 5000 - 1000."
+ },
+ {
+  "topic": "TCP Flow Control",
+  "q": "Why does a sender with a zero receive window keep sending 1-byte probes?",
+  "options": [
+   "To measure bandwidth",
+   "To keep NAT mappings",
+   "A lost window-update ACK would otherwise deadlock the connection",
+   "To trigger slow start"
+  ],
+  "answer": 2,
+  "explain": "The persist timer ensures the sender learns when the window reopens."
+ },
+ {
+  "topic": "TCP Congestion Control",
+  "q": "A TCP Reno connection has cwnd = 20 MSS when 3 duplicate ACKs arrive. What are ssthresh and cwnd afterwards (ignoring the +3 inflation)?",
+  "options": [
+   "ssthresh = 10, cwnd = 1",
+   "ssthresh = 20, cwnd = 10",
+   "ssthresh = 5, cwnd = 5",
+   "ssthresh = 10, cwnd = 10"
+  ],
+  "answer": 3,
+  "explain": "Reno fast recovery halves cwnd and stays in congestion avoidance. Tahoe would set cwnd = 1."
+ },
+ {
+  "topic": "TCP Congestion Control",
+  "q": "A timeout occurs when cwnd = 16 MSS. For both Tahoe and Reno, the new ssthresh and cwnd are",
+  "options": [
+   "8 and 1",
+   "8 and 8",
+   "16 and 1",
+   "1 and 8"
+  ],
+  "answer": 0,
+  "explain": "A timeout is a severe signal: ssthresh = cwnd/2, cwnd = 1, and slow start restarts."
+ },
+ {
+  "topic": "TCP Congestion Control",
+  "q": "Slow start with ssthresh = 16, starting at cwnd = 1 MSS. What is cwnd at the start of RTT 1, 2, 3, 4, 5?",
+  "options": [
+   "1, 2, 3, 4, 5",
+   "1, 2, 4, 8, 16",
+   "1, 2, 4, 8, 12",
+   "2, 4, 8, 16, 32"
+  ],
+  "answer": 1,
+  "explain": "cwnd doubles each RTT until it reaches ssthresh (16), then grows by 1 per RTT."
+ },
+ {
+  "topic": "TCP Congestion Control",
+  "q": "AIMD stands for",
+  "options": [
+   "adaptive increase, multiple delay",
+   "additive increase, minimum delay",
+   "additive increase, multiplicative decrease",
+   "automatic increase, mean decrease"
+  ],
+  "answer": 2,
+  "explain": "+1 MSS per RTT, halve on loss. It converges to a fair share between competing flows."
+ },
+ {
+  "topic": "RTT and Retransmission",
+  "q": "EstimatedRTT = 100 ms, DevRTT = 50 ms. A new sample of 120 ms arrives (alpha = 1/8, beta = 1/4). The new RTO (EstimatedRTT + 4 x DevRTT) is",
+  "options": [
+   "300 ms",
+   "302.50 ms",
+   "120 ms",
+   "272.50 ms"
+  ],
+  "answer": 3,
+  "explain": "Dev = 0.75 x 50 + 0.25 x |120 - 100| = 42.50; Est = 0.875 x 100 + 0.125 x 120 = 102.5; RTO = 272.50."
+ },
+ {
+  "topic": "RTT and Retransmission",
+  "q": "TCP's fast retransmit is triggered by",
+  "options": [
+   "three duplicate ACKs",
+   "a zero window",
+   "an RST segment",
+   "a FIN timeout"
+  ],
+  "answer": 0,
+  "explain": "Duplicate ACKs imply later segments arrived while one was lost, so retransmit without waiting for RTO."
+ },
+ {
+  "topic": "HTTP Basics",
+  "q": "Which HTTP method is idempotent but NOT safe?",
+  "options": [
+   "GET",
+   "PUT",
+   "POST",
+   "HEAD"
+  ],
+  "answer": 1,
+  "explain": "PUT changes state but repeating it has the same effect. GET/HEAD are safe; POST is neither."
+ },
+ {
+  "topic": "HTTP Basics",
+  "q": "HTTP status 304 means",
+  "options": [
+   "Moved Permanently",
+   "Not Found",
+   "Not Modified: the cached copy is still valid",
+   "Service Unavailable"
+  ],
+  "answer": 2,
+  "explain": "It answers a conditional GET (If-None-Match / If-Modified-Since) without a body."
+ },
+ {
+  "topic": "HTTP Basics",
+  "q": "A page has 1 HTML file and 4 images, RTT = 50 ms, transmission time ignored. Non-persistent HTTP, serial requests: total time?",
+  "options": [
+   "250 ms",
+   "300 ms",
+   "550 ms",
+   "500 ms"
+  ],
+  "answer": 3,
+  "explain": "Each object needs 2 RTT (TCP + request): 5 x 2 x 50 = 500 ms."
+ },
+ {
+  "topic": "HTTP Versions",
+  "q": "What problem does HTTP/3 (QUIC) solve compared with HTTP/2?",
+  "options": [
+   "TCP-level head-of-line blocking",
+   "Lack of header compression",
+   "Text-based parsing",
+   "No multiplexing"
+  ],
+  "answer": 0,
+  "explain": "QUIC streams are independent over UDP, so one lost packet does not stall all streams."
+ },
+ {
+  "topic": "HTTP Caching",
+  "q": "Cache-Control: no-store means",
+  "options": [
+   "the cache may store it but must revalidate",
+   "the response must not be stored by any cache",
+   "cache for one hour",
+   "only private caches may store it"
+  ],
+  "answer": 1,
+  "explain": "no-cache = store but revalidate; no-store = never store."
+ },
+ {
+  "topic": "DNS",
+  "q": "In iterative DNS resolution of www.example.com, what does a root server return?",
+  "options": [
+   "The IP address of www.example.com",
+   "The mail server",
+   "A referral to the .com TLD servers",
+   "The authoritative servers of example.com"
+  ],
+  "answer": 2,
+  "explain": "Root servers only know TLD servers; TLD refers to the authoritative server."
+ },
+ {
+  "topic": "DNS",
+  "q": "Which DNS record type maps an alias to a canonical name?",
+  "options": [
+   "A",
+   "MX",
+   "PTR",
+   "CNAME"
+  ],
+  "answer": 3,
+  "explain": "A = IPv4, MX = mail exchanger, PTR = reverse lookup."
+ },
+ {
+  "topic": "DNS",
+  "q": "RTT to resolver 10 ms, root 30 ms, TLD 40 ms, authoritative 50 ms. Cold-cache lookup time?",
+  "options": [
+   "130 ms",
+   "90 ms",
+   "50 ms",
+   "120 ms"
+  ],
+  "answer": 0,
+  "explain": "10 + 30 + 40 + 50 = 130 ms."
+ },
+ {
+  "topic": "Email",
+  "q": "Which protocol is used to RETRIEVE email and leave it synchronised on the server?",
+  "options": [
+   "SMTP",
+   "IMAP",
+   "POP3",
+   "FTP"
+  ],
+  "answer": 1,
+  "explain": "SMTP pushes mail; POP3 downloads (and usually deletes); IMAP keeps it on the server."
+ },
+ {
+  "topic": "FTP",
+  "q": "FTP uses which pair of connections?",
+  "options": [
+   "Only TCP 21",
+   "UDP 69 and UDP 21",
+   "Control on TCP 21 and data on TCP 20 or a negotiated port",
+   "TCP 22 and TCP 21"
+  ],
+  "answer": 2,
+  "explain": "Separate control and data connections: FTP sends control out of band."
+ },
+ {
+  "topic": "TLS and HTTPS",
+  "q": "How many round trips does a TLS 1.3 full handshake need before encrypted application data can be sent by the client?",
+  "options": [
+   "2 RTT",
+   "3 RTT",
+   "0 RTT always",
+   "1 RTT"
+  ],
+  "answer": 3,
+  "explain": "TLS 1.2 needs 2 RTT; TLS 1.3 needs 1 (0-RTT only for resumed sessions)."
+ },
+ {
+  "topic": "TLS and HTTPS",
+  "q": "In HTTPS, what is the asymmetric cryptography mainly used for?",
+  "options": [
+   "Authenticating the server and agreeing on the session key",
+   "Encrypting every web page",
+   "Compressing data",
+   "Hashing passwords"
+  ],
+  "answer": 0,
+  "explain": "Bulk data uses fast symmetric ciphers such as AES-GCM."
+ },
+ {
+  "topic": "CDN",
+  "q": "A CDN edge cache has latency 20 ms for hits and 140 ms for misses. With a 90% hit ratio the average latency is",
+  "options": [
+   "20 ms",
+   "32 ms",
+   "26 ms",
+   "50 ms"
+  ],
+  "answer": 1,
+  "explain": "0.9 x 20 + 0.1 x 140 = 18 + 14 = 32 ms."
+ },
+ {
+  "topic": "Asymmetric Cryptography",
+  "q": "Diffie-Hellman with p = 23, g = 5, Alice's secret a = 6, Bob's secret b = 15. The shared secret is",
+  "options": [
+   "8",
+   "19",
+   "2",
+   "5"
+  ],
+  "answer": 2,
+  "explain": "A = 5^6 mod 23 = 8, B = 5^15 mod 23 = 19, K = 19^6 mod 23 = 8^15 mod 23 = 2."
+ },
+ {
+  "topic": "Asymmetric Cryptography",
+  "q": "Toy RSA with p = 61, q = 53, e = 17 (n = 3233). Encrypting m = 65 gives c =",
+  "options": [
+   "65",
+   "3233",
+   "2753",
+   "2790"
+  ],
+  "answer": 3,
+  "explain": "c = 65^17 mod 3233 = 2790; the private exponent d = 2753 recovers 65."
+ },
+ {
+  "topic": "Symmetric Cryptography",
+  "q": "How many symmetric keys are needed so that each pair among 100 people can talk privately?",
+  "options": [
+   "4950",
+   "100",
+   "200",
+   "9900"
+  ],
+  "answer": 0,
+  "explain": "n(n-1)/2 = 4950. Public-key cryptography needs only 100 key pairs."
+ },
+ {
+  "topic": "Hashes and Signatures",
+  "q": "A digital signature is created by",
+  "options": [
+   "encrypting the message with the receiver's public key",
+   "encrypting the message hash with the sender's private key",
+   "hashing the message with a shared secret",
+   "encrypting the hash with the receiver's private key"
+  ],
+  "answer": 1,
+  "explain": "Anyone can verify using the sender's public key: integrity, authentication, non-repudiation."
+ },
+ {
+  "topic": "Firewalls",
+  "q": "A stateful firewall differs from a stateless packet filter because it",
+  "options": [
+   "inspects only the MAC address",
+   "works only at layer 7",
+   "tracks connection state so replies to allowed connections pass automatically",
+   "cannot filter by port"
+  ],
+  "answer": 2,
+  "explain": "It keeps a connection table (like NAT) and checks TCP state."
+ },
+ {
+  "topic": "VPN",
+  "q": "IPsec ESP in tunnel mode",
+  "options": [
+   "encrypts only the TCP payload",
+   "only authenticates, no encryption",
+   "works only between hosts",
+   "encrypts and encapsulates the entire original IP packet in a new IP packet"
+  ],
+  "answer": 3,
+  "explain": "Tunnel mode is used by gateways; transport mode protects just the payload."
+ },
+ {
+  "topic": "Network Attacks",
+  "q": "A SYN flood exhausts which server resource?",
+  "options": [
+   "The backlog of half-open (SYN_RCVD) connections",
+   "The DNS cache",
+   "The ARP table",
+   "Disk space"
+  ],
+  "answer": 0,
+  "explain": "SYN cookies defend by not storing state until the final ACK."
+ },
+ {
+  "topic": "Network Attacks",
+  "q": "A DNS reflection attack works because",
+  "options": [
+   "DNS uses TCP",
+   "the attacker spoofs the victim's source IP in small queries that trigger large replies",
+   "resolvers have weak passwords",
+   "root servers are overloaded"
+  ],
+  "answer": 1,
+  "explain": "UDP lacks source validation; responses are much larger than queries (amplification)."
+ },
+ {
+  "topic": "Socket Programming",
+  "q": "In a TCP server, what does accept() return?",
+  "options": [
+   "The listening socket itself",
+   "The client's IP only",
+   "A new socket connected to the client, while the listening socket keeps listening",
+   "A UDP socket"
+  ],
+  "answer": 2,
+  "explain": "One listening socket, one new connected socket per client."
+ },
+ {
+  "topic": "Socket Programming",
+  "q": "A client calls send() twice with 100 bytes each. The server's single recv(1024) may return",
+  "options": [
+   "exactly 100 bytes",
+   "exactly 200 bytes",
+   "always two messages",
+   "any number of bytes from 1 to 200, since TCP is a byte stream"
+  ],
+  "answer": 3,
+  "explain": "TCP has no message boundaries; applications must frame messages with length prefixes or delimiters."
+ },
+ {
+  "topic": "Socket Programming",
+  "q": "Which socket type and call pair is used for a UDP receiver?",
+  "options": [
+   "SOCK_DGRAM with bind() and recvfrom()",
+   "SOCK_STREAM with listen() and accept()",
+   "SOCK_DGRAM with connect() and accept()",
+   "SOCK_STREAM with recvfrom()"
+  ],
+  "answer": 0,
+  "explain": "UDP has no listen/accept; recvfrom also returns the sender's address."
+ }
+]

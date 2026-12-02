@@ -1,0 +1,157 @@
+[
+  {
+    "id": "cdn", "emoji": "🌍", "title": "CDN", "tagline": "Serve content from next door, not across the planet", "viz": null,
+    "why": "Distance means latency. A CDN keeps copies of your static content in many cities so users download from a nearby edge server.",
+    "concepts": [
+      {"h": "Edge servers", "p": "A CDN is a network of servers around the world. A user request is routed (via DNS or anycast) to the nearest edge. Edge has the file: serve it. Otherwise it fetches from your origin and caches it.", "analogy": "Local warehouses instead of one central factory."},
+      {"h": "Push vs pull CDN", "p": "Pull: the edge fetches from origin on first request (simple, lazy). Push: you upload content to the CDN ahead of time (good for rarely changing, large files).", "analogy": "Stores restock on demand vs you ship stock in advance."},
+      {"h": "Invalidation and TTL", "p": "Cached files must expire. Use Cache-Control TTLs, purge APIs, or versioned file names (app.v42.js) so a new version is a new URL.", "analogy": "A new edition has a new ISBN."},
+      {"h": "What to put on a CDN", "p": "Images, video, JS/CSS, downloads. Do not cache private or fast-changing user data unless you are careful. CDNs also absorb DDoS traffic and terminate TLS close to users.", "analogy": "Public posters yes, personal letters no."}
+    ],
+    "examples": [
+      {"title": "Example 1: Global image delivery", "scenario": "E-commerce site with users on 5 continents.", "flow": ["User", "Nearest edge", "(miss) Origin / S3", "Edge caches", "User"], "steps": ["First request in a region misses and fills the edge cache.", "Everyone after that gets the image in ~10-30 ms.", "Origin load drops by 90%+."]},
+      {"title": "Example 2: Video streaming", "scenario": "Serve popular videos to millions.", "flow": ["Player", "CDN edge", "Video chunks (HLS)", "Origin storage"], "steps": ["Video is split into small chunks so edges cache them independently.", "Popular videos live on edges; long-tail videos are fetched from origin.", "Cost tip: serve only the hottest content from CDN, the rest from cheaper storage."]}
+    ],
+    "takeaways": ["CDN = cache for static content near users.", "Use versioned URLs for invalidation.", "It also reduces origin load and helps against DDoS."]
+  },
+  {
+    "id": "dns", "emoji": "📖", "title": "DNS & Request Journey", "tagline": "What happens when you type a URL", "viz": "dns",
+    "why": "Every request starts with DNS. Knowing the full journey helps you spot where latency and failures hide.",
+    "concepts": [
+      {"h": "DNS lookup", "p": "DNS translates a name (example.com) into an IP address. Resolvers check caches first, then ask root, TLD (.com), and the authoritative server. Results are cached according to TTL.", "analogy": "Looking up a name in a phone book, with copies of the book at every level."},
+      {"h": "DNS for traffic steering", "p": "DNS can return different IPs by location (geo-DNS), by health (failover), or rotate through several (round-robin DNS). This is how users reach the nearest data center.", "analogy": "A switchboard operator routing you to the closest office."},
+      {"h": "The full journey", "p": "DNS lookup, TCP + TLS handshake, request through CDN or load balancer, app server, cache, database, and back. Each hop adds latency and can fail.", "analogy": "A parcel passing through many depots."},
+      {"h": "TTL trade-off", "p": "Short TTL: changes (failover) propagate fast but more DNS traffic. Long TTL: fewer lookups but slow to change.", "analogy": "How often you re-check the phone book."}
+    ],
+    "examples": [
+      {"title": "Example 1: Multi-region failover", "scenario": "Primary data center goes down.", "flow": ["Health checker", "DNS", "Remove bad IP", "Users resolve to region B"], "steps": ["Health checks detect failure.", "DNS stops returning the failed region.", "With a 60s TTL, most users recover within minutes."]},
+      {"title": "Example 2: Geo routing", "scenario": "Send users to the nearest region.", "flow": ["User in Paris", "Geo-DNS", "EU load balancer"], "steps": ["Resolver location determines the answer.", "Latency drops and data residency rules (e.g. GDPR) are easier to satisfy."]}
+    ],
+    "takeaways": ["DNS is cached at many layers.", "DNS can steer traffic geographically and for failover.", "Know every hop in the request path."]
+  },
+  {
+    "id": "api-design", "emoji": "🔌", "title": "API Design", "tagline": "REST, gRPC, GraphQL, pagination and idempotency", "viz": null,
+    "why": "APIs are the contract between your services and clients. A bad contract is painful to change later.",
+    "concepts": [
+      {"h": "REST", "p": "Resources as URLs, actions as HTTP verbs (GET read, POST create, PUT replace, PATCH update, DELETE remove). Stateless, cacheable, easy to debug. The default for public APIs.", "analogy": "A library with clearly labelled shelves."},
+      {"h": "gRPC and GraphQL", "p": "gRPC: binary Protobuf over HTTP/2, fast, typed, great for internal service-to-service calls. GraphQL: client asks for exactly the fields it needs, avoiding over-fetching, good for varied clients (mobile and web).", "analogy": "gRPC is a private phone line; GraphQL is ordering a custom meal."},
+      {"h": "Pagination", "p": "Never return unbounded lists. Offset pagination (page=3) is simple but slow and unstable on large or changing data. Cursor pagination (after=lastId) is fast and stable. Prefer cursors for feeds.", "analogy": "A bookmark instead of counting pages."},
+      {"h": "Idempotency", "p": "An operation is idempotent if repeating it has the same effect. GET, PUT, DELETE are. For POST payments, clients send an Idempotency-Key so retries do not charge twice.", "analogy": "Pressing an elevator button twice does not call two elevators."},
+      {"h": "Versioning and errors", "p": "Version in the URL or header (/v1/). Return proper status codes (200, 201, 400, 401, 403, 404, 429, 500) and consistent error bodies.", "analogy": "Clear labels on every package."}
+    ],
+    "examples": [
+      {"title": "Example 1: Cursor-paginated feed", "scenario": "GET /feed?limit=20&after=post_981", "flow": ["Client", "GET /feed?after=id", "Query: id < cursor LIMIT 20", "Response + next_cursor"], "steps": ["Server returns items plus next_cursor.", "New posts arriving do not shift pages, so there are no duplicates or skips."]},
+      {"title": "Example 2: Safe payment retries", "scenario": "Mobile network drops mid-payment.", "flow": ["Client + Idempotency-Key", "Payment API", "Check key store", "Charge once"], "steps": ["Server stores key to result.", "A retry with the same key returns the saved result instead of charging again."]}
+    ],
+    "takeaways": ["REST for public, gRPC for internal, GraphQL for flexible clients.", "Cursor pagination for large or live data.", "Make unsafe operations idempotent."]
+  },
+  {
+    "id": "sql-nosql", "emoji": "🧮", "title": "SQL vs NoSQL, ACID & Indexes", "tagline": "Choosing the right data store", "viz": null,
+    "why": "Picking the wrong database is one of the most expensive mistakes to fix later.",
+    "concepts": [
+      {"h": "ACID", "p": "Atomicity (all or nothing), Consistency (rules always hold), Isolation (concurrent transactions do not interfere), Durability (committed data survives crashes). Classic relational databases give you this.", "analogy": "A bank transfer: both accounts change or neither does."},
+      {"h": "BASE", "p": "Basically Available, Soft state, Eventually consistent. Many NoSQL stores trade strict consistency for availability and scale.", "analogy": "Social media likes: slightly stale is fine."},
+      {"h": "NoSQL families", "p": "Key-value (Redis, DynamoDB): fastest lookups. Document (MongoDB): flexible JSON. Wide-column (Cassandra, HBase): huge write throughput. Graph (Neo4j): relationships.", "analogy": "Different tools in a toolbox."},
+      {"h": "Indexes", "p": "B-tree indexes make reads O(log n) but slow writes and use space. LSM trees (Cassandra, RocksDB) make writes fast by appending then compacting.", "analogy": "Index of a book vs a stack of notes you merge later."},
+      {"h": "How to choose", "p": "Need joins and transactions: SQL. Massive scale, simple access by key, flexible schema: NoSQL. Often you use both (polyglot persistence).", "analogy": "Choose by access pattern, not by hype."}
+    ],
+    "examples": [
+      {"title": "Example 1: E-commerce", "scenario": "Orders, payments, product catalog, carts.", "flow": ["Orders and payments", "PostgreSQL (ACID)", "Catalog", "Document DB / Search", "Cart", "Redis"], "steps": ["Money and orders need transactions, so use SQL.", "Catalog has varying attributes, so use a document store plus a search index.", "Carts are ephemeral and hot, so use Redis."]},
+      {"title": "Example 2: Time-series metrics", "scenario": "Millions of sensor writes per second.", "flow": ["Sensors", "Queue", "Wide-column / TSDB", "Dashboards"], "steps": ["Append-heavy workload fits LSM-based stores.", "Query by device and time range, so partition by device_id and time bucket."]}
+    ],
+    "takeaways": ["Choose by access pattern.", "SQL for transactions and relations; NoSQL for scale and flexibility.", "Indexes speed reads at the cost of writes."]
+  },
+  {
+    "id": "realtime", "emoji": "💬", "title": "Real-time: Polling, WebSockets, SSE", "tagline": "How servers push data to clients", "viz": "realtime",
+    "why": "HTTP is request-response: the client must ask first. Chat, live scores and notifications need the server to talk first.",
+    "concepts": [
+      {"h": "Short polling", "p": "Client asks every few seconds: any news? Simple but wasteful: most responses are empty, and updates arrive late.", "analogy": "Kids in the car asking are we there yet?"},
+      {"h": "Long polling", "p": "Client asks and the server holds the request open until there is data (or timeout), then the client immediately asks again. Fewer empty replies, still HTTP.", "analogy": "Waiting on the phone until someone answers."},
+      {"h": "WebSocket", "p": "One persistent two-way TCP connection. Both sides send any time with tiny overhead. Best for chat and games. Servers must hold many open connections, so scale needs connection-aware routing.", "analogy": "An open phone line."},
+      {"h": "Server-Sent Events (SSE)", "p": "One-way stream from server to client over HTTP. Simpler than WebSocket for feeds, tickers and notifications.", "analogy": "A radio broadcast."}
+    ],
+    "examples": [
+      {"title": "Example 1: Chat app", "scenario": "Two users message instantly.", "flow": ["Alice", "WebSocket server 1", "Pub/Sub", "WebSocket server 2", "Bob"], "steps": ["Each user holds a socket to some server.", "Servers publish messages through pub/sub (Redis, Kafka) so the right server pushes to Bob.", "If Bob is offline, store the message and send a push notification."]},
+      {"title": "Example 2: Live sports score", "scenario": "Millions watch one match, only the server sends updates.", "flow": ["Score service", "Fan-out via SSE", "Millions of browsers"], "steps": ["One-directional, so SSE is enough.", "Put a CDN or edge in front to reduce origin connections."]}
+    ],
+    "takeaways": ["Polling is simple but wasteful.", "WebSocket for two-way, SSE for one-way.", "Scale sockets with pub/sub between servers."]
+  },
+  {
+    "id": "resilience", "emoji": "🛡️", "title": "Failure Handling & Resilience", "tagline": "Retries, timeouts, circuit breakers", "viz": "circuit",
+    "why": "At scale something is always failing. Good systems expect failure and contain it instead of cascading.",
+    "concepts": [
+      {"h": "Timeouts and retries", "p": "Always set timeouts. Retry only idempotent calls, with exponential backoff plus jitter (wait 1s, 2s, 4s... randomised) so clients do not retry in sync and flatten the server.", "analogy": "Do not redial instantly 100 times."},
+      {"h": "Circuit breaker", "p": "After too many failures, stop calling the broken service for a while (open), then try a few test calls (half-open), then resume (closed). Protects both caller and callee.", "analogy": "A house fuse that trips to prevent a fire."},
+      {"h": "Redundancy and failover", "p": "No single point of failure: multiple servers, replicas, availability zones, regions. Active-passive (standby takes over) or active-active (all serve).", "analogy": "A spare tire and a second driver."},
+      {"h": "Graceful degradation", "p": "When a dependency fails, serve a reduced experience (cached data, hide recommendations) rather than an error page.", "analogy": "Lights flicker but the building stays open."},
+      {"h": "Bulkheads", "p": "Isolate resources (thread pools, queues) per dependency so one slow service cannot exhaust everything.", "analogy": "Watertight compartments in a ship."}
+    ],
+    "examples": [
+      {"title": "Example 1: Recommendation service down", "scenario": "Product page calls recommendations, which is slow.", "flow": ["Product page", "Circuit breaker", "(open) fallback: popular items", "Page still loads"], "steps": ["Breaker opens after repeated timeouts.", "Page shows popular items from cache.", "Breaker retries periodically and closes when healthy."]},
+      {"title": "Example 2: Retry storm prevention", "scenario": "Database blips and thousands of clients retry.", "flow": ["Clients", "Backoff + jitter", "Spread-out retries", "DB recovers"], "steps": ["Randomised delays spread the load.", "Cap retries and add a retry budget so retries stay below ~10% of traffic."]}
+    ],
+    "takeaways": ["Timeouts + backoff + jitter.", "Circuit breakers stop cascades.", "Degrade gracefully, avoid single points of failure."]
+  },
+  {
+    "id": "microservices", "emoji": "🧩", "title": "Proxies, Gateways & Microservices", "tagline": "Structuring services and traffic", "viz": null,
+    "why": "As teams and traffic grow, one big app becomes hard to change and scale. Splitting it brings new problems you need to plan for.",
+    "concepts": [
+      {"h": "Forward vs reverse proxy", "p": "Forward proxy sits in front of clients (hides client identity, filters). Reverse proxy sits in front of servers (load balancing, TLS, caching, hiding backends). Nginx and HAProxy are common reverse proxies.", "analogy": "A receptionist for the company (reverse) vs a personal assistant (forward)."},
+      {"h": "API gateway", "p": "Single entry point for clients: authentication, rate limiting, routing, logging, request aggregation. Keeps cross-cutting concerns out of each service.", "analogy": "Airport security plus check-in desk."},
+      {"h": "Monolith vs microservices", "p": "Monolith: one deployable, simple, fast to start. Microservices: independent small services, scale and deploy separately, but add network failures, distributed data and operational overhead. Start monolith, split when needed.", "analogy": "One big restaurant kitchen vs food-court stalls."},
+      {"h": "Service discovery", "p": "Services find each other dynamically via a registry (Consul, Kubernetes DNS), since instances come and go.", "analogy": "A live directory of who is in the office."}
+    ],
+    "examples": [
+      {"title": "Example 1: Gateway in front of services", "scenario": "Mobile app talks to many backends.", "flow": ["Mobile app", "API Gateway", "User / Order / Payment services"], "steps": ["Gateway authenticates the token and applies rate limits.", "It routes /orders to the order service and so on.", "Services stay simple and can change independently."]},
+      {"title": "Example 2: Splitting the monolith", "scenario": "Checkout needs to scale 10x on sale days.", "flow": ["Monolith", "Extract Checkout service", "Own DB + autoscaling"], "steps": ["Extract only the hot, well-bounded part.", "Communicate via API or events.", "Avoid sharing one database between services."]}
+    ],
+    "takeaways": ["Reverse proxy and gateway centralise cross-cutting concerns.", "Microservices trade simplicity for scale and team autonomy.", "Own your data per service."]
+  },
+  {
+    "id": "probabilistic", "emoji": "🧪", "title": "Special Data Structures", "tagline": "Bloom filters, tries, HyperLogLog, and more", "viz": "bloom",
+    "why": "Some problems (is this URL already seen? which words start with 'sys'?) need clever structures that save huge amounts of memory or time.",
+    "concepts": [
+      {"h": "Bloom filter", "p": "A bit array plus several hash functions. Add: set k bits. Check: if any of the k bits is 0, the item is definitely not present; if all are 1, it is probably present. No false negatives, some false positives, tiny memory.", "analogy": "A bouncer who can say definitely not on the list, or maybe."},
+      {"h": "Trie (prefix tree)", "p": "Tree where each edge is a character; paths spell words. Finding all words with a prefix is fast. Basis of autocomplete.", "analogy": "A dictionary tabbed by letters."},
+      {"h": "HyperLogLog", "p": "Estimates the count of distinct items (unique visitors) using a few KB with about 1% error.", "analogy": "Counting a crowd by sampling, not by names."},
+      {"h": "Count-Min Sketch and heaps", "p": "Count-Min Sketch approximates frequencies; with a min-heap it finds top-K (trending) items in small memory.", "analogy": "Approximate leaderboard."},
+      {"h": "Geohash / Quadtree", "p": "Encode locations so nearby points share prefixes. Used for nearby friends, restaurants, ride matching.", "analogy": "Postal codes for coordinates."}
+    ],
+    "examples": [
+      {"title": "Example 1: Avoid useless DB lookups", "scenario": "Check if a username exists before hitting the DB.", "flow": ["Request", "Bloom filter", "Definitely no: skip DB", "Maybe: query DB"], "steps": ["Most lookups for unknown keys are answered in memory.", "False positives just cost one extra DB check."]},
+      {"title": "Example 2: Unique visitors dashboard", "scenario": "Count daily unique users across billions of events.", "flow": ["Events", "HyperLogLog", "~12KB per counter", "Dashboard"], "steps": ["Exact set of billions of IDs would need GBs.", "HLL gives an approximate count that can also be merged across servers."]}
+    ],
+    "takeaways": ["Bloom filter: no false negatives, some false positives.", "Trie powers prefix search.", "Approximate structures trade accuracy for memory."]
+  },
+  {
+    "id": "object-storage", "emoji": "🪣", "title": "Storage: Block, File, Object", "tagline": "Where big files live", "viz": null,
+    "why": "Databases are bad at storing images, videos and backups. Pick the right storage type for the data.",
+    "concepts": [
+      {"h": "Block storage", "p": "Raw fixed-size blocks attached to a server (like a hard drive). Lowest latency, used for databases and VMs. Example: EBS.", "analogy": "Your laptop disk."},
+      {"h": "File storage", "p": "Hierarchical folders and files shared over a network (NFS). Familiar but harder to scale to billions of files.", "analogy": "A shared network drive."},
+      {"h": "Object storage", "p": "Flat namespace of objects (data + metadata + key) accessed by HTTP API. Virtually unlimited, cheap, highly durable (11 nines via replication or erasure coding). Example: S3. Best for media, backups and logs.", "analogy": "A giant coat check: hand over an item, get a ticket."},
+      {"h": "Metadata vs data", "p": "Store the big blob in object storage, and keep a small row (owner, name, url, size) in a database.", "analogy": "Library catalog card plus the book."},
+      {"h": "Large uploads", "p": "Use multipart or resumable uploads, and presigned URLs so clients upload directly to storage without going through your servers.", "analogy": "A direct delivery dock."}
+    ],
+    "examples": [
+      {"title": "Example 1: Photo upload", "scenario": "Users upload photos.", "flow": ["Client", "API: get presigned URL", "Client uploads to S3", "Event to Queue", "Thumbnail workers"], "steps": ["The API never carries the heavy bytes.", "An upload event triggers async thumbnail generation.", "Metadata row is saved in the DB, and images are served through the CDN."]},
+      {"title": "Example 2: Durability", "scenario": "Never lose a user file.", "flow": ["Object", "Split into chunks", "Replicas in 3 zones", "Checksums verify"], "steps": ["Replicate across zones or use erasure coding to cut storage cost.", "Background jobs verify checksums and repair."]}
+    ],
+    "takeaways": ["Blobs go in object storage, metadata in a DB.", "Use presigned URLs for uploads.", "Serve media via CDN."]
+  },
+  {
+    "id": "observability", "emoji": "🔭", "title": "Monitoring & Security Basics", "tagline": "Know what is happening and keep it safe", "viz": null,
+    "why": "You cannot fix what you cannot see, and one breach can end a product.",
+    "concepts": [
+      {"h": "Three pillars of observability", "p": "Metrics (numbers over time: QPS, latency p99, error rate), logs (events), traces (a request followed across services). Alert on symptoms users feel, not just CPU.", "analogy": "Dashboard gauges, a black-box recorder, and a GPS trail."},
+      {"h": "Percentiles, SLI, SLO", "p": "Averages hide pain. Track p50, p95, p99 latency. SLI = the measurement, SLO = the target (99.9% requests under 300ms), SLA = the contract with penalties.", "analogy": "Your slowest customers matter."},
+      {"h": "Authentication and authorization", "p": "AuthN: who are you (passwords, OAuth, JWT, MFA). AuthZ: what may you do (roles, permissions). Never roll your own crypto. Store password hashes (bcrypt/argon2), not passwords.", "analogy": "Showing ID vs having a keycard for a specific door."},
+      {"h": "Transport and data security", "p": "HTTPS/TLS everywhere, encrypt sensitive data at rest, least-privilege access, secrets in a vault, input validation against injection and XSS, rate limiting against abuse.", "analogy": "Locks on every door, not just the front one."}
+    ],
+    "examples": [
+      {"title": "Example 1: Tracing a slow request", "scenario": "Checkout is slow for some users.", "flow": ["Trace ID", "Gateway", "Cart", "Payment (slow 2s)", "Found"], "steps": ["A trace ID follows the request through every service.", "The span view shows payment is the bottleneck, so you fix that, not guess."]},
+      {"title": "Example 2: Token-based auth", "scenario": "API for mobile apps.", "flow": ["Login", "Auth service", "JWT (short-lived)", "Gateway verifies", "Services"], "steps": ["Short-lived access token plus refresh token.", "Gateway verifies signature, so services do not hit the auth DB per request."]}
+    ],
+    "takeaways": ["Metrics, logs, traces.", "Watch p99, not only the average.", "HTTPS, hashed passwords, least privilege."]
+  }
+]

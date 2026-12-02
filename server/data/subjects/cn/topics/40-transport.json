@@ -1,0 +1,4189 @@
+[
+ {
+  "id": "ports-multiplexing",
+  "section": "Transport Layer",
+  "emoji": "🚪",
+  "title": "Ports and Multiplexing",
+  "summary": "The transport layer uses port numbers to deliver data to the right process on a host (process-to-process delivery).",
+  "concepts": [
+   {
+    "h": "Host-to-host vs process-to-process",
+    "p": "IP gets a packet to a host. The transport layer takes it to the right application using a 16-bit port number. An endpoint is IP:port, and a connection is identified by two endpoints.",
+    "analogy": "IP is the building address, the port is the apartment number."
+   },
+   {
+    "h": "Multiplexing",
+    "p": "Sender side: many applications hand data to the transport layer, which adds a header with source and destination ports and passes segments to IP. Demultiplexing is the reverse at the receiver."
+   },
+   {
+    "h": "Port ranges",
+    "p": "Well-known 0-1023 (HTTP 80, HTTPS 443, DNS 53, SSH 22). Registered 1024-49151. Ephemeral 49152-65535: the OS picks one as source port for each client connection."
+   },
+   {
+    "h": "UDP vs TCP demux",
+    "p": "UDP sockets are identified by (dst IP, dst port) only: all senders to that port share one socket. TCP sockets use the full 4-tuple, so a server can hold thousands of connections on port 80."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Well-known ports",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Ports are 16-bit numbers (0-65535). 0-1023 are well-known (assigned), 1024-49151 registered, 49152-65535 dynamic/ephemeral for client sides.",
+      "tables": [
+       {
+        "name": "Ports",
+        "columns": [
+         "Port",
+         "Service",
+         "Protocol"
+        ],
+        "rows": [
+         [
+          20,
+          "FTP data",
+          "TCP"
+         ],
+         [
+          21,
+          "FTP control",
+          "TCP"
+         ],
+         [
+          22,
+          "SSH",
+          "TCP"
+         ],
+         [
+          25,
+          "SMTP",
+          "TCP"
+         ],
+         [
+          53,
+          "DNS",
+          "UDP/TCP"
+         ],
+         [
+          67,
+          "DHCP server",
+          "UDP"
+         ],
+         [
+          80,
+          "HTTP",
+          "TCP"
+         ],
+         [
+          110,
+          "POP3",
+          "TCP"
+         ],
+         [
+          143,
+          "IMAP",
+          "TCP"
+         ],
+         [
+          443,
+          "HTTPS",
+          "TCP/UDP(QUIC)"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "SSH: port 22 is SSH.",
+      "tables": [
+       {
+        "name": "Ports",
+        "columns": [
+         "Port",
+         "Service",
+         "Protocol"
+        ],
+        "rows": [
+         [
+          20,
+          "FTP data",
+          "TCP"
+         ],
+         [
+          21,
+          "FTP control",
+          "TCP"
+         ],
+         [
+          22,
+          "SSH",
+          "TCP"
+         ],
+         [
+          25,
+          "SMTP",
+          "TCP"
+         ],
+         [
+          53,
+          "DNS",
+          "UDP/TCP"
+         ],
+         [
+          67,
+          "DHCP server",
+          "UDP"
+         ],
+         [
+          80,
+          "HTTP",
+          "TCP"
+         ],
+         [
+          110,
+          "POP3",
+          "TCP"
+         ],
+         [
+          143,
+          "IMAP",
+          "TCP"
+         ],
+         [
+          443,
+          "HTTPS",
+          "TCP/UDP(QUIC)"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DNS: port 53 is DNS.",
+      "tables": [
+       {
+        "name": "Ports",
+        "columns": [
+         "Port",
+         "Service",
+         "Protocol"
+        ],
+        "rows": [
+         [
+          20,
+          "FTP data",
+          "TCP"
+         ],
+         [
+          21,
+          "FTP control",
+          "TCP"
+         ],
+         [
+          22,
+          "SSH",
+          "TCP"
+         ],
+         [
+          25,
+          "SMTP",
+          "TCP"
+         ],
+         [
+          53,
+          "DNS",
+          "UDP/TCP"
+         ],
+         [
+          67,
+          "DHCP server",
+          "UDP"
+         ],
+         [
+          80,
+          "HTTP",
+          "TCP"
+         ],
+         [
+          110,
+          "POP3",
+          "TCP"
+         ],
+         [
+          143,
+          "IMAP",
+          "TCP"
+         ],
+         [
+          443,
+          "HTTPS",
+          "TCP/UDP(QUIC)"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "HTTPS: port 443 is HTTPS.",
+      "tables": [
+       {
+        "name": "Ports",
+        "columns": [
+         "Port",
+         "Service",
+         "Protocol"
+        ],
+        "rows": [
+         [
+          20,
+          "FTP data",
+          "TCP"
+         ],
+         [
+          21,
+          "FTP control",
+          "TCP"
+         ],
+         [
+          22,
+          "SSH",
+          "TCP"
+         ],
+         [
+          25,
+          "SMTP",
+          "TCP"
+         ],
+         [
+          53,
+          "DNS",
+          "UDP/TCP"
+         ],
+         [
+          67,
+          "DHCP server",
+          "UDP"
+         ],
+         [
+          80,
+          "HTTP",
+          "TCP"
+         ],
+         [
+          110,
+          "POP3",
+          "TCP"
+         ],
+         [
+          143,
+          "IMAP",
+          "TCP"
+         ],
+         [
+          443,
+          "HTTPS",
+          "TCP/UDP(QUIC)"
+         ]
+        ],
+        "rowStates": {
+         "9": "found"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "TCP demultiplexing by 4-tuple",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "A web server at 93.184.216.34:80 serves three browser tabs. Demultiplexing uses the 4-tuple (src IP, src port, dst IP, dst port) for TCP.",
+      "tables": [
+       {
+        "name": "TCP demultiplexing",
+        "columns": [
+         "Client IP",
+         "Client port",
+         "Server IP",
+         "Server port",
+         "Socket pair goes to"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Segment from 10.0.0.5:50001 arrives. The 4-tuple is ('10.0.0.5', 50001, '93.184.216.34', 80) so it goes to socket #1. ",
+      "tables": [
+       {
+        "name": "TCP demultiplexing",
+        "columns": [
+         "Client IP",
+         "Client port",
+         "Server IP",
+         "Server port",
+         "Socket pair goes to"
+        ],
+        "rows": [
+         [
+          "10.0.0.5",
+          50001,
+          "93.184.216.34",
+          80,
+          "socket #1"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Segment from 10.0.0.5:50002 arrives. The 4-tuple is ('10.0.0.5', 50002, '93.184.216.34', 80) so it goes to socket #2. ",
+      "tables": [
+       {
+        "name": "TCP demultiplexing",
+        "columns": [
+         "Client IP",
+         "Client port",
+         "Server IP",
+         "Server port",
+         "Socket pair goes to"
+        ],
+        "rows": [
+         [
+          "10.0.0.5",
+          50001,
+          "93.184.216.34",
+          80,
+          "socket #1"
+         ],
+         [
+          "10.0.0.5",
+          50002,
+          "93.184.216.34",
+          80,
+          "socket #2"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Segment from 10.0.0.9:50001 arrives. The 4-tuple is ('10.0.0.9', 50001, '93.184.216.34', 80) so it goes to socket #3. Same source port 50001 as socket #1, but a different source IP, so a different socket.",
+      "tables": [
+       {
+        "name": "TCP demultiplexing",
+        "columns": [
+         "Client IP",
+         "Client port",
+         "Server IP",
+         "Server port",
+         "Socket pair goes to"
+        ],
+        "rows": [
+         [
+          "10.0.0.5",
+          50001,
+          "93.184.216.34",
+          80,
+          "socket #1"
+         ],
+         [
+          "10.0.0.5",
+          50002,
+          "93.184.216.34",
+          80,
+          "socket #2"
+         ],
+         [
+          "10.0.0.9",
+          50001,
+          "93.184.216.34",
+          80,
+          "socket #3"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Listing sockets",
+    "code": {
+     "lang": "bash",
+     "text": "$ ss -tn\nState  Local Address:Port    Peer Address:Port\nESTAB  10.0.0.5:50001        93.184.216.34:80\nESTAB  10.0.0.5:50002        93.184.216.34:80\n\n$ ss -ltn     # listening sockets\nLISTEN 0.0.0.0:22   0.0.0.0:*"
+    },
+    "explanation": "Two connections to the same server port differ in the source port."
+   }
+  ],
+  "takeaways": [
+   "Port = process address, 16 bits.",
+   "TCP socket = 4-tuple, UDP socket = (dst IP, dst port).",
+   "Clients get ephemeral ports."
+  ],
+  "pitfalls": [
+   "Thinking a port belongs to one connection only: a server port accepts many."
+  ]
+ },
+ {
+  "id": "udp",
+  "section": "Transport Layer",
+  "emoji": "📮",
+  "title": "UDP",
+  "summary": "UDP is a minimal, connectionless transport: just ports and a checksum on top of IP.",
+  "concepts": [
+   {
+    "h": "Connectionless and best-effort",
+    "p": "No handshake, no ordering, no retransmission, no congestion control. Each datagram is independent and may be lost, duplicated or reordered.",
+    "analogy": "Dropping postcards in a mailbox."
+   },
+   {
+    "h": "Header",
+    "p": "8 bytes: source port, destination port, length, checksum. Compare with TCP's 20+ bytes. The checksum covers a pseudo-header with the IP addresses so misdelivered datagrams are caught (optional in IPv4, mandatory in IPv6)."
+   },
+   {
+    "h": "Why use it",
+    "p": "Low latency (no handshake), small overhead, message boundaries kept, broadcast/multicast possible, and the app controls its own recovery. Used by DNS, DHCP, VoIP, video streaming, online games, SNMP, QUIC."
+   },
+   {
+    "h": "UDP vs TCP",
+    "p": "TCP: reliable, ordered byte stream, flow and congestion control, slower start. UDP: unreliable message service, fast, simple. Pick UDP when late data is useless or one request/response is enough."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "UDP segment, step by step",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "The UDP header is just 4 fields of 16 bits = 8 bytes.",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Length 16",
+       "Checksum 16",
+       "Data"
+      ]
+     },
+     {
+      "note": "Source port 5000 (the client's ephemeral port; optional for one-way traffic).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Length 16",
+       "Checksum 16",
+       "Data"
+      ],
+      "states": {
+       "0": "active"
+      }
+     },
+     {
+      "note": "Destination port 53 (DNS).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Length 16",
+       "Checksum 16",
+       "Data"
+      ],
+      "states": {
+       "1": "active"
+      }
+     },
+     {
+      "note": "Length = header 8 + data 4 = 12 bytes.",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Length 16",
+       "Checksum 16",
+       "Data"
+      ],
+      "states": {
+       "2": "active"
+      }
+     },
+     {
+      "note": "Checksum 0x6e8c: 16-bit one's complement sum over pseudo-header (IPs, protocol, length) + UDP header + data. The receiver sums everything including the checksum and expects 0xFFFF (complement 0).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Length 16",
+       "Checksum 16",
+       "Data"
+      ],
+      "states": {
+       "3": "active"
+      }
+     },
+     {
+      "note": "Data: the application payload. That is the whole header: only 8 bytes.",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Length 16",
+       "Checksum 16",
+       "Data"
+      ],
+      "states": {
+       "4": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "UDP: no handshake, no state",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "Server"
+    ],
+    "messages": [
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "datagram 1"
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "datagram 2 (lost)",
+      "dashed": true
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "datagram 3"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "reply datagram"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "The client just sends. No connection set-up, so no delay."
+     },
+     {
+      "step": 2,
+      "note": "Datagram 2 is lost in the network. UDP does not notice and does not retransmit."
+     },
+     {
+      "step": 3,
+      "note": "Datagram 3 arrives; it may even arrive before 2 (no ordering)."
+     },
+     {
+      "step": 4,
+      "note": "A reply is an independent datagram; the application defines any protocol on top."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "UDP checksum in Python",
+    "code": {
+     "lang": "python",
+     "text": "import struct\ndef checksum(data):\n    if len(data) % 2: data += b'\\0'\n    s = sum(struct.unpack('!%dH' % (len(data)//2), data))\n    while s >> 16:\n        s = (s & 0xffff) + (s >> 16)\n    return ~s & 0xffff\n\npayload = b'Hi!!'\nlength = 8 + len(payload)\npseudo = bytes([10,0,0,1, 10,0,0,2, 0,17]) + struct.pack('!H', length)\nhdr = struct.pack('!HHHH', 5000, 53, length, 0)\nprint(hex(checksum(pseudo + hdr + payload)))"
+    },
+    "dryRun": [
+     {
+      "step": "sum 16-bit words",
+      "state": "add all words, fold the carry back in"
+     },
+     {
+      "step": "complement",
+      "state": "result 0x6e8c"
+     },
+     {
+      "step": "verify",
+      "state": "receiver recomputes over data + checksum: result 0 means OK"
+     }
+    ]
+   },
+   {
+    "title": "Python UDP echo",
+    "code": {
+     "lang": "python",
+     "text": "import socket\ns = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)\ns.bind(('0.0.0.0', 9999))\nwhile True:\n    data, addr = s.recvfrom(1024)\n    s.sendto(data.upper(), addr)"
+    },
+    "explanation": "No listen/accept: one socket receives datagrams from anyone."
+   }
+  ],
+  "takeaways": [
+   "UDP header = 8 bytes.",
+   "No reliability, ordering or congestion control.",
+   "Used where speed beats completeness (DNS, VoIP, games, QUIC)."
+  ],
+  "pitfalls": [
+   "Saying UDP is 'unreliable so bad': the application may add reliability itself."
+  ]
+ },
+ {
+  "id": "tcp-segment",
+  "section": "Transport Layer",
+  "emoji": "📦",
+  "title": "TCP Segment and Reliable Byte Stream",
+  "summary": "TCP gives a reliable, ordered byte stream using sequence numbers, acknowledgments and a 20-60 byte header.",
+  "concepts": [
+   {
+    "h": "What TCP promises",
+    "p": "Connection-oriented, reliable, in-order, byte-stream, full duplex, with flow control and congestion control. Applications see a stream, TCP cuts it into segments.",
+    "analogy": "A phone call where nothing you say gets lost or reordered."
+   },
+   {
+    "h": "Sequence and ack numbers",
+    "p": "Sequence number = number of the first byte in the segment. Ack number = next byte expected, so it is CUMULATIVE: ack=6001 confirms every byte up to 6000."
+   },
+   {
+    "h": "Header",
+    "p": "Ports, seq, ack, header length, flags (SYN, ACK, FIN, RST, PSH, URG), window, checksum, urgent pointer, options. Minimum 20 bytes."
+   },
+   {
+    "h": "MSS and MTU",
+    "p": "MSS (Maximum Segment Size) is the largest data chunk per segment, negotiated in SYN options. On Ethernet MTU 1500 - 20 (IP) - 20 (TCP) = 1460. Total overhead per full packet is 40 bytes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "TCP header fields",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "TCP header: 20 bytes minimum, up to 60 with options. Numbers = bit widths.",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ]
+     },
+     {
+      "note": "Source port.",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "0": "active"
+      }
+     },
+     {
+      "note": "Destination port.",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "1": "active"
+      }
+     },
+     {
+      "note": "Sequence number: byte-stream number of the FIRST data byte in this segment (SYN/FIN consume one number).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "2": "active"
+      }
+     },
+     {
+      "note": "Acknowledgment number: next byte the sender of this segment expects (cumulative).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "3": "active"
+      }
+     },
+     {
+      "note": "Header length in 32-bit words (5 to 15 = 20 to 60 bytes).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "4": "active"
+      }
+     },
+     {
+      "note": "Flags: URG ACK PSH RST SYN FIN (plus ECN bits CWR, ECE, NS). SYN opens, FIN closes, RST aborts, ACK marks valid ack field.",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "5": "active"
+      }
+     },
+     {
+      "note": "Receive window: how many bytes the sender of this segment can still buffer (flow control).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "6": "active"
+      }
+     },
+     {
+      "note": "Checksum over pseudo-header + header + data (same algorithm as UDP, mandatory).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "7": "active"
+      }
+     },
+     {
+      "note": "Urgent pointer (rarely used).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "8": "active"
+      }
+     },
+     {
+      "note": "Options: MSS, window scale, SACK permitted, timestamps.",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "9": "active"
+      }
+     },
+     {
+      "note": "Data: up to MSS bytes (1460 on Ethernet = 1500 - 20 IP - 20 TCP).",
+      "cells": [
+       "Src port 16",
+       "Dst port 16",
+       "Seq 32",
+       "Ack 32",
+       "HLEN 4",
+       "Flags 9",
+       "Window 16",
+       "Checksum 16",
+       "Urgent 16",
+       "Options",
+       "Data"
+      ],
+      "states": {
+       "10": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Byte-stream numbering",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "A 3500-byte message is cut into segments of at most MSS = 1000 bytes. Seq numbers count BYTES, starting at ISN+1 = 5001 (the SYN used 5000).",
+      "tables": [
+       {
+        "name": "Segments",
+        "columns": [
+         "segment",
+         "seq",
+         "bytes",
+         "ack expected back"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Segment 1: seq=5001 carries 1000 bytes (bytes 5001..6000). The receiver will acknowledge with ack=6001, the next byte it wants.",
+      "tables": [
+       {
+        "name": "Segments",
+        "columns": [
+         "segment",
+         "seq",
+         "bytes",
+         "ack expected back"
+        ],
+        "rows": [
+         [
+          1,
+          5001,
+          1000,
+          6001
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Segment 2: seq=6001 carries 1000 bytes (bytes 6001..7000). The receiver will acknowledge with ack=7001, the next byte it wants.",
+      "tables": [
+       {
+        "name": "Segments",
+        "columns": [
+         "segment",
+         "seq",
+         "bytes",
+         "ack expected back"
+        ],
+        "rows": [
+         [
+          1,
+          5001,
+          1000,
+          6001
+         ],
+         [
+          2,
+          6001,
+          1000,
+          7001
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Segment 3: seq=7001 carries 1000 bytes (bytes 7001..8000). The receiver will acknowledge with ack=8001, the next byte it wants.",
+      "tables": [
+       {
+        "name": "Segments",
+        "columns": [
+         "segment",
+         "seq",
+         "bytes",
+         "ack expected back"
+        ],
+        "rows": [
+         [
+          1,
+          5001,
+          1000,
+          6001
+         ],
+         [
+          2,
+          6001,
+          1000,
+          7001
+         ],
+         [
+          3,
+          7001,
+          1000,
+          8001
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Segment 4: seq=8001 carries 500 bytes (bytes 8001..8500). The receiver will acknowledge with ack=8501, the next byte it wants.",
+      "tables": [
+       {
+        "name": "Segments",
+        "columns": [
+         "segment",
+         "seq",
+         "bytes",
+         "ack expected back"
+        ],
+        "rows": [
+         [
+          1,
+          5001,
+          1000,
+          6001
+         ],
+         [
+          2,
+          6001,
+          1000,
+          7001
+         ],
+         [
+          3,
+          7001,
+          1000,
+          8001
+         ],
+         [
+          4,
+          8001,
+          500,
+          8501
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Segmenting a stream",
+    "code": {
+     "lang": "python",
+     "text": "def segments(isn, total, mss):\n    seq, out = isn + 1, []\n    while total > 0:\n        n = min(mss, total)\n        out.append((seq, n, seq + n))\n        seq += n; total -= n\n    return out\n\nprint(segments(5000, 3500, 1000))\n# [(5001,1000,6001),(6001,1000,7001),(7001,1000,8001),(8001,500,8501)]"
+    },
+    "dryRun": [
+     {
+      "step": "seg 1",
+      "state": "seq 5001, 1000 bytes, ack back 6001"
+     },
+     {
+      "step": "seg 4",
+      "state": "seq 8001, 500 bytes, ack back 8501"
+     },
+     {
+      "step": "note",
+      "state": "ack = seq + length = next expected byte"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Seq counts bytes, not segments.",
+   "Ack = next expected byte (cumulative).",
+   "Header 20-60 bytes; MSS 1460 on Ethernet."
+  ],
+  "pitfalls": [
+   "Thinking ack = last byte received: it is the NEXT byte expected."
+  ]
+ },
+ {
+  "id": "tcp-connection",
+  "section": "Transport Layer",
+  "emoji": "🤝",
+  "title": "TCP Connection: Handshake and Teardown",
+  "summary": "TCP opens with a three-way handshake and closes with a four-way FIN exchange.",
+  "concepts": [
+   {
+    "h": "Why three messages",
+    "p": "Both sides must agree on starting sequence numbers and confirm the other can hear them. SYN, SYN+ACK, ACK is the minimum for that. Random ISNs also protect against old duplicate segments and spoofing.",
+    "analogy": "Phone: 'Can you hear me?' 'Yes, can you hear me?' 'Yes.'"
+   },
+   {
+    "h": "Opening",
+    "p": "Client sends SYN(seq=x). Server replies SYN(seq=y), ACK(x+1). Client ACKs y+1. SYN options carry MSS, window scale, SACK. The cost is 1 RTT before data (TLS adds more)."
+   },
+   {
+    "h": "Closing",
+    "p": "Each direction is closed separately: FIN then ACK, so four segments (the middle two can merge into FIN+ACK, making three). A host that sends FIN may still receive: half-close. RST aborts immediately."
+   },
+   {
+    "h": "TIME_WAIT",
+    "p": "The side that closes first waits 2 x MSL so a lost final ACK can be re-sent and old segments die out. Many short connections can pile up TIME_WAIT sockets on busy servers."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Three-way handshake (connection open)",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "Server"
+    ],
+    "messages": [
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "SYN seq=100"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "SYN+ACK seq=300 ack=101"
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "ACK seq=101 ack=301"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Client": "CLOSED",
+       "Server": "LISTEN"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The client chooses an initial sequence number (ISN=100) and sends SYN. The SYN consumes one sequence number.",
+      "vars": {
+       "Client": "SYN_SENT",
+       "Server": "LISTEN"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The server picks its own ISN=300, acknowledges the client's SYN (ack=101 = 100+1) and sends its own SYN in the same segment.",
+      "vars": {
+       "Client": "SYN_SENT",
+       "Server": "SYN_RCVD"
+      }
+     },
+     {
+      "step": 3,
+      "note": "The client acknowledges the server's SYN (ack=301). Both sides now know each other's ISN and that the other side can send AND receive. Data can follow (the third segment may already carry data).",
+      "vars": {
+       "Client": "ESTABLISHED",
+       "Server": "ESTABLISHED"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Four-way teardown (connection close)",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "Server"
+    ],
+    "messages": [
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "FIN seq=500"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "ACK ack=501"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "FIN seq=900"
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "ACK ack=901"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Client": "ESTABLISHED",
+       "Server": "ESTABLISHED"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The client has no more data and sends FIN (consumes one number). It can still receive.",
+      "vars": {
+       "Client": "FIN_WAIT_1",
+       "Server": "ESTABLISHED"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The server ACKs the FIN. The connection is now half-closed: the server may keep sending.",
+      "vars": {
+       "Client": "FIN_WAIT_2",
+       "Server": "CLOSE_WAIT"
+      }
+     },
+     {
+      "step": 3,
+      "note": "When the server is also done it sends its own FIN.",
+      "vars": {
+       "Client": "FIN_WAIT_2",
+       "Server": "LAST_ACK"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The client ACKs and waits TIME_WAIT (2 x MSL, commonly 30-120 s) in case this last ACK is lost, then closes. The server closes on receiving the ACK.",
+      "vars": {
+       "Client": "TIME_WAIT",
+       "Server": "CLOSED"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Observing with tcpdump",
+    "code": {
+     "lang": "bash",
+     "text": "$ tcpdump -n 'tcp port 80'\nIP 10.0.0.5.50001 > 93.184.216.34.80: Flags [S],  seq 100\nIP 93.184.216.34.80 > 10.0.0.5.50001: Flags [S.], seq 300, ack 101\nIP 10.0.0.5.50001 > 93.184.216.34.80: Flags [.],  ack 301\n...\nIP 10.0.0.5.50001 > 93.184.216.34.80: Flags [F.], seq 500, ack 900\nIP 93.184.216.34.80 > 10.0.0.5.50001: Flags [F.], seq 900, ack 501"
+    },
+    "explanation": "[S] = SYN, [.] = ACK, [F.] = FIN+ACK."
+   }
+  ],
+  "takeaways": [
+   "Handshake: SYN, SYN+ACK, ACK; ack = seq + 1.",
+   "Teardown: FIN, ACK, FIN, ACK; closer waits TIME_WAIT.",
+   "SYN and FIN each use one sequence number."
+  ],
+  "pitfalls": [
+   "Thinking data bytes are needed for ack = seq+1 after SYN: SYN itself counts as one."
+  ]
+ },
+ {
+  "id": "tcp-states",
+  "section": "Transport Layer",
+  "emoji": "🔀",
+  "title": "TCP State Machine",
+  "summary": "Every TCP connection is a finite state machine; the state names show up in netstat/ss and in exam questions.",
+  "concepts": [
+   {
+    "h": "Why states",
+    "p": "TCP must remember where it is in the open or close protocol. Each event (application call or arriving segment) moves the connection to a new state and may send a segment."
+   },
+   {
+    "h": "Open states",
+    "p": "CLOSED, LISTEN (server waiting), SYN_SENT (client sent SYN), SYN_RCVD (server got SYN, sent SYN+ACK), ESTABLISHED (data transfer)."
+   },
+   {
+    "h": "Close states",
+    "p": "Active closer: FIN_WAIT_1, FIN_WAIT_2, TIME_WAIT. Passive closer: CLOSE_WAIT, LAST_ACK. A simultaneous close goes through CLOSING. CLOSE_WAIT stuck = app bug; TIME_WAIT piles = many short connections."
+   },
+   {
+    "h": "SYN flood link",
+    "p": "Half-open connections sit in SYN_RCVD. A flood of spoofed SYNs fills the backlog; SYN cookies avoid keeping state until the final ACK arrives."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "TCP state machine: client and server paths",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "CLOSED",
+       "x": 70,
+       "y": 40,
+       "label": "CLOSED",
+       "shape": "box",
+       "w": 90,
+       "h": 36
+      },
+      {
+       "id": "LISTEN",
+       "x": 70,
+       "y": 140,
+       "label": "LISTEN",
+       "shape": "box",
+       "w": 90,
+       "h": 36
+      },
+      {
+       "id": "SYN_SENT",
+       "x": 250,
+       "y": 90,
+       "label": "SYN_SENT",
+       "shape": "box",
+       "w": 100,
+       "h": 36
+      },
+      {
+       "id": "SYN_RCVD",
+       "x": 250,
+       "y": 190,
+       "label": "SYN_RCVD",
+       "shape": "box",
+       "w": 100,
+       "h": 36
+      },
+      {
+       "id": "ESTABLISHED",
+       "x": 450,
+       "y": 140,
+       "label": "ESTABLISHED",
+       "shape": "box",
+       "w": 120,
+       "h": 36
+      },
+      {
+       "id": "FIN_WAIT_1",
+       "x": 450,
+       "y": 250,
+       "label": "FIN_WAIT_1",
+       "shape": "box",
+       "w": 110,
+       "h": 36
+      },
+      {
+       "id": "FIN_WAIT_2",
+       "x": 450,
+       "y": 330,
+       "label": "FIN_WAIT_2",
+       "shape": "box",
+       "w": 110,
+       "h": 36
+      },
+      {
+       "id": "TIME_WAIT",
+       "x": 270,
+       "y": 330,
+       "label": "TIME_WAIT",
+       "shape": "box",
+       "w": 100,
+       "h": 36
+      },
+      {
+       "id": "CLOSE_WAIT",
+       "x": 600,
+       "y": 220,
+       "label": "CLOSE_WAIT",
+       "shape": "box",
+       "w": 100,
+       "h": 36
+      },
+      {
+       "id": "LAST_ACK",
+       "x": 600,
+       "y": 310,
+       "label": "LAST_ACK",
+       "shape": "box",
+       "w": 100,
+       "h": 36
+      }
+     ],
+     "edges": [
+      {
+       "from": "CLOSED",
+       "to": "LISTEN",
+       "label": "passive open",
+       "directed": true
+      },
+      {
+       "from": "CLOSED",
+       "to": "SYN_SENT",
+       "label": "active open / SYN",
+       "directed": true
+      },
+      {
+       "from": "LISTEN",
+       "to": "SYN_RCVD",
+       "label": "rcv SYN / SYN+ACK",
+       "directed": true
+      },
+      {
+       "from": "SYN_SENT",
+       "to": "ESTABLISHED",
+       "label": "rcv SYN+ACK / ACK",
+       "directed": true
+      },
+      {
+       "from": "SYN_RCVD",
+       "to": "ESTABLISHED",
+       "label": "rcv ACK",
+       "directed": true
+      },
+      {
+       "from": "ESTABLISHED",
+       "to": "FIN_WAIT_1",
+       "label": "close / FIN",
+       "directed": true
+      },
+      {
+       "from": "FIN_WAIT_1",
+       "to": "FIN_WAIT_2",
+       "label": "rcv ACK",
+       "directed": true
+      },
+      {
+       "from": "FIN_WAIT_2",
+       "to": "TIME_WAIT",
+       "label": "rcv FIN / ACK",
+       "directed": true
+      },
+      {
+       "from": "ESTABLISHED",
+       "to": "CLOSE_WAIT",
+       "label": "rcv FIN / ACK",
+       "directed": true
+      },
+      {
+       "from": "CLOSE_WAIT",
+       "to": "LAST_ACK",
+       "label": "close / FIN",
+       "directed": true
+      },
+      {
+       "from": "LAST_ACK",
+       "to": "CLOSED",
+       "label": "rcv ACK",
+       "directed": true
+      },
+      {
+       "from": "TIME_WAIT",
+       "to": "CLOSED",
+       "label": "2MSL timeout",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "The TCP state machine (simplified). Follow the active opener (client) first."
+     },
+     {
+      "note": "Client: CLOSED -> SYN_SENT after sending SYN.",
+      "states": {
+       "CLOSED": "visited",
+       "SYN_SENT": "active"
+      },
+      "edgeStates": {
+       "CLOSED-SYN_SENT": "active"
+      }
+     },
+     {
+      "note": "Client: SYN+ACK received, ACK sent -> ESTABLISHED.",
+      "states": {
+       "CLOSED": "visited",
+       "SYN_SENT": "visited",
+       "ESTABLISHED": "active"
+      },
+      "edgeStates": {
+       "SYN_SENT-ESTABLISHED": "active"
+      }
+     },
+     {
+      "note": "Server path: LISTEN (passive open) -> SYN_RCVD when a SYN arrives -> ESTABLISHED when the final ACK arrives.",
+      "states": {
+       "LISTEN": "new",
+       "SYN_RCVD": "new",
+       "ESTABLISHED": "active"
+      },
+      "edgeStates": {
+       "CLOSED-LISTEN": "new",
+       "LISTEN-SYN_RCVD": "new",
+       "SYN_RCVD-ESTABLISHED": "new"
+      }
+     },
+     {
+      "note": "Active closer: ESTABLISHED -> FIN_WAIT_1 (sent FIN) -> FIN_WAIT_2 (FIN acked) -> TIME_WAIT (peer's FIN received, ACK sent) -> CLOSED after 2MSL.",
+      "states": {
+       "FIN_WAIT_1": "active",
+       "FIN_WAIT_2": "active",
+       "TIME_WAIT": "active",
+       "CLOSED": "done"
+      },
+      "edgeStates": {
+       "ESTABLISHED-FIN_WAIT_1": "active",
+       "FIN_WAIT_1-FIN_WAIT_2": "active",
+       "FIN_WAIT_2-TIME_WAIT": "active",
+       "TIME_WAIT-CLOSED": "active"
+      }
+     },
+     {
+      "note": "Passive closer: ESTABLISHED -> CLOSE_WAIT (got FIN; the app must still call close) -> LAST_ACK (sent FIN) -> CLOSED. Many CLOSE_WAIT sockets usually mean the application forgot to close.",
+      "states": {
+       "CLOSE_WAIT": "compare",
+       "LAST_ACK": "compare",
+       "CLOSED": "done"
+      },
+      "edgeStates": {
+       "ESTABLISHED-CLOSE_WAIT": "compare",
+       "CLOSE_WAIT-LAST_ACK": "compare",
+       "LAST_ACK-CLOSED": "compare"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Reading ss output",
+    "code": {
+     "lang": "bash",
+     "text": "$ ss -tan | awk 'NR>1{c[$1]++} END{for(s in c) print s, c[s]}'\nESTAB 124\nTIME-WAIT 311\nCLOSE-WAIT 2\nLISTEN 6"
+    },
+    "explanation": "311 TIME-WAIT is normal for a busy web client; a growing CLOSE-WAIT would be a leak."
+   }
+  ],
+  "takeaways": [
+   "Client open: SYN_SENT -> ESTABLISHED.",
+   "Server open: LISTEN -> SYN_RCVD -> ESTABLISHED.",
+   "Active closer ends in TIME_WAIT; passive in CLOSE_WAIT/LAST_ACK."
+  ],
+  "pitfalls": [
+   "Mixing up CLOSE_WAIT (passive side, app must close) and TIME_WAIT (active side, timer)."
+  ]
+ },
+ {
+  "id": "tcp-sliding-window",
+  "section": "Transport Layer",
+  "emoji": "🪟",
+  "title": "Sliding Window and Pipelining",
+  "summary": "A window lets the sender keep many segments in flight instead of waiting for each ack.",
+  "concepts": [
+   {
+    "h": "Stop-and-wait is slow",
+    "p": "Sending one segment per RTT wastes the link when RTT is large. Utilisation = T_transmit / (T_transmit + RTT)."
+   },
+   {
+    "h": "The window",
+    "p": "The sender may have up to W unacknowledged bytes/segments in flight. When an ack arrives, the window slides forward and new data may be sent. This is pipelining.",
+    "analogy": "A conveyor belt that always holds W packages."
+   },
+   {
+    "h": "Bandwidth-delay product",
+    "p": "BDP = bandwidth x RTT = bits that fill the pipe. A window smaller than BDP leaves the link idle: utilisation = W x T_t / (T_t + RTT) (capped at 1)."
+   },
+   {
+    "h": "TCP specifics",
+    "p": "TCP's window counts BYTES and is the minimum of the receiver window (flow control) and congestion window (cwnd). Acks are cumulative; receivers usually buffer out-of-order data (SACK tells the sender what was received). Window scaling option allows windows above 64 KB."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Sliding window with window = 4 segments",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Window size 4 (segments). Window = segments [base, base+4). Segments 0..3 may be sent without waiting for acks.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "window",
+       "1": "window",
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "base=next": 0
+      },
+      "vars": {
+       "base (oldest unacked)": 0,
+       "nextseq": 0,
+       "window": 4,
+       "in flight": 0
+      }
+     },
+     {
+      "note": "Sender transmits segments 0-3 back to back. They are 'in flight' (blue). The pipe is full, window is closed until an ack arrives.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active"
+      },
+      "pointers": {
+       "base": 0,
+       "next": 4
+      },
+      "vars": {
+       "base (oldest unacked)": 0,
+       "nextseq": 4,
+       "window": 4,
+       "in flight": 4
+      }
+     },
+     {
+      "note": "ACK for segment 0 (ack=1) arrives. The window slides right by 1: segment 4 may now be sent.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "done",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window"
+      },
+      "pointers": {
+       "base": 1,
+       "next": 4
+      },
+      "vars": {
+       "base (oldest unacked)": 1,
+       "nextseq": 4,
+       "window": 4,
+       "in flight": 3
+      }
+     },
+     {
+      "note": "Segment 4 is sent. Still 4 in flight.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "done",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "active"
+      },
+      "pointers": {
+       "base": 1,
+       "next": 5
+      },
+      "vars": {
+       "base (oldest unacked)": 1,
+       "nextseq": 5,
+       "window": 4,
+       "in flight": 4
+      }
+     },
+     {
+      "note": "A cumulative ACK for segment 2 (ack=3) arrives: segments 1 and 2 are acknowledged together. Window slides by 2.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "active",
+       "4": "active",
+       "5": "window",
+       "6": "window"
+      },
+      "pointers": {
+       "base": 3,
+       "next": 5
+      },
+      "vars": {
+       "base (oldest unacked)": 3,
+       "nextseq": 5,
+       "window": 4,
+       "in flight": 2
+      }
+     },
+     {
+      "note": "Segments 5 and 6 sent.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "active",
+       "4": "active",
+       "5": "active",
+       "6": "active"
+      },
+      "pointers": {
+       "base": 3,
+       "next": 7
+      },
+      "vars": {
+       "base (oldest unacked)": 3,
+       "nextseq": 7,
+       "window": 4,
+       "in flight": 4
+      }
+     },
+     {
+      "note": "Cumulative ack=7: everything up to 6 confirmed. Window now starts at 7 but only one segment is left.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done",
+       "7": "window"
+      },
+      "pointers": {
+       "base=next": 7
+      },
+      "vars": {
+       "base (oldest unacked)": 7,
+       "nextseq": 7,
+       "window": 4,
+       "in flight": 0
+      }
+     },
+     {
+      "note": "Segment 7 sent.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done",
+       "7": "active"
+      },
+      "pointers": {
+       "base": 7,
+       "next": 7
+      },
+      "vars": {
+       "base (oldest unacked)": 7,
+       "nextseq": 8,
+       "window": 4,
+       "in flight": 1
+      }
+     },
+     {
+      "note": "Final ack=8. All data delivered, window empty.",
+      "cells": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done",
+       "7": "done"
+      },
+      "pointers": {
+       "base=next": 7
+      },
+      "vars": {
+       "base (oldest unacked)": 8,
+       "nextseq": 8,
+       "window": 4,
+       "in flight": 0
+      }
+     }
+    ]
+   },
+   {
+    "title": "Window size and link utilisation (1500 B segments, 10 Mbps, RTT 40 ms)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Transmission time of one segment = 12000 bits / 10 Mbps = 1.2 ms. One full cycle = 1.2 + 40 = 41.2 ms.",
+      "tables": [
+       {
+        "name": "Utilisation",
+        "columns": [
+         "window (segments)",
+         "utilisation"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Window 1: utilisation = min(1, 1 x 1.2 / 41.2) = 2.9%.",
+      "tables": [
+       {
+        "name": "Utilisation",
+        "columns": [
+         "window (segments)",
+         "utilisation"
+        ],
+        "rows": [
+         [
+          1,
+          "2.9%"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Window 5: utilisation = min(1, 5 x 1.2 / 41.2) = 14.6%.",
+      "tables": [
+       {
+        "name": "Utilisation",
+        "columns": [
+         "window (segments)",
+         "utilisation"
+        ],
+        "rows": [
+         [
+          1,
+          "2.9%"
+         ],
+         [
+          5,
+          "14.6%"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Window 10: utilisation = min(1, 10 x 1.2 / 41.2) = 29.1%.",
+      "tables": [
+       {
+        "name": "Utilisation",
+        "columns": [
+         "window (segments)",
+         "utilisation"
+        ],
+        "rows": [
+         [
+          1,
+          "2.9%"
+         ],
+         [
+          5,
+          "14.6%"
+         ],
+         [
+          10,
+          "29.1%"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Window 34: utilisation = min(1, 34 x 1.2 / 41.2) = 99.0%.",
+      "tables": [
+       {
+        "name": "Utilisation",
+        "columns": [
+         "window (segments)",
+         "utilisation"
+        ],
+        "rows": [
+         [
+          1,
+          "2.9%"
+         ],
+         [
+          5,
+          "14.6%"
+         ],
+         [
+          10,
+          "29.1%"
+         ],
+         [
+          34,
+          "99.0%"
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Window 40: utilisation = min(1, 40 x 1.2 / 41.2) = 100.0%.",
+      "tables": [
+       {
+        "name": "Utilisation",
+        "columns": [
+         "window (segments)",
+         "utilisation"
+        ],
+        "rows": [
+         [
+          1,
+          "2.9%"
+         ],
+         [
+          5,
+          "14.6%"
+         ],
+         [
+          10,
+          "29.1%"
+         ],
+         [
+          34,
+          "99.0%"
+         ],
+         [
+          40,
+          "100.0%"
+         ]
+        ],
+        "rowStates": {
+         "4": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Window of about 35 segments (the bandwidth-delay product = 10 Mbps x 40 ms = 400 000 bits = 33.3 segments) keeps the pipe full.",
+      "tables": [
+       {
+        "name": "Utilisation",
+        "columns": [
+         "window (segments)",
+         "utilisation"
+        ],
+        "rows": [
+         [
+          1,
+          "2.9%"
+         ],
+         [
+          5,
+          "14.6%"
+         ],
+         [
+          10,
+          "29.1%"
+         ],
+         [
+          34,
+          "99.0%"
+         ],
+         [
+          40,
+          "100.0%"
+         ]
+        ],
+        "rowStates": {
+         "3": "found",
+         "4": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Utilisation and BDP calculator",
+    "code": {
+     "lang": "python",
+     "text": "def utilisation(w, L_bits, rate, rtt):\n    tt = L_bits / rate\n    return min(1.0, w * tt / (tt + rtt))\n\nL, R, rtt = 1500 * 8, 10e6, 0.040\nbdp = R * rtt\nprint('BDP bits', bdp, 'segments', bdp / L)\nfor w in (1, 10, 34):\n    print(w, round(utilisation(w, L, R, rtt) * 100, 1))"
+    },
+    "dryRun": [
+     {
+      "step": "T_t",
+      "state": "12000 / 10e6 = 1.2 ms"
+     },
+     {
+      "step": "w=1",
+      "state": "1.2/41.2 = 2.9%"
+     },
+     {
+      "step": "w=10",
+      "state": "29.1%"
+     },
+     {
+      "step": "w=34",
+      "state": "min(1, 0.99) -> 99.0%"
+     },
+     {
+      "step": "BDP",
+      "state": "400000 bits = 33.3 segments"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Window = unacked data allowed in flight.",
+   "BDP = rate x RTT.",
+   "TCP window = min(rwnd, cwnd), counted in bytes."
+  ],
+  "pitfalls": [
+   "Forgetting the window must be at least BDP to use full bandwidth."
+  ]
+ },
+ {
+  "id": "tcp-flow-control",
+  "section": "Transport Layer",
+  "emoji": "🚰",
+  "title": "TCP Flow Control",
+  "summary": "Flow control stops a fast sender from overflowing a slow receiver's buffer using the advertised window.",
+  "concepts": [
+   {
+    "h": "Goal",
+    "p": "Match the sender's speed to the RECEIVER's ability. Congestion control (next topics) matches it to the NETWORK's ability.",
+    "analogy": "Do not pour water faster than the glass can be drunk."
+   },
+   {
+    "h": "Receive window",
+    "p": "Every ACK carries a window field: free buffer space, rwnd = RcvBuffer - (LastByteRcvd - LastByteRead). The sender keeps LastByteSent - LastByteAcked <= rwnd."
+   },
+   {
+    "h": "Zero window",
+    "p": "When rwnd = 0 the sender stops but sends 1-byte probes (persist timer) so that a lost window update does not cause deadlock."
+   },
+   {
+    "h": "Silly window syndrome",
+    "p": "Tiny windows and tiny segments waste bandwidth (40 B header for 1 B data). Fixes: the receiver does not advertise a small window until it can open by min(MSS, buffer/2) (Clark), the sender waits to fill a segment (Nagle's algorithm)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "TCP flow control with the receive window (rwnd)",
+    "kind": "sequence",
+    "actors": [
+     "Sender",
+     "Receiver"
+    ],
+    "messages": [
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "1000 B (seq 1)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK=1001 win=3000"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "3000 B (seq 1001)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK=4001 win=0"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "window probe 1 B",
+      "dashed": true
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK=4001 win=0",
+      "dashed": true
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "window update win=2000"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "2000 B (seq 4001)"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Receiver": "buf free 4000"
+      }
+     },
+     {
+      "step": 1,
+      "note": "Receiver buffer is 4000 B, empty. Sender sends 1000 B.",
+      "vars": {
+       "Receiver": "buf free 3000"
+      }
+     },
+     {
+      "step": 2,
+      "note": "Receiver has 3000 B of space left (the app has not read yet) and advertises win=3000.",
+      "vars": {
+       "Receiver": "buf free 3000"
+      }
+     },
+     {
+      "step": 3,
+      "note": "Sender fills the window with 3000 B.",
+      "vars": {
+       "Receiver": "buf free 0"
+      }
+     },
+     {
+      "step": 4,
+      "note": "Buffer is full: the receiver advertises window 0. The sender must stop.",
+      "vars": {
+       "Receiver": "buf free 0"
+      }
+     },
+     {
+      "step": 5,
+      "note": "The sender periodically sends a tiny probe so a lost window update cannot deadlock the connection (persist timer).",
+      "vars": {
+       "Receiver": "buf free 0"
+      }
+     },
+     {
+      "step": 6,
+      "note": "Still full: window stays 0.",
+      "vars": {
+       "Receiver": "buf free 0"
+      }
+     },
+     {
+      "step": 7,
+      "note": "The application read 2000 B, so the receiver sends a window update.",
+      "vars": {
+       "Receiver": "buf free 2000"
+      }
+     },
+     {
+      "step": 8,
+      "note": "The sender resumes and sends up to 2000 B.",
+      "vars": {
+       "Receiver": "buf free 2000"
+      }
+     }
+    ]
+   },
+   {
+    "title": "rwnd = RcvBuffer - (LastByteRcvd - LastByteRead)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Receiver buffer 5000 B. rwnd = RcvBuffer - (LastByteRcvd - LastByteRead).",
+      "tables": [
+       {
+        "name": "Receiver",
+        "columns": [
+         "event",
+         "LastByteRcvd",
+         "LastByteRead",
+         "rwnd advertised"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "After recv 2000: rwnd = 5000 - (2000 - 0) = 3000.",
+      "tables": [
+       {
+        "name": "Receiver",
+        "columns": [
+         "event",
+         "LastByteRcvd",
+         "LastByteRead",
+         "rwnd advertised"
+        ],
+        "rows": [
+         [
+          "recv 2000",
+          2000,
+          0,
+          3000
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "After recv 2000: rwnd = 5000 - (4000 - 0) = 1000.",
+      "tables": [
+       {
+        "name": "Receiver",
+        "columns": [
+         "event",
+         "LastByteRcvd",
+         "LastByteRead",
+         "rwnd advertised"
+        ],
+        "rows": [
+         [
+          "recv 2000",
+          2000,
+          0,
+          3000
+         ],
+         [
+          "recv 2000",
+          4000,
+          0,
+          1000
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "After read 3000: rwnd = 5000 - (4000 - 3000) = 4000.",
+      "tables": [
+       {
+        "name": "Receiver",
+        "columns": [
+         "event",
+         "LastByteRcvd",
+         "LastByteRead",
+         "rwnd advertised"
+        ],
+        "rows": [
+         [
+          "recv 2000",
+          2000,
+          0,
+          3000
+         ],
+         [
+          "recv 2000",
+          4000,
+          0,
+          1000
+         ],
+         [
+          "read 3000",
+          4000,
+          3000,
+          4000
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "After recv 3000: rwnd = 5000 - (7000 - 3000) = 1000.",
+      "tables": [
+       {
+        "name": "Receiver",
+        "columns": [
+         "event",
+         "LastByteRcvd",
+         "LastByteRead",
+         "rwnd advertised"
+        ],
+        "rows": [
+         [
+          "recv 2000",
+          2000,
+          0,
+          3000
+         ],
+         [
+          "recv 2000",
+          4000,
+          0,
+          1000
+         ],
+         [
+          "read 3000",
+          4000,
+          3000,
+          4000
+         ],
+         [
+          "recv 3000",
+          7000,
+          3000,
+          1000
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Receiver window bookkeeping",
+    "code": {
+     "lang": "python",
+     "text": "class Receiver:\n    def __init__(self, size):\n        self.size, self.rcvd, self.read = size, 0, 0\n    def on_data(self, n):\n        self.rcvd += n\n    def app_read(self, n):\n        self.read += n\n    def rwnd(self):\n        return self.size - (self.rcvd - self.read)\n\nr = Receiver(5000)\nr.on_data(2000); r.on_data(2000)\nprint(r.rwnd())   # 1000\nr.app_read(3000)\nprint(r.rwnd())   # 4000"
+    },
+    "dryRun": [
+     {
+      "step": "after 4000 received",
+      "state": "rwnd = 1000"
+     },
+     {
+      "step": "after app reads 3000",
+      "state": "rwnd = 4000"
+     },
+     {
+      "step": "sender limit",
+      "state": "unacked <= rwnd"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "rwnd in every ACK; sender keeps in-flight <= rwnd.",
+   "Zero window: probe with persist timer.",
+   "Flow control = receiver, congestion control = network."
+  ],
+  "pitfalls": [
+   "Confusing flow control (receiver buffer) with congestion control (network)."
+  ]
+ },
+ {
+  "id": "tcp-congestion-control",
+  "section": "Transport Layer",
+  "emoji": "🚦",
+  "title": "TCP Congestion Control",
+  "summary": "TCP probes for bandwidth with slow start and AIMD and backs off when it sees loss (Tahoe, Reno).",
+  "concepts": [
+   {
+    "h": "Why",
+    "p": "Too many senders overload routers, queues overflow, packets are dropped and retransmissions make it worse (congestion collapse). TCP has no router help, so it infers congestion from loss.",
+    "analogy": "Cars on a highway: everybody braking makes it worse; self-restraint helps."
+   },
+   {
+    "h": "cwnd and ssthresh",
+    "p": "The sender window is min(cwnd, rwnd). cwnd is in MSS units. ssthresh is the threshold between exponential and linear growth, initial value large."
+   },
+   {
+    "h": "Slow start and AIMD",
+    "p": "Slow start: cwnd = 1, doubles every RTT (+1 per ACK) until ssthresh. Congestion avoidance: +1 MSS per RTT (additive increase). On loss: ssthresh = cwnd/2 (multiplicative decrease). The saw-tooth gives fairness between flows."
+   },
+   {
+    "h": "Tahoe vs Reno",
+    "p": "3 duplicate ACKs (fast retransmit): Tahoe sets cwnd = 1 and slow-starts; Reno does fast recovery: cwnd = ssthresh (+3), stays in congestion avoidance. A timeout (stronger signal) sends both to cwnd = 1. Modern: CUBIC (Linux), BBR (model-based)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Tahoe: cwnd per RTT (loss events at RTT 9 (3 dup ACKs) and 14 (timeout))",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "RTT 1: cwnd = 1 MSS, ssthresh = 16, phase = slow start. ",
+      "cells": [
+       1
+      ],
+      "states": {
+       "0": "active"
+      },
+      "vars": {
+       "RTT": 1,
+       "cwnd": 1.0,
+       "ssthresh": 16,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 2: cwnd = 2 MSS, ssthresh = 16, phase = slow start. ",
+      "cells": [
+       1,
+       2
+      ],
+      "states": {
+       "0": "active",
+       "1": "active"
+      },
+      "vars": {
+       "RTT": 2,
+       "cwnd": 2.0,
+       "ssthresh": 16,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 3: cwnd = 4 MSS, ssthresh = 16, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "RTT": 3,
+       "cwnd": 4.0,
+       "ssthresh": 16,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 4: cwnd = 8 MSS, ssthresh = 16, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active"
+      },
+      "vars": {
+       "RTT": 4,
+       "cwnd": 8.0,
+       "ssthresh": 16,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 5: cwnd = 16 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window"
+      },
+      "vars": {
+       "RTT": 5,
+       "cwnd": 16.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 6: cwnd = 17 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window"
+      },
+      "vars": {
+       "RTT": 6,
+       "cwnd": 17.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 7: cwnd = 18 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window"
+      },
+      "vars": {
+       "RTT": 7,
+       "cwnd": 18.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 8: cwnd = 19 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window"
+      },
+      "vars": {
+       "RTT": 8,
+       "cwnd": 19.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 9: cwnd = 20 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window"
+      },
+      "vars": {
+       "RTT": 9,
+       "cwnd": 20.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 10: cwnd = 1 MSS, ssthresh = 10, phase = slow start. 3 dup ACKs: ssthresh=10, cwnd=1",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       1
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove"
+      },
+      "vars": {
+       "RTT": 10,
+       "cwnd": 1.0,
+       "ssthresh": 10.0,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 11: cwnd = 2 MSS, ssthresh = 10, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       1,
+       2
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "active"
+      },
+      "vars": {
+       "RTT": 11,
+       "cwnd": 2.0,
+       "ssthresh": 10.0,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 12: cwnd = 4 MSS, ssthresh = 10, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       1,
+       2,
+       4
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "active",
+       "11": "active"
+      },
+      "vars": {
+       "RTT": 12,
+       "cwnd": 4.0,
+       "ssthresh": 10.0,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 13: cwnd = 8 MSS, ssthresh = 10, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       1,
+       2,
+       4,
+       8
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "active",
+       "11": "active",
+       "12": "active"
+      },
+      "vars": {
+       "RTT": 13,
+       "cwnd": 8.0,
+       "ssthresh": 10.0,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 14: cwnd = 10 MSS, ssthresh = 10, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       1,
+       2,
+       4,
+       8,
+       10
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "active",
+       "11": "active",
+       "12": "active",
+       "13": "window"
+      },
+      "vars": {
+       "RTT": 14,
+       "cwnd": 10.0,
+       "ssthresh": 10.0,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 15: cwnd = 1 MSS, ssthresh = 5, phase = slow start. timeout: ssthresh=5, cwnd=1",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       1,
+       2,
+       4,
+       8,
+       10,
+       1
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "active",
+       "11": "active",
+       "12": "active",
+       "13": "window",
+       "14": "remove"
+      },
+      "vars": {
+       "RTT": 15,
+       "cwnd": 1.0,
+       "ssthresh": 5.0,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 16: cwnd = 2 MSS, ssthresh = 5, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       1,
+       2,
+       4,
+       8,
+       10,
+       1,
+       2
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "active",
+       "11": "active",
+       "12": "active",
+       "13": "window",
+       "14": "remove",
+       "15": "active"
+      },
+      "vars": {
+       "RTT": 16,
+       "cwnd": 2.0,
+       "ssthresh": 5.0,
+       "phase": "slow start"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Reno: cwnd per RTT (loss events at RTT 9 (3 dup ACKs) and 14 (timeout))",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "RTT 1: cwnd = 1 MSS, ssthresh = 16, phase = slow start. ",
+      "cells": [
+       1
+      ],
+      "states": {
+       "0": "active"
+      },
+      "vars": {
+       "RTT": 1,
+       "cwnd": 1.0,
+       "ssthresh": 16,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 2: cwnd = 2 MSS, ssthresh = 16, phase = slow start. ",
+      "cells": [
+       1,
+       2
+      ],
+      "states": {
+       "0": "active",
+       "1": "active"
+      },
+      "vars": {
+       "RTT": 2,
+       "cwnd": 2.0,
+       "ssthresh": 16,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 3: cwnd = 4 MSS, ssthresh = 16, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "RTT": 3,
+       "cwnd": 4.0,
+       "ssthresh": 16,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 4: cwnd = 8 MSS, ssthresh = 16, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active"
+      },
+      "vars": {
+       "RTT": 4,
+       "cwnd": 8.0,
+       "ssthresh": 16,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 5: cwnd = 16 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window"
+      },
+      "vars": {
+       "RTT": 5,
+       "cwnd": 16.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 6: cwnd = 17 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window"
+      },
+      "vars": {
+       "RTT": 6,
+       "cwnd": 17.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 7: cwnd = 18 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window"
+      },
+      "vars": {
+       "RTT": 7,
+       "cwnd": 18.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 8: cwnd = 19 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window"
+      },
+      "vars": {
+       "RTT": 8,
+       "cwnd": 19.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 9: cwnd = 20 MSS, ssthresh = 16, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window"
+      },
+      "vars": {
+       "RTT": 9,
+       "cwnd": 20.0,
+       "ssthresh": 16,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 10: cwnd = 10 MSS, ssthresh = 10, phase = congestion avoidance. 3 dup ACKs: ssthresh=10, cwnd=10",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       10
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove"
+      },
+      "vars": {
+       "RTT": 10,
+       "cwnd": 10.0,
+       "ssthresh": 10.0,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 11: cwnd = 11 MSS, ssthresh = 10, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       10,
+       11
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "window"
+      },
+      "vars": {
+       "RTT": 11,
+       "cwnd": 11.0,
+       "ssthresh": 10.0,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 12: cwnd = 12 MSS, ssthresh = 10, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       10,
+       11,
+       12
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "window",
+       "11": "window"
+      },
+      "vars": {
+       "RTT": 12,
+       "cwnd": 12.0,
+       "ssthresh": 10.0,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 13: cwnd = 13 MSS, ssthresh = 10, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       10,
+       11,
+       12,
+       13
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "window",
+       "11": "window",
+       "12": "window"
+      },
+      "vars": {
+       "RTT": 13,
+       "cwnd": 13.0,
+       "ssthresh": 10.0,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 14: cwnd = 14 MSS, ssthresh = 10, phase = congestion avoidance. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       10,
+       11,
+       12,
+       13,
+       14
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "window",
+       "11": "window",
+       "12": "window",
+       "13": "window"
+      },
+      "vars": {
+       "RTT": 14,
+       "cwnd": 14.0,
+       "ssthresh": 10.0,
+       "phase": "congestion avoidance"
+      }
+     },
+     {
+      "note": "RTT 15: cwnd = 1 MSS, ssthresh = 7, phase = slow start. timeout: ssthresh=7, cwnd=1",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       10,
+       11,
+       12,
+       13,
+       14,
+       1
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "window",
+       "11": "window",
+       "12": "window",
+       "13": "window",
+       "14": "remove"
+      },
+      "vars": {
+       "RTT": 15,
+       "cwnd": 1.0,
+       "ssthresh": 7.0,
+       "phase": "slow start"
+      }
+     },
+     {
+      "note": "RTT 16: cwnd = 2 MSS, ssthresh = 7, phase = slow start. ",
+      "cells": [
+       1,
+       2,
+       4,
+       8,
+       16,
+       17,
+       18,
+       19,
+       20,
+       10,
+       11,
+       12,
+       13,
+       14,
+       1,
+       2
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active",
+       "3": "active",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "remove",
+       "10": "window",
+       "11": "window",
+       "12": "window",
+       "13": "window",
+       "14": "remove",
+       "15": "active"
+      },
+      "vars": {
+       "RTT": 16,
+       "cwnd": 2.0,
+       "ssthresh": 7.0,
+       "phase": "slow start"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Tahoe vs Reno cwnd (MSS)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Same simulation, same losses. They differ after the triple duplicate ACK at RTT 9.",
+      "tables": [
+       {
+        "name": "cwnd",
+        "columns": [
+         "RTT",
+         "Tahoe",
+         "Reno"
+        ],
+        "rows": [
+         [
+          1,
+          "1",
+          "1"
+         ],
+         [
+          2,
+          "2",
+          "2"
+         ],
+         [
+          3,
+          "4",
+          "4"
+         ],
+         [
+          4,
+          "8",
+          "8"
+         ],
+         [
+          5,
+          "16",
+          "16"
+         ],
+         [
+          6,
+          "17",
+          "17"
+         ],
+         [
+          7,
+          "18",
+          "18"
+         ],
+         [
+          8,
+          "19",
+          "19"
+         ],
+         [
+          9,
+          "20",
+          "20"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "At RTT 9 both halve ssthresh. Tahoe drops cwnd to 1 and slow-starts again; Reno does fast recovery and continues from ssthresh, so it recovers much faster.",
+      "tables": [
+       {
+        "name": "cwnd",
+        "columns": [
+         "RTT",
+         "Tahoe",
+         "Reno"
+        ],
+        "rows": [
+         [
+          1,
+          "1",
+          "1"
+         ],
+         [
+          2,
+          "2",
+          "2"
+         ],
+         [
+          3,
+          "4",
+          "4"
+         ],
+         [
+          4,
+          "8",
+          "8"
+         ],
+         [
+          5,
+          "16",
+          "16"
+         ],
+         [
+          6,
+          "17",
+          "17"
+         ],
+         [
+          7,
+          "18",
+          "18"
+         ],
+         [
+          8,
+          "19",
+          "19"
+         ],
+         [
+          9,
+          "20",
+          "20"
+         ],
+         [
+          10,
+          "1",
+          "10"
+         ],
+         [
+          11,
+          "2",
+          "11"
+         ],
+         [
+          12,
+          "4",
+          "12"
+         ]
+        ],
+        "rowStates": {
+         "9": "mismatch",
+         "10": "mismatch",
+         "11": "mismatch"
+        }
+       }
+      ]
+     },
+     {
+      "note": "A timeout at RTT 14 is severe: BOTH Tahoe and Reno go back to cwnd = 1.",
+      "tables": [
+       {
+        "name": "cwnd",
+        "columns": [
+         "RTT",
+         "Tahoe",
+         "Reno"
+        ],
+        "rows": [
+         [
+          1,
+          "1",
+          "1"
+         ],
+         [
+          2,
+          "2",
+          "2"
+         ],
+         [
+          3,
+          "4",
+          "4"
+         ],
+         [
+          4,
+          "8",
+          "8"
+         ],
+         [
+          5,
+          "16",
+          "16"
+         ],
+         [
+          6,
+          "17",
+          "17"
+         ],
+         [
+          7,
+          "18",
+          "18"
+         ],
+         [
+          8,
+          "19",
+          "19"
+         ],
+         [
+          9,
+          "20",
+          "20"
+         ],
+         [
+          10,
+          "1",
+          "10"
+         ],
+         [
+          11,
+          "2",
+          "11"
+         ],
+         [
+          12,
+          "4",
+          "12"
+         ],
+         [
+          13,
+          "8",
+          "13"
+         ],
+         [
+          14,
+          "10",
+          "14"
+         ],
+         [
+          15,
+          "1",
+          "1"
+         ],
+         [
+          16,
+          "2",
+          "2"
+         ]
+        ],
+        "rowStates": {
+         "13": "error",
+         "14": "error"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Slow start, AIMD and a loss (pseudo-code trace)",
+    "kind": "code",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "cwnd = 1; ssthresh = 16",
+      "for each ACK round:",
+      "    if loss detected:",
+      "        ssthresh = max(cwnd // 2, 2)",
+      "        cwnd = 1          # timeout / Tahoe",
+      "    elif cwnd < ssthresh:",
+      "        cwnd = cwnd * 2   # slow start",
+      "    else:",
+      "        cwnd = cwnd + 1   # additive increase"
+     ]
+    },
+    "frames": [
+     {
+      "line": 1,
+      "note": "Start: cwnd = 1 MSS, ssthresh = 16 MSS.",
+      "vars": {
+       "cwnd": 1,
+       "ssthresh": 16
+      }
+     },
+     {
+      "line": [
+       6,
+       7
+      ],
+      "note": "RTT 1: cwnd < ssthresh: slow start doubles cwnd to 2.",
+      "vars": {
+       "RTT": 1,
+       "cwnd": 2,
+       "ssthresh": 16
+      }
+     },
+     {
+      "line": [
+       6,
+       7
+      ],
+      "note": "RTT 2: cwnd < ssthresh: slow start doubles cwnd to 4.",
+      "vars": {
+       "RTT": 2,
+       "cwnd": 4,
+       "ssthresh": 16
+      }
+     },
+     {
+      "line": [
+       6,
+       7
+      ],
+      "note": "RTT 3: cwnd < ssthresh: slow start doubles cwnd to 8.",
+      "vars": {
+       "RTT": 3,
+       "cwnd": 8,
+       "ssthresh": 16
+      }
+     },
+     {
+      "line": [
+       6,
+       7
+      ],
+      "note": "RTT 4: cwnd < ssthresh: slow start doubles cwnd to 16.",
+      "vars": {
+       "RTT": 4,
+       "cwnd": 16,
+       "ssthresh": 16
+      }
+     },
+     {
+      "line": [
+       8,
+       9
+      ],
+      "note": "RTT 5: cwnd >= ssthresh: congestion avoidance adds 1 MSS -> 17.",
+      "vars": {
+       "RTT": 5,
+       "cwnd": 17,
+       "ssthresh": 16
+      }
+     },
+     {
+      "line": [
+       8,
+       9
+      ],
+      "note": "RTT 6: cwnd >= ssthresh: congestion avoidance adds 1 MSS -> 18.",
+      "vars": {
+       "RTT": 6,
+       "cwnd": 18,
+       "ssthresh": 16
+      }
+     },
+     {
+      "line": [
+       3,
+       4,
+       5
+      ],
+      "note": "RTT 7: loss! ssthresh = cwnd/2 = 9, cwnd restarts at 1.",
+      "vars": {
+       "RTT": 7,
+       "cwnd": 1,
+       "ssthresh": 9
+      }
+     },
+     {
+      "line": [
+       6,
+       7
+      ],
+      "note": "RTT 8: cwnd < ssthresh: slow start doubles cwnd to 2.",
+      "vars": {
+       "RTT": 8,
+       "cwnd": 2,
+       "ssthresh": 9
+      }
+     },
+     {
+      "line": [
+       6,
+       7
+      ],
+      "note": "RTT 9: cwnd < ssthresh: slow start doubles cwnd to 4.",
+      "vars": {
+       "RTT": 9,
+       "cwnd": 4,
+       "ssthresh": 9
+      }
+     },
+     {
+      "line": [
+       6,
+       7
+      ],
+      "note": "RTT 10: cwnd < ssthresh: slow start doubles cwnd to 8.",
+      "vars": {
+       "RTT": 10,
+       "cwnd": 8,
+       "ssthresh": 9
+      }
+     },
+     {
+      "line": [
+       6,
+       7
+      ],
+      "note": "RTT 11: cwnd < ssthresh: slow start doubles cwnd to 9.",
+      "vars": {
+       "RTT": 11,
+       "cwnd": 9,
+       "ssthresh": 9
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Congestion window simulator",
+    "code": {
+     "lang": "python",
+     "text": "def simulate(variant, rounds=16, ssthresh=16, dup_at=9, timeout_at=14):\n    cwnd = 1.0\n    for r in range(1, rounds + 1):\n        print(r, cwnd, ssthresh)\n        if r in (dup_at, timeout_at):\n            ssthresh = max(cwnd / 2, 2)\n            if r == timeout_at or variant == 'tahoe':\n                cwnd = 1.0\n            else:\n                cwnd = ssthresh    # Reno fast recovery\n        elif cwnd < ssthresh:\n            cwnd = min(cwnd * 2, ssthresh)\n        else:\n            cwnd += 1"
+    },
+    "dryRun": [
+     {
+      "step": "RTT 1-4",
+      "state": "cwnd 1, 2, 4, 8 (slow start)"
+     },
+     {
+      "step": "RTT 5",
+      "state": "16 = ssthresh -> linear"
+     },
+     {
+      "step": "RTT 9",
+      "state": "cwnd = 20, 3 dup ACKs: ssthresh = 10"
+     },
+     {
+      "step": "Tahoe next",
+      "state": "cwnd = 1"
+     },
+     {
+      "step": "Reno next",
+      "state": "cwnd = 10"
+     }
+    ],
+    "explanation": "This is a per-RTT model (real TCP increases per ACK), but it reproduces the textbook curves. Output of this code produced the figures above."
+   },
+   {
+    "title": "Throughput estimate",
+    "dryRun": [
+     {
+      "step": "Average window",
+      "state": "about 0.75 x W at loss"
+     },
+     {
+      "step": "Rate",
+      "state": "avg throughput = 0.75 W / RTT"
+     },
+     {
+      "step": "W = 20 segments of 1500 B, RTT 100 ms",
+      "state": "0.75 x 20 x 12000 / 0.1 = 1.8 Mbps"
+     }
+    ],
+    "explanation": "Mathis formula is similar: throughput about 1.22 x MSS / (RTT x sqrt(p))."
+   }
+  ],
+  "takeaways": [
+   "Slow start doubles per RTT up to ssthresh, then +1 per RTT.",
+   "Loss: ssthresh = cwnd/2.",
+   "Triple dup ACK: Reno halves, Tahoe restarts at 1. Timeout: both restart at 1."
+  ],
+  "pitfalls": [
+   "Saying slow start is slow: it is exponential; only the starting value is small."
+  ]
+ },
+ {
+  "id": "tcp-rtt-retransmission",
+  "section": "Transport Layer",
+  "emoji": "⏱️",
+  "title": "RTT Estimation and Retransmission",
+  "summary": "TCP retransmits on timeout or on three duplicate ACKs; the timeout is computed from smoothed RTT measurements.",
+  "concepts": [
+   {
+    "h": "Why estimate RTT",
+    "p": "Timeout too short: needless retransmissions. Too long: slow recovery. RTT varies with queues, so TCP measures it continuously."
+   },
+   {
+    "h": "EWMA",
+    "p": "EstimatedRTT = (1-a) x Est + a x Sample with a = 1/8. DevRTT = (1-b) x Dev + b x |Sample - Est| with b = 1/4. RTO = Est + 4 x Dev. Samples from retransmitted segments are ignored (Karn's rule)."
+   },
+   {
+    "h": "Timeout and backoff",
+    "p": "If an ack does not arrive within RTO the segment is retransmitted and RTO is doubled (exponential backoff). cwnd is reset to 1 MSS."
+   },
+   {
+    "h": "Fast retransmit and SACK",
+    "p": "Three duplicate ACKs imply a segment was lost while later ones arrived: retransmit immediately. Selective ACK (SACK) lists received blocks so the sender resends only holes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "RTT estimation (Jacobson/Karels)",
+    "kind": "code",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "est = first_sample; dev = est / 2",
+      "for s in samples:",
+      "    dev = 0.75*dev + 0.25*abs(s - est)",
+      "    est = 0.875*est + 0.125*s",
+      "    rto = est + 4*dev"
+     ]
+    },
+    "frames": [
+     {
+      "line": 1,
+      "note": "First sample 100 ms: EstimatedRTT = 100, DevRTT = 50.",
+      "vars": {
+       "sample": 100,
+       "est": 100,
+       "dev": 50,
+       "RTO": 300
+      }
+     },
+     {
+      "line": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "note": "Sample 120 ms. DevRTT = 0.75 x 50.00 + 0.25 x |120 - 100.00| = 42.50; EstimatedRTT = 0.875 x 100.00 + 0.125 x 120 = 102.50; RTO = 102.50 + 4 x 42.50 = 272.50.",
+      "vars": {
+       "sample": 120,
+       "est": 102.5,
+       "dev": 42.5,
+       "RTO": 272.5
+      }
+     },
+     {
+      "line": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "note": "Sample 140 ms. DevRTT = 0.75 x 42.50 + 0.25 x |140 - 102.50| = 41.25; EstimatedRTT = 0.875 x 102.50 + 0.125 x 140 = 107.19; RTO = 107.19 + 4 x 41.25 = 272.19.",
+      "vars": {
+       "sample": 140,
+       "est": 107.19,
+       "dev": 41.25,
+       "RTO": 272.19
+      }
+     },
+     {
+      "line": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "note": "Sample 90 ms. DevRTT = 0.75 x 41.25 + 0.25 x |90 - 107.19| = 35.23; EstimatedRTT = 0.875 x 107.19 + 0.125 x 90 = 105.04; RTO = 105.04 + 4 x 35.23 = 245.98.",
+      "vars": {
+       "sample": 90,
+       "est": 105.04,
+       "dev": 35.23,
+       "RTO": 245.98
+      }
+     },
+     {
+      "line": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "note": "Sample 300 ms. DevRTT = 0.75 x 35.23 + 0.25 x |300 - 105.04| = 75.17; EstimatedRTT = 0.875 x 105.04 + 0.125 x 300 = 129.41; RTO = 129.41 + 4 x 75.17 = 430.07.",
+      "vars": {
+       "sample": 300,
+       "est": 129.41,
+       "dev": 75.17,
+       "RTO": 430.07
+      }
+     },
+     {
+      "line": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "note": "Sample 110 ms. DevRTT = 0.75 x 75.17 + 0.25 x |110 - 129.41| = 61.23; EstimatedRTT = 0.875 x 129.41 + 0.125 x 110 = 126.98; RTO = 126.98 + 4 x 61.23 = 371.89.",
+      "vars": {
+       "sample": 110,
+       "est": 126.98,
+       "dev": 61.23,
+       "RTO": 371.89
+      }
+     }
+    ]
+   },
+   {
+    "title": "Fast retransmit: three duplicate ACKs",
+    "kind": "sequence",
+    "actors": [
+     "Sender",
+     "Receiver"
+    ],
+    "messages": [
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "seg 1 (seq 1000)"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "seg 2 (seq 2000) LOST",
+      "dashed": true
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "seg 3 (seq 3000)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 2000 (dup #1)"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "seg 4 (seq 4000)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 2000 (dup #2)"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "seg 5 (seq 5000)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 2000 (dup #3)"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "retransmit seg 2 (seq 2000)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 6000"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "Segments of 1000 B. Segment 1 arrives; the receiver acks 2000 (not shown, first ack)."
+     },
+     {
+      "step": 2,
+      "note": "Segment 2 is lost."
+     },
+     {
+      "step": 3,
+      "note": "Segment 3 arrives out of order. The receiver cannot advance the cumulative ack."
+     },
+     {
+      "step": 4,
+      "note": "It re-sends ACK 2000: duplicate ACK 1 ('I am still waiting for 2000')."
+     },
+     {
+      "step": 5,
+      "note": "Segment 4 is sent."
+     },
+     {
+      "step": 6,
+      "note": "Segment 4 arrives out of order: duplicate ACK 2."
+     },
+     {
+      "step": 7,
+      "note": "Segment 5 is sent."
+     },
+     {
+      "step": 8,
+      "note": "Duplicate ACK 3."
+     },
+     {
+      "step": 9,
+      "note": "Three duplicate ACKs: the sender retransmits segment 2 at once, without waiting for the timeout (fast retransmit)."
+     },
+     {
+      "step": 10,
+      "note": "The receiver already holds 3, 4, 5, so it acks all the way: ACK 6000."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "RTO calculator",
+    "code": {
+     "lang": "python",
+     "text": "def rto_trace(samples, a=0.125, b=0.25):\n    est, dev = samples[0], samples[0] / 2\n    for i, s in enumerate(samples):\n        if i:\n            dev = (1 - b) * dev + b * abs(s - est)\n            est = (1 - a) * est + a * s\n        print(s, round(est, 2), round(dev, 2), round(est + 4 * dev, 2))\n\nrto_trace([100, 120, 140, 90, 300, 110])"
+    },
+    "dryRun": [
+     {
+      "step": "sample 100",
+      "state": "est 100.00, dev 50.00, RTO 300.00"
+     },
+     {
+      "step": "sample 120",
+      "state": "est 102.50, dev 42.50, RTO 272.50"
+     },
+     {
+      "step": "sample 140",
+      "state": "est 107.19, dev 41.25, RTO 272.19"
+     },
+     {
+      "step": "sample 90",
+      "state": "est 105.04, dev 35.23, RTO 245.98"
+     },
+     {
+      "step": "sample 300",
+      "state": "est 129.41, dev 75.17, RTO 430.07"
+     },
+     {
+      "step": "sample 110",
+      "state": "est 126.98, dev 61.23, RTO 371.89"
+     }
+    ],
+    "explanation": "The 300 ms outlier raises DevRTT, so RTO grows a lot (safety margin) while EstimatedRTT moves little."
+   }
+  ],
+  "takeaways": [
+   "RTO = EstRTT + 4 x DevRTT.",
+   "Timeout doubles the RTO and resets cwnd.",
+   "3 dup ACKs trigger fast retransmit."
+  ],
+  "pitfalls": [
+   "Using samples from retransmitted segments (ambiguous): Karn's rule says skip them."
+  ]
+ }
+]

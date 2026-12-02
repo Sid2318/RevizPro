@@ -1,0 +1,2136 @@
+[
+ {
+  "id": "time-space-complexity",
+  "section": "Foundations",
+  "emoji": "\u23f1\ufe0f",
+  "title": "Time & Space Complexity",
+  "summary": "Big-O describes how the work (or memory) of an algorithm grows as the input grows.",
+  "concepts": [
+   {
+    "h": "What is Big-O?",
+    "p": "Big-O counts how many basic steps an algorithm needs as input size n grows. We ignore constants and small terms, so 3n + 10 becomes O(n). It describes the worst-case growth, not exact seconds.",
+    "analogy": "Like asking how a road trip grows with distance, not the exact minutes."
+   },
+   {
+    "h": "Common growth rates",
+    "p": "From fastest to slowest: O(1), O(log n), O(n), O(n log n), O(n^2), O(2^n), O(n!). Anything up to O(n log n) is comfortable for n around 10^5 to 10^6. O(n^2) is fine to about 10^4. Exponential only works for n under about 25."
+   },
+   {
+    "h": "Analyzing loops",
+    "p": "One loop over n items is O(n). Nested loops multiply: two loops of n give O(n^2). A loop that halves or doubles its variable each time is O(log n). Sequential blocks add, then keep the biggest: O(n) + O(n^2) = O(n^2)."
+   },
+   {
+    "h": "Analyzing recursion",
+    "p": "Count the number of calls times the work per call. fact(n) makes n calls with O(1) work: O(n). Binary recursion that calls itself twice, like naive fibonacci, makes about 2^n calls. Divide and conquer that halves and does O(n) work per level gives O(n log n)."
+   },
+   {
+    "h": "Space complexity",
+    "p": "Space counts extra memory beyond the input: variables, new arrays, and the recursion stack. A loop with a few variables is O(1). Copying an array is O(n). Recursion depth n uses O(n) stack space."
+   }
+  ],
+  "complexity": {
+   "time": "O(1) < O(log n) < O(n) < O(n log n) < O(n^2) < O(2^n)",
+   "space": "Counts extra memory only",
+   "notes": "Big-O is an upper bound on growth, usually quoted for the worst case."
+  },
+  "visuals": [
+   {
+    "title": "How fast each growth rate explodes",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Operation counts for input sizes n = 1 to 32. Watch each column grow.",
+      "tables": [
+       {
+        "name": "Operations",
+        "columns": [
+         "n",
+         "O(1)",
+         "O(log n)",
+         "O(n)",
+         "O(n log n)",
+         "O(n^2)",
+         "O(2^n)"
+        ],
+        "rows": [
+         [
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "2"
+         ],
+         [
+          "4",
+          "1",
+          "2",
+          "4",
+          "8",
+          "16",
+          "16"
+         ],
+         [
+          "8",
+          "1",
+          "3",
+          "8",
+          "24",
+          "64",
+          "256"
+         ],
+         [
+          "16",
+          "1",
+          "4",
+          "16",
+          "64",
+          "256",
+          "65536"
+         ],
+         [
+          "32",
+          "1",
+          "5",
+          "32",
+          "160",
+          "1024",
+          "4294967296"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "O(1): constant. Always 1 step, no matter how big n is.",
+      "tables": [
+       {
+        "name": "Operations",
+        "columns": [
+         "n",
+         "O(1)",
+         "O(log n)",
+         "O(n)",
+         "O(n log n)",
+         "O(n^2)",
+         "O(2^n)"
+        ],
+        "rows": [
+         [
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "2"
+         ],
+         [
+          "4",
+          "1",
+          "2",
+          "4",
+          "8",
+          "16",
+          "16"
+         ],
+         [
+          "8",
+          "1",
+          "3",
+          "8",
+          "24",
+          "64",
+          "256"
+         ],
+         [
+          "16",
+          "1",
+          "4",
+          "16",
+          "64",
+          "256",
+          "65536"
+         ],
+         [
+          "32",
+          "1",
+          "5",
+          "32",
+          "160",
+          "1024",
+          "4294967296"
+         ]
+        ],
+        "cellStates": {
+         "0,1": "active",
+         "1,1": "active",
+         "2,1": "active",
+         "3,1": "active",
+         "4,1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "O(log n): halving each step. Doubling n adds only 1 step. Binary search.",
+      "tables": [
+       {
+        "name": "Operations",
+        "columns": [
+         "n",
+         "O(1)",
+         "O(log n)",
+         "O(n)",
+         "O(n log n)",
+         "O(n^2)",
+         "O(2^n)"
+        ],
+        "rows": [
+         [
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "2"
+         ],
+         [
+          "4",
+          "1",
+          "2",
+          "4",
+          "8",
+          "16",
+          "16"
+         ],
+         [
+          "8",
+          "1",
+          "3",
+          "8",
+          "24",
+          "64",
+          "256"
+         ],
+         [
+          "16",
+          "1",
+          "4",
+          "16",
+          "64",
+          "256",
+          "65536"
+         ],
+         [
+          "32",
+          "1",
+          "5",
+          "32",
+          "160",
+          "1024",
+          "4294967296"
+         ]
+        ],
+        "cellStates": {
+         "0,2": "active",
+         "1,2": "active",
+         "2,2": "active",
+         "3,2": "active",
+         "4,2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "O(n): linear. Double the input, double the work. One loop.",
+      "tables": [
+       {
+        "name": "Operations",
+        "columns": [
+         "n",
+         "O(1)",
+         "O(log n)",
+         "O(n)",
+         "O(n log n)",
+         "O(n^2)",
+         "O(2^n)"
+        ],
+        "rows": [
+         [
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "2"
+         ],
+         [
+          "4",
+          "1",
+          "2",
+          "4",
+          "8",
+          "16",
+          "16"
+         ],
+         [
+          "8",
+          "1",
+          "3",
+          "8",
+          "24",
+          "64",
+          "256"
+         ],
+         [
+          "16",
+          "1",
+          "4",
+          "16",
+          "64",
+          "256",
+          "65536"
+         ],
+         [
+          "32",
+          "1",
+          "5",
+          "32",
+          "160",
+          "1024",
+          "4294967296"
+         ]
+        ],
+        "cellStates": {
+         "0,3": "active",
+         "1,3": "active",
+         "2,3": "active",
+         "3,3": "active",
+         "4,3": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "O(n log n): a bit more than linear. Good sorting (merge, heap).",
+      "tables": [
+       {
+        "name": "Operations",
+        "columns": [
+         "n",
+         "O(1)",
+         "O(log n)",
+         "O(n)",
+         "O(n log n)",
+         "O(n^2)",
+         "O(2^n)"
+        ],
+        "rows": [
+         [
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "2"
+         ],
+         [
+          "4",
+          "1",
+          "2",
+          "4",
+          "8",
+          "16",
+          "16"
+         ],
+         [
+          "8",
+          "1",
+          "3",
+          "8",
+          "24",
+          "64",
+          "256"
+         ],
+         [
+          "16",
+          "1",
+          "4",
+          "16",
+          "64",
+          "256",
+          "65536"
+         ],
+         [
+          "32",
+          "1",
+          "5",
+          "32",
+          "160",
+          "1024",
+          "4294967296"
+         ]
+        ],
+        "cellStates": {
+         "0,4": "active",
+         "1,4": "active",
+         "2,4": "active",
+         "3,4": "active",
+         "4,4": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "O(n^2): quadratic. Double the input, 4x the work. Nested loops.",
+      "tables": [
+       {
+        "name": "Operations",
+        "columns": [
+         "n",
+         "O(1)",
+         "O(log n)",
+         "O(n)",
+         "O(n log n)",
+         "O(n^2)",
+         "O(2^n)"
+        ],
+        "rows": [
+         [
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "2"
+         ],
+         [
+          "4",
+          "1",
+          "2",
+          "4",
+          "8",
+          "16",
+          "16"
+         ],
+         [
+          "8",
+          "1",
+          "3",
+          "8",
+          "24",
+          "64",
+          "256"
+         ],
+         [
+          "16",
+          "1",
+          "4",
+          "16",
+          "64",
+          "256",
+          "65536"
+         ],
+         [
+          "32",
+          "1",
+          "5",
+          "32",
+          "160",
+          "1024",
+          "4294967296"
+         ]
+        ],
+        "cellStates": {
+         "0,5": "active",
+         "1,5": "active",
+         "2,5": "active",
+         "3,5": "active",
+         "4,5": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "O(2^n): exponential. 32 items already means 4 billion steps. Brute-force subsets.",
+      "tables": [
+       {
+        "name": "Operations",
+        "columns": [
+         "n",
+         "O(1)",
+         "O(log n)",
+         "O(n)",
+         "O(n log n)",
+         "O(n^2)",
+         "O(2^n)"
+        ],
+        "rows": [
+         [
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "2"
+         ],
+         [
+          "4",
+          "1",
+          "2",
+          "4",
+          "8",
+          "16",
+          "16"
+         ],
+         [
+          "8",
+          "1",
+          "3",
+          "8",
+          "24",
+          "64",
+          "256"
+         ],
+         [
+          "16",
+          "1",
+          "4",
+          "16",
+          "64",
+          "256",
+          "65536"
+         ],
+         [
+          "32",
+          "1",
+          "5",
+          "32",
+          "160",
+          "1024",
+          "4294967296"
+         ]
+        ],
+        "cellStates": {
+         "0,6": "active",
+         "1,6": "active",
+         "2,6": "active",
+         "3,6": "active",
+         "4,6": "error"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Nested loops: counting operations (n = 3)",
+    "kind": "code",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "count = 0",
+      "for i in range(3):",
+      "    for j in range(3):",
+      "        count += 1",
+      "print(count)"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start with count = 0. The inner statement is our unit of work.",
+      "line": 1,
+      "vars": {
+       "count": 0
+      }
+     },
+     {
+      "note": "Outer loop starts round i=0.",
+      "line": 2,
+      "vars": {
+       "i": 0,
+       "count": 0
+      }
+     },
+     {
+      "note": "Inner loop j=0: do one unit of work. count is now 1.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 0,
+       "j": 0,
+       "count": 1
+      }
+     },
+     {
+      "note": "Inner loop j=1: do one unit of work. count is now 2.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 0,
+       "j": 1,
+       "count": 2
+      }
+     },
+     {
+      "note": "Inner loop j=2: do one unit of work. count is now 3.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 0,
+       "j": 2,
+       "count": 3
+      }
+     },
+     {
+      "note": "Outer loop starts round i=1.",
+      "line": 2,
+      "vars": {
+       "i": 1,
+       "count": 3
+      }
+     },
+     {
+      "note": "Inner loop j=0: do one unit of work. count is now 4.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 1,
+       "j": 0,
+       "count": 4
+      }
+     },
+     {
+      "note": "Inner loop j=1: do one unit of work. count is now 5.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 1,
+       "j": 1,
+       "count": 5
+      }
+     },
+     {
+      "note": "Inner loop j=2: do one unit of work. count is now 6.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 1,
+       "j": 2,
+       "count": 6
+      }
+     },
+     {
+      "note": "Outer loop starts round i=2.",
+      "line": 2,
+      "vars": {
+       "i": 2,
+       "count": 6
+      }
+     },
+     {
+      "note": "Inner loop j=0: do one unit of work. count is now 7.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 2,
+       "j": 0,
+       "count": 7
+      }
+     },
+     {
+      "note": "Inner loop j=1: do one unit of work. count is now 8.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 2,
+       "j": 1,
+       "count": 8
+      }
+     },
+     {
+      "note": "Inner loop j=2: do one unit of work. count is now 9.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 2,
+       "j": 2,
+       "count": 9
+      }
+     },
+     {
+      "note": "Total = 3 x 3 = 9 = n^2 operations. Nested loops multiply: O(n^2).",
+      "line": 5,
+      "vars": {
+       "count": 9
+      },
+      "out": "9"
+     }
+    ]
+   },
+   {
+    "title": "Halving loop: why it is O(log n)",
+    "kind": "code",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "n = 16",
+      "steps = 0",
+      "while n > 1:",
+      "    n = n // 2",
+      "    steps += 1"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start with n = 16.",
+      "line": 1,
+      "vars": {
+       "n": 16,
+       "steps": 0
+      }
+     },
+     {
+      "note": "steps starts at 0.",
+      "line": 2,
+      "vars": {
+       "n": 16,
+       "steps": 0
+      }
+     },
+     {
+      "note": "n=16 > 1, so loop again.",
+      "line": 3,
+      "vars": {
+       "n": 16,
+       "steps": 0
+      }
+     },
+     {
+      "note": "Halve n to 8. steps = 1.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "n": 8,
+       "steps": 1
+      }
+     },
+     {
+      "note": "n=8 > 1, so loop again.",
+      "line": 3,
+      "vars": {
+       "n": 8,
+       "steps": 1
+      }
+     },
+     {
+      "note": "Halve n to 4. steps = 2.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "n": 4,
+       "steps": 2
+      }
+     },
+     {
+      "note": "n=4 > 1, so loop again.",
+      "line": 3,
+      "vars": {
+       "n": 4,
+       "steps": 2
+      }
+     },
+     {
+      "note": "Halve n to 2. steps = 3.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "n": 2,
+       "steps": 3
+      }
+     },
+     {
+      "note": "n=2 > 1, so loop again.",
+      "line": 3,
+      "vars": {
+       "n": 2,
+       "steps": 3
+      }
+     },
+     {
+      "note": "Halve n to 1. steps = 4.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "n": 1,
+       "steps": 4
+      }
+     },
+     {
+      "note": "n reached 1 after 4 halvings: log2(16) = 4. Halving means O(log n).",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "steps": 4
+      },
+      "out": "4"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Estimate the complexity of three snippets",
+    "codes": {
+     "python": "def a(arr):            # O(n)\n    total = 0\n    for x in arr:\n        total += x\n    return total\n\ndef b(arr):            # O(n^2)\n    c = 0\n    for x in arr:\n        for y in arr:\n            c += 1\n    return c\n\ndef c(n):              # O(log n)\n    steps = 0\n    while n > 1:\n        n //= 2\n        steps += 1\n    return steps",
+     "java": "static int a(int[] arr) {      // O(n)\n    int total = 0;\n    for (int x : arr) total += x;\n    return total;\n}\nstatic int c(int n) {          // O(log n)\n    int steps = 0;\n    while (n > 1) { n /= 2; steps++; }\n    return steps;\n}",
+     "cpp": "int a(vector<int>& arr) {     // O(n)\n    int total = 0;\n    for (int x : arr) total += x;\n    return total;\n}\nint c(int n) {                 // O(log n)\n    int steps = 0;\n    while (n > 1) { n /= 2; steps++; }\n    return steps;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "a([1,2,3])",
+      "state": "3 loop rounds -> O(n)"
+     },
+     {
+      "step": "b([1,2,3])",
+      "state": "3 x 3 = 9 rounds -> O(n^2)"
+     },
+     {
+      "step": "c(16)",
+      "state": "16 -> 8 -> 4 -> 2 -> 1 = 4 rounds -> O(log n)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Big-O drops constants and lower-order terms.",
+   "Nested loops multiply, sequential loops add.",
+   "Halving or doubling per step means O(log n).",
+   "Recursion depth counts as space."
+  ],
+  "pitfalls": [
+   "Saying O(2n) is different from O(n): it is not.",
+   "Forgetting that string slicing or list copying inside a loop costs O(n) each time.",
+   "Ignoring the recursion stack when counting space."
+  ]
+ },
+ {
+  "id": "arrays-strings",
+  "section": "Foundations",
+  "emoji": "\ud83d\udce6",
+  "title": "Arrays & Strings Basics",
+  "summary": "Arrays store items in consecutive memory, giving instant access by index but costly insertions.",
+  "concepts": [
+   {
+    "h": "Indexing is O(1)",
+    "p": "An array stores items side by side in memory. Because every slot has the same size, the computer jumps straight to a[i] using address = start + i * size. Reading or writing by index is O(1).",
+    "analogy": "Like numbered lockers in a row: you walk directly to locker 7."
+   },
+   {
+    "h": "Insert and delete cost O(n)",
+    "p": "Inserting in the middle forces all later items to shift right. Deleting shifts them left to close the gap. At the end (append/pop) it is O(1) on average. At the front it is O(n)."
+   },
+   {
+    "h": "Searching and traversing",
+    "p": "Finding a value in an unsorted array needs a scan: O(n). Visiting all items is O(n). If the array is sorted you can do binary search in O(log n)."
+   },
+   {
+    "h": "In-place operations",
+    "p": "An in-place algorithm changes the array itself using O(1) extra memory, for example reversing with two indices or swapping items. In-place saves memory but destroys the original order."
+   },
+   {
+    "h": "Strings are immutable (Python/Java)",
+    "p": "You cannot change a character of a Python or Java string. s = s + \"x\" creates a brand new string and copies everything: O(n). Building a string in a loop can become O(n^2). Use a list of chars and join, or StringBuilder. C++ std::string is mutable."
+   }
+  ],
+  "complexity": {
+   "time": "access O(1), search O(n), insert/delete O(n)",
+   "space": "O(n) to store",
+   "notes": "append at end is amortized O(1)"
+  },
+  "visuals": [
+   {
+    "title": "Insert 25 at index 2: shifting elements right",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def insert(a, n, idx, val):",
+      "    i = n",
+      "    while i > idx:",
+      "        a[i] = a[i - 1]",
+      "        i -= 1",
+      "    a[idx] = val"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Array holds 5 items [10,20,30,40,50] with one free slot \"_\" at the end. Insert 25 at index 2.",
+      "line": 1,
+      "cells": [
+       10,
+       20,
+       30,
+       40,
+       50,
+       "_"
+      ],
+      "vars": {
+       "n": 5,
+       "idx": 2,
+       "val": 25
+      },
+      "pointers": {
+       "idx": 2
+      }
+     },
+     {
+      "note": "Start i at the first free slot (index 5).",
+      "line": 2,
+      "states": {
+       "5": "active"
+      },
+      "pointers": {
+       "i": 5,
+       "idx": 2
+      },
+      "vars": {
+       "i": 5
+      }
+     },
+     {
+      "note": "Copy a[4] into a[5]. This makes room by shifting right.",
+      "line": 4,
+      "states": {
+       "5": "swap",
+       "4": "compare"
+      },
+      "cells": [
+       10,
+       20,
+       30,
+       40,
+       50,
+       50
+      ],
+      "pointers": {
+       "i": 5,
+       "idx": 2
+      },
+      "vars": {
+       "i": 5
+      }
+     },
+     {
+      "note": "Move i left to 4.",
+      "line": 5,
+      "pointers": {
+       "i": 4,
+       "idx": 2
+      },
+      "vars": {
+       "i": 4
+      },
+      "states": {
+       "4": "active"
+      }
+     },
+     {
+      "note": "Copy a[3] into a[4]. This makes room by shifting right.",
+      "line": 4,
+      "states": {
+       "4": "swap",
+       "3": "compare"
+      },
+      "cells": [
+       10,
+       20,
+       30,
+       40,
+       40,
+       50
+      ],
+      "pointers": {
+       "i": 4,
+       "idx": 2
+      },
+      "vars": {
+       "i": 4
+      }
+     },
+     {
+      "note": "Move i left to 3.",
+      "line": 5,
+      "pointers": {
+       "i": 3,
+       "idx": 2
+      },
+      "vars": {
+       "i": 3
+      },
+      "states": {
+       "3": "active"
+      }
+     },
+     {
+      "note": "Copy a[2] into a[3]. This makes room by shifting right.",
+      "line": 4,
+      "states": {
+       "3": "swap",
+       "2": "compare"
+      },
+      "cells": [
+       10,
+       20,
+       30,
+       30,
+       40,
+       50
+      ],
+      "pointers": {
+       "i": 3,
+       "idx": 2
+      },
+      "vars": {
+       "i": 3
+      }
+     },
+     {
+      "note": "Move i left to 2.",
+      "line": 5,
+      "pointers": {
+       "i": 2,
+       "idx": 2
+      },
+      "vars": {
+       "i": 2
+      },
+      "states": {
+       "2": "active"
+      }
+     },
+     {
+      "note": "The gap is at index 2. Write 25 there. Cost: up to n shifts, so insert is O(n).",
+      "line": 6,
+      "cells": [
+       10,
+       20,
+       25,
+       30,
+       40,
+       50
+      ],
+      "states": {
+       "2": "new"
+      },
+      "pointers": {
+       "idx": 2
+      },
+      "vars": {
+       "i": 2
+      }
+     }
+    ]
+   },
+   {
+    "title": "Reverse in place with two indices (O(1) extra space)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def reverse(a):",
+      "    l, r = 0, len(a) - 1",
+      "    while l < r:",
+      "        a[l], a[r] = a[r], a[l]",
+      "        l += 1",
+      "        r -= 1"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start: l at the left end, r at the right end.",
+      "line": 2,
+      "cells": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "pointers": {
+       "l": 0,
+       "r": 5
+      },
+      "vars": {
+       "l": 0,
+       "r": 5
+      }
+     },
+     {
+      "note": "Swap a[0] and a[5].",
+      "line": 4,
+      "cells": [
+       6,
+       2,
+       3,
+       4,
+       5,
+       1
+      ],
+      "states": {
+       "0": "swap",
+       "5": "swap"
+      },
+      "pointers": {
+       "l": 0,
+       "r": 5
+      },
+      "vars": {
+       "l": 0,
+       "r": 5
+      }
+     },
+     {
+      "note": "Move l to 1 and r to 4.",
+      "line": [
+       5,
+       6
+      ],
+      "pointers": {
+       "l": 1,
+       "r": 4
+      },
+      "vars": {
+       "l": 1,
+       "r": 4
+      },
+      "states": {
+       "0": "done",
+       "5": "done"
+      }
+     },
+     {
+      "note": "Swap a[1] and a[4].",
+      "line": 4,
+      "cells": [
+       6,
+       5,
+       3,
+       4,
+       2,
+       1
+      ],
+      "states": {
+       "1": "swap",
+       "4": "swap"
+      },
+      "pointers": {
+       "l": 1,
+       "r": 4
+      },
+      "vars": {
+       "l": 1,
+       "r": 4
+      }
+     },
+     {
+      "note": "Move l to 2 and r to 3.",
+      "line": [
+       5,
+       6
+      ],
+      "pointers": {
+       "l": 2,
+       "r": 3
+      },
+      "vars": {
+       "l": 2,
+       "r": 3
+      },
+      "states": {
+       "0": "done",
+       "1": "done",
+       "4": "done",
+       "5": "done"
+      }
+     },
+     {
+      "note": "Swap a[2] and a[3].",
+      "line": 4,
+      "cells": [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1
+      ],
+      "states": {
+       "2": "swap",
+       "3": "swap"
+      },
+      "pointers": {
+       "l": 2,
+       "r": 3
+      },
+      "vars": {
+       "l": 2,
+       "r": 3
+      }
+     },
+     {
+      "note": "Move l to 3 and r to 2.",
+      "line": [
+       5,
+       6
+      ],
+      "pointers": {
+       "l": 3,
+       "r": 2
+      },
+      "vars": {
+       "l": 3,
+       "r": 2
+      },
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done"
+      }
+     },
+     {
+      "note": "l >= r, so every pair was swapped. Array reversed with no extra array.",
+      "line": 3,
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done"
+      },
+      "pointers": {
+       "l": 3,
+       "r": 2
+      },
+      "vars": {
+       "l": 3,
+       "r": 2
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Reverse an array in place and build a string safely",
+    "codes": {
+     "python": "def reverse(a):\n    l, r = 0, len(a) - 1\n    while l < r:\n        a[l], a[r] = a[r], a[l]\n        l += 1\n        r -= 1\n\na = [1, 2, 3, 4, 5, 6]\nreverse(a)\nprint(a)              # [6, 5, 4, 3, 2, 1]\n\nparts = []\nfor ch in \"abc\":\n    parts.append(ch.upper())\nprint(\"\".join(parts))  # ABC  (O(n) total)",
+     "java": "static void reverse(int[] a) {\n    int l = 0, r = a.length - 1;\n    while (l < r) {\n        int t = a[l]; a[l] = a[r]; a[r] = t;\n        l++; r--;\n    }\n}\n// StringBuilder sb = new StringBuilder();\n// for (char c : \"abc\".toCharArray()) sb.append(Character.toUpperCase(c));",
+     "cpp": "void reverse(vector<int>& a) {\n    int l = 0, r = a.size() - 1;\n    while (l < r) {\n        swap(a[l], a[r]);\n        l++; r--;\n    }\n}"
+    },
+    "dryRun": [
+     {
+      "step": "Start: l at the left end, r at the right end.",
+      "state": "[1, 2, 3, 4, 5, 6]  l=0, r=5"
+     },
+     {
+      "step": "Swap a[0] and a[5].",
+      "state": "[6, 2, 3, 4, 5, 1]  l=0, r=5"
+     },
+     {
+      "step": "Swap a[1] and a[4].",
+      "state": "[6, 5, 3, 4, 2, 1]  l=1, r=4"
+     },
+     {
+      "step": "Swap a[2] and a[3].",
+      "state": "[6, 5, 4, 3, 2, 1]  l=2, r=3"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Index access is O(1); insert/delete in the middle is O(n).",
+   "In-place means O(1) extra space.",
+   "Strings in Python/Java are immutable: concatenating in a loop is O(n^2)."
+  ],
+  "pitfalls": [
+   "Off-by-one errors: valid indices are 0 to n-1.",
+   "Using s += c inside a long loop.",
+   "Modifying a list while looping over it."
+  ]
+ },
+ {
+  "id": "recursion",
+  "section": "Foundations",
+  "emoji": "\ud83d\udd01",
+  "title": "Recursion",
+  "summary": "A function that calls itself on a smaller problem until a base case stops it.",
+  "concepts": [
+   {
+    "h": "Two parts of every recursion",
+    "p": "The base case is the smallest problem you can answer directly. The recursive case reduces the problem and calls the function again. Without a base case you get infinite recursion and a stack overflow.",
+    "analogy": "Russian dolls: open each doll until the smallest one."
+   },
+   {
+    "h": "The call stack",
+    "p": "Each call gets its own frame holding its variables. Frames are stacked: the newest call is on top. When a call returns, its frame is popped and the caller continues exactly where it paused."
+   },
+   {
+    "h": "Thinking recursively",
+    "p": "Trust the function: assume it already works for a smaller input, then use that answer to solve the current one. fact(n) = n * fact(n-1). Define what one step does and let recursion handle the rest."
+   },
+   {
+    "h": "Cost of recursion",
+    "p": "Time = number of calls times work per call. Space = maximum depth of the stack. fact(n) is O(n) time and O(n) space. Naive fib is O(2^n) time because calls overlap."
+   },
+   {
+    "h": "Recursion vs iteration",
+    "p": "Anything recursive can be written with a loop and an explicit stack. Recursion is clearer for trees, backtracking, and divide and conquer. Loops are safer for very deep inputs because Python limits depth to about 1000."
+   }
+  ],
+  "complexity": {
+   "time": "fact O(n), fib naive O(2^n)",
+   "space": "O(depth) stack",
+   "notes": "Python default recursion limit is about 1000"
+  },
+  "visuals": [
+   {
+    "title": "Call stack for fact(3)",
+    "kind": "code",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def fact(n):",
+      "    if n == 0:",
+      "        return 1",
+      "    return n * fact(n - 1)"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Call fact(3). A new frame is pushed on the stack.",
+      "line": 1,
+      "vars": {
+       "n": 3
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Check base case: is n == 0? False.",
+      "line": 2,
+      "vars": {
+       "n": 3
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Not the base case. Need fact(2) first, so pause here and call it.",
+      "line": 4,
+      "vars": {
+       "n": 3
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Call fact(2). A new frame is pushed on the stack.",
+      "line": 1,
+      "vars": {
+       "n": 2
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Check base case: is n == 0? False.",
+      "line": 2,
+      "vars": {
+       "n": 2
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Not the base case. Need fact(1) first, so pause here and call it.",
+      "line": 4,
+      "vars": {
+       "n": 2
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Call fact(1). A new frame is pushed on the stack.",
+      "line": 1,
+      "vars": {
+       "n": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)",
+         "fact(1)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Check base case: is n == 0? False.",
+      "line": 2,
+      "vars": {
+       "n": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)",
+         "fact(1)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Not the base case. Need fact(0) first, so pause here and call it.",
+      "line": 4,
+      "vars": {
+       "n": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)",
+         "fact(1)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Call fact(0). A new frame is pushed on the stack.",
+      "line": 1,
+      "vars": {
+       "n": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)",
+         "fact(1)",
+         "fact(0)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Check base case: is n == 0? True.",
+      "line": 2,
+      "vars": {
+       "n": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)",
+         "fact(1)",
+         "fact(0)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Base case reached: return 1. Recursion stops going deeper.",
+      "line": 3,
+      "vars": {
+       "n": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)",
+         "fact(1)",
+         "fact(0)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Back in fact(1): 1 * 1 = 1. Return 1.",
+      "line": 4,
+      "vars": {
+       "n": 1,
+       "result": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)",
+         "fact(1)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Back in fact(2): 2 * 1 = 2. Return 2.",
+      "line": 4,
+      "vars": {
+       "n": 2,
+       "result": 2
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)",
+         "fact(2)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Back in fact(3): 3 * 2 = 6. Return 6.",
+      "line": 4,
+      "vars": {
+       "n": 3,
+       "result": 6
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fact(3)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Stack is empty. fact(3) = 6.",
+      "line": 4,
+      "vars": {
+       "result": 6
+      },
+      "out": "6",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [],
+        "kind": "stack"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Recursion tree of fib(4): 9 calls for a tiny input",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      260
+     ],
+     "nodes": [
+      {
+       "id": "r",
+       "x": 250,
+       "y": 40,
+       "label": "f(4)"
+      },
+      {
+       "id": "rL",
+       "x": 160,
+       "y": 110,
+       "label": "f(3)"
+      },
+      {
+       "id": "rLL",
+       "x": 100,
+       "y": 180,
+       "label": "f(2)"
+      },
+      {
+       "id": "rLLL",
+       "x": 60,
+       "y": 250,
+       "label": "f(1)"
+      },
+      {
+       "id": "rLLR",
+       "x": 140,
+       "y": 250,
+       "label": "f(0)"
+      },
+      {
+       "id": "rLR",
+       "x": 220,
+       "y": 180,
+       "label": "f(1)"
+      },
+      {
+       "id": "rR",
+       "x": 340,
+       "y": 110,
+       "label": "f(2)"
+      },
+      {
+       "id": "rRL",
+       "x": 300,
+       "y": 180,
+       "label": "f(1)"
+      },
+      {
+       "id": "rRR",
+       "x": 380,
+       "y": 180,
+       "label": "f(0)"
+      }
+     ],
+     "edges": [
+      {
+       "from": "r",
+       "to": "rL",
+       "directed": true
+      },
+      {
+       "from": "rL",
+       "to": "rLL",
+       "directed": true
+      },
+      {
+       "from": "rLL",
+       "to": "rLLL",
+       "directed": true
+      },
+      {
+       "from": "rLL",
+       "to": "rLLR",
+       "directed": true
+      },
+      {
+       "from": "rL",
+       "to": "rLR",
+       "directed": true
+      },
+      {
+       "from": "r",
+       "to": "rR",
+       "directed": true
+      },
+      {
+       "from": "rR",
+       "to": "rRL",
+       "directed": true
+      },
+      {
+       "from": "rR",
+       "to": "rRR",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Call fib(4).",
+      "states": {
+       "r": "active"
+      },
+      "labels": {},
+      "vars": {
+       "calls so far": 1
+      }
+     },
+     {
+      "note": "Call fib(3).",
+      "states": {
+       "r": "active",
+       "rL": "active"
+      },
+      "labels": {},
+      "vars": {
+       "calls so far": 2
+      }
+     },
+     {
+      "note": "Call fib(2).",
+      "states": {
+       "r": "active",
+       "rL": "active",
+       "rLL": "active"
+      },
+      "labels": {},
+      "vars": {
+       "calls so far": 3
+      }
+     },
+     {
+      "note": "Call fib(1).",
+      "states": {
+       "r": "active",
+       "rL": "active",
+       "rLL": "active",
+       "rLLL": "active"
+      },
+      "labels": {},
+      "vars": {
+       "calls so far": 4
+      }
+     },
+     {
+      "note": "fib(1) returns 1.",
+      "states": {
+       "r": "active",
+       "rL": "active",
+       "rLL": "active",
+       "rLLL": "done"
+      },
+      "labels": {
+       "rLLL": "=1"
+      }
+     },
+     {
+      "note": "Call fib(0).",
+      "states": {
+       "r": "active",
+       "rL": "active",
+       "rLL": "active",
+       "rLLL": "done",
+       "rLLR": "active"
+      },
+      "labels": {
+       "rLLL": "=1"
+      },
+      "vars": {
+       "calls so far": 5
+      }
+     },
+     {
+      "note": "fib(0) returns 0.",
+      "states": {
+       "r": "active",
+       "rL": "active",
+       "rLL": "active",
+       "rLLL": "done",
+       "rLLR": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0"
+      }
+     },
+     {
+      "note": "fib(2) returns 1.",
+      "states": {
+       "r": "active",
+       "rL": "active",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1"
+      }
+     },
+     {
+      "note": "Call fib(1).",
+      "states": {
+       "r": "active",
+       "rL": "active",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "active"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1"
+      },
+      "vars": {
+       "calls so far": 6
+      }
+     },
+     {
+      "note": "fib(1) returns 1.",
+      "states": {
+       "r": "active",
+       "rL": "active",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1"
+      }
+     },
+     {
+      "note": "fib(3) returns 2.",
+      "states": {
+       "r": "active",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2"
+      }
+     },
+     {
+      "note": "Call fib(2).",
+      "states": {
+       "r": "active",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done",
+       "rR": "active"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2"
+      },
+      "vars": {
+       "calls so far": 7
+      }
+     },
+     {
+      "note": "Call fib(1).",
+      "states": {
+       "r": "active",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done",
+       "rR": "active",
+       "rRL": "active"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2"
+      },
+      "vars": {
+       "calls so far": 8
+      }
+     },
+     {
+      "note": "fib(1) returns 1.",
+      "states": {
+       "r": "active",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done",
+       "rR": "active",
+       "rRL": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2",
+       "rRL": "=1"
+      }
+     },
+     {
+      "note": "Call fib(0).",
+      "states": {
+       "r": "active",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done",
+       "rR": "active",
+       "rRL": "done",
+       "rRR": "active"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2",
+       "rRL": "=1"
+      },
+      "vars": {
+       "calls so far": 9
+      }
+     },
+     {
+      "note": "fib(0) returns 0.",
+      "states": {
+       "r": "active",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done",
+       "rR": "active",
+       "rRL": "done",
+       "rRR": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2",
+       "rRL": "=1",
+       "rRR": "=0"
+      }
+     },
+     {
+      "note": "fib(2) returns 1.",
+      "states": {
+       "r": "active",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done",
+       "rR": "done",
+       "rRL": "done",
+       "rRR": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2",
+       "rRL": "=1",
+       "rRR": "=0",
+       "rR": "=1"
+      }
+     },
+     {
+      "note": "fib(4) returns 3.",
+      "states": {
+       "r": "done",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done",
+       "rR": "done",
+       "rRL": "done",
+       "rRR": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2",
+       "rRL": "=1",
+       "rRR": "=0",
+       "rR": "=1",
+       "r": "=3"
+      }
+     },
+     {
+      "note": "fib(4) = 3. Notice fib(2) was computed twice: repeated work makes naive fib O(2^n). Memoization fixes this.",
+      "states": {
+       "r": "done",
+       "rL": "done",
+       "rLL": "done",
+       "rLLL": "done",
+       "rLLR": "done",
+       "rLR": "done",
+       "rR": "done",
+       "rRL": "done",
+       "rRR": "done"
+      },
+      "labels": {
+       "rLLL": "=1",
+       "rLLR": "=0",
+       "rLL": "=1",
+       "rLR": "=1",
+       "rL": "=2",
+       "rRL": "=1",
+       "rRR": "=0",
+       "rR": "=1",
+       "r": "=3"
+      },
+      "vars": {
+       "total calls": 9
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Factorial and Fibonacci",
+    "codes": {
+     "python": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)\n\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fact(3), fib(4))   # 6 3",
+     "java": "static int fact(int n) {\n    if (n == 0) return 1;\n    return n * fact(n - 1);\n}\nstatic int fib(int n) {\n    if (n < 2) return n;\n    return fib(n - 1) + fib(n - 2);\n}",
+     "cpp": "int fact(int n) {\n    if (n == 0) return 1;\n    return n * fact(n - 1);\n}\nint fib(int n) {\n    if (n < 2) return n;\n    return fib(n - 1) + fib(n - 2);\n}"
+    },
+    "dryRun": [
+     {
+      "step": "fact(3) call",
+      "state": "stack: fact(3)"
+     },
+     {
+      "step": "call fact(2), fact(1), fact(0)",
+      "state": "stack: fact(3), fact(2), fact(1), fact(0)"
+     },
+     {
+      "step": "fact(0) returns 1",
+      "state": "stack: fact(3), fact(2), fact(1)"
+     },
+     {
+      "step": "fact(1) = 1*1",
+      "state": "returns 1, stack: fact(3), fact(2)"
+     },
+     {
+      "step": "fact(2) = 2*1",
+      "state": "returns 2, stack: fact(3)"
+     },
+     {
+      "step": "fact(3) = 3*2",
+      "state": "returns 6, stack empty"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Always write the base case first.",
+   "Each call must move toward the base case.",
+   "Stack depth is the space cost.",
+   "Overlapping calls (fib) can be cached with memoization."
+  ],
+  "pitfalls": [
+   "Missing or unreachable base case: RecursionError / StackOverflowError.",
+   "Forgetting to return the recursive result.",
+   "Recomputing the same subproblems exponentially."
+  ]
+ }
+]

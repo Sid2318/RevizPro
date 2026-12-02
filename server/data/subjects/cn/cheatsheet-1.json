@@ -1,0 +1,335 @@
+{
+ "sections": [
+  {
+   "title": "Delays and Basics",
+   "items": [
+    [
+     "Transmission delay",
+     "L / R (bits / bps)"
+    ],
+    [
+     "Propagation delay",
+     "d / s (about 2x10^8 m/s in cable)"
+    ],
+    [
+     "Store-and-forward, N links",
+     "N x L/R (+ propagation)"
+    ],
+    [
+     "Utilisation (stop-and-wait)",
+     "T_t / (T_t + 2 T_p)"
+    ],
+    [
+     "Window for 100% use",
+     "1 + 2 T_p / T_t"
+    ],
+    [
+     "TCP/IP layers",
+     "Application, Transport, Internet, Link"
+    ]
+   ]
+  },
+  {
+   "title": "Data Link",
+   "items": [
+    [
+     "CRC",
+     "append r zeros, mod-2 divide by generator, remainder = check bits"
+    ],
+    [
+     "Hamming",
+     "2^r >= m + r + 1; parity at powers of 2"
+    ],
+    [
+     "Min distance d",
+     "detect d-1, correct (d-1)/2"
+    ],
+    [
+     "GBN / SR window",
+     "2^k - 1 / 2^(k-1)"
+    ],
+    [
+     "Pure / slotted ALOHA",
+     "18.4% / 36.8%"
+    ],
+    [
+     "CSMA/CD min frame",
+     "2 x T_p x bandwidth (64 B on 10 Mbps Ethernet)"
+    ],
+    [
+     "Ethernet",
+     "64-1518 B frame, MTU 1500, backoff K in 0..2^n-1"
+    ],
+    [
+     "Switch",
+     "learns source MAC, floods unknown, 1 collision domain per port"
+    ]
+   ]
+  },
+  {
+   "title": "Network Layer",
+   "items": [
+    [
+     "Usable hosts",
+     "2^h - 2"
+    ],
+    [
+     "Block size",
+     "256 - mask octet"
+    ],
+    [
+     "Network",
+     "IP AND mask; broadcast = host bits 1"
+    ],
+    [
+     "Private ranges",
+     "10/8, 172.16/12, 192.168/16"
+    ],
+    [
+     "Fragment offset",
+     "bytes/8; data per fragment = floor((MTU-20)/8) x 8"
+    ],
+    [
+     "ICMP",
+     "echo 8/0, time exceeded 11, unreachable 3"
+    ],
+    [
+     "DHCP",
+     "Discover, Offer, Request, Ack (UDP 67/68)"
+    ],
+    [
+     "RIP / OSPF / BGP",
+     "distance vector (max 15) / link state (Dijkstra) / path vector (TCP 179)"
+    ],
+    [
+     "IPv6",
+     "128 bit, no broadcast, no router fragmentation, NDP"
+    ]
+   ]
+  },
+  {
+   "title": "Transport",
+   "items": [
+    [
+     "UDP header",
+     "8 bytes: ports, length, checksum"
+    ],
+    [
+     "TCP header",
+     "20-60 bytes, seq counts bytes, ack = next expected"
+    ],
+    [
+     "Handshake",
+     "SYN, SYN+ACK, ACK; ack = seq+1"
+    ],
+    [
+     "Teardown",
+     "FIN, ACK, FIN, ACK; TIME_WAIT = 2 MSL"
+    ],
+    [
+     "BDP",
+     "bandwidth x RTT"
+    ],
+    [
+     "rwnd",
+     "RcvBuffer - (LastByteRcvd - LastByteRead)"
+    ],
+    [
+     "Slow start / CA",
+     "double per RTT / +1 MSS per RTT"
+    ],
+    [
+     "3 dup ACK",
+     "Tahoe cwnd=1; Reno cwnd=ssthresh=cwnd/2"
+    ],
+    [
+     "Timeout",
+     "ssthresh=cwnd/2, cwnd=1 (both)"
+    ],
+    [
+     "RTO",
+     "Est + 4 Dev; Est = 7/8 Est + 1/8 S; Dev = 3/4 Dev + 1/4 |S-Est|"
+    ]
+   ]
+  },
+  {
+   "title": "Application",
+   "items": [
+    [
+     "HTTP methods",
+     "GET/HEAD/OPTIONS safe; GET/PUT/DELETE idempotent"
+    ],
+    [
+     "Status",
+     "2xx ok, 3xx redirect, 4xx client, 5xx server; 304 not modified"
+    ],
+    [
+     "HTTP/2 vs /3",
+     "multiplexing over TCP / QUIC over UDP"
+    ],
+    [
+     "DNS",
+     "UDP 53; root -> TLD -> authoritative; A, AAAA, CNAME, MX, NS, PTR"
+    ],
+    [
+     "Email",
+     "SMTP push (25/587), POP3 110, IMAP 143"
+    ],
+    [
+     "FTP",
+     "control 21, data 20; passive mode"
+    ],
+    [
+     "TLS 1.3",
+     "1 RTT; asymmetric for key exchange, symmetric for data"
+    ],
+    [
+     "Ports",
+     "SSH 22, HTTP 80, HTTPS 443, DNS 53, DHCP 67/68"
+    ]
+   ]
+  },
+  {
+   "title": "Security and Sockets",
+   "items": [
+    [
+     "Symmetric",
+     "AES, same key; n(n-1)/2 keys"
+    ],
+    [
+     "Asymmetric",
+     "RSA (factoring), DH (discrete log); public encrypts, private signs"
+    ],
+    [
+     "Hash / HMAC / signature",
+     "fingerprint / hash+shared key / hash+private key"
+    ],
+    [
+     "Firewall",
+     "ordered rules, first match, default deny, stateful tracks connections"
+    ],
+    [
+     "VPN",
+     "tunnel + encryption; IPsec ESP, tunnel vs transport"
+    ],
+    [
+     "Attacks",
+     "SYN flood, amplification DDoS, ARP/DNS spoofing, SQLi, XSS"
+    ],
+    [
+     "TCP socket calls",
+     "server: socket, bind, listen, accept; client: socket, connect"
+    ],
+    [
+     "UDP socket calls",
+     "sendto / recvfrom, no connection"
+    ]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "Subnet masks",
+   "rows": [
+    [
+     "/24",
+     "255.255.255.0 : 254 hosts"
+    ],
+    [
+     "/25",
+     "255.255.255.128 : 126"
+    ],
+    [
+     "/26",
+     "255.255.255.192 : 62"
+    ],
+    [
+     "/27",
+     "255.255.255.224 : 30"
+    ],
+    [
+     "/28",
+     "255.255.255.240 : 14"
+    ],
+    [
+     "/29",
+     "255.255.255.248 : 6"
+    ],
+    [
+     "/30",
+     "255.255.255.252 : 2"
+    ]
+   ]
+  },
+  {
+   "title": "Well-known ports",
+   "rows": [
+    [
+     "20/21",
+     "FTP data/control"
+    ],
+    [
+     "22",
+     "SSH / SFTP"
+    ],
+    [
+     "25",
+     "SMTP"
+    ],
+    [
+     "53",
+     "DNS"
+    ],
+    [
+     "67/68",
+     "DHCP"
+    ],
+    [
+     "80",
+     "HTTP"
+    ],
+    [
+     "110",
+     "POP3"
+    ],
+    [
+     "143",
+     "IMAP"
+    ],
+    [
+     "179",
+     "BGP"
+    ],
+    [
+     "443",
+     "HTTPS / QUIC"
+    ]
+   ]
+  },
+  {
+   "title": "Protocol numbers",
+   "rows": [
+    [
+     "1",
+     "ICMP"
+    ],
+    [
+     "6",
+     "TCP"
+    ],
+    [
+     "17",
+     "UDP"
+    ],
+    [
+     "89",
+     "OSPF"
+    ],
+    [
+     "50",
+     "IPsec ESP"
+    ]
+   ]
+  }
+ ]
+}

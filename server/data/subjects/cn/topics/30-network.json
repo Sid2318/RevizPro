@@ -1,0 +1,4730 @@
+[
+ {
+  "id": "ipv4-addressing",
+  "section": "Network Layer",
+  "emoji": "🏠",
+  "title": "IPv4 Addressing and Classes",
+  "summary": "An IPv4 address is a 32-bit number identifying an interface; it splits into a network part and a host part.",
+  "concepts": [
+   {
+    "h": "Structure",
+    "p": "32 bits written as four decimal octets (192.168.1.20). Each octet is 0-255. The address has a network ID (which network) and a host ID (which device in it). Total space 2^32 = about 4.3 billion.",
+    "analogy": "Phone number: area code (network) + local number (host)."
+   },
+   {
+    "h": "Classful addressing",
+    "p": "Class A starts with bit 0 (1-126, /8), B starts with 10 (128-191, /16), C starts with 110 (192-223, /24), D (224-239) is multicast, E (240-255) is reserved. Replaced by CIDR in 1993 because classes wasted addresses."
+   },
+   {
+    "h": "Special addresses",
+    "p": "Network address (host bits all 0) names the network. Broadcast address (host bits all 1) reaches everyone in it. 127.0.0.1 is loopback. Private ranges (RFC 1918) are reusable inside LANs and need NAT to reach the Internet."
+   },
+   {
+    "h": "Interfaces, not hosts",
+    "p": "An IP belongs to a network interface, so a router with 3 ports has 3 addresses. Addresses are assigned by IANA -> RIRs -> ISPs; inside a LAN by DHCP or by hand."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Classes and special ranges",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "IPv4 address = 32 bits, written as 4 decimal octets. The first bits tell the (old) class. Look at the FIRST OCTET of an address to find its class.",
+      "tables": [
+       {
+        "name": "Classful addressing",
+        "columns": [
+         "Class",
+         "First bits",
+         "First octet",
+         "Default mask",
+         "Networks",
+         "Hosts/net"
+        ],
+        "rows": [
+         [
+          "A",
+          "0xxxxxxx",
+          "1 - 126",
+          "255.0.0.0 (/8)",
+          "126",
+          "16,777,214"
+         ],
+         [
+          "B",
+          "10xxxxxx",
+          "128 - 191",
+          "255.255.0.0 (/16)",
+          "16,384",
+          "65,534"
+         ],
+         [
+          "C",
+          "110xxxxx",
+          "192 - 223",
+          "255.255.255.0 (/24)",
+          "2,097,152",
+          "254"
+         ],
+         [
+          "D",
+          "1110xxxx",
+          "224 - 239",
+          "multicast",
+          "-",
+          "-"
+         ],
+         [
+          "E",
+          "1111xxxx",
+          "240 - 255",
+          "reserved",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "10.4.7.9: first octet 10 -> Class A.",
+      "tables": [
+       {
+        "name": "Classful addressing",
+        "columns": [
+         "Class",
+         "First bits",
+         "First octet",
+         "Default mask",
+         "Networks",
+         "Hosts/net"
+        ],
+        "rows": [
+         [
+          "A",
+          "0xxxxxxx",
+          "1 - 126",
+          "255.0.0.0 (/8)",
+          "126",
+          "16,777,214"
+         ],
+         [
+          "B",
+          "10xxxxxx",
+          "128 - 191",
+          "255.255.0.0 (/16)",
+          "16,384",
+          "65,534"
+         ],
+         [
+          "C",
+          "110xxxxx",
+          "192 - 223",
+          "255.255.255.0 (/24)",
+          "2,097,152",
+          "254"
+         ],
+         [
+          "D",
+          "1110xxxx",
+          "224 - 239",
+          "multicast",
+          "-",
+          "-"
+         ],
+         [
+          "E",
+          "1111xxxx",
+          "240 - 255",
+          "reserved",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "172.16.5.1: first octet 172 -> Class B.",
+      "tables": [
+       {
+        "name": "Classful addressing",
+        "columns": [
+         "Class",
+         "First bits",
+         "First octet",
+         "Default mask",
+         "Networks",
+         "Hosts/net"
+        ],
+        "rows": [
+         [
+          "A",
+          "0xxxxxxx",
+          "1 - 126",
+          "255.0.0.0 (/8)",
+          "126",
+          "16,777,214"
+         ],
+         [
+          "B",
+          "10xxxxxx",
+          "128 - 191",
+          "255.255.0.0 (/16)",
+          "16,384",
+          "65,534"
+         ],
+         [
+          "C",
+          "110xxxxx",
+          "192 - 223",
+          "255.255.255.0 (/24)",
+          "2,097,152",
+          "254"
+         ],
+         [
+          "D",
+          "1110xxxx",
+          "224 - 239",
+          "multicast",
+          "-",
+          "-"
+         ],
+         [
+          "E",
+          "1111xxxx",
+          "240 - 255",
+          "reserved",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "192.168.1.20: first octet 192 -> Class C.",
+      "tables": [
+       {
+        "name": "Classful addressing",
+        "columns": [
+         "Class",
+         "First bits",
+         "First octet",
+         "Default mask",
+         "Networks",
+         "Hosts/net"
+        ],
+        "rows": [
+         [
+          "A",
+          "0xxxxxxx",
+          "1 - 126",
+          "255.0.0.0 (/8)",
+          "126",
+          "16,777,214"
+         ],
+         [
+          "B",
+          "10xxxxxx",
+          "128 - 191",
+          "255.255.0.0 (/16)",
+          "16,384",
+          "65,534"
+         ],
+         [
+          "C",
+          "110xxxxx",
+          "192 - 223",
+          "255.255.255.0 (/24)",
+          "2,097,152",
+          "254"
+         ],
+         [
+          "D",
+          "1110xxxx",
+          "224 - 239",
+          "multicast",
+          "-",
+          "-"
+         ],
+         [
+          "E",
+          "1111xxxx",
+          "240 - 255",
+          "reserved",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "224.0.0.5: first octet 224 -> Class D.",
+      "tables": [
+       {
+        "name": "Classful addressing",
+        "columns": [
+         "Class",
+         "First bits",
+         "First octet",
+         "Default mask",
+         "Networks",
+         "Hosts/net"
+        ],
+        "rows": [
+         [
+          "A",
+          "0xxxxxxx",
+          "1 - 126",
+          "255.0.0.0 (/8)",
+          "126",
+          "16,777,214"
+         ],
+         [
+          "B",
+          "10xxxxxx",
+          "128 - 191",
+          "255.255.0.0 (/16)",
+          "16,384",
+          "65,534"
+         ],
+         [
+          "C",
+          "110xxxxx",
+          "192 - 223",
+          "255.255.255.0 (/24)",
+          "2,097,152",
+          "254"
+         ],
+         [
+          "D",
+          "1110xxxx",
+          "224 - 239",
+          "multicast",
+          "-",
+          "-"
+         ],
+         [
+          "E",
+          "1111xxxx",
+          "240 - 255",
+          "reserved",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Special ranges. Private (not routed on the Internet): 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. Loopback: 127.0.0.0/8 (127.0.0.1 = this machine). APIPA: 169.254.0.0/16 (no DHCP answer).",
+      "tables": [
+       {
+        "name": "Special ranges",
+        "columns": [
+         "Range",
+         "Use"
+        ],
+        "rows": [
+         [
+          "10.0.0.0/8",
+          "private"
+         ],
+         [
+          "172.16.0.0 - 172.31.255.255",
+          "private"
+         ],
+         [
+          "192.168.0.0/16",
+          "private"
+         ],
+         [
+          "127.0.0.0/8",
+          "loopback"
+         ],
+         [
+          "169.254.0.0/16",
+          "link-local (APIPA)"
+         ],
+         [
+          "255.255.255.255",
+          "limited broadcast"
+         ]
+        ],
+        "rowStates": {
+         "0": "active",
+         "1": "active",
+         "2": "active"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Python: classify an address",
+    "code": {
+     "lang": "python",
+     "text": "import ipaddress\nfor s in ['10.4.7.9', '172.20.1.1', '8.8.8.8', '127.0.0.1']:\n    ip = ipaddress.ip_address(s)\n    print(s, 'private' if ip.is_private else 'public', 'loopback' if ip.is_loopback else '')"
+    },
+    "dryRun": [
+     {
+      "step": "10.4.7.9",
+      "state": "private (class A range)"
+     },
+     {
+      "step": "172.20.1.1",
+      "state": "private (172.16/12)"
+     },
+     {
+      "step": "8.8.8.8",
+      "state": "public"
+     },
+     {
+      "step": "127.0.0.1",
+      "state": "private-looking + loopback"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Class A /8, B /16, C /24 by first octet.",
+   "Private: 10/8, 172.16/12, 192.168/16.",
+   "Network address = host bits 0, broadcast = host bits 1."
+  ],
+  "pitfalls": [
+   "Forgetting 172.16-172.31 is private but 172.32.x.x is public."
+  ]
+ },
+ {
+  "id": "cidr-subnetting",
+  "section": "Network Layer",
+  "emoji": "✂️",
+  "title": "CIDR and Subnetting",
+  "summary": "CIDR notation (a.b.c.d/n) lets the network part be any length; subnetting splits a network into smaller ones.",
+  "concepts": [
+   {
+    "h": "CIDR notation",
+    "p": "Classless Inter-Domain Routing writes the network part length after a slash: 192.168.10.77/26 means the first 26 bits are the network. The subnet mask is those 26 ones followed by zeros: 255.255.255.192.",
+    "analogy": "A zip code of flexible length: the longer the prefix, the smaller the area."
+   },
+   {
+    "h": "Subnet formulas",
+    "p": "Host bits h = 32 - n. Usable hosts = 2^h - 2 (minus network and broadcast). Subnets from borrowing b bits = 2^b. Block size = 256 - mask octet (e.g. 256 - 192 = 64)."
+   },
+   {
+    "h": "The 3-step recipe",
+    "p": "1) Write the mask. 2) Network = IP AND mask. 3) Broadcast = network with all host bits 1. First host = network + 1, last host = broadcast - 1."
+   },
+   {
+    "h": "VLSM and summarisation",
+    "p": "VLSM gives each subnet a size that fits (largest first). Route summarisation merges adjacent prefixes into one shorter prefix: 192.168.0.0/24 + 192.168.1.0/24 = 192.168.0.0/23. This keeps routing tables small."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Subnet calculation for 192.168.10.77/26 in binary",
+    "kind": "grid",
+    "frames": [
+     {
+      "grid": [
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {},
+      "note": "Task: subnet info for 192.168.10.77/26. /26 means the first 26 bits are the network part. Octets 1-3 are fully network; octet 4 is the one that splits, so we work in binary on it (value 77).",
+      "vars": {
+       "address": "192.168.10.77",
+       "prefix": "/26"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,0": "active",
+       "1,1": "active"
+      },
+      "note": "Mask /26: the first 26 bits are 1s. In octet 4 that is 2 ones then 6 zeros = 192. Full mask 255.255.255.192.",
+      "vars": {
+       "mask": "255.255.255.192"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,0": "new",
+       "2,1": "new",
+       "2,2": "new",
+       "2,3": "new",
+       "2,4": "new",
+       "2,5": "new",
+       "2,6": "new",
+       "2,7": "new"
+      },
+      "note": "Network address = IP AND mask (bit by bit). Host bits are forced to 0: 77 AND 192 = 64."
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "window",
+       "3,3": "window",
+       "3,4": "window",
+       "3,5": "window",
+       "3,6": "window",
+       "3,7": "window"
+      },
+      "note": "NOT mask (wildcard) has 1s only in the 6 host bits = 63."
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "4,0": "new",
+       "4,1": "new",
+       "4,2": "new",
+       "4,3": "new",
+       "4,4": "new",
+       "4,5": "new",
+       "4,6": "new",
+       "4,7": "new"
+      },
+      "note": "Broadcast = network OR NOT mask: all host bits set to 1 = 127."
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "2,0": "found",
+       "2,1": "found",
+       "2,2": "found",
+       "2,3": "found",
+       "2,4": "found",
+       "2,5": "found",
+       "2,6": "found",
+       "2,7": "found",
+       "4,0": "found",
+       "4,1": "found",
+       "4,2": "found",
+       "4,3": "found",
+       "4,4": "found",
+       "4,5": "found",
+       "4,6": "found",
+       "4,7": "found"
+      },
+      "note": "Result: network 192.168.10.64, broadcast 192.168.10.127, first host 192.168.10.65, last host 192.168.10.126. Host bits = 32-26 = 6, usable hosts = 2^6 - 2 = 62.",
+      "vars": {
+       "network": "192.168.10.64",
+       "broadcast": "192.168.10.127",
+       "first": "192.168.10.65",
+       "last": "192.168.10.126",
+       "hosts": 62
+      }
+     }
+    ],
+    "rowLabels": [
+     "IP octet 4",
+     "Mask octet 4",
+     "IP AND mask",
+     "NOT mask",
+     "Network OR NOT mask"
+    ],
+    "colLabels": [
+     "128",
+     "64",
+     "32",
+     "16",
+     "8",
+     "4",
+     "2",
+     "1"
+    ]
+   },
+   {
+    "title": "Splitting 192.168.1.0/24 into /26 subnets",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Split 192.168.1.0/24 into equal subnets. Borrow bits from the host part: /24 to /26 borrows 2 bits, giving 2^2 = 4 subnets, each with 2^6 - 2 = 62 hosts. Block size = 64.",
+      "tables": [
+       {
+        "name": "Subnets",
+        "columns": [
+         "Subnet",
+         "Network",
+         "Host range",
+         "Broadcast"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Subnet 1 starts at previous broadcast + 1. Network 192.168.1.0/26, broadcast 192.168.1.63.",
+      "tables": [
+       {
+        "name": "Subnets",
+        "columns": [
+         "Subnet",
+         "Network",
+         "Host range",
+         "Broadcast"
+        ],
+        "rows": [
+         [
+          "1",
+          "192.168.1.0/26",
+          "192.168.1.1 - 192.168.1.62",
+          "192.168.1.63"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Subnet 2 starts at previous broadcast + 1. Network 192.168.1.64/26, broadcast 192.168.1.127.",
+      "tables": [
+       {
+        "name": "Subnets",
+        "columns": [
+         "Subnet",
+         "Network",
+         "Host range",
+         "Broadcast"
+        ],
+        "rows": [
+         [
+          "1",
+          "192.168.1.0/26",
+          "192.168.1.1 - 192.168.1.62",
+          "192.168.1.63"
+         ],
+         [
+          "2",
+          "192.168.1.64/26",
+          "192.168.1.65 - 192.168.1.126",
+          "192.168.1.127"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Subnet 3 starts at previous broadcast + 1. Network 192.168.1.128/26, broadcast 192.168.1.191.",
+      "tables": [
+       {
+        "name": "Subnets",
+        "columns": [
+         "Subnet",
+         "Network",
+         "Host range",
+         "Broadcast"
+        ],
+        "rows": [
+         [
+          "1",
+          "192.168.1.0/26",
+          "192.168.1.1 - 192.168.1.62",
+          "192.168.1.63"
+         ],
+         [
+          "2",
+          "192.168.1.64/26",
+          "192.168.1.65 - 192.168.1.126",
+          "192.168.1.127"
+         ],
+         [
+          "3",
+          "192.168.1.128/26",
+          "192.168.1.129 - 192.168.1.190",
+          "192.168.1.191"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Subnet 4 starts at previous broadcast + 1. Network 192.168.1.192/26, broadcast 192.168.1.255.",
+      "tables": [
+       {
+        "name": "Subnets",
+        "columns": [
+         "Subnet",
+         "Network",
+         "Host range",
+         "Broadcast"
+        ],
+        "rows": [
+         [
+          "1",
+          "192.168.1.0/26",
+          "192.168.1.1 - 192.168.1.62",
+          "192.168.1.63"
+         ],
+         [
+          "2",
+          "192.168.1.64/26",
+          "192.168.1.65 - 192.168.1.126",
+          "192.168.1.127"
+         ],
+         [
+          "3",
+          "192.168.1.128/26",
+          "192.168.1.129 - 192.168.1.190",
+          "192.168.1.191"
+         ],
+         [
+          "4",
+          "192.168.1.192/26",
+          "192.168.1.193 - 192.168.1.254",
+          "192.168.1.255"
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Subnetting with Python",
+    "code": {
+     "lang": "python",
+     "text": "import ipaddress\nn = ipaddress.ip_network('192.168.10.77/26', strict=False)\nprint('network  ', n.network_address)\nprint('broadcast', n.broadcast_address)\nprint('mask     ', n.netmask)\nprint('hosts    ', n.num_addresses - 2)\nprint('range    ', n.network_address + 1, '-', n.broadcast_address - 1)"
+    },
+    "dryRun": [
+     {
+      "step": "mask /26",
+      "state": "255.255.255.192"
+     },
+     {
+      "step": "77 in binary",
+      "state": "01001101"
+     },
+     {
+      "step": "AND 11000000",
+      "state": "01000000 = 64 -> network 192.168.10.64"
+     },
+     {
+      "step": "OR 00111111",
+      "state": "01111111 = 127 -> broadcast 192.168.10.127"
+     },
+     {
+      "step": "range",
+      "state": "192.168.10.65 - 192.168.10.126 (62 hosts)"
+     }
+    ]
+   },
+   {
+    "title": "VLSM plan for 192.168.5.0/24",
+    "dryRun": [
+     {
+      "step": "LAN A (100 hosts)",
+      "state": "192.168.5.0/25  (block 128, 126 usable)"
+     },
+     {
+      "step": "LAN B (50 hosts)",
+      "state": "192.168.5.128/26  (block 64, 62 usable)"
+     },
+     {
+      "step": "LAN C (20 hosts)",
+      "state": "192.168.5.192/27  (block 32, 30 usable)"
+     },
+     {
+      "step": "WAN link (2 hosts)",
+      "state": "192.168.5.224/30  (block 4, 2 usable)"
+     }
+    ],
+    "explanation": "Allocate the biggest requirement first so blocks stay aligned. Quick table: /24 = 255.255.255.0: block 256, hosts 254; /25 = 255.255.255.128: block 128, hosts 126; /26 = 255.255.255.192: block 64, hosts 62; /27 = 255.255.255.224: block 32, hosts 30; /28 = 255.255.255.240: block 16, hosts 14; /29 = 255.255.255.248: block 8, hosts 6; /30 = 255.255.255.252: block 4, hosts 2"
+   },
+   {
+    "title": "Same-subnet test",
+    "dryRun": [
+     {
+      "step": "A = 192.168.10.70/26, B = 192.168.10.130/26",
+      "state": "A network 10.64, B network 10.128"
+     },
+     {
+      "step": "Different networks",
+      "state": "traffic must go through a router"
+     },
+     {
+      "step": "A = ...70, C = ...100",
+      "state": "both network 10.64 -> same subnet, direct delivery"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Hosts = 2^h - 2.",
+   "Block size = 256 - mask octet.",
+   "Network = IP AND mask.",
+   "Summarise by shortening the prefix."
+  ],
+  "pitfalls": [
+   "Forgetting to subtract 2 for network and broadcast.",
+   "/31 point-to-point links (RFC 3021) are an exception that use both addresses."
+  ]
+ },
+ {
+  "id": "ipv6",
+  "section": "Network Layer",
+  "emoji": "🔢",
+  "title": "IPv6 Basics",
+  "summary": "IPv6 uses 128-bit addresses to fix IPv4 exhaustion and simplifies the packet header.",
+  "concepts": [
+   {
+    "h": "Why IPv6",
+    "p": "IPv4 has about 4.3 billion addresses and they ran out. IPv6 has 2^128 (about 3.4 x 10^38). Every device can have a public address, so NAT is no longer needed.",
+    "analogy": "Going from 5-digit to 40-digit phone numbers."
+   },
+   {
+    "h": "Address format",
+    "p": "8 groups of 16 bits in hex, separated by colons. Leading zeros can be dropped and one run of zero groups becomes '::'. The usual split is a 64-bit network prefix + 64-bit interface ID."
+   },
+   {
+    "h": "Better header",
+    "p": "Fixed 40-byte header, no checksum, no fragmentation by routers (only the source fragments, using PMTU discovery), extension headers for options. Fields: version, traffic class, flow label, payload length, next header, hop limit, source, destination."
+   },
+   {
+    "h": "Autoconfiguration and transition",
+    "p": "SLAAC: a host builds its own address from the router's prefix (via ICMPv6 Router Advertisement) plus its interface ID, no DHCP needed. NDP replaces ARP. Transition: dual stack (both), tunnelling (6in4), translation (NAT64)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Compressing an IPv6 address",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "IPv6 = 128 bits = 8 groups of 4 hex digits, written 2001:0db8:0000:0000:0000:ff00:0042:8329. That is long, so there are two shortening rules.",
+      "cells": [
+       "2001",
+       "0db8",
+       "0000",
+       "0000",
+       "0000",
+       "ff00",
+       "0042",
+       "8329"
+      ]
+     },
+     {
+      "note": "Rule 1: drop leading zeros in each group (0db8 -> db8, 0042 -> 42, 0000 -> 0).",
+      "cells": [
+       "2001",
+       "db8",
+       "0",
+       "0",
+       "0",
+       "ff00",
+       "42",
+       "8329"
+      ],
+      "states": {
+       "1": "new",
+       "6": "new",
+       "2": "new",
+       "3": "new",
+       "4": "new"
+      }
+     },
+     {
+      "note": "Rule 2: replace ONE longest run of all-zero groups with '::' (here groups 3-5). Only once per address, or it would be ambiguous.",
+      "cells": [
+       "2001",
+       "db8",
+       "0",
+       "0",
+       "0",
+       "ff00",
+       "42",
+       "8329"
+      ],
+      "states": {
+       "2": "remove",
+       "3": "remove",
+       "4": "remove"
+      }
+     },
+     {
+      "note": "Result: 2001:db8::ff00:42:8329. The reverse (expansion) fills the :: with enough zero groups to reach 8 groups.",
+      "cells": [
+       "2001",
+       "db8",
+       "::",
+       "ff00",
+       "42",
+       "8329"
+      ],
+      "states": {
+       "2": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "IPv6 address types",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Types you must know. The first bits (prefix) tell the type.",
+      "tables": [
+       {
+        "name": "IPv6 types",
+        "columns": [
+         "Type",
+         "Prefix",
+         "Example",
+         "Meaning"
+        ],
+        "rows": [
+         [
+          "Global unicast",
+          "2000::/3",
+          "2001:db8::1",
+          "public, routable"
+         ],
+         [
+          "Link-local",
+          "fe80::/10",
+          "fe80::1",
+          "this link only, auto-configured"
+         ],
+         [
+          "Unique local",
+          "fc00::/7",
+          "fd12:3456::1",
+          "private (like 10/8)"
+         ],
+         [
+          "Multicast",
+          "ff00::/8",
+          "ff02::1",
+          "all nodes on link (replaces broadcast)"
+         ],
+         [
+          "Loopback",
+          "::1/128",
+          "::1",
+          "this host"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "There is no broadcast in IPv6: multicast and anycast are used. ARP is replaced by Neighbor Discovery (NDP, over ICMPv6).",
+      "tables": [
+       {
+        "name": "IPv6 types",
+        "columns": [
+         "Type",
+         "Prefix",
+         "Example",
+         "Meaning"
+        ],
+        "rows": [
+         [
+          "Global unicast",
+          "2000::/3",
+          "2001:db8::1",
+          "public, routable"
+         ],
+         [
+          "Link-local",
+          "fe80::/10",
+          "fe80::1",
+          "this link only, auto-configured"
+         ],
+         [
+          "Unique local",
+          "fc00::/7",
+          "fd12:3456::1",
+          "private (like 10/8)"
+         ],
+         [
+          "Multicast",
+          "ff00::/8",
+          "ff02::1",
+          "all nodes on link (replaces broadcast)"
+         ],
+         [
+          "Loopback",
+          "::1/128",
+          "::1",
+          "this host"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Python IPv6 helper",
+    "code": {
+     "lang": "python",
+     "text": "import ipaddress\na = ipaddress.ip_address('2001:0db8:0000:0000:0000:ff00:0042:8329')\nprint(a.compressed)   # 2001:db8::ff00:42:8329\nprint(a.exploded)\nn = ipaddress.ip_network('2001:db8:abcd::/48')\nprint(n.num_addresses)  # 2**80"
+    },
+    "dryRun": [
+     {
+      "step": "space",
+      "state": "2^128 = 3.4e38 addresses"
+     },
+     {
+      "step": "/64 subnet",
+      "state": "2^64 hosts per LAN"
+     },
+     {
+      "step": "compressed",
+      "state": "2001:db8::ff00:42:8329"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "128-bit, 8 groups of hex, :: once.",
+   "No broadcast, no ARP (NDP), no router fragmentation.",
+   "fe80::/10 = link-local, 2000::/3 = global."
+  ],
+  "pitfalls": [
+   "Using :: twice in one address."
+  ]
+ },
+ {
+  "id": "ip-header-fragmentation",
+  "section": "Network Layer",
+  "emoji": "📨",
+  "title": "IP Header and Fragmentation",
+  "summary": "The IPv4 header carries addressing and delivery controls; fragmentation splits packets that exceed a link's MTU.",
+  "concepts": [
+   {
+    "h": "What the header does",
+    "p": "20-byte fixed part: version, header length, total length, ID/flags/offset (fragmentation), TTL (loop protection), protocol (who gets the payload), header checksum, source and destination IP. Options can extend it up to 60 bytes."
+   },
+   {
+    "h": "TTL",
+    "p": "Starts at e.g. 64 or 128. Every router subtracts 1. At 0 the packet is dropped and an ICMP Time Exceeded message goes back. This stops routing loops and powers traceroute.",
+    "analogy": "A letter that expires after 64 post offices."
+   },
+   {
+    "h": "MTU and fragmentation",
+    "p": "MTU = largest packet a link can carry (Ethernet 1500). A bigger packet is fragmented: all fragments share the ID, offset says where each belongs, MF=1 on all but the last. Only the destination reassembles."
+   },
+   {
+    "h": "Fragment arithmetic",
+    "p": "Data per fragment = floor((MTU - header)/8) x 8. Offset (in 8-byte units) = bytes before this fragment / 8. Last fragment has MF = 0."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "IPv4 header fields",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "The IPv4 header: 20 bytes minimum (160 bits). Numbers show bit widths.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ]
+     },
+     {
+      "note": "Version: 4 for IPv4.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "0": "active"
+      }
+     },
+     {
+      "note": "Header length in 32-bit words (min 5 = 20 bytes).",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "1": "active"
+      }
+     },
+     {
+      "note": "Type of service / DSCP: priority marking.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "2": "active"
+      }
+     },
+     {
+      "note": "Total length of header + data in bytes (max 65535).",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "3": "active"
+      }
+     },
+     {
+      "note": "Identification: same value in all fragments of one datagram.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "4": "active"
+      }
+     },
+     {
+      "note": "Flags: bit DF (don't fragment) and MF (more fragments).",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "5": "active"
+      }
+     },
+     {
+      "note": "Fragment offset: position of this fragment's data in units of 8 bytes.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "6": "active"
+      }
+     },
+     {
+      "note": "TTL: decremented at each router; at 0 the packet is dropped and ICMP Time Exceeded is sent.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "7": "active"
+      }
+     },
+     {
+      "note": "Protocol of the payload: 1 = ICMP, 6 = TCP, 17 = UDP.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "8": "active"
+      }
+     },
+     {
+      "note": "Header checksum, recomputed at every hop because TTL changes.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "9": "active"
+      }
+     },
+     {
+      "note": "Source IP address.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "10": "active"
+      }
+     },
+     {
+      "note": "Destination IP address.",
+      "cells": [
+       "Ver 4",
+       "IHL 4",
+       "ToS 8",
+       "Total Len 16",
+       "ID 16",
+       "Flags 3",
+       "Frag Offset 13",
+       "TTL 8",
+       "Protocol 8",
+       "Checksum 16",
+       "Src IP 32",
+       "Dst IP 32"
+      ],
+      "states": {
+       "11": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Fragmenting a 4000-byte datagram (MTU 1500)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "A 4000-byte datagram (20-byte header + 3980 data) must cross a link with MTU 1500. Each fragment can carry at most 1500 - 20 = 1480 data bytes, and 1480 is divisible by 8 (offsets are counted in 8-byte units).",
+      "tables": [
+       {
+        "name": "Fragments",
+        "columns": [
+         "fragment",
+         "total length",
+         "data bytes",
+         "offset (x8)",
+         "MF"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Fragment 1: carries 1480 data bytes starting at byte 0, so offset = 0/8 = 0, MF = 1. Total length = 1480 + 20 = 1500.",
+      "tables": [
+       {
+        "name": "Fragments",
+        "columns": [
+         "fragment",
+         "total length",
+         "data bytes",
+         "offset (x8)",
+         "MF"
+        ],
+        "rows": [
+         [
+          "Frag 1",
+          1500,
+          1480,
+          0,
+          1
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Fragment 2: carries 1480 data bytes starting at byte 1480, so offset = 1480/8 = 185, MF = 1. Total length = 1480 + 20 = 1500.",
+      "tables": [
+       {
+        "name": "Fragments",
+        "columns": [
+         "fragment",
+         "total length",
+         "data bytes",
+         "offset (x8)",
+         "MF"
+        ],
+        "rows": [
+         [
+          "Frag 1",
+          1500,
+          1480,
+          0,
+          1
+         ],
+         [
+          "Frag 2",
+          1500,
+          1480,
+          185,
+          1
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Fragment 3: carries 1020 data bytes starting at byte 2960, so offset = 2960/8 = 370, MF = 0 (last fragment). Total length = 1020 + 20 = 1040.",
+      "tables": [
+       {
+        "name": "Fragments",
+        "columns": [
+         "fragment",
+         "total length",
+         "data bytes",
+         "offset (x8)",
+         "MF"
+        ],
+        "rows": [
+         [
+          "Frag 1",
+          1500,
+          1480,
+          0,
+          1
+         ],
+         [
+          "Frag 2",
+          1500,
+          1480,
+          185,
+          1
+         ],
+         [
+          "Frag 3",
+          1040,
+          1020,
+          370,
+          0
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "The destination reassembles using ID (same), offset and MF. If any fragment is lost, the WHOLE datagram is discarded, which is why fragmentation is avoided (Path MTU Discovery uses the DF bit).",
+      "tables": [
+       {
+        "name": "Fragments",
+        "columns": [
+         "fragment",
+         "total length",
+         "data bytes",
+         "offset (x8)",
+         "MF"
+        ],
+        "rows": [
+         [
+          "Frag 1",
+          1500,
+          1480,
+          0,
+          1
+         ],
+         [
+          "Frag 2",
+          1500,
+          1480,
+          185,
+          1
+         ],
+         [
+          "Frag 3",
+          1040,
+          1020,
+          370,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found",
+         "2": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Fragment calculator",
+    "code": {
+     "lang": "python",
+     "text": "def fragment(total, mtu, hdr=20):\n    data = total - hdr\n    per = (mtu - hdr) // 8 * 8\n    off, out = 0, []\n    while data > 0:\n        size = min(per, data)\n        mf = 1 if data > size else 0\n        out.append((size + hdr, off // 8, mf))\n        data -= size; off += size\n    return out\n\nprint(fragment(4000, 1500))"
+    },
+    "dryRun": [
+     {
+      "step": "frag 1",
+      "state": "len 1500, offset 0, MF=1"
+     },
+     {
+      "step": "frag 2",
+      "state": "len 1500, offset 185, MF=1"
+     },
+     {
+      "step": "frag 3",
+      "state": "len 1040, offset 370, MF=0"
+     },
+     {
+      "step": "check",
+      "state": "1480 + 1480 + 1020 = 3980 data bytes"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Offset is in 8-byte units.",
+   "MF=1 on all but the last fragment.",
+   "Routers fragment; only the destination reassembles.",
+   "TTL kills loops."
+  ],
+  "pitfalls": [
+   "Computing offset in bytes instead of 8-byte units."
+  ]
+ },
+ {
+  "id": "nat-pat",
+  "section": "Network Layer",
+  "emoji": "🔁",
+  "title": "NAT and PAT",
+  "summary": "Network Address Translation lets many private hosts share one public IPv4 address by rewriting headers at the router.",
+  "concepts": [
+   {
+    "h": "Why NAT",
+    "p": "IPv4 addresses are scarce. Homes and companies use private ranges inside and one (or a few) public addresses outside. The NAT router translates in both directions.",
+    "analogy": "A company switchboard: many internal extensions, one public phone number."
+   },
+   {
+    "h": "Types",
+    "p": "Static NAT: one private to one public (for servers). Dynamic NAT: pool of public IPs. PAT / NAT overload (most common): many private hosts to ONE public IP, told apart by port number."
+   },
+   {
+    "h": "How PAT works",
+    "p": "Outgoing packet: rewrite source IP:port to public IP:unique port and remember it in the NAT table. Incoming: look up destination port, rewrite back. Checksums are recomputed."
+   },
+   {
+    "h": "Drawbacks",
+    "p": "Breaks end-to-end addressing, hard for inbound connections (needs port forwarding or hole punching), problems for P2P/VoIP, adds state in the router. IPv6 removes the need."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "NAT/PAT: many private hosts share one public IP",
+    "kind": "sequence",
+    "actors": [
+     "PC 192.168.1.10",
+     "NAT Router",
+     "Server 93.184.216.34"
+    ],
+    "messages": [
+     {
+      "from": "PC 192.168.1.10",
+      "to": "NAT Router",
+      "label": "src 192.168.1.10:5000 -> dst 93.184.216.34:80"
+     },
+     {
+      "from": "NAT Router",
+      "to": "Server 93.184.216.34",
+      "label": "src 203.0.113.5:61001 -> dst 93.184.216.34:80"
+     },
+     {
+      "from": "Server 93.184.216.34",
+      "to": "NAT Router",
+      "label": "src 93.184.216.34:80 -> dst 203.0.113.5:61001"
+     },
+     {
+      "from": "NAT Router",
+      "to": "PC 192.168.1.10",
+      "label": "src 93.184.216.34:80 -> dst 192.168.1.10:5000"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "NAT Router": "table empty"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The PC uses its private address and an ephemeral source port 5000.",
+      "vars": {
+       "NAT Router": "table empty"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The router REWRITES the source to its public IP and a unique port 61001 and stores the mapping 192.168.1.10:5000 <-> 203.0.113.5:61001 in the NAT table.",
+      "vars": {
+       "NAT Router": "5000 <-> 61001"
+      }
+     },
+     {
+      "step": 3,
+      "note": "The server sees only the public address and replies to it.",
+      "vars": {
+       "NAT Router": "5000 <-> 61001"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The router looks up port 61001 in its table, rewrites the destination back to 192.168.1.10:5000 and forwards it inside.",
+      "vars": {
+       "NAT Router": "5000 <-> 61001"
+      }
+     }
+    ]
+   },
+   {
+    "title": "NAT translation table fills as hosts connect",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Two PCs behind one public IP both use source port 5000. PAT keeps them apart by choosing different public ports.",
+      "tables": [
+       {
+        "name": "NAT table",
+        "columns": [
+         "private IP:port",
+         "public IP:port",
+         "destination"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "PC1 opens a connection to a web server.",
+      "tables": [
+       {
+        "name": "NAT table",
+        "columns": [
+         "private IP:port",
+         "public IP:port",
+         "destination"
+        ],
+        "rows": [
+         [
+          "192.168.1.10:5000",
+          "203.0.113.5:61001",
+          "93.184.216.34:80"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "PC2 uses the same private port 5000, but gets public port 61002. This is Port Address Translation.",
+      "tables": [
+       {
+        "name": "NAT table",
+        "columns": [
+         "private IP:port",
+         "public IP:port",
+         "destination"
+        ],
+        "rows": [
+         [
+          "192.168.1.10:5000",
+          "203.0.113.5:61001",
+          "93.184.216.34:80"
+         ],
+         [
+          "192.168.1.11:5000",
+          "203.0.113.5:61002",
+          "93.184.216.34:80"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "A reply to 203.0.113.5:61002 matches row 2 and goes to PC2 only. An unsolicited packet matching no row is dropped, which is why NAT acts like a basic firewall.",
+      "tables": [
+       {
+        "name": "NAT table",
+        "columns": [
+         "private IP:port",
+         "public IP:port",
+         "destination"
+        ],
+        "rows": [
+         [
+          "192.168.1.10:5000",
+          "203.0.113.5:61001",
+          "93.184.216.34:80"
+         ],
+         [
+          "192.168.1.11:5000",
+          "203.0.113.5:61002",
+          "93.184.216.34:80"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Port forwarding rule (Linux iptables)",
+    "code": {
+     "lang": "bash",
+     "text": "# masquerade outgoing traffic (PAT)\niptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE\n\n# forward public port 8080 to a private web server\niptables -t nat -A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.50:80"
+    },
+    "explanation": "DNAT rewrites the destination for inbound traffic; MASQUERADE is source NAT with the router's current address."
+   }
+  ],
+  "takeaways": [
+   "PAT = NAT with ports, one public IP for many hosts.",
+   "Mapping is created by outbound traffic.",
+   "Inbound needs port forwarding."
+  ],
+  "pitfalls": [
+   "Treating NAT as a real security feature: it is a side effect, not a firewall policy."
+  ]
+ },
+ {
+  "id": "dhcp",
+  "section": "Network Layer",
+  "emoji": "🎫",
+  "title": "DHCP",
+  "summary": "DHCP automatically gives a host its IP address, mask, gateway and DNS server.",
+  "concepts": [
+   {
+    "h": "Why DHCP",
+    "p": "Typing addresses by hand does not scale and causes conflicts. A DHCP server leases addresses from a pool and hands out the whole configuration.",
+    "analogy": "A hotel front desk giving each guest a room number for the length of the stay."
+   },
+   {
+    "h": "DORA",
+    "p": "Discover (broadcast), Offer, Request (broadcast), Acknowledge. Runs over UDP ports 67 (server) and 68 (client). Broadcasts are used because the client has no address yet."
+   },
+   {
+    "h": "Lease and renewal",
+    "p": "Addresses are leased for a time. At 50% (T1) the client unicasts a renewal to the same server, at 87.5% (T2) it broadcasts to any server. If the lease expires the client must start over."
+   },
+   {
+    "h": "Relay agents",
+    "p": "Broadcasts do not cross routers. A DHCP relay agent on the router forwards requests to a central server, so one server can serve many subnets."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "DHCP DORA: Discover, Offer, Request, Acknowledge",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "DHCP Server"
+    ],
+    "messages": [
+     {
+      "from": "Client",
+      "to": "DHCP Server",
+      "label": "DISCOVER (src 0.0.0.0, dst 255.255.255.255)"
+     },
+     {
+      "from": "DHCP Server",
+      "to": "Client",
+      "label": "OFFER (IP 192.168.1.50, lease 8h)"
+     },
+     {
+      "from": "Client",
+      "to": "DHCP Server",
+      "label": "REQUEST (I accept 192.168.1.50)"
+     },
+     {
+      "from": "DHCP Server",
+      "to": "Client",
+      "label": "ACK (mask, gateway, DNS, lease)"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Client": "INIT (no IP)"
+      }
+     },
+     {
+      "step": 1,
+      "note": "A new client has no IP. It broadcasts DISCOVER from 0.0.0.0 (UDP: client port 68, server port 67): 'Is there a DHCP server?'",
+      "vars": {
+       "Client": "INIT (no IP)"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The server picks a free address and OFFERs it with the lease time. (Several servers may offer.)",
+      "vars": {
+       "Client": "INIT (no IP)"
+      }
+     },
+     {
+      "step": 3,
+      "note": "The client broadcasts a REQUEST for one offer, so other servers know theirs was declined.",
+      "vars": {
+       "Client": "INIT (no IP)"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The server confirms with ACK and sends the settings: subnet mask, default gateway, DNS servers, lease time. The client can now use the address.",
+      "vars": {
+       "Client": "BOUND 192.168.1.50"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Inspecting DHCP info",
+    "code": {
+     "lang": "bash",
+     "text": "$ ip addr show eth0 | grep inet\n    inet 192.168.1.50/24 brd 192.168.1.255 scope global dynamic eth0\n$ ip route | grep default\ndefault via 192.168.1.1 dev eth0\n$ cat /etc/resolv.conf\nnameserver 192.168.1.1"
+    },
+    "explanation": "'dynamic' marks a DHCP lease; the gateway and DNS server also came from the ACK."
+   }
+  ],
+  "takeaways": [
+   "DORA = Discover, Offer, Request, Ack.",
+   "UDP 67/68, uses broadcast.",
+   "Gives IP + mask + gateway + DNS + lease."
+  ],
+  "pitfalls": [
+   "Thinking the offer already assigns the address: the ACK does."
+  ]
+ },
+ {
+  "id": "icmp",
+  "section": "Network Layer",
+  "emoji": "📣",
+  "title": "ICMP, Ping and Traceroute",
+  "summary": "ICMP is IP's error and diagnostics companion; ping and traceroute are built on it.",
+  "concepts": [
+   {
+    "h": "What ICMP is",
+    "p": "Internet Control Message Protocol runs directly inside IP (protocol 1). It reports problems (destination unreachable, time exceeded, redirect) and supports queries (echo request/reply). It does not carry user data.",
+    "analogy": "The postal service's 'return to sender' notes."
+   },
+   {
+    "h": "Ping",
+    "p": "Sends ICMP Echo Request (type 8) and waits for Echo Reply (type 0). It reports the round-trip time (RTT) and packet loss, proving connectivity at layer 3."
+   },
+   {
+    "h": "Traceroute",
+    "p": "Sends probes with TTL 1, 2, 3... Each router that drops a probe returns ICMP Time Exceeded (type 11), revealing the path hop by hop. Linux sends UDP probes, Windows tracert uses ICMP echo."
+   },
+   {
+    "h": "Common types",
+    "p": "0 Echo Reply, 3 Destination Unreachable (codes: net, host, port, fragmentation needed), 5 Redirect, 8 Echo Request, 11 Time Exceeded."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "ping and traceroute with TTL",
+    "kind": "sequence",
+    "actors": [
+     "Source",
+     "Router 1",
+     "Router 2",
+     "Destination"
+    ],
+    "messages": [
+     {
+      "from": "Source",
+      "to": "Destination",
+      "label": "traceroute probe TTL=1"
+     },
+     {
+      "from": "Router 1",
+      "to": "Source",
+      "label": "ICMP Time Exceeded (from R1)",
+      "dashed": true
+     },
+     {
+      "from": "Source",
+      "to": "Destination",
+      "label": "probe TTL=2"
+     },
+     {
+      "from": "Router 2",
+      "to": "Source",
+      "label": "ICMP Time Exceeded (from R2)",
+      "dashed": true
+     },
+     {
+      "from": "Source",
+      "to": "Destination",
+      "label": "probe TTL=3"
+     },
+     {
+      "from": "Destination",
+      "to": "Source",
+      "label": "ICMP Port Unreachable / Echo Reply",
+      "dashed": true
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "Traceroute sends the first probe with TTL=1. It goes toward the destination but Router 1 will use up the TTL."
+     },
+     {
+      "step": 2,
+      "note": "Router 1 decrements TTL to 0, drops the packet and tells the source with ICMP Time Exceeded. The source learns hop 1 = Router 1 and measures the time."
+     },
+     {
+      "step": 3,
+      "note": "Next probe with TTL=2 passes Router 1 (TTL becomes 1)."
+     },
+     {
+      "step": 4,
+      "note": "Router 2 drops it at TTL 0 and reports. Hop 2 found."
+     },
+     {
+      "step": 5,
+      "note": "TTL=3 survives both routers and reaches the destination."
+     },
+     {
+      "step": 6,
+      "note": "The destination answers (Port Unreachable for UDP probes, or Echo Reply for ICMP probes). Done: the path is R1, R2, destination."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Ping and traceroute output",
+    "code": {
+     "lang": "bash",
+     "text": "$ ping -c 3 example.com\nPING example.com (93.184.216.34) 56(84) bytes of data.\n64 bytes from 93.184.216.34: icmp_seq=1 ttl=56 time=11.9 ms\n64 bytes from 93.184.216.34: icmp_seq=2 ttl=56 time=12.1 ms\n64 bytes from 93.184.216.34: icmp_seq=3 ttl=56 time=11.8 ms\n--- 3 packets transmitted, 3 received, 0% packet loss ---\n\n$ traceroute example.com\n 1  192.168.1.1   1.2 ms\n 2  10.20.0.1     6.8 ms\n 3  93.184.216.34 11.9 ms"
+    },
+    "explanation": "ttl=56 is the remaining TTL; starting from 64 the packet crossed 8 routers."
+   }
+  ],
+  "takeaways": [
+   "ICMP reports errors; it is not for data.",
+   "Ping = echo request/reply.",
+   "Traceroute = increasing TTL + Time Exceeded replies."
+  ],
+  "pitfalls": [
+   "Concluding a host is down because ping fails: firewalls often block ICMP."
+  ]
+ },
+ {
+  "id": "routing-basics",
+  "section": "Network Layer",
+  "emoji": "🧭",
+  "title": "Routing Basics: Static vs Dynamic",
+  "summary": "Routing decides the path packets take; routers fill their tables by hand (static) or by talking to each other (dynamic).",
+  "concepts": [
+   {
+    "h": "Forwarding vs routing",
+    "p": "Forwarding = moving ONE packet to the right output port using the table (fast, data plane). Routing = building the table (control plane).",
+    "analogy": "Forwarding is following the road sign; routing is drawing the map."
+   },
+   {
+    "h": "Static routing",
+    "p": "An admin types each route. Zero overhead, predictable, secure, but does not adapt to failures and does not scale. Good for stub networks and the default route (0.0.0.0/0)."
+   },
+   {
+    "h": "Dynamic routing",
+    "p": "Routers exchange information and recompute paths when links change. Interior protocols (IGP) inside one organisation: RIP (distance vector), OSPF (link state), EIGRP. Exterior (EGP) between organisations: BGP."
+   },
+   {
+    "h": "Longest prefix match",
+    "p": "Several table entries can match one destination. The router picks the one with the longest prefix. The default route 0.0.0.0/0 matches everything but loses to any specific route. Ties between protocols are decided by administrative distance (static 1, OSPF 110, RIP 120)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Longest prefix match lookups",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "A router forwards each packet by looking up its destination IP in the routing table. The rule is LONGEST PREFIX MATCH: of all matching routes, the most specific (longest prefix) wins.",
+      "tables": [
+       {
+        "name": "Routing table",
+        "columns": [
+         "Destination",
+         "Next hop",
+         "Source"
+        ],
+        "rows": [
+         [
+          "192.168.1.0/24",
+          "eth0",
+          "connected"
+         ],
+         [
+          "10.0.0.0/8",
+          "10.1.1.2",
+          "static"
+         ],
+         [
+          "10.5.0.0/16",
+          "10.1.1.3",
+          "OSPF"
+         ],
+         [
+          "10.5.5.0/24",
+          "10.1.1.4",
+          "OSPF"
+         ],
+         [
+          "0.0.0.0/0",
+          "203.0.113.1",
+          "default"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Packet to 10.5.5.9 matches 10.0.0.0/8, 10.5.0.0/16, 10.5.5.0/24, 0.0.0.0/0. Longest is 10.5.5.0/24 -> next hop 10.1.1.4.",
+      "tables": [
+       {
+        "name": "Routing table",
+        "columns": [
+         "Destination",
+         "Next hop",
+         "Source"
+        ],
+        "rows": [
+         [
+          "192.168.1.0/24",
+          "eth0",
+          "connected"
+         ],
+         [
+          "10.0.0.0/8",
+          "10.1.1.2",
+          "static"
+         ],
+         [
+          "10.5.0.0/16",
+          "10.1.1.3",
+          "OSPF"
+         ],
+         [
+          "10.5.5.0/24",
+          "10.1.1.4",
+          "OSPF"
+         ],
+         [
+          "0.0.0.0/0",
+          "203.0.113.1",
+          "default"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "found",
+         "4": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Packet to 10.5.7.1 matches 10.0.0.0/8, 10.5.0.0/16, 0.0.0.0/0. Longest is 10.5.0.0/16 -> next hop 10.1.1.3.",
+      "tables": [
+       {
+        "name": "Routing table",
+        "columns": [
+         "Destination",
+         "Next hop",
+         "Source"
+        ],
+        "rows": [
+         [
+          "192.168.1.0/24",
+          "eth0",
+          "connected"
+         ],
+         [
+          "10.0.0.0/8",
+          "10.1.1.2",
+          "static"
+         ],
+         [
+          "10.5.0.0/16",
+          "10.1.1.3",
+          "OSPF"
+         ],
+         [
+          "10.5.5.0/24",
+          "10.1.1.4",
+          "OSPF"
+         ],
+         [
+          "0.0.0.0/0",
+          "203.0.113.1",
+          "default"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "found",
+         "3": "dim",
+         "4": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Packet to 10.9.9.9 matches 10.0.0.0/8, 0.0.0.0/0. Longest is 10.0.0.0/8 -> next hop 10.1.1.2.",
+      "tables": [
+       {
+        "name": "Routing table",
+        "columns": [
+         "Destination",
+         "Next hop",
+         "Source"
+        ],
+        "rows": [
+         [
+          "192.168.1.0/24",
+          "eth0",
+          "connected"
+         ],
+         [
+          "10.0.0.0/8",
+          "10.1.1.2",
+          "static"
+         ],
+         [
+          "10.5.0.0/16",
+          "10.1.1.3",
+          "OSPF"
+         ],
+         [
+          "10.5.5.0/24",
+          "10.1.1.4",
+          "OSPF"
+         ],
+         [
+          "0.0.0.0/0",
+          "203.0.113.1",
+          "default"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "found",
+         "2": "dim",
+         "3": "dim",
+         "4": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Packet to 8.8.8.8 matches 0.0.0.0/0. Longest is 0.0.0.0/0 -> next hop 203.0.113.1.",
+      "tables": [
+       {
+        "name": "Routing table",
+        "columns": [
+         "Destination",
+         "Next hop",
+         "Source"
+        ],
+        "rows": [
+         [
+          "192.168.1.0/24",
+          "eth0",
+          "connected"
+         ],
+         [
+          "10.0.0.0/8",
+          "10.1.1.2",
+          "static"
+         ],
+         [
+          "10.5.0.0/16",
+          "10.1.1.3",
+          "OSPF"
+         ],
+         [
+          "10.5.5.0/24",
+          "10.1.1.4",
+          "OSPF"
+         ],
+         [
+          "0.0.0.0/0",
+          "203.0.113.1",
+          "default"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim",
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Packet to 192.168.1.77 matches 192.168.1.0/24, 0.0.0.0/0. Longest is 192.168.1.0/24 -> next hop eth0.",
+      "tables": [
+       {
+        "name": "Routing table",
+        "columns": [
+         "Destination",
+         "Next hop",
+         "Source"
+        ],
+        "rows": [
+         [
+          "192.168.1.0/24",
+          "eth0",
+          "connected"
+         ],
+         [
+          "10.0.0.0/8",
+          "10.1.1.2",
+          "static"
+         ],
+         [
+          "10.5.0.0/16",
+          "10.1.1.3",
+          "OSPF"
+         ],
+         [
+          "10.5.5.0/24",
+          "10.1.1.4",
+          "OSPF"
+         ],
+         [
+          "0.0.0.0/0",
+          "203.0.113.1",
+          "default"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim",
+         "4": "dim"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Static route configuration",
+    "code": {
+     "lang": "bash",
+     "text": "# Linux\nip route add 10.5.0.0/16 via 10.1.1.3\nip route add default via 203.0.113.1\nip route show\n\n# Cisco\nip route 10.5.0.0 255.255.0.0 10.1.1.3"
+    }
+   }
+  ],
+  "takeaways": [
+   "Longest prefix wins.",
+   "Static = manual; dynamic = protocols (RIP, OSPF, BGP).",
+   "IGP inside an AS, EGP (BGP) between ASes."
+  ],
+  "pitfalls": [
+   "Thinking the shortest-path route always wins: prefix length is checked first."
+  ]
+ },
+ {
+  "id": "distance-vector",
+  "section": "Network Layer",
+  "emoji": "📊",
+  "title": "Distance Vector Routing (Bellman-Ford, RIP)",
+  "summary": "Each router shares its distance table with neighbours and picks the cheapest next hop; simple but slow to react to bad news.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Every router keeps a vector of (destination, cost, next hop). Periodically it sends the vector to direct neighbours. Bellman-Ford update: D(x,y) = min over neighbours v of [ c(x,v) + D(v,y) ].",
+    "analogy": "Asking your friends 'how far is the station?' and trusting their answers plus the distance to the friend."
+   },
+   {
+    "h": "RIP",
+    "p": "Uses hop count as the metric, max 15 (16 = unreachable), updates every 30 s, UDP port 520. Slow convergence and small diameter, but trivial to configure."
+   },
+   {
+    "h": "Count-to-infinity",
+    "p": "Good news travels fast, bad news slowly: after a failure, two routers can keep telling each other about a route through the dead link, counting up until infinity."
+   },
+   {
+    "h": "Fixes",
+    "p": "Split horizon, poison reverse, hold-down timers, triggered updates, and a low infinity value (16)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Distance Vector: tables converging round by round",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Distance Vector (Bellman-Ford): each router knows only its direct neighbours at first. Link costs: A-B 2, A-C 5, B-C 1, B-D 4, C-D 2. Each round, every router sends its table to neighbours and applies D(x,y) = min over neighbours v of [ c(x,v) + D(v,y) ].",
+      "tables": [
+       {
+        "name": "Router A",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          0,
+          "-"
+         ],
+         [
+          "B",
+          2,
+          "B"
+         ],
+         [
+          "C",
+          5,
+          "C"
+         ],
+         [
+          "D",
+          "inf",
+          "-"
+         ]
+        ]
+       },
+       {
+        "name": "Router B",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "A"
+         ],
+         [
+          "B",
+          0,
+          "-"
+         ],
+         [
+          "C",
+          1,
+          "C"
+         ],
+         [
+          "D",
+          4,
+          "D"
+         ]
+        ]
+       },
+       {
+        "name": "Router C",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          5,
+          "A"
+         ],
+         [
+          "B",
+          1,
+          "B"
+         ],
+         [
+          "C",
+          0,
+          "-"
+         ],
+         [
+          "D",
+          2,
+          "D"
+         ]
+        ]
+       },
+       {
+        "name": "Router D",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          "inf",
+          "-"
+         ],
+         [
+          "B",
+          4,
+          "B"
+         ],
+         [
+          "C",
+          2,
+          "C"
+         ],
+         [
+          "D",
+          0,
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Round 1: all routers exchanged vectors. Updated entries (green): A->C, A->D, B->D, C->A, D->A, D->B.",
+      "tables": [
+       {
+        "name": "Router A",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          0,
+          "-"
+         ],
+         [
+          "B",
+          2,
+          "B"
+         ],
+         [
+          "C",
+          3,
+          "B"
+         ],
+         [
+          "D",
+          6,
+          "B"
+         ]
+        ],
+        "cellStates": {
+         "2,1": "new",
+         "3,1": "new"
+        }
+       },
+       {
+        "name": "Router B",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "A"
+         ],
+         [
+          "B",
+          0,
+          "-"
+         ],
+         [
+          "C",
+          1,
+          "C"
+         ],
+         [
+          "D",
+          3,
+          "C"
+         ]
+        ],
+        "cellStates": {
+         "3,1": "new"
+        }
+       },
+       {
+        "name": "Router C",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          3,
+          "B"
+         ],
+         [
+          "B",
+          1,
+          "B"
+         ],
+         [
+          "C",
+          0,
+          "-"
+         ],
+         [
+          "D",
+          2,
+          "D"
+         ]
+        ],
+        "cellStates": {
+         "0,1": "new"
+        }
+       },
+       {
+        "name": "Router D",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          6,
+          "B"
+         ],
+         [
+          "B",
+          3,
+          "C"
+         ],
+         [
+          "C",
+          2,
+          "C"
+         ],
+         [
+          "D",
+          0,
+          "-"
+         ]
+        ],
+        "cellStates": {
+         "0,1": "new",
+         "1,1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Round 2: all routers exchanged vectors. Updated entries (green): A->D, D->A.",
+      "tables": [
+       {
+        "name": "Router A",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          0,
+          "-"
+         ],
+         [
+          "B",
+          2,
+          "B"
+         ],
+         [
+          "C",
+          3,
+          "B"
+         ],
+         [
+          "D",
+          5,
+          "B"
+         ]
+        ],
+        "cellStates": {
+         "3,1": "new"
+        }
+       },
+       {
+        "name": "Router B",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "A"
+         ],
+         [
+          "B",
+          0,
+          "-"
+         ],
+         [
+          "C",
+          1,
+          "C"
+         ],
+         [
+          "D",
+          3,
+          "C"
+         ]
+        ]
+       },
+       {
+        "name": "Router C",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          3,
+          "B"
+         ],
+         [
+          "B",
+          1,
+          "B"
+         ],
+         [
+          "C",
+          0,
+          "-"
+         ],
+         [
+          "D",
+          2,
+          "D"
+         ]
+        ]
+       },
+       {
+        "name": "Router D",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          5,
+          "C"
+         ],
+         [
+          "B",
+          3,
+          "C"
+         ],
+         [
+          "C",
+          2,
+          "C"
+         ],
+         [
+          "D",
+          0,
+          "-"
+         ]
+        ],
+        "cellStates": {
+         "0,1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Round 3: nothing changed, so the network has converged. E.g. A reaches D at cost 5 through next hop B (A-B-C-D = 2+1+2).",
+      "tables": [
+       {
+        "name": "Router A",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          0,
+          "-"
+         ],
+         [
+          "B",
+          2,
+          "B"
+         ],
+         [
+          "C",
+          3,
+          "B"
+         ],
+         [
+          "D",
+          5,
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "Router B",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "A"
+         ],
+         [
+          "B",
+          0,
+          "-"
+         ],
+         [
+          "C",
+          1,
+          "C"
+         ],
+         [
+          "D",
+          3,
+          "C"
+         ]
+        ]
+       },
+       {
+        "name": "Router C",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          3,
+          "B"
+         ],
+         [
+          "B",
+          1,
+          "B"
+         ],
+         [
+          "C",
+          0,
+          "-"
+         ],
+         [
+          "D",
+          2,
+          "D"
+         ]
+        ]
+       },
+       {
+        "name": "Router D",
+        "columns": [
+         "to",
+         "cost",
+         "next"
+        ],
+        "rows": [
+         [
+          "A",
+          5,
+          "C"
+         ],
+         [
+          "B",
+          3,
+          "C"
+         ],
+         [
+          "C",
+          2,
+          "C"
+         ],
+         [
+          "D",
+          0,
+          "-"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Count-to-infinity problem",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Count-to-infinity: line A - B - C with link costs 1. A reaches C via B (cost 2), B reaches C directly (cost 1). Now the B-C link FAILS.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "B-C link just failed: B's own cost = inf, but A still advertises 'C = 2'.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ]
+        ],
+        "rowStates": {
+         "1": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "B takes A's route (3), A takes B's route (4). Neither knows the other's route goes THROUGH itself, so the cost keeps growing by 2 each round.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ],
+         [
+          "round 1",
+          4,
+          3,
+          "B takes A's route (3), A takes B's route (4)"
+         ]
+        ],
+        "rowStates": {
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "B takes A's route (5), A takes B's route (6). Neither knows the other's route goes THROUGH itself, so the cost keeps growing by 2 each round.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ],
+         [
+          "round 1",
+          4,
+          3,
+          "B takes A's route (3), A takes B's route (4)"
+         ],
+         [
+          "round 2",
+          6,
+          5,
+          "B takes A's route (5), A takes B's route (6)"
+         ]
+        ],
+        "rowStates": {
+         "3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "B takes A's route (7), A takes B's route (8). Neither knows the other's route goes THROUGH itself, so the cost keeps growing by 2 each round.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ],
+         [
+          "round 1",
+          4,
+          3,
+          "B takes A's route (3), A takes B's route (4)"
+         ],
+         [
+          "round 2",
+          6,
+          5,
+          "B takes A's route (5), A takes B's route (6)"
+         ],
+         [
+          "round 3",
+          8,
+          7,
+          "B takes A's route (7), A takes B's route (8)"
+         ]
+        ],
+        "rowStates": {
+         "4": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "B takes A's route (9), A takes B's route (10). Neither knows the other's route goes THROUGH itself, so the cost keeps growing by 2 each round.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ],
+         [
+          "round 1",
+          4,
+          3,
+          "B takes A's route (3), A takes B's route (4)"
+         ],
+         [
+          "round 2",
+          6,
+          5,
+          "B takes A's route (5), A takes B's route (6)"
+         ],
+         [
+          "round 3",
+          8,
+          7,
+          "B takes A's route (7), A takes B's route (8)"
+         ],
+         [
+          "round 4",
+          10,
+          9,
+          "B takes A's route (9), A takes B's route (10)"
+         ]
+        ],
+        "rowStates": {
+         "5": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "B takes A's route (11), A takes B's route (12). Neither knows the other's route goes THROUGH itself, so the cost keeps growing by 2 each round.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ],
+         [
+          "round 1",
+          4,
+          3,
+          "B takes A's route (3), A takes B's route (4)"
+         ],
+         [
+          "round 2",
+          6,
+          5,
+          "B takes A's route (5), A takes B's route (6)"
+         ],
+         [
+          "round 3",
+          8,
+          7,
+          "B takes A's route (7), A takes B's route (8)"
+         ],
+         [
+          "round 4",
+          10,
+          9,
+          "B takes A's route (9), A takes B's route (10)"
+         ],
+         [
+          "round 5",
+          12,
+          11,
+          "B takes A's route (11), A takes B's route (12)"
+         ]
+        ],
+        "rowStates": {
+         "6": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "B takes A's route (13), A takes B's route (14). Neither knows the other's route goes THROUGH itself, so the cost keeps growing by 2 each round.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ],
+         [
+          "round 1",
+          4,
+          3,
+          "B takes A's route (3), A takes B's route (4)"
+         ],
+         [
+          "round 2",
+          6,
+          5,
+          "B takes A's route (5), A takes B's route (6)"
+         ],
+         [
+          "round 3",
+          8,
+          7,
+          "B takes A's route (7), A takes B's route (8)"
+         ],
+         [
+          "round 4",
+          10,
+          9,
+          "B takes A's route (9), A takes B's route (10)"
+         ],
+         [
+          "round 5",
+          12,
+          11,
+          "B takes A's route (11), A takes B's route (12)"
+         ],
+         [
+          "round 6",
+          14,
+          13,
+          "B takes A's route (13), A takes B's route (14)"
+         ]
+        ],
+        "rowStates": {
+         "7": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "B takes A's route (15), A takes B's route (16). Neither knows the other's route goes THROUGH itself, so the cost keeps growing by 2 each round.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ],
+         [
+          "round 1",
+          4,
+          3,
+          "B takes A's route (3), A takes B's route (4)"
+         ],
+         [
+          "round 2",
+          6,
+          5,
+          "B takes A's route (5), A takes B's route (6)"
+         ],
+         [
+          "round 3",
+          8,
+          7,
+          "B takes A's route (7), A takes B's route (8)"
+         ],
+         [
+          "round 4",
+          10,
+          9,
+          "B takes A's route (9), A takes B's route (10)"
+         ],
+         [
+          "round 5",
+          12,
+          11,
+          "B takes A's route (11), A takes B's route (12)"
+         ],
+         [
+          "round 6",
+          14,
+          13,
+          "B takes A's route (13), A takes B's route (14)"
+         ],
+         [
+          "round 7",
+          16,
+          15,
+          "B takes A's route (15), A takes B's route (16)"
+         ]
+        ],
+        "rowStates": {
+         "8": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "It only stops at 'infinity' (16 in RIP), after many rounds. Fixes: split horizon (do not advertise a route back to the neighbour you learned it from), poison reverse (advertise it back as 16), hold-down timers, triggered updates. With poison reverse A tells B 'C = 16', so B never uses A and the failure is known immediately.",
+      "tables": [
+       {
+        "name": "Cost to C",
+        "columns": [
+         "round",
+         "A's cost",
+         "B's cost",
+         "what happens"
+        ],
+        "rows": [
+         [
+          "before",
+          2,
+          1,
+          "normal"
+         ],
+         [
+          "start",
+          2,
+          16,
+          "B-C link just failed: B's own cost = inf"
+         ],
+         [
+          "round 1",
+          4,
+          3,
+          "B takes A's route (3), A takes B's route (4)"
+         ],
+         [
+          "round 2",
+          6,
+          5,
+          "B takes A's route (5), A takes B's route (6)"
+         ],
+         [
+          "round 3",
+          8,
+          7,
+          "B takes A's route (7), A takes B's route (8)"
+         ],
+         [
+          "round 4",
+          10,
+          9,
+          "B takes A's route (9), A takes B's route (10)"
+         ],
+         [
+          "round 5",
+          12,
+          11,
+          "B takes A's route (11), A takes B's route (12)"
+         ],
+         [
+          "round 6",
+          14,
+          13,
+          "B takes A's route (13), A takes B's route (14)"
+         ],
+         [
+          "round 7",
+          16,
+          15,
+          "B takes A's route (15), A takes B's route (16)"
+         ],
+         [
+          "poison reverse",
+          16,
+          16,
+          "both know C is unreachable at once"
+         ]
+        ],
+        "rowStates": {
+         "9": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Bellman-Ford step in Python",
+    "code": {
+     "lang": "python",
+     "text": "INF = 99\ncost = {('A','B'):2,('A','C'):5,('B','C'):1,('B','D'):4,('C','D'):2}\ncost.update({(v,u):w for (u,v),w in list(cost.items())})\nnodes = 'ABCD'\nD = {x:{y:(0 if x==y else cost.get((x,y),INF)) for y in nodes} for x in nodes}\nchanged = True\nwhile changed:\n    changed = False\n    for x in nodes:\n        for y in nodes:\n            for v in nodes:\n                if (x,v) in cost and cost[(x,v)] + D[v][y] < D[x][y]:\n                    D[x][y] = cost[(x,v)] + D[v][y]; changed = True\nprint(D['A'])   # {'A':0,'B':2,'C':3,'D':5}"
+    },
+    "dryRun": [
+     {
+      "step": "init",
+      "state": "A knows B=2, C=5, D=inf"
+     },
+     {
+      "step": "round 1",
+      "state": "A via B to C: 2+1 = 3 < 5"
+     },
+     {
+      "step": "round 2",
+      "state": "A via C to D: 3+2 = 5 (learned from B/C)"
+     },
+     {
+      "step": "final",
+      "state": "A: B=2, C=3, D=5"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Distance vector = share the whole table with neighbours only.",
+   "RIP: hop count, max 15, UDP 520.",
+   "Count-to-infinity fixed by split horizon, poison reverse."
+  ],
+  "pitfalls": [
+   "Thinking routers know the whole topology: that is link state."
+  ]
+ },
+ {
+  "id": "link-state-ospf",
+  "section": "Network Layer",
+  "emoji": "🗺️",
+  "title": "Link State Routing and OSPF (Dijkstra)",
+  "summary": "Each router floods its links to everyone, builds the full map, and runs Dijkstra to find shortest paths.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Each router learns its neighbours and link costs (Hello packets), floods this Link State Advertisement (LSA) to ALL routers, and so every router holds the same link-state database (the whole map). Then it computes shortest paths locally.",
+    "analogy": "Everyone gets the same city map and plans their own route."
+   },
+   {
+    "h": "Dijkstra",
+    "p": "Start at the source with distance 0. Repeatedly pick the unvisited node with the smallest tentative distance, mark it final and relax its edges: if d(u)+w < d(v) update d(v). Complexity O(E log V) with a priority queue."
+   },
+   {
+    "h": "OSPF",
+    "p": "Open Shortest Path First: IGP using link state, cost based on bandwidth, runs directly over IP (protocol 89), supports areas (area 0 backbone) to limit flooding, elects a Designated Router on broadcast networks, converges fast."
+   },
+   {
+    "h": "Compare with DV",
+    "p": "Link state: full map, fast convergence, more CPU/memory, no count-to-infinity. Distance vector: neighbours only, less memory, slow convergence, count-to-infinity."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Dijkstra shortest paths on a link-state map",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 70,
+       "y": 180,
+       "label": "A",
+       "shape": "circle"
+      },
+      {
+       "id": "B",
+       "x": 190,
+       "y": 70,
+       "label": "B",
+       "shape": "circle"
+      },
+      {
+       "id": "C",
+       "x": 230,
+       "y": 200,
+       "label": "C",
+       "shape": "circle"
+      },
+      {
+       "id": "D",
+       "x": 420,
+       "y": 70,
+       "label": "D",
+       "shape": "circle"
+      },
+      {
+       "id": "E",
+       "x": 560,
+       "y": 190,
+       "label": "E",
+       "shape": "circle"
+      },
+      {
+       "id": "F",
+       "x": 400,
+       "y": 310,
+       "label": "F",
+       "shape": "circle"
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B",
+       "label": "7"
+      },
+      {
+       "from": "A",
+       "to": "C",
+       "label": "9"
+      },
+      {
+       "from": "A",
+       "to": "F",
+       "label": "14"
+      },
+      {
+       "from": "B",
+       "to": "C",
+       "label": "10"
+      },
+      {
+       "from": "B",
+       "to": "D",
+       "label": "15"
+      },
+      {
+       "from": "C",
+       "to": "D",
+       "label": "11"
+      },
+      {
+       "from": "C",
+       "to": "F",
+       "label": "2"
+      },
+      {
+       "from": "D",
+       "to": "E",
+       "label": "6"
+      },
+      {
+       "from": "E",
+       "to": "F",
+       "label": "9"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Dijkstra from A (this is what OSPF routers do with the link-state database). All distances start at infinity except A = 0. Link costs are shown on the edges.",
+      "states": {
+       "A": "current"
+      },
+      "edgeStates": {},
+      "labels": {
+       "A": "d=0",
+       "B": "d=inf",
+       "C": "d=inf",
+       "D": "d=inf",
+       "E": "d=inf",
+       "F": "d=inf"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": "inf",
+       "dist C": "inf",
+       "dist D": "inf",
+       "dist E": "inf",
+       "dist F": "inf"
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "A:0"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Pick the unvisited node with the smallest distance: A (d=0). Its distance is now final.",
+      "states": {
+       "A": "current"
+      },
+      "edgeStates": {},
+      "labels": {
+       "A": "d=0",
+       "B": "d=inf",
+       "C": "d=inf",
+       "D": "d=inf",
+       "E": "d=inf",
+       "F": "d=inf"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": "inf",
+       "dist C": "inf",
+       "dist D": "inf",
+       "dist E": "inf",
+       "dist F": "inf"
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Relax edge A-B (cost 7): 0 + 7 = 7 < inf -> update d(B) = 7 via A.",
+      "states": {
+       "A": "visited",
+       "B": "compare"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=inf",
+       "D": "d=inf",
+       "E": "d=inf",
+       "F": "d=inf"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": "inf",
+       "dist D": "inf",
+       "dist E": "inf",
+       "dist F": "inf"
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "B:7"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Relax edge A-C (cost 9): 0 + 9 = 9 < inf -> update d(C) = 9 via A.",
+      "states": {
+       "A": "visited",
+       "C": "compare"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "active"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=inf",
+       "E": "d=inf",
+       "F": "d=inf"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": "inf",
+       "dist E": "inf",
+       "dist F": "inf"
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "B:7",
+         "C:9"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Relax edge A-F (cost 14): 0 + 14 = 14 < inf -> update d(F) = 14 via A.",
+      "states": {
+       "A": "visited",
+       "F": "compare"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "A-F": "active"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=inf",
+       "E": "d=inf",
+       "F": "d=14"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": "inf",
+       "dist E": "inf",
+       "dist F": 14
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "B:7",
+         "C:9",
+         "F:14"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Pick the unvisited node with the smallest distance: B (d=7). Its distance is now final.",
+      "states": {
+       "A": "visited",
+       "B": "current"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "A-F": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=inf",
+       "E": "d=inf",
+       "F": "d=14"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": "inf",
+       "dist E": "inf",
+       "dist F": 14
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "C:9",
+         "F:14"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Relax edge B-C (cost 10): 7 + 10 = 17 is not better than d(C) = 9. Keep it.",
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "dim"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "A-F": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=inf",
+       "E": "d=inf",
+       "F": "d=14"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": "inf",
+       "dist E": "inf",
+       "dist F": 14
+      }
+     },
+     {
+      "note": "Relax edge B-D (cost 15): 7 + 15 = 22 < inf -> update d(D) = 22 via B.",
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "D": "compare"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "A-F": "found",
+       "B-D": "active"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=22",
+       "E": "d=inf",
+       "F": "d=14"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 22,
+       "dist E": "inf",
+       "dist F": 14
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "C:9",
+         "F:14",
+         "D:22"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Pick the unvisited node with the smallest distance: C (d=9). Its distance is now final.",
+      "states": {
+       "A": "visited",
+       "C": "current",
+       "B": "visited"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "A-F": "found",
+       "B-D": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=22",
+       "E": "d=inf",
+       "F": "d=14"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 22,
+       "dist E": "inf",
+       "dist F": 14
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "F:14",
+         "D:22"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Relax edge C-D (cost 11): 9 + 11 = 20 < 22 -> update d(D) = 20 via C.",
+      "states": {
+       "A": "visited",
+       "C": "visited",
+       "B": "visited",
+       "D": "compare"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "A-F": "found",
+       "C-D": "active"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=20",
+       "E": "d=inf",
+       "F": "d=14"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 20,
+       "dist E": "inf",
+       "dist F": 14
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "F:14",
+         "D:20",
+         "D:22"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Relax edge C-F (cost 2): 9 + 2 = 11 < 14 -> update d(F) = 11 via C.",
+      "states": {
+       "A": "visited",
+       "C": "visited",
+       "B": "visited",
+       "F": "compare"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "C-F": "active",
+       "C-D": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=20",
+       "E": "d=inf",
+       "F": "d=11"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 20,
+       "dist E": "inf",
+       "dist F": 11
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "F:11",
+         "F:14",
+         "D:20",
+         "D:22"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Pick the unvisited node with the smallest distance: F (d=11). Its distance is now final.",
+      "states": {
+       "F": "current",
+       "A": "visited",
+       "C": "visited",
+       "B": "visited"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "C-F": "found",
+       "C-D": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=20",
+       "E": "d=inf",
+       "F": "d=11"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 20,
+       "dist E": "inf",
+       "dist F": 11
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "D:20",
+         "D:22"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Relax edge F-E (cost 9): 11 + 9 = 20 < inf -> update d(E) = 20 via F.",
+      "states": {
+       "F": "visited",
+       "A": "visited",
+       "C": "visited",
+       "B": "visited",
+       "E": "compare"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "C-F": "found",
+       "C-D": "found",
+       "F-E": "active"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=20",
+       "E": "d=20",
+       "F": "d=11"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 20,
+       "dist E": 20,
+       "dist F": 11
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "D:20",
+         "E:20",
+         "D:22"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Pick the unvisited node with the smallest distance: D (d=20). Its distance is now final.",
+      "states": {
+       "A": "visited",
+       "C": "visited",
+       "F": "visited",
+       "D": "current",
+       "B": "visited"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "C-F": "found",
+       "C-D": "found",
+       "F-E": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=20",
+       "E": "d=20",
+       "F": "d=11"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 20,
+       "dist E": 20,
+       "dist F": 11
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [
+         "E:20"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Relax edge D-E (cost 6): 20 + 6 = 26 is not better than d(E) = 20. Keep it.",
+      "states": {
+       "A": "visited",
+       "C": "visited",
+       "F": "visited",
+       "D": "visited",
+       "B": "visited",
+       "E": "dim"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "C-F": "found",
+       "C-D": "found",
+       "F-E": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=20",
+       "E": "d=20",
+       "F": "d=11"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 20,
+       "dist E": 20,
+       "dist F": 11
+      }
+     },
+     {
+      "note": "Pick the unvisited node with the smallest distance: E (d=20). Its distance is now final.",
+      "states": {
+       "A": "visited",
+       "C": "visited",
+       "E": "current",
+       "F": "visited",
+       "D": "visited",
+       "B": "visited"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "C-F": "found",
+       "C-D": "found",
+       "F-E": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=20",
+       "E": "d=20",
+       "F": "d=11"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 20,
+       "dist E": 20,
+       "dist F": 11
+      },
+      "lists": [
+       {
+        "name": "Priority queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "All nodes final. Thick green edges form the shortest-path tree; each router builds its forwarding table from it: B via B (7), C via C (9), F via C (11), D via C (20), E via C (20).",
+      "states": {
+       "A": "done",
+       "B": "done",
+       "C": "done",
+       "D": "done",
+       "E": "done",
+       "F": "done"
+      },
+      "edgeStates": {
+       "A-B": "found",
+       "A-C": "found",
+       "C-F": "found",
+       "C-D": "found",
+       "F-E": "found"
+      },
+      "labels": {
+       "A": "d=0",
+       "B": "d=7",
+       "C": "d=9",
+       "D": "d=20",
+       "E": "d=20",
+       "F": "d=11"
+      },
+      "vars": {
+       "dist A": 0,
+       "dist B": 7,
+       "dist C": 9,
+       "dist D": 20,
+       "dist E": 20,
+       "dist F": 11
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Dijkstra in Python",
+    "code": {
+     "lang": "python",
+     "text": "import heapq\ndef dijkstra(adj, src):\n    dist = {n: float('inf') for n in adj}\n    dist[src] = 0\n    pq = [(0, src)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist[u]: continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heapq.heappush(pq, (dist[v], v))\n    return dist\n# result from A: B=7, C=9, F=11, D=20, E=20"
+    },
+    "dryRun": [
+     {
+      "step": "start",
+      "state": "A=0, others inf"
+     },
+     {
+      "step": "pick A",
+      "state": "B=7, C=9, F=14"
+     },
+     {
+      "step": "pick B (7)",
+      "state": "C stays 9 (7+10=17), D=22"
+     },
+     {
+      "step": "pick C (9)",
+      "state": "F = 9+2 = 11, D = 9+11 = 20"
+     },
+     {
+      "step": "pick F (11)",
+      "state": "E = 11+9 = 20"
+     },
+     {
+      "step": "final",
+      "state": "{'A': 0, 'B': 7, 'C': 9, 'D': 20, 'E': 20, 'F': 11}"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Link state = flood LSAs, run Dijkstra.",
+   "OSPF: cost from bandwidth, areas, protocol 89.",
+   "Faster convergence than RIP."
+  ],
+  "pitfalls": [
+   "Dijkstra needs non-negative link costs."
+  ]
+ },
+ {
+  "id": "bgp-as",
+  "section": "Network Layer",
+  "emoji": "🌍",
+  "title": "BGP and Autonomous Systems",
+  "summary": "BGP is the routing protocol of the Internet: it exchanges reachability between autonomous systems using policy, not just shortest path.",
+  "concepts": [
+   {
+    "h": "Autonomous system",
+    "p": "An AS is a group of networks under one administrative control with a common routing policy, identified by an AS number (ASN). Examples: ISPs, universities, big companies. Inside an AS use an IGP (OSPF); between ASes use BGP.",
+    "analogy": "Each country has its own road rules; BGP is the treaty between countries."
+   },
+   {
+    "h": "Path-vector",
+    "p": "A BGP route to a prefix lists the AS_PATH it crossed. Routers prepend their ASN when forwarding. The path doubles as loop protection and as a coarse distance measure."
+   },
+   {
+    "h": "eBGP, iBGP, policy",
+    "p": "eBGP runs between ASes, iBGP between routers inside one AS to spread external routes. Business relationships (customer pays provider, peers swap traffic freely) drive policy through attributes like LOCAL_PREF, AS_PATH, MED."
+   },
+   {
+    "h": "Facts",
+    "p": "TCP port 179, incremental updates (announce and withdraw), slow convergence (minutes), very large tables (about 1M prefixes). Mistakes or attacks (route leaks, prefix hijacks) can misdirect traffic: RPKI helps."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "BGP path-vector: choosing a route to prefix 198.51.100.0/24",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "AS1",
+       "x": 90,
+       "y": 180,
+       "label": "AS 100",
+       "shape": "box",
+       "w": 90,
+       "h": 40,
+       "sub": [
+        "ISP A"
+       ]
+      },
+      {
+       "id": "AS2",
+       "x": 270,
+       "y": 80,
+       "label": "AS 200",
+       "shape": "box",
+       "w": 90,
+       "h": 40,
+       "sub": [
+        "ISP B"
+       ]
+      },
+      {
+       "id": "AS3",
+       "x": 270,
+       "y": 280,
+       "label": "AS 300",
+       "shape": "box",
+       "w": 90,
+       "h": 40,
+       "sub": [
+        "ISP C"
+       ]
+      },
+      {
+       "id": "AS4",
+       "x": 470,
+       "y": 180,
+       "label": "AS 400",
+       "shape": "box",
+       "w": 90,
+       "h": 40,
+       "sub": [
+        "Customer"
+       ]
+      },
+      {
+       "id": "AS5",
+       "x": 590,
+       "y": 300,
+       "label": "AS 500",
+       "shape": "box",
+       "w": 80,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "AS1",
+       "to": "AS2"
+      },
+      {
+       "from": "AS1",
+       "to": "AS3"
+      },
+      {
+       "from": "AS2",
+       "to": "AS4"
+      },
+      {
+       "from": "AS3",
+       "to": "AS4"
+      },
+      {
+       "from": "AS4",
+       "to": "AS5"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Each AS is an independently run network with a number (ASN). AS 400 owns prefix 198.51.100.0/24 and wants the world to reach it."
+     },
+     {
+      "note": "AS 400 announces the prefix to neighbours AS 200 and AS 300 with AS_PATH = [400].",
+      "states": {
+       "AS4": "current",
+       "AS2": "active",
+       "AS3": "active"
+      },
+      "edgeStates": {
+       "AS2-AS4": "active",
+       "AS3-AS4": "active"
+      },
+      "labels": {
+       "AS4": "path [400]"
+      }
+     },
+     {
+      "note": "AS 200 and AS 300 prepend their own ASN and pass it on to AS 100: it hears [200 400] and [300 400].",
+      "states": {
+       "AS2": "current",
+       "AS3": "current",
+       "AS1": "active"
+      },
+      "edgeStates": {
+       "AS1-AS2": "active",
+       "AS1-AS3": "active"
+      },
+      "labels": {
+       "AS1": "2 paths",
+       "AS2": "[200 400]",
+       "AS3": "[300 400]"
+      }
+     },
+     {
+      "note": "AS 100 picks ONE best route. Policy first (highest LOCAL_PREF: customer > peer > provider), then shortest AS_PATH, then lowest MED, then lowest router ID. Both are length 2 here, so policy/tie-breakers decide: say it picks via AS 200.",
+      "states": {
+       "AS1": "found",
+       "AS2": "found",
+       "AS4": "found"
+      },
+      "edgeStates": {
+       "AS1-AS2": "found",
+       "AS2-AS4": "found"
+      },
+      "labels": {
+       "AS1": "best [200 400]"
+      }
+     },
+     {
+      "note": "Loop prevention: a router rejects any route whose AS_PATH already contains its own ASN. If the link AS2-AS4 fails, a withdrawal is sent and AS 100 switches to [300 400].",
+      "states": {
+       "AS2": "error",
+       "AS1": "visited",
+       "AS3": "found"
+      },
+      "edgeStates": {
+       "AS2-AS4": "error",
+       "AS1-AS3": "found",
+       "AS3-AS4": "found"
+      },
+      "labels": {
+       "AS1": "now [300 400]"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "A BGP route as seen by a router",
+    "code": {
+     "lang": "text",
+     "text": "Network            Next Hop     LocPrf  AS Path\n*> 198.51.100.0/24  10.0.0.2       200   200 400 i\n*  198.51.100.0/24  10.0.1.2       100   300 400 i"
+    },
+    "explanation": "'*>' marks the selected best path (higher LocPrf 200 wins before AS-path length is compared)."
+   }
+  ],
+  "takeaways": [
+   "BGP = path-vector EGP over TCP 179.",
+   "Policy beats shortest path.",
+   "AS_PATH prevents loops."
+  ],
+  "pitfalls": [
+   "Thinking BGP picks the fastest path: it picks the policy-preferred one."
+  ]
+ }
+]

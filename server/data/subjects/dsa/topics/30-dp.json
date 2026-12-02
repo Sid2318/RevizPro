@@ -1,0 +1,6090 @@
+[
+ {
+  "id": "dp-intro",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83e\udde9",
+  "title": "Dynamic Programming: The Big Idea",
+  "summary": "DP solves a problem by caching answers to repeating subproblems, turning exponential work into polynomial work.",
+  "concepts": [
+   {
+    "h": "Overlapping subproblems",
+    "p": "A recursive solution often solves the same smaller problem many times. fib(5) calls fib(3) twice and fib(2) three times. DP stores each answer once and reuses it.",
+    "analogy": "Writing a phone number on your hand instead of looking it up each time."
+   },
+   {
+    "h": "Optimal substructure",
+    "p": "The best answer to the big problem is built from best answers to smaller pieces. If both properties hold, DP applies. If subproblems do not overlap, plain divide and conquer is enough."
+   },
+   {
+    "h": "Top-down: memoization",
+    "p": "Write the natural recursion, then add a cache (dict or array). Before computing, check the cache. Easy to write, only solves needed states, but uses recursion stack."
+   },
+   {
+    "h": "Bottom-up: tabulation",
+    "p": "Fill a table from the smallest subproblem to the answer using loops. No recursion, easy to shrink memory (keep only the last row or two), but you must pick the right order."
+   },
+   {
+    "h": "Cost = states x transition",
+    "p": "Time is (number of states) x (work per state). fib has n states and O(1) work each, so O(n) instead of O(2^n)."
+   }
+  ],
+  "complexity": {
+   "time": "O(states x transition)",
+   "space": "O(states), often reducible",
+   "notes": "naive fib O(2^n) -> DP O(n)"
+  },
+  "visuals": [
+   {
+    "title": "Naive fib(5): the call tree (red = repeated work)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def fib(n):",
+      "    if n <= 1:",
+      "        return n",
+      "    return fib(n-1) + fib(n-2)"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      514,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "n0",
+       "x": 307,
+       "y": 35,
+       "label": "f5"
+      },
+      {
+       "id": "n1",
+       "x": 187,
+       "y": 97,
+       "label": "f4"
+      },
+      {
+       "id": "n2",
+       "x": 117,
+       "y": 159,
+       "label": "f3"
+      },
+      {
+       "id": "n3",
+       "x": 71,
+       "y": 221,
+       "label": "f2"
+      },
+      {
+       "id": "n4",
+       "x": 40,
+       "y": 283,
+       "label": "f1"
+      },
+      {
+       "id": "n5",
+       "x": 102,
+       "y": 283,
+       "label": "f0"
+      },
+      {
+       "id": "n6",
+       "x": 164,
+       "y": 221,
+       "label": "f1"
+      },
+      {
+       "id": "n7",
+       "x": 257,
+       "y": 159,
+       "label": "f2"
+      },
+      {
+       "id": "n8",
+       "x": 226,
+       "y": 221,
+       "label": "f1"
+      },
+      {
+       "id": "n9",
+       "x": 288,
+       "y": 221,
+       "label": "f0"
+      },
+      {
+       "id": "n10",
+       "x": 427,
+       "y": 97,
+       "label": "f3"
+      },
+      {
+       "id": "n11",
+       "x": 381,
+       "y": 159,
+       "label": "f2"
+      },
+      {
+       "id": "n12",
+       "x": 350,
+       "y": 221,
+       "label": "f1"
+      },
+      {
+       "id": "n13",
+       "x": 412,
+       "y": 221,
+       "label": "f0"
+      },
+      {
+       "id": "n14",
+       "x": 474,
+       "y": 159,
+       "label": "f1"
+      }
+     ],
+     "edges": [
+      {
+       "from": "n0",
+       "to": "n1",
+       "directed": true
+      },
+      {
+       "from": "n0",
+       "to": "n10",
+       "directed": true
+      },
+      {
+       "from": "n1",
+       "to": "n2",
+       "directed": true
+      },
+      {
+       "from": "n1",
+       "to": "n7",
+       "directed": true
+      },
+      {
+       "from": "n2",
+       "to": "n3",
+       "directed": true
+      },
+      {
+       "from": "n2",
+       "to": "n6",
+       "directed": true
+      },
+      {
+       "from": "n3",
+       "to": "n4",
+       "directed": true
+      },
+      {
+       "from": "n3",
+       "to": "n5",
+       "directed": true
+      },
+      {
+       "from": "n7",
+       "to": "n8",
+       "directed": true
+      },
+      {
+       "from": "n7",
+       "to": "n9",
+       "directed": true
+      },
+      {
+       "from": "n10",
+       "to": "n11",
+       "directed": true
+      },
+      {
+       "from": "n10",
+       "to": "n14",
+       "directed": true
+      },
+      {
+       "from": "n11",
+       "to": "n12",
+       "directed": true
+      },
+      {
+       "from": "n11",
+       "to": "n13",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Call fib(5).",
+      "line": 2,
+      "vars": {
+       "n": 5,
+       "calls": 1,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Call fib(4).",
+      "line": 2,
+      "vars": {
+       "n": 4,
+       "calls": 2,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Call fib(3).",
+      "line": 2,
+      "vars": {
+       "n": 3,
+       "calls": 3,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Call fib(2).",
+      "line": 2,
+      "vars": {
+       "n": 2,
+       "calls": 4,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active",
+       "n3": "active"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Call fib(1).",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "calls": 5,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active",
+       "n3": "active",
+       "n4": "active"
+      },
+      "labels": {}
+     },
+     {
+      "note": "fib(1) returns 1.",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "result": 1,
+       "calls": 5,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active",
+       "n3": "active",
+       "n4": "done"
+      },
+      "labels": {
+       "n4": "=1"
+      }
+     },
+     {
+      "note": "Call fib(0).",
+      "line": 3,
+      "vars": {
+       "n": 0,
+       "calls": 6,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active",
+       "n3": "active",
+       "n4": "done",
+       "n5": "active"
+      },
+      "labels": {
+       "n4": "=1"
+      }
+     },
+     {
+      "note": "fib(0) returns 0.",
+      "line": 3,
+      "vars": {
+       "n": 0,
+       "result": 0,
+       "calls": 6,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active",
+       "n3": "active",
+       "n4": "done",
+       "n5": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0"
+      }
+     },
+     {
+      "note": "fib(2) returns 1.",
+      "line": 4,
+      "vars": {
+       "n": 2,
+       "result": 1,
+       "calls": 6,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1"
+      }
+     },
+     {
+      "note": "Call fib(1).",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "calls": 7,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "active"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1"
+      }
+     },
+     {
+      "note": "fib(1) returns 1.",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "result": 1,
+       "calls": 7,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "active",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1"
+      }
+     },
+     {
+      "note": "fib(3) returns 2.",
+      "line": 4,
+      "vars": {
+       "n": 3,
+       "result": 2,
+       "calls": 7,
+       "repeated": 0
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2"
+      }
+     },
+     {
+      "note": "Call fib(2). fib(2) was already solved earlier, so this is repeated work.",
+      "line": 2,
+      "vars": {
+       "n": 2,
+       "calls": 8,
+       "repeated": 1
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2"
+      }
+     },
+     {
+      "note": "Call fib(1).",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "calls": 9,
+       "repeated": 1
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "active"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2"
+      }
+     },
+     {
+      "note": "fib(1) returns 1.",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "result": 1,
+       "calls": 9,
+       "repeated": 1
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1"
+      }
+     },
+     {
+      "note": "Call fib(0).",
+      "line": 3,
+      "vars": {
+       "n": 0,
+       "calls": 10,
+       "repeated": 1
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "active"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1"
+      }
+     },
+     {
+      "note": "fib(0) returns 0.",
+      "line": 3,
+      "vars": {
+       "n": 0,
+       "result": 0,
+       "calls": 10,
+       "repeated": 1
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0"
+      }
+     },
+     {
+      "note": "fib(2) returns 1.",
+      "line": 4,
+      "vars": {
+       "n": 2,
+       "result": 1,
+       "calls": 10,
+       "repeated": 1
+      },
+      "states": {
+       "n0": "active",
+       "n1": "active",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1"
+      }
+     },
+     {
+      "note": "fib(4) returns 3.",
+      "line": 4,
+      "vars": {
+       "n": 4,
+       "result": 3,
+       "calls": 10,
+       "repeated": 1
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3"
+      }
+     },
+     {
+      "note": "Call fib(3). fib(3) was already solved earlier, so this is repeated work.",
+      "line": 2,
+      "vars": {
+       "n": 3,
+       "calls": 11,
+       "repeated": 2
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3"
+      }
+     },
+     {
+      "note": "Call fib(2). fib(2) was already solved earlier, so this is repeated work.",
+      "line": 2,
+      "vars": {
+       "n": 2,
+       "calls": 12,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3"
+      }
+     },
+     {
+      "note": "Call fib(1).",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "calls": 13,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "active"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3"
+      }
+     },
+     {
+      "note": "fib(1) returns 1.",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "result": 1,
+       "calls": 13,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3",
+       "n12": "=1"
+      }
+     },
+     {
+      "note": "Call fib(0).",
+      "line": 3,
+      "vars": {
+       "n": 0,
+       "calls": 14,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "done",
+       "n13": "active"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3",
+       "n12": "=1"
+      }
+     },
+     {
+      "note": "fib(0) returns 0.",
+      "line": 3,
+      "vars": {
+       "n": 0,
+       "result": 0,
+       "calls": 14,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "done",
+       "n13": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3",
+       "n12": "=1",
+       "n13": "=0"
+      }
+     },
+     {
+      "note": "fib(2) returns 1.",
+      "line": 4,
+      "vars": {
+       "n": 2,
+       "result": 1,
+       "calls": 14,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "done",
+       "n13": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3",
+       "n12": "=1",
+       "n13": "=0",
+       "n11": "=1"
+      }
+     },
+     {
+      "note": "Call fib(1).",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "calls": 15,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "done",
+       "n13": "done",
+       "n14": "active"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3",
+       "n12": "=1",
+       "n13": "=0",
+       "n11": "=1"
+      }
+     },
+     {
+      "note": "fib(1) returns 1.",
+      "line": 3,
+      "vars": {
+       "n": 1,
+       "result": 1,
+       "calls": 15,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "done",
+       "n13": "done",
+       "n14": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3",
+       "n12": "=1",
+       "n13": "=0",
+       "n11": "=1",
+       "n14": "=1"
+      }
+     },
+     {
+      "note": "fib(3) returns 2.",
+      "line": 4,
+      "vars": {
+       "n": 3,
+       "result": 2,
+       "calls": 15,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "active",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "done",
+       "n13": "done",
+       "n14": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3",
+       "n12": "=1",
+       "n13": "=0",
+       "n11": "=1",
+       "n14": "=1",
+       "n10": "=2"
+      }
+     },
+     {
+      "note": "fib(5) returns 5.",
+      "line": 4,
+      "vars": {
+       "n": 5,
+       "result": 5,
+       "calls": 15,
+       "repeated": 3
+      },
+      "states": {
+       "n0": "done",
+       "n1": "done",
+       "n2": "done",
+       "n3": "done",
+       "n4": "done",
+       "n5": "done",
+       "n6": "done",
+       "n7": "error",
+       "n8": "done",
+       "n9": "done",
+       "n10": "error",
+       "n11": "error",
+       "n12": "done",
+       "n13": "done",
+       "n14": "done"
+      },
+      "labels": {
+       "n4": "=1",
+       "n5": "=0",
+       "n3": "=1",
+       "n6": "=1",
+       "n2": "=2",
+       "n8": "=1",
+       "n9": "=0",
+       "n7": "=1",
+       "n1": "=3",
+       "n12": "=1",
+       "n13": "=0",
+       "n11": "=1",
+       "n14": "=1",
+       "n10": "=2",
+       "n0": "=5"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Memoized fib(7): each value computed once",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "memo = {}",
+      "def fib(n):",
+      "    if n <= 1: return n",
+      "    if n in memo: return memo[n]",
+      "    memo[n] = fib(n-1) + fib(n-2)",
+      "    return memo[n]"
+     ]
+    },
+    "frames": [
+     {
+      "note": "memo[7] is empty, we must compute fib(6) + fib(5).",
+      "line": 5,
+      "vars": {
+       "n": 7
+      },
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "7": "active"
+      },
+      "pointers": {
+       "n": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[6] is empty, we must compute fib(5) + fib(4).",
+      "line": 5,
+      "vars": {
+       "n": 6
+      },
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "6": "active"
+      },
+      "pointers": {
+       "n": 6
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[5] is empty, we must compute fib(4) + fib(3).",
+      "line": 5,
+      "vars": {
+       "n": 5
+      },
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "5": "active"
+      },
+      "pointers": {
+       "n": 5
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[4] is empty, we must compute fib(3) + fib(2).",
+      "line": 5,
+      "vars": {
+       "n": 4
+      },
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "4": "active"
+      },
+      "pointers": {
+       "n": 4
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[3] is empty, we must compute fib(2) + fib(1).",
+      "line": 5,
+      "vars": {
+       "n": 3
+      },
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "3": "active"
+      },
+      "pointers": {
+       "n": 3
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)",
+         "fib(3)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[2] is empty, we must compute fib(1) + fib(0).",
+      "line": 5,
+      "vars": {
+       "n": 2
+      },
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "2": "active"
+      },
+      "pointers": {
+       "n": 2
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)",
+         "fib(3)",
+         "fib(2)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "fib(1) is a base case, return 1.",
+      "line": 3,
+      "vars": {
+       "n": 1
+      },
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "1": "found"
+      },
+      "pointers": {
+       "n": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)",
+         "fib(3)",
+         "fib(2)",
+         "fib(1)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "fib(0) is a base case, return 0.",
+      "line": 3,
+      "vars": {
+       "n": 0
+      },
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "0": "found"
+      },
+      "pointers": {
+       "n": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)",
+         "fib(3)",
+         "fib(2)",
+         "fib(0)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Store memo[2] = 1 + 0 = 1.",
+      "line": 6,
+      "vars": {
+       "n": 2,
+       "a": 1,
+       "b": 0
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "2": "new"
+      },
+      "pointers": {
+       "n": 2
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)",
+         "fib(3)",
+         "fib(2)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "fib(1) is a base case, return 1.",
+      "line": 3,
+      "vars": {
+       "n": 1
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "1": "found"
+      },
+      "pointers": {
+       "n": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)",
+         "fib(3)",
+         "fib(1)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Store memo[3] = 1 + 1 = 2.",
+      "line": 6,
+      "vars": {
+       "n": 3,
+       "a": 1,
+       "b": 1
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "3": "new"
+      },
+      "pointers": {
+       "n": 3
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)",
+         "fib(3)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[2] already known = 1. Return at once (cache hit #1).",
+      "line": 4,
+      "vars": {
+       "n": 2,
+       "hits": 1
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "2": "match"
+      },
+      "pointers": {
+       "n": 2
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)",
+         "fib(2)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Store memo[4] = 2 + 1 = 3.",
+      "line": 6,
+      "vars": {
+       "n": 4,
+       "a": 2,
+       "b": 1
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "4": "new"
+      },
+      "pointers": {
+       "n": 4
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(4)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[3] already known = 2. Return at once (cache hit #2).",
+      "line": 4,
+      "vars": {
+       "n": 3,
+       "hits": 2
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "3": "match"
+      },
+      "pointers": {
+       "n": 3
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)",
+         "fib(3)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Store memo[5] = 3 + 2 = 5.",
+      "line": 6,
+      "vars": {
+       "n": 5,
+       "a": 3,
+       "b": 2
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       "?",
+       "?"
+      ],
+      "states": {
+       "5": "new"
+      },
+      "pointers": {
+       "n": 5
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(5)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[4] already known = 3. Return at once (cache hit #3).",
+      "line": 4,
+      "vars": {
+       "n": 4,
+       "hits": 3
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       "?",
+       "?"
+      ],
+      "states": {
+       "4": "match"
+      },
+      "pointers": {
+       "n": 4
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)",
+         "fib(4)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Store memo[6] = 5 + 3 = 8.",
+      "line": 6,
+      "vars": {
+       "n": 6,
+       "a": 5,
+       "b": 3
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       8,
+       "?"
+      ],
+      "states": {
+       "6": "new"
+      },
+      "pointers": {
+       "n": 6
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(6)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "memo[5] already known = 5. Return at once (cache hit #4).",
+      "line": 4,
+      "vars": {
+       "n": 5,
+       "hits": 4
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       8,
+       "?"
+      ],
+      "states": {
+       "5": "match"
+      },
+      "pointers": {
+       "n": 5
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)",
+         "fib(5)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "note": "Store memo[7] = 8 + 5 = 13.",
+      "line": 6,
+      "vars": {
+       "n": 7,
+       "a": 8,
+       "b": 5
+      },
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       8,
+       13
+      ],
+      "states": {
+       "7": "new"
+      },
+      "pointers": {
+       "n": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "fib(7)"
+        ],
+        "kind": "stack"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Tabulation: bottom-up fib(8)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "dp = [0] * (n + 1)",
+      "dp[1] = 1",
+      "for i in range(2, n + 1):",
+      "    dp[i] = dp[i-1] + dp[i-2]"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Tabulation fills the table from the smallest subproblem up. Base cases dp[0]=0, dp[1]=1 are known.",
+      "line": [
+       1,
+       2
+      ],
+      "cells": [
+       0,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "0": "found",
+       "1": "found"
+      },
+      "vars": {
+       "n": 8
+      }
+     },
+     {
+      "note": "dp[2] = dp[1] + dp[0] = 1 + 0 = 1. No recursion needed.",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       1,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "2": "active",
+       "1": "compare",
+       "0": "compare"
+      },
+      "pointers": {
+       "i": 2
+      },
+      "vars": {
+       "i": 2,
+       "dp[i]": 1
+      }
+     },
+     {
+      "note": "dp[3] = dp[2] + dp[1] = 1 + 1 = 2. No recursion needed.",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "3": "active",
+       "2": "compare",
+       "1": "compare"
+      },
+      "pointers": {
+       "i": 3
+      },
+      "vars": {
+       "i": 3,
+       "dp[i]": 2
+      }
+     },
+     {
+      "note": "dp[4] = dp[3] + dp[2] = 2 + 1 = 3. No recursion needed.",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "4": "active",
+       "3": "compare",
+       "2": "compare"
+      },
+      "pointers": {
+       "i": 4
+      },
+      "vars": {
+       "i": 4,
+       "dp[i]": 3
+      }
+     },
+     {
+      "note": "dp[5] = dp[4] + dp[3] = 3 + 2 = 5. No recursion needed.",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "5": "active",
+       "4": "compare",
+       "3": "compare"
+      },
+      "pointers": {
+       "i": 5
+      },
+      "vars": {
+       "i": 5,
+       "dp[i]": 5
+      }
+     },
+     {
+      "note": "dp[6] = dp[5] + dp[4] = 5 + 3 = 8. No recursion needed.",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       8,
+       "?",
+       "?"
+      ],
+      "states": {
+       "6": "active",
+       "5": "compare",
+       "4": "compare"
+      },
+      "pointers": {
+       "i": 6
+      },
+      "vars": {
+       "i": 6,
+       "dp[i]": 8
+      }
+     },
+     {
+      "note": "dp[7] = dp[6] + dp[5] = 8 + 5 = 13. No recursion needed.",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       8,
+       13,
+       "?"
+      ],
+      "states": {
+       "7": "active",
+       "6": "compare",
+       "5": "compare"
+      },
+      "pointers": {
+       "i": 7
+      },
+      "vars": {
+       "i": 7,
+       "dp[i]": 13
+      }
+     },
+     {
+      "note": "dp[8] = dp[7] + dp[6] = 13 + 8 = 21. No recursion needed.",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       3,
+       5,
+       8,
+       13,
+       21
+      ],
+      "states": {
+       "8": "active",
+       "7": "compare",
+       "6": "compare"
+      },
+      "pointers": {
+       "i": 8
+      },
+      "vars": {
+       "i": 8,
+       "dp[i]": 21
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Fibonacci three ways",
+    "problem": "Compute the n-th Fibonacci number efficiently.",
+    "codes": {
+     "python": "from functools import lru_cache\n\ndef fib_naive(n):          # O(2^n)\n    return n if n <= 1 else fib_naive(n-1) + fib_naive(n-2)\n\n@lru_cache(None)\ndef fib_memo(n):           # top-down O(n)\n    return n if n <= 1 else fib_memo(n-1) + fib_memo(n-2)\n\ndef fib_tab(n):            # bottom-up O(n), O(1) space\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a",
+     "java": "import java.util.*;\nclass Fib {\n    static long[] memo = new long[91];\n    static long memoFib(int n) {\n        if (n <= 1) return n;\n        if (memo[n] != 0) return memo[n];\n        return memo[n] = memoFib(n - 1) + memoFib(n - 2);\n    }\n    static long tabFib(int n) {\n        long a = 0, b = 1;\n        for (int i = 0; i < n; i++) { long t = a + b; a = b; b = t; }\n        return a;\n    }\n}",
+     "cpp": "#include <vector>\nusing namespace std;\nlong long memo[91];\nlong long memoFib(int n) {\n    if (n <= 1) return n;\n    if (memo[n]) return memo[n];\n    return memo[n] = memoFib(n - 1) + memoFib(n - 2);\n}\nlong long tabFib(int n) {\n    long long a = 0, b = 1;\n    for (int i = 0; i < n; i++) { long long t = a + b; a = b; b = t; }\n    return a;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "fib_naive(5)",
+      "state": "15 calls in total, many repeated"
+     },
+     {
+      "step": "fib_memo(5)",
+      "state": "9 calls, each n computed once"
+     },
+     {
+      "step": "fib_tab(5)",
+      "state": "a,b: (0,1)->(1,1)->(1,2)->(2,3)->(3,5)->(5,8); returns 5"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "DP = recursion + remembering answers (or loops over a table).",
+   "Needs overlapping subproblems and optimal substructure.",
+   "Time = number of states x cost of one transition.",
+   "Memoization is top-down, tabulation is bottom-up."
+  ],
+  "pitfalls": [
+   "Forgetting the base case or mixing up the fill order in tabulation.",
+   "Using DP when subproblems do not overlap (just recursion is fine).",
+   "Memoizing a function whose answer depends on extra state that is not in the key."
+  ]
+ },
+ {
+  "id": "dp-1d",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83d\udccf",
+  "title": "1D DP: Stairs, House Robber, Coin Change",
+  "summary": "One-dimensional DP: dp[i] depends on a few earlier cells. The first thing to master.",
+  "concepts": [
+   {
+    "h": "Pattern",
+    "p": "The state is a single index i (a position, an amount, a count). The transition looks back at i-1, i-2 or i-coin. Fill left to right."
+   },
+   {
+    "h": "Climbing stairs",
+    "p": "ways[i] = ways[i-1] + ways[i-2]: you reach step i from step i-1 or i-2. It is Fibonacci in disguise."
+   },
+   {
+    "h": "House robber",
+    "p": "best[i] = max(best[i-1], best[i-2] + cash[i]). Either skip house i, or rob it and skip its neighbour.",
+    "analogy": "Choosing non-adjacent seats to maximise tips."
+   },
+   {
+    "h": "Coin change (min coins)",
+    "p": "dp[a] = 1 + min(dp[a-c]) over all coins c <= a. Start with dp[0]=0 and infinity elsewhere. If dp[amount] stays infinity, the answer is -1."
+   },
+   {
+    "h": "Space trick",
+    "p": "When only the last 1-2 cells are used, keep two variables instead of the whole array to get O(1) space."
+   }
+  ],
+  "complexity": {
+   "time": "O(n) stairs/robber, O(amount x coins) coin change",
+   "space": "O(1) to O(amount)"
+  },
+  "visuals": [
+   {
+    "title": "Coin change (min coins) coins=[1,2,5], amount=11",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "dp = [0] + [INF] * amount",
+      "for a in range(1, amount + 1):",
+      "    for c in coins:",
+      "        if c <= a:",
+      "            dp[a] = min(dp[a], dp[a-c] + 1)",
+      "return dp[amount]"
+     ]
+    },
+    "frames": [
+     {
+      "note": "dp[a] = fewest coins to make amount a. dp[0]=0, others start at infinity.",
+      "line": 1,
+      "cells": [
+       0,
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "0": "found"
+      },
+      "vars": {
+       "coins": "[1, 2, 5]"
+      }
+     },
+     {
+      "note": "Amount 1: try each coin: dp[0]+1=1. Best is 1.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "1": "active",
+       "0": "compare"
+      },
+      "pointers": {
+       "a": 1
+      },
+      "vars": {
+       "a": 1,
+       "dp[a]": 1
+      }
+     },
+     {
+      "note": "Amount 2: try each coin: dp[1]+1=2, dp[0]+1=1. Best is 1.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "2": "active",
+       "1": "compare",
+       "0": "compare"
+      },
+      "pointers": {
+       "a": 2
+      },
+      "vars": {
+       "a": 2,
+       "dp[a]": 1
+      }
+     },
+     {
+      "note": "Amount 3: try each coin: dp[2]+1=2, dp[1]+1=2. Best is 2.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "3": "active",
+       "2": "compare",
+       "1": "compare"
+      },
+      "pointers": {
+       "a": 3
+      },
+      "vars": {
+       "a": 3,
+       "dp[a]": 2
+      }
+     },
+     {
+      "note": "Amount 4: try each coin: dp[3]+1=3, dp[2]+1=2. Best is 2.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "4": "active",
+       "3": "compare",
+       "2": "compare"
+      },
+      "pointers": {
+       "a": 4
+      },
+      "vars": {
+       "a": 4,
+       "dp[a]": 2
+      }
+     },
+     {
+      "note": "Amount 5: try each coin: dp[4]+1=3, dp[3]+1=3, dp[0]+1=1. Best is 1.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       1,
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "5": "active",
+       "4": "compare",
+       "3": "compare",
+       "0": "compare"
+      },
+      "pointers": {
+       "a": 5
+      },
+      "vars": {
+       "a": 5,
+       "dp[a]": 1
+      }
+     },
+     {
+      "note": "Amount 6: try each coin: dp[5]+1=2, dp[4]+1=3, dp[1]+1=2. Best is 2.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       1,
+       2,
+       "inf",
+       "inf",
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "6": "active",
+       "5": "compare",
+       "4": "compare",
+       "1": "compare"
+      },
+      "pointers": {
+       "a": 6
+      },
+      "vars": {
+       "a": 6,
+       "dp[a]": 2
+      }
+     },
+     {
+      "note": "Amount 7: try each coin: dp[6]+1=3, dp[5]+1=2, dp[2]+1=2. Best is 2.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       1,
+       2,
+       2,
+       "inf",
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "7": "active",
+       "6": "compare",
+       "5": "compare",
+       "2": "compare"
+      },
+      "pointers": {
+       "a": 7
+      },
+      "vars": {
+       "a": 7,
+       "dp[a]": 2
+      }
+     },
+     {
+      "note": "Amount 8: try each coin: dp[7]+1=3, dp[6]+1=3, dp[3]+1=3. Best is 3.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       1,
+       2,
+       2,
+       3,
+       "inf",
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "8": "active",
+       "7": "compare",
+       "6": "compare",
+       "3": "compare"
+      },
+      "pointers": {
+       "a": 8
+      },
+      "vars": {
+       "a": 8,
+       "dp[a]": 3
+      }
+     },
+     {
+      "note": "Amount 9: try each coin: dp[8]+1=4, dp[7]+1=3, dp[4]+1=3. Best is 3.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       1,
+       2,
+       2,
+       3,
+       3,
+       "inf",
+       "inf"
+      ],
+      "states": {
+       "9": "active",
+       "8": "compare",
+       "7": "compare",
+       "4": "compare"
+      },
+      "pointers": {
+       "a": 9
+      },
+      "vars": {
+       "a": 9,
+       "dp[a]": 3
+      }
+     },
+     {
+      "note": "Amount 10: try each coin: dp[9]+1=4, dp[8]+1=4, dp[5]+1=2. Best is 2.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       1,
+       2,
+       2,
+       3,
+       3,
+       2,
+       "inf"
+      ],
+      "states": {
+       "10": "active",
+       "9": "compare",
+       "8": "compare",
+       "5": "compare"
+      },
+      "pointers": {
+       "a": 10
+      },
+      "vars": {
+       "a": 10,
+       "dp[a]": 2
+      }
+     },
+     {
+      "note": "Amount 11: try each coin: dp[10]+1=3, dp[9]+1=4, dp[6]+1=3. Best is 3.",
+      "line": 5,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       1,
+       2,
+       2,
+       3,
+       3,
+       2,
+       3
+      ],
+      "states": {
+       "11": "active",
+       "10": "compare",
+       "9": "compare",
+       "6": "compare"
+      },
+      "pointers": {
+       "a": 11
+      },
+      "vars": {
+       "a": 11,
+       "dp[a]": 3
+      }
+     },
+     {
+      "note": "Answer: 3 coins for amount 11 (5+5+1).",
+      "line": 6,
+      "cells": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       1,
+       2,
+       2,
+       3,
+       3,
+       2,
+       3
+      ],
+      "states": {
+       "11": "found"
+      },
+      "vars": {
+       "answer": 3
+      }
+     }
+    ]
+   },
+   {
+    "title": "House robber [2,7,9,3,1]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "prev2, prev1 = 0, 0",
+      "for x in nums:",
+      "    prev2, prev1 = prev1, max(prev1, prev2 + x)",
+      "return prev1"
+     ]
+    },
+    "frames": [
+     {
+      "arrays": [
+       {
+        "name": "houses",
+        "cells": [
+         2,
+         7,
+         9,
+         3,
+         1
+        ],
+        "states": {
+         "0": "current"
+        },
+        "pointers": {
+         "i": 0
+        }
+       },
+       {
+        "name": "best",
+        "cells": [
+         2,
+         "?",
+         "?",
+         "?",
+         "?"
+        ],
+        "states": {
+         "0": "active"
+        }
+       }
+      ],
+      "note": "House 0 (cash 2): skip it -> 0, or rob it -> 2 (best up to i-2 plus 2). Take max = 2.",
+      "line": 3,
+      "vars": {
+       "i": 0,
+       "skip": 0,
+       "rob": 2,
+       "best": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "houses",
+        "cells": [
+         2,
+         7,
+         9,
+         3,
+         1
+        ],
+        "states": {
+         "1": "current"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "best",
+        "cells": [
+         2,
+         7,
+         "?",
+         "?",
+         "?"
+        ],
+        "states": {
+         "1": "active",
+         "0": "compare"
+        }
+       }
+      ],
+      "note": "House 1 (cash 7): skip it -> 2, or rob it -> 7 (best up to i-2 plus 7). Take max = 7.",
+      "line": 3,
+      "vars": {
+       "i": 1,
+       "skip": 2,
+       "rob": 7,
+       "best": 7
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "houses",
+        "cells": [
+         2,
+         7,
+         9,
+         3,
+         1
+        ],
+        "states": {
+         "2": "current"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "best",
+        "cells": [
+         2,
+         7,
+         11,
+         "?",
+         "?"
+        ],
+        "states": {
+         "2": "active",
+         "1": "compare",
+         "0": "compare"
+        }
+       }
+      ],
+      "note": "House 2 (cash 9): skip it -> 7, or rob it -> 11 (best up to i-2 plus 9). Take max = 11.",
+      "line": 3,
+      "vars": {
+       "i": 2,
+       "skip": 7,
+       "rob": 11,
+       "best": 11
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "houses",
+        "cells": [
+         2,
+         7,
+         9,
+         3,
+         1
+        ],
+        "states": {
+         "3": "current"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "best",
+        "cells": [
+         2,
+         7,
+         11,
+         11,
+         "?"
+        ],
+        "states": {
+         "3": "active",
+         "2": "compare",
+         "1": "compare"
+        }
+       }
+      ],
+      "note": "House 3 (cash 3): skip it -> 11, or rob it -> 10 (best up to i-2 plus 3). Take max = 11.",
+      "line": 3,
+      "vars": {
+       "i": 3,
+       "skip": 11,
+       "rob": 10,
+       "best": 11
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "houses",
+        "cells": [
+         2,
+         7,
+         9,
+         3,
+         1
+        ],
+        "states": {
+         "4": "current"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "best",
+        "cells": [
+         2,
+         7,
+         11,
+         11,
+         12
+        ],
+        "states": {
+         "4": "active",
+         "3": "compare",
+         "2": "compare"
+        }
+       }
+      ],
+      "note": "House 4 (cash 1): skip it -> 11, or rob it -> 12 (best up to i-2 plus 1). Take max = 12.",
+      "line": 3,
+      "vars": {
+       "i": 4,
+       "skip": 11,
+       "rob": 12,
+       "best": 12
+      }
+     },
+     {
+      "note": "Answer is the last cell: 12 (rob houses with 2, 9, 1).",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "houses",
+        "cells": [
+         2,
+         7,
+         9,
+         3,
+         1
+        ],
+        "states": {}
+       },
+       {
+        "name": "best",
+        "cells": [
+         2,
+         7,
+         11,
+         11,
+         12
+        ],
+        "states": {
+         "4": "found"
+        }
+       }
+      ],
+      "vars": {
+       "answer": 12
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Coin change, min coins",
+    "codes": {
+     "python": "def coin_change(coins, amount):\n    INF = float(\"inf\")\n    dp = [0] + [INF] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount] if dp[amount] != INF else -1",
+     "java": "static int coinChange(int[] coins, int amount) {\n    int[] dp = new int[amount + 1];\n    java.util.Arrays.fill(dp, amount + 1);\n    dp[0] = 0;\n    for (int a = 1; a <= amount; a++)\n        for (int c : coins)\n            if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);\n    return dp[amount] > amount ? -1 : dp[amount];\n}",
+     "cpp": "int coinChange(vector<int>& coins, int amount) {\n    vector<int> dp(amount + 1, amount + 1);\n    dp[0] = 0;\n    for (int a = 1; a <= amount; a++)\n        for (int c : coins)\n            if (c <= a) dp[a] = min(dp[a], dp[a - c] + 1);\n    return dp[amount] > amount ? -1 : dp[amount];\n}"
+    },
+    "dryRun": [
+     {
+      "step": "a=1",
+      "state": "coin 1 -> dp[0]+1 = 1"
+     },
+     {
+      "step": "a=3",
+      "state": "coin1: dp[2]+1=2, coin2: dp[1]+1=2 -> 2"
+     },
+     {
+      "step": "a=5",
+      "state": "coin 5 -> dp[0]+1 = 1"
+     },
+     {
+      "step": "a=11",
+      "state": "coin5: dp[6]+1 = 3 (dp[6]=2 via 5+1) -> 3"
+     }
+    ]
+   },
+   {
+    "title": "Climbing stairs and house robber",
+    "codes": {
+     "python": "def climb(n):\n    a, b = 1, 1\n    for _ in range(n - 1):\n        a, b = b, a + b\n    return b\n\ndef rob(nums):\n    prev2 = prev1 = 0\n    for x in nums:\n        prev2, prev1 = prev1, max(prev1, prev2 + x)\n    return prev1",
+     "java": "static int rob(int[] nums) {\n    int prev2 = 0, prev1 = 0;\n    for (int x : nums) {\n        int cur = Math.max(prev1, prev2 + x);\n        prev2 = prev1; prev1 = cur;\n    }\n    return prev1;\n}",
+     "cpp": "int rob(vector<int>& nums) {\n    int prev2 = 0, prev1 = 0;\n    for (int x : nums) {\n        int cur = max(prev1, prev2 + x);\n        prev2 = prev1; prev1 = cur;\n    }\n    return prev1;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "x=2",
+      "state": "prev2=0, prev1=2"
+     },
+     {
+      "step": "x=7",
+      "state": "prev2=2, prev1=max(2,0+7)=7"
+     },
+     {
+      "step": "x=9",
+      "state": "prev2=7, prev1=max(7,2+9)=11"
+     },
+     {
+      "step": "x=3",
+      "state": "prev2=11, prev1=max(11,7+3)=11"
+     },
+     {
+      "step": "x=1",
+      "state": "prev2=11, prev1=max(11,11+1)=12"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "1D DP: dp[i] from earlier cells; fill left to right.",
+   "Write the recurrence in words before coding.",
+   "Coin change min = 1 + min over coins; use infinity as \"impossible\".",
+   "Rolling variables cut space to O(1)."
+  ],
+  "pitfalls": [
+   "Initialising min-DP with 0 instead of infinity.",
+   "Greedy coin choice fails for coins like [1,3,4]; use DP.",
+   "Off-by-one on the base cases (n=0 and n=1)."
+  ]
+ },
+ {
+  "id": "knapsack-01",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83c\udf92",
+  "title": "0/1 Knapsack",
+  "summary": "Pick items (each at most once) to maximise value within a weight limit. The classic 2D DP table.",
+  "concepts": [
+   {
+    "h": "The problem",
+    "p": "Each item has a weight and a value. You may take it or leave it, never half. Maximise total value with total weight <= W."
+   },
+   {
+    "h": "State",
+    "p": "dp[i][w] = best value using only the first i items with capacity w. Rows are items, columns are capacities."
+   },
+   {
+    "h": "Transition",
+    "p": "dp[i][w] = max(dp[i-1][w], dp[i-1][w-wt] + val). The first term skips item i, the second takes it (only if wt <= w). Both look at the row above."
+   },
+   {
+    "h": "Space optimisation",
+    "p": "Row i only needs row i-1, so use one array and loop w downward from W to wt. Going downward stops an item being used twice."
+   },
+   {
+    "h": "Traceback",
+    "p": "Start at dp[n][W]. If dp[i][w] equals dp[i-1][w] the item was skipped; otherwise it was taken, subtract its weight and go up."
+   }
+  ],
+  "complexity": {
+   "time": "O(n x W)",
+   "space": "O(W) optimised",
+   "notes": "pseudo-polynomial in W"
+  },
+  "visuals": [
+   {
+    "title": "0/1 Knapsack table, W=7",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "for i in range(1, n + 1):",
+      "    for w in range(W + 1):",
+      "        dp[i][w] = dp[i-1][w]            # skip item",
+      "        if wt[i-1] <= w:",
+      "            dp[i][w] = max(dp[i][w], dp[i-1][w-wt[i-1]] + val[i-1])  # take",
+      "return dp[n][W]"
+     ]
+    },
+    "rowLabels": [
+     "none",
+     "i1 w1 v1",
+     "i2 w3 v4",
+     "i3 w4 v5",
+     "i4 w5 v7"
+    ],
+    "colLabels": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "frames": [
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "0,2": "done",
+       "0,3": "done",
+       "0,4": "done",
+       "0,5": "done",
+       "0,6": "done",
+       "0,7": "done"
+      },
+      "note": "Rows = first i items (weights 1,3,4,5 values 1,4,5,7), columns = capacity 0..7. Row 0 (no items) is all 0, and capacity 0 is 0.",
+      "line": 1,
+      "vars": {
+       "W": 7
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,1": "active",
+       "0,1": "compare",
+       "0,0": "compare"
+      },
+      "note": "Item 1 (w=1, v=1), capacity 1: skip = 0, take = dp[0][0]+1 = 1. Best = 1.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "w": 1,
+       "skip": 0,
+       "take": 1,
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,2": "active",
+       "0,2": "compare",
+       "0,1": "compare"
+      },
+      "note": "Item 1 (w=1, v=1), capacity 2: skip = 0, take = dp[0][1]+1 = 1. Best = 1.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "w": 2,
+       "skip": 0,
+       "take": 1,
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,3": "active",
+       "0,3": "compare",
+       "0,2": "compare"
+      },
+      "note": "Item 1 (w=1, v=1), capacity 3: skip = 0, take = dp[0][2]+1 = 1. Best = 1.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "w": 3,
+       "skip": 0,
+       "take": 1,
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,4": "active",
+       "0,4": "compare",
+       "0,3": "compare"
+      },
+      "note": "Item 1 (w=1, v=1), capacity 4: skip = 0, take = dp[0][3]+1 = 1. Best = 1.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "w": 4,
+       "skip": 0,
+       "take": 1,
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,5": "active",
+       "0,5": "compare",
+       "0,4": "compare"
+      },
+      "note": "Item 1 (w=1, v=1), capacity 5: skip = 0, take = dp[0][4]+1 = 1. Best = 1.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "w": 5,
+       "skip": 0,
+       "take": 1,
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,6": "active",
+       "0,6": "compare",
+       "0,5": "compare"
+      },
+      "note": "Item 1 (w=1, v=1), capacity 6: skip = 0, take = dp[0][5]+1 = 1. Best = 1.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "w": 6,
+       "skip": 0,
+       "take": 1,
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,7": "active",
+       "0,7": "compare",
+       "0,6": "compare"
+      },
+      "note": "Item 1 (w=1, v=1), capacity 7: skip = 0, take = dp[0][6]+1 = 1. Best = 1.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "w": 7,
+       "skip": 0,
+       "take": 1,
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,1": "active",
+       "1,1": "compare"
+      },
+      "note": "Item 2 (w=3, v=4), capacity 1: skip = 1. Item too heavy (3 > 1). Best = 1.",
+      "line": 3,
+      "vars": {
+       "i": 2,
+       "w": 1,
+       "skip": 1,
+       "take": "-",
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,2": "active",
+       "1,2": "compare"
+      },
+      "note": "Item 2 (w=3, v=4), capacity 2: skip = 1. Item too heavy (3 > 2). Best = 1.",
+      "line": 3,
+      "vars": {
+       "i": 2,
+       "w": 2,
+       "skip": 1,
+       "take": "-",
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,3": "active",
+       "1,3": "compare",
+       "1,0": "compare"
+      },
+      "note": "Item 2 (w=3, v=4), capacity 3: skip = 1, take = dp[1][0]+4 = 4. Best = 4.",
+      "line": 5,
+      "vars": {
+       "i": 2,
+       "w": 3,
+       "skip": 1,
+       "take": 4,
+       "dp": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,4": "active",
+       "1,4": "compare",
+       "1,1": "compare"
+      },
+      "note": "Item 2 (w=3, v=4), capacity 4: skip = 1, take = dp[1][1]+4 = 5. Best = 5.",
+      "line": 5,
+      "vars": {
+       "i": 2,
+       "w": 4,
+       "skip": 1,
+       "take": 5,
+       "dp": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,5": "active",
+       "1,5": "compare",
+       "1,2": "compare"
+      },
+      "note": "Item 2 (w=3, v=4), capacity 5: skip = 1, take = dp[1][2]+4 = 5. Best = 5.",
+      "line": 5,
+      "vars": {
+       "i": 2,
+       "w": 5,
+       "skip": 1,
+       "take": 5,
+       "dp": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,6": "active",
+       "1,6": "compare",
+       "1,3": "compare"
+      },
+      "note": "Item 2 (w=3, v=4), capacity 6: skip = 1, take = dp[1][3]+4 = 5. Best = 5.",
+      "line": 5,
+      "vars": {
+       "i": 2,
+       "w": 6,
+       "skip": 1,
+       "take": 5,
+       "dp": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,7": "active",
+       "1,7": "compare",
+       "1,4": "compare"
+      },
+      "note": "Item 2 (w=3, v=4), capacity 7: skip = 1, take = dp[1][4]+4 = 5. Best = 5.",
+      "line": 5,
+      "vars": {
+       "i": 2,
+       "w": 7,
+       "skip": 1,
+       "take": 5,
+       "dp": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "active",
+       "2,1": "compare"
+      },
+      "note": "Item 3 (w=4, v=5), capacity 1: skip = 1. Item too heavy (4 > 1). Best = 1.",
+      "line": 3,
+      "vars": {
+       "i": 3,
+       "w": 1,
+       "skip": 1,
+       "take": "-",
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "active",
+       "2,2": "compare"
+      },
+      "note": "Item 3 (w=4, v=5), capacity 2: skip = 1. Item too heavy (4 > 2). Best = 1.",
+      "line": 3,
+      "vars": {
+       "i": 3,
+       "w": 2,
+       "skip": 1,
+       "take": "-",
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "active",
+       "2,3": "compare"
+      },
+      "note": "Item 3 (w=4, v=5), capacity 3: skip = 4. Item too heavy (4 > 3). Best = 4.",
+      "line": 3,
+      "vars": {
+       "i": 3,
+       "w": 3,
+       "skip": 4,
+       "take": "-",
+       "dp": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,4": "active",
+       "2,4": "compare",
+       "2,0": "compare"
+      },
+      "note": "Item 3 (w=4, v=5), capacity 4: skip = 5, take = dp[2][0]+5 = 5. Best = 5.",
+      "line": 5,
+      "vars": {
+       "i": 3,
+       "w": 4,
+       "skip": 5,
+       "take": 5,
+       "dp": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,5": "active",
+       "2,5": "compare",
+       "2,1": "compare"
+      },
+      "note": "Item 3 (w=4, v=5), capacity 5: skip = 5, take = dp[2][1]+5 = 6. Best = 6.",
+      "line": 5,
+      "vars": {
+       "i": 3,
+       "w": 5,
+       "skip": 5,
+       "take": 6,
+       "dp": 6
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,6": "active",
+       "2,6": "compare",
+       "2,2": "compare"
+      },
+      "note": "Item 3 (w=4, v=5), capacity 6: skip = 5, take = dp[2][2]+5 = 6. Best = 6.",
+      "line": 5,
+      "vars": {
+       "i": 3,
+       "w": 6,
+       "skip": 5,
+       "take": 6,
+       "dp": 6
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,7": "active",
+       "2,7": "compare",
+       "2,3": "compare"
+      },
+      "note": "Item 3 (w=4, v=5), capacity 7: skip = 5, take = dp[2][3]+5 = 9. Best = 9.",
+      "line": 5,
+      "vars": {
+       "i": 3,
+       "w": 7,
+       "skip": 5,
+       "take": 9,
+       "dp": 9
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,1": "active",
+       "3,1": "compare"
+      },
+      "note": "Item 4 (w=5, v=7), capacity 1: skip = 1. Item too heavy (5 > 1). Best = 1.",
+      "line": 3,
+      "vars": {
+       "i": 4,
+       "w": 1,
+       "skip": 1,
+       "take": "-",
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,2": "active",
+       "3,2": "compare"
+      },
+      "note": "Item 4 (w=5, v=7), capacity 2: skip = 1. Item too heavy (5 > 2). Best = 1.",
+      "line": 3,
+      "vars": {
+       "i": 4,
+       "w": 2,
+       "skip": 1,
+       "take": "-",
+       "dp": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,3": "active",
+       "3,3": "compare"
+      },
+      "note": "Item 4 (w=5, v=7), capacity 3: skip = 4. Item too heavy (5 > 3). Best = 4.",
+      "line": 3,
+      "vars": {
+       "i": 4,
+       "w": 3,
+       "skip": 4,
+       "take": "-",
+       "dp": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,4": "active",
+       "3,4": "compare"
+      },
+      "note": "Item 4 (w=5, v=7), capacity 4: skip = 5. Item too heavy (5 > 4). Best = 5.",
+      "line": 3,
+      "vars": {
+       "i": 4,
+       "w": 4,
+       "skip": 5,
+       "take": "-",
+       "dp": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        7,
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,5": "active",
+       "3,5": "compare",
+       "3,0": "compare"
+      },
+      "note": "Item 4 (w=5, v=7), capacity 5: skip = 6, take = dp[3][0]+7 = 7. Best = 7.",
+      "line": 5,
+      "vars": {
+       "i": 4,
+       "w": 5,
+       "skip": 6,
+       "take": 7,
+       "dp": 7
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        7,
+        8,
+        ""
+       ]
+      ],
+      "states": {
+       "4,6": "active",
+       "3,6": "compare",
+       "3,1": "compare"
+      },
+      "note": "Item 4 (w=5, v=7), capacity 6: skip = 6, take = dp[3][1]+7 = 8. Best = 8.",
+      "line": 5,
+      "vars": {
+       "i": 4,
+       "w": 6,
+       "skip": 6,
+       "take": 8,
+       "dp": 8
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        7,
+        8,
+        9
+       ]
+      ],
+      "states": {
+       "4,7": "active",
+       "3,7": "compare",
+       "3,2": "compare"
+      },
+      "note": "Item 4 (w=5, v=7), capacity 7: skip = 9, take = dp[3][2]+7 = 8. Best = 9.",
+      "line": 5,
+      "vars": {
+       "i": 4,
+       "w": 7,
+       "skip": 9,
+       "take": 8,
+       "dp": 9
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        7,
+        8,
+        9
+       ]
+      ],
+      "states": {
+       "4,7": "found"
+      },
+      "note": "Answer dp[4][7] = 9. Trace back to see which items were taken.",
+      "line": 6,
+      "vars": {
+       "answer": 9
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        7,
+        8,
+        9
+       ]
+      ],
+      "states": {
+       "4,7": "found",
+       "3,7": "found",
+       "2,3": "found"
+      },
+      "note": "dp[3][..] differs from the row above, so item 3 (w=4) was taken. Move up and left by its weight to column 3.",
+      "vars": {
+       "taken": "[3]",
+       "cap left": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        7,
+        8,
+        9
+       ]
+      ],
+      "states": {
+       "4,7": "found",
+       "3,7": "found",
+       "2,3": "found",
+       "1,0": "found"
+      },
+      "note": "dp[2][..] differs from the row above, so item 2 (w=3) was taken. Move up and left by its weight to column 0.",
+      "vars": {
+       "taken": "[3, 2]",
+       "cap left": 0
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        6,
+        6,
+        9
+       ],
+       [
+        0,
+        1,
+        1,
+        4,
+        5,
+        7,
+        8,
+        9
+       ]
+      ],
+      "states": {
+       "4,7": "found",
+       "3,7": "found",
+       "2,3": "found",
+       "1,0": "found"
+      },
+      "note": "Items taken: [2, 3] -> weights 3+4=7, values 4+5=9.",
+      "vars": {
+       "taken": "[2, 3]"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "0/1 knapsack, 1D optimised",
+    "problem": "wt=[1,3,4,5], val=[1,4,5,7], W=7. Maximum value?",
+    "codes": {
+     "python": "def knapsack(wt, val, W):\n    dp = [0] * (W + 1)\n    for i in range(len(wt)):\n        for w in range(W, wt[i] - 1, -1):   # downward!\n            dp[w] = max(dp[w], dp[w - wt[i]] + val[i])\n    return dp[W]",
+     "java": "static int knapsack(int[] wt, int[] val, int W) {\n    int[] dp = new int[W + 1];\n    for (int i = 0; i < wt.length; i++)\n        for (int w = W; w >= wt[i]; w--)\n            dp[w] = Math.max(dp[w], dp[w - wt[i]] + val[i]);\n    return dp[W];\n}",
+     "cpp": "int knapsack(vector<int>& wt, vector<int>& val, int W) {\n    vector<int> dp(W + 1, 0);\n    for (int i = 0; i < (int)wt.size(); i++)\n        for (int w = W; w >= wt[i]; w--)\n            dp[w] = max(dp[w], dp[w - wt[i]] + val[i]);\n    return dp[W];\n}"
+    },
+    "dryRun": [
+     {
+      "step": "item (1,1)",
+      "state": "dp = [0,1,1,1,1,1,1,1]"
+     },
+     {
+      "step": "item (3,4)",
+      "state": "dp = [0,1,1,4,5,5,5,5]"
+     },
+     {
+      "step": "item (4,5)",
+      "state": "dp = [0,1,1,4,5,6,6,9]"
+     },
+     {
+      "step": "item (5,7)",
+      "state": "dp = [0,1,1,4,5,7,8,9] -> answer dp[7]=9"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "dp[i][w] = max(skip, take) where take uses row i-1.",
+   "Time and space O(n x W); space drops to O(W) with a downward loop.",
+   "W appears in the complexity: it is pseudo-polynomial.",
+   "Traceback recovers the chosen items."
+  ],
+  "pitfalls": [
+   "Looping w upward in the 1D version turns it into unbounded knapsack.",
+   "Forgetting the wt <= w check (negative index).",
+   "Using greedy by value/weight ratio: wrong for 0/1 (right for fractional)."
+  ]
+ },
+ {
+  "id": "unbounded-knapsack",
+  "section": "Dynamic Programming",
+  "emoji": "\u267e\ufe0f",
+  "title": "Unbounded Knapsack & Coin Change (Ways)",
+  "summary": "Items can be reused any number of times. Counting combinations vs permutations depends on loop order.",
+  "concepts": [
+   {
+    "h": "Unbounded vs 0/1",
+    "p": "In 0/1 knapsack each item is used once, so the transition reads the row above. In unbounded knapsack you may reuse an item, so the transition also reads the same row (to the left)."
+   },
+   {
+    "h": "Counting combinations",
+    "p": "ways[a] += ways[a - coin] with the coin loop OUTSIDE and the amount loop inside. Each combination is counted once because coins are added in a fixed order."
+   },
+   {
+    "h": "Counting permutations",
+    "p": "Swap the loops (amount outside, coins inside) and 1+2 and 2+1 are counted separately. That is the climbing-stairs style count."
+   },
+   {
+    "h": "Unbounded max value",
+    "p": "dp[w] = max(dp[w], dp[w-wt] + val) with w going UPWARD, so the same item can be picked again."
+   },
+   {
+    "h": "Rod cutting",
+    "p": "Same shape: dp[len] = max over cuts of price[cut] + dp[len-cut]."
+   }
+  ],
+  "complexity": {
+   "time": "O(n x amount)",
+   "space": "O(amount)"
+  },
+  "visuals": [
+   {
+    "title": "Coin change: number of ways, coins [1,2,5], amount 5",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "ways[0][0..] = 1 at amount 0",
+      "for i, c in enumerate(coins, 1):",
+      "    for a in range(A + 1):",
+      "        ways[i][a] = ways[i-1][a]          # not using coin c",
+      "        if a >= c:",
+      "            ways[i][a] += ways[i][a-c]     # use coin c again",
+      "return ways[n][A]"
+     ]
+    },
+    "rowLabels": [
+     "none",
+     "coin 1",
+     "coin 2",
+     "coin 5"
+    ],
+    "colLabels": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "frames": [
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "1,0": "done",
+       "2,0": "done",
+       "3,0": "done",
+       "0,1": "done",
+       "0,2": "done",
+       "0,3": "done",
+       "0,4": "done",
+       "0,5": "done"
+      },
+      "note": "ways[i][a] = number of combinations using the first i coin types to make amount a. Amount 0 has exactly 1 way (take nothing). With no coins, positive amounts have 0 ways.",
+      "line": 1,
+      "vars": {
+       "coins": "[1, 2, 5]",
+       "A": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,1": "active",
+       "0,1": "compare",
+       "1,0": "compare"
+      },
+      "note": "Coin 1, amount 1: without this coin = 0, plus using it once more = ways[1][0] = 1. Total 1.",
+      "line": 6,
+      "vars": {
+       "coin": 1,
+       "a": 1,
+       "up": 0,
+       "left": 1,
+       "ways": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,2": "active",
+       "0,2": "compare",
+       "1,1": "compare"
+      },
+      "note": "Coin 1, amount 2: without this coin = 0, plus using it once more = ways[1][1] = 1. Total 1.",
+      "line": 6,
+      "vars": {
+       "coin": 1,
+       "a": 2,
+       "up": 0,
+       "left": 1,
+       "ways": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,3": "active",
+       "0,3": "compare",
+       "1,2": "compare"
+      },
+      "note": "Coin 1, amount 3: without this coin = 0, plus using it once more = ways[1][2] = 1. Total 1.",
+      "line": 6,
+      "vars": {
+       "coin": 1,
+       "a": 3,
+       "up": 0,
+       "left": 1,
+       "ways": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,4": "active",
+       "0,4": "compare",
+       "1,3": "compare"
+      },
+      "note": "Coin 1, amount 4: without this coin = 0, plus using it once more = ways[1][3] = 1. Total 1.",
+      "line": 6,
+      "vars": {
+       "coin": 1,
+       "a": 4,
+       "up": 0,
+       "left": 1,
+       "ways": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,5": "active",
+       "0,5": "compare",
+       "1,4": "compare"
+      },
+      "note": "Coin 1, amount 5: without this coin = 0, plus using it once more = ways[1][4] = 1. Total 1.",
+      "line": 6,
+      "vars": {
+       "coin": 1,
+       "a": 5,
+       "up": 0,
+       "left": 1,
+       "ways": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,1": "active",
+       "1,1": "compare"
+      },
+      "note": "Coin 2, amount 1: without this coin = 1. Coin is bigger than amount, nothing to add. Total 1.",
+      "line": 4,
+      "vars": {
+       "coin": 2,
+       "a": 1,
+       "up": 1,
+       "left": "-",
+       "ways": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,2": "active",
+       "1,2": "compare",
+       "2,0": "compare"
+      },
+      "note": "Coin 2, amount 2: without this coin = 1, plus using it once more = ways[2][0] = 1. Total 2.",
+      "line": 6,
+      "vars": {
+       "coin": 2,
+       "a": 2,
+       "up": 1,
+       "left": 1,
+       "ways": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,3": "active",
+       "1,3": "compare",
+       "2,1": "compare"
+      },
+      "note": "Coin 2, amount 3: without this coin = 1, plus using it once more = ways[2][1] = 1. Total 2.",
+      "line": 6,
+      "vars": {
+       "coin": 2,
+       "a": 3,
+       "up": 1,
+       "left": 1,
+       "ways": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,4": "active",
+       "1,4": "compare",
+       "2,2": "compare"
+      },
+      "note": "Coin 2, amount 4: without this coin = 1, plus using it once more = ways[2][2] = 2. Total 3.",
+      "line": 6,
+      "vars": {
+       "coin": 2,
+       "a": 4,
+       "up": 1,
+       "left": 2,
+       "ways": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+       ],
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,5": "active",
+       "1,5": "compare",
+       "2,3": "compare"
+      },
+      "note": "Coin 2, amount 5: without this coin = 1, plus using it once more = ways[2][3] = 2. Total 3.",
+      "line": 6,
+      "vars": {
+       "coin": 2,
+       "a": 5,
+       "up": 1,
+       "left": 2,
+       "ways": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+       ],
+       [
+        1,
+        1,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "active",
+       "2,1": "compare"
+      },
+      "note": "Coin 5, amount 1: without this coin = 1. Coin is bigger than amount, nothing to add. Total 1.",
+      "line": 4,
+      "vars": {
+       "coin": 5,
+       "a": 1,
+       "up": 1,
+       "left": "-",
+       "ways": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "active",
+       "2,2": "compare"
+      },
+      "note": "Coin 5, amount 2: without this coin = 2. Coin is bigger than amount, nothing to add. Total 2.",
+      "line": 4,
+      "vars": {
+       "coin": 5,
+       "a": 2,
+       "up": 2,
+       "left": "-",
+       "ways": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "active",
+       "2,3": "compare"
+      },
+      "note": "Coin 5, amount 3: without this coin = 2. Coin is bigger than amount, nothing to add. Total 2.",
+      "line": 4,
+      "vars": {
+       "coin": 5,
+       "a": 3,
+       "up": 2,
+       "left": "-",
+       "ways": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        ""
+       ]
+      ],
+      "states": {
+       "3,4": "active",
+       "2,4": "compare"
+      },
+      "note": "Coin 5, amount 4: without this coin = 3. Coin is bigger than amount, nothing to add. Total 3.",
+      "line": 4,
+      "vars": {
+       "coin": 5,
+       "a": 4,
+       "up": 3,
+       "left": "-",
+       "ways": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        4
+       ]
+      ],
+      "states": {
+       "3,5": "active",
+       "2,5": "compare",
+       "3,0": "compare"
+      },
+      "note": "Coin 5, amount 5: without this coin = 3, plus using it once more = ways[3][0] = 1. Total 4.",
+      "line": 6,
+      "vars": {
+       "coin": 5,
+       "a": 5,
+       "up": 3,
+       "left": 1,
+       "ways": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        2,
+        3,
+        4
+       ]
+      ],
+      "states": {
+       "3,5": "found"
+      },
+      "note": "There are 4 ways to make 5 from [1,2,5]: 5, 2+2+1, 2+1+1+1, 1x5.",
+      "line": 7,
+      "vars": {
+       "answer": 4
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Number of ways to make change",
+    "problem": "coins=[1,2,5], amount=5. How many combinations?",
+    "codes": {
+     "python": "def change(amount, coins):\n    ways = [1] + [0] * amount\n    for c in coins:               # coins outer = combinations\n        for a in range(c, amount + 1):\n            ways[a] += ways[a - c]\n    return ways[amount]",
+     "java": "static int change(int amount, int[] coins) {\n    int[] ways = new int[amount + 1];\n    ways[0] = 1;\n    for (int c : coins)\n        for (int a = c; a <= amount; a++)\n            ways[a] += ways[a - c];\n    return ways[amount];\n}",
+     "cpp": "int change(int amount, vector<int>& coins) {\n    vector<int> ways(amount + 1, 0);\n    ways[0] = 1;\n    for (int c : coins)\n        for (int a = c; a <= amount; a++)\n            ways[a] += ways[a - c];\n    return ways[amount];\n}"
+    },
+    "dryRun": [
+     {
+      "step": "coin 1",
+      "state": "ways = [1,1,1,1,1,1]"
+     },
+     {
+      "step": "coin 2",
+      "state": "ways = [1,1,2,2,3,3]"
+     },
+     {
+      "step": "coin 5",
+      "state": "ways = [1,1,2,2,3,4] -> answer 4"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Unbounded: the transition reads the same row, so items repeat.",
+   "Coins outer loop counts combinations; amount outer counts permutations.",
+   "1D unbounded loops upward; 0/1 loops downward."
+  ],
+  "pitfalls": [
+   "Wrong loop order gives permutations when combinations are asked.",
+   "Not initialising ways[0] = 1."
+  ]
+ }
+]

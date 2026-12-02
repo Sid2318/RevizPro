@@ -1,0 +1,1391 @@
+[
+ {
+  "id": "process-concept",
+  "section": "Processes & Threads",
+  "emoji": "📦",
+  "title": "Process Concept & Memory Layout",
+  "summary": "A process is a program in execution with its own address space.",
+  "concepts": [
+   {
+    "h": "Program vs process",
+    "p": "A program is a passive file on disk. A process is that program running: it has a program counter, registers, memory and open files. Run the same program twice and you get two processes.",
+    "analogy": "Recipe (program) vs cooking it right now (process)."
+   },
+   {
+    "h": "Memory layout",
+    "p": "Text: machine code (read-only). Data: initialised globals; BSS: uninitialised globals. Heap: dynamic memory (malloc), grows up. Stack: function frames, locals, return addresses, grows down. Free space between heap and stack.",
+    "analogy": "Heap and stack grow toward each other like two people sharing a bed."
+   },
+   {
+    "h": "Stack frames",
+    "p": "Each function call pushes a frame holding arguments, return address and local variables. Return pops it. Deep recursion can overflow the stack."
+   },
+   {
+    "h": "Heap",
+    "p": "Memory from malloc/new stays until you free it. Forgetting to free causes a leak. Heap is slower to manage but flexible in size."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Process address space (high to low)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      350
+     ],
+     "nodes": [
+      {
+       "id": "st",
+       "x": 320,
+       "y": 35,
+       "label": "Stack (grows down)",
+       "shape": "box",
+       "w": 260,
+       "h": 40
+      },
+      {
+       "id": "gap",
+       "x": 320,
+       "y": 90,
+       "label": "... free space ...",
+       "shape": "box",
+       "w": 260,
+       "h": 40
+      },
+      {
+       "id": "hp",
+       "x": 320,
+       "y": 145,
+       "label": "Heap (grows up)",
+       "shape": "box",
+       "w": 260,
+       "h": 40
+      },
+      {
+       "id": "bss",
+       "x": 320,
+       "y": 200,
+       "label": "BSS (uninit globals)",
+       "shape": "box",
+       "w": 260,
+       "h": 40
+      },
+      {
+       "id": "dt",
+       "x": 320,
+       "y": 255,
+       "label": "Data (init globals)",
+       "shape": "box",
+       "w": 260,
+       "h": 40
+      },
+      {
+       "id": "tx",
+       "x": 320,
+       "y": 310,
+       "label": "Text (code)",
+       "shape": "box",
+       "w": 260,
+       "h": 40
+      }
+     ],
+     "edges": []
+    },
+    "frames": [
+     {
+      "note": "Layout of a process in virtual memory. High addresses at the top, low at the bottom."
+     },
+     {
+      "note": "int g = 5; (global with value) is stored in Data.",
+      "states": {
+       "dt": "active"
+      }
+     },
+     {
+      "note": "int z; (global no value) lives in BSS and starts as zero.",
+      "states": {
+       "bss": "active"
+      }
+     },
+     {
+      "note": "int *p = malloc(40); the 40 bytes come from the Heap; p itself is a local on the stack.",
+      "states": {
+       "hp": "active",
+       "st": "current"
+      }
+     },
+     {
+      "note": "Local variables and function call frames live on the Stack.",
+      "states": {
+       "st": "active"
+      }
+     },
+     {
+      "note": "main's machine instructions live in Text (read-only, shareable).",
+      "states": {
+       "tx": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Where does each variable live?",
+    "code": {
+     "lang": "c",
+     "text": "int g = 5;          // Data\nint z;              // BSS\nconst char *s = \"hi\"; // s: Data, \"hi\": read-only data/text\nint main() {\n    int a = 3;      // Stack\n    int *p = malloc(40);  // p: Stack, 40 bytes: Heap\n    static int c = 1;     // Data\n    return 0;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "g",
+      "state": "Data"
+     },
+     {
+      "step": "z",
+      "state": "BSS"
+     },
+     {
+      "step": "a",
+      "state": "Stack"
+     },
+     {
+      "step": "p",
+      "state": "Stack (pointer) -> Heap (target)"
+     },
+     {
+      "step": "c (static)",
+      "state": "Data"
+     },
+     {
+      "step": "main code",
+      "state": "Text"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Process = program + state + own address space.",
+   "Text, Data, BSS, Heap, Stack are the five regions.",
+   "Heap grows up, stack grows down."
+  ],
+  "pitfalls": [
+   "Pointers live where declared; the memory they point to may be elsewhere."
+  ]
+ },
+ {
+  "id": "process-states-pcb",
+  "section": "Processes & Threads",
+  "emoji": "🔄",
+  "title": "Process States & PCB",
+  "summary": "The five states a process moves through, and the PCB that records everything about it.",
+  "concepts": [
+   {
+    "h": "Five-state model",
+    "p": "New (being created), Ready (waiting for CPU), Running (on CPU), Waiting/Blocked (waiting for I/O or an event), Terminated (finished). Only one process per core is Running; many can be Ready or Waiting.",
+    "analogy": "Queue at a bank: ready = in line, running = at the counter, waiting = went to fetch a document."
+   },
+   {
+    "h": "PCB: Process Control Block",
+    "p": "The kernel's record for each process: PID, state, program counter, CPU registers, scheduling info (priority), memory info (page table), open files, accounting. It is saved/restored during context switches.",
+    "analogy": "The PCB is the process's ID card plus bookmark."
+   },
+   {
+    "h": "Queues",
+    "p": "Job queue (all processes), ready queue (in memory, ready to run), device queues (waiting for each device). The scheduler moves PCBs between queues."
+   },
+   {
+    "h": "Schedulers",
+    "p": "Long-term (admits jobs, controls degree of multiprogramming), short-term (picks next from ready queue, runs very often), medium-term (swaps processes out/in)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Process state machine",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      310
+     ],
+     "nodes": [
+      {
+       "id": "new",
+       "x": 70,
+       "y": 100,
+       "label": "New",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "ready",
+       "x": 230,
+       "y": 100,
+       "label": "Ready",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "run",
+       "x": 420,
+       "y": 100,
+       "label": "Running",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "term",
+       "x": 570,
+       "y": 100,
+       "label": "Terminated",
+       "shape": "circle",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "wait",
+       "x": 320,
+       "y": 240,
+       "label": "Waiting",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "new",
+       "to": "ready",
+       "directed": true,
+       "dashed": false,
+       "label": "admitted"
+      },
+      {
+       "from": "ready",
+       "to": "run",
+       "directed": true,
+       "dashed": false,
+       "label": "scheduler dispatch"
+      },
+      {
+       "from": "run",
+       "to": "ready",
+       "directed": true,
+       "dashed": true,
+       "label": "interrupt (timeout)"
+      },
+      {
+       "from": "run",
+       "to": "wait",
+       "directed": true,
+       "dashed": false,
+       "label": "I/O or event wait"
+      },
+      {
+       "from": "wait",
+       "to": "ready",
+       "directed": true,
+       "dashed": false,
+       "label": "I/O done"
+      },
+      {
+       "from": "run",
+       "to": "term",
+       "directed": true,
+       "dashed": false,
+       "label": "exit"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A new process is being created.",
+      "states": {
+       "new": "active"
+      }
+     },
+     {
+      "note": "Admitted: it joins the ready queue.",
+      "states": {
+       "new": "done",
+       "ready": "active"
+      },
+      "edgeStates": {
+       "new-ready": "active"
+      }
+     },
+     {
+      "note": "Scheduler dispatches it: Running.",
+      "states": {
+       "ready": "done",
+       "run": "found"
+      },
+      "edgeStates": {
+       "ready-run": "active"
+      }
+     },
+     {
+      "note": "Timer interrupt: back to Ready (preempted).",
+      "states": {
+       "run": "done",
+       "ready": "active"
+      },
+      "edgeStates": {
+       "run-ready": "active"
+      }
+     },
+     {
+      "note": "Dispatched again.",
+      "states": {
+       "ready": "done",
+       "run": "found"
+      },
+      "edgeStates": {
+       "ready-run": "active"
+      }
+     },
+     {
+      "note": "It calls read(): must wait for the disk, so it becomes Waiting.",
+      "states": {
+       "run": "done",
+       "wait": "active"
+      },
+      "edgeStates": {
+       "run-wait": "active"
+      }
+     },
+     {
+      "note": "Disk interrupt: I/O done. Process goes to Ready (not directly to Running).",
+      "states": {
+       "wait": "done",
+       "ready": "active"
+      },
+      "edgeStates": {
+       "wait-ready": "active"
+      }
+     },
+     {
+      "note": "Dispatched once more.",
+      "states": {
+       "ready": "done",
+       "run": "found"
+      },
+      "edgeStates": {
+       "ready-run": "active"
+      }
+     },
+     {
+      "note": "Process calls exit(): Terminated.",
+      "states": {
+       "run": "done",
+       "term": "error"
+      },
+      "edgeStates": {
+       "run-term": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "PCB of process 42 as it changes",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "PCB while Running on CPU.",
+      "tables": [
+       {
+        "name": "PCB (PID 42)",
+        "columns": [
+         "Field",
+         "Value"
+        ],
+        "rows": [
+         [
+          "PID",
+          42
+         ],
+         [
+          "State",
+          "Running"
+         ],
+         [
+          "PC",
+          "0x4005a0"
+         ],
+         [
+          "Registers",
+          "R0=7 R1=3 SP=0x7ff0"
+         ],
+         [
+          "Priority",
+          2
+         ],
+         [
+          "Page table",
+          "0x9000"
+         ],
+         [
+          "Open files",
+          "0,1,2"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Interrupt: kernel copies CPU registers/PC into the PCB, state = Ready.",
+      "tables": [
+       {
+        "name": "PCB (PID 42)",
+        "columns": [
+         "Field",
+         "Value"
+        ],
+        "rows": [
+         [
+          "PID",
+          42
+         ],
+         [
+          "State",
+          "Ready"
+         ],
+         [
+          "PC",
+          "0x4005b4"
+         ],
+         [
+          "Registers",
+          "R0=9 R1=3 SP=0x7fe8"
+         ],
+         [
+          "Priority",
+          2
+         ],
+         [
+          "Page table",
+          "0x9000"
+         ],
+         [
+          "Open files",
+          "0,1,2"
+         ]
+        ],
+        "rowStates": {
+         "1": "active",
+         "2": "swap",
+         "3": "swap"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Later, scheduler picks it: values copied back into CPU; state = Running.",
+      "tables": [
+       {
+        "name": "PCB (PID 42)",
+        "columns": [
+         "Field",
+         "Value"
+        ],
+        "rows": [
+         [
+          "PID",
+          42
+         ],
+         [
+          "State",
+          "Running"
+         ],
+         [
+          "PC",
+          "0x4005b4"
+         ],
+         [
+          "Registers",
+          "R0=9 R1=3 SP=0x7fe8"
+         ],
+         [
+          "Priority",
+          2
+         ],
+         [
+          "Page table",
+          "0x9000"
+         ],
+         [
+          "Open files",
+          "0,1,2"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "State transitions of a process",
+    "dryRun": [
+     {
+      "step": "admit",
+      "state": "New -> Ready"
+     },
+     {
+      "step": "dispatch",
+      "state": "Ready -> Running"
+     },
+     {
+      "step": "time slice ends",
+      "state": "Running -> Ready"
+     },
+     {
+      "step": "scanf() waits for keyboard",
+      "state": "Running -> Waiting"
+     },
+     {
+      "step": "key pressed",
+      "state": "Waiting -> Ready"
+     },
+     {
+      "step": "return from main",
+      "state": "Running -> Terminated"
+     }
+    ],
+    "explanation": "Illegal transitions: Waiting -> Running (must go through Ready) and Ready -> Waiting."
+   }
+  ],
+  "takeaways": [
+   "Five states: New, Ready, Running, Waiting, Terminated.",
+   "PCB stores everything needed to resume a process.",
+   "Waiting -> Ready after I/O, never straight to Running."
+  ],
+  "pitfalls": [
+   "Preemption moves Running -> Ready, blocking moves Running -> Waiting."
+  ]
+ },
+ {
+  "id": "fork-exec-wait",
+  "section": "Processes & Threads",
+  "emoji": "🍴",
+  "title": "Process Creation: fork, exec, wait",
+  "summary": "How Unix creates processes and what zombies and orphans are.",
+  "concepts": [
+   {
+    "h": "fork()",
+    "p": "fork() creates a near-identical copy of the calling process. It returns 0 in the child and the child's PID in the parent (-1 on error). After fork both run the same code from the next line, with separate copies of memory (copy-on-write makes it cheap).",
+    "analogy": "Photocopying a worker: the copy gets the same notes, but works independently."
+   },
+   {
+    "h": "exec()",
+    "p": "exec() replaces the current process image with a new program. PID stays the same; code, data, heap and stack are replaced. It only returns if it fails. Shells do fork then exec in the child.",
+    "analogy": "The copy quits his job and takes a completely different one."
+   },
+   {
+    "h": "wait() and exit()",
+    "p": "Parent calls wait() to block until a child finishes and to collect its exit status. exit() ends a process and frees its resources, except the PCB entry holding the exit status."
+   },
+   {
+    "h": "Zombie and orphan",
+    "p": "Zombie: child has exited but parent has not called wait yet; its PCB entry stays (shows as Z in ps). Orphan: parent exits first; init (PID 1) adopts the child and reaps it. Many zombies waste PID slots.",
+    "analogy": "Zombie: dead body awaiting a death certificate. Orphan: child whose parent left; a guardian adopts it."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "fork + wait trace",
+    "kind": "code",
+    "code": {
+     "lang": "c",
+     "lines": [
+      "int main() {",
+      "  printf(\"A\\n\");",
+      "  pid_t pid = fork();",
+      "  if (pid == 0) {",
+      "    printf(\"child\\n\");",
+      "    exit(0);",
+      "  } else {",
+      "    wait(NULL);",
+      "    printf(\"parent, child=%d\\n\", pid);",
+      "  }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Only one process so far (call it P, pid 100). It prints A.",
+      "line": 2,
+      "vars": {
+       "pid": "?"
+      },
+      "out": "A",
+      "lists": [
+       {
+        "name": "Processes",
+        "items": [
+         "P(100)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "fork() runs. The kernel clones P into C (pid 101).",
+      "line": 3,
+      "vars": {
+       "P.pid": 101,
+       "C.pid": 0
+      },
+      "out": "A",
+      "lists": [
+       {
+        "name": "Processes",
+        "items": [
+         "P(100)",
+         "C(101)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "In parent: pid=101 so the condition is false. In child: pid=0 so true.",
+      "line": 4,
+      "vars": {
+       "P.pid": 101,
+       "C.pid": 0
+      },
+      "out": "A"
+     },
+     {
+      "note": "Parent goes to else and calls wait(): it blocks until child finishes.",
+      "line": 8,
+      "vars": {
+       "P": "waiting"
+      },
+      "out": "A"
+     },
+     {
+      "note": "Child prints child.",
+      "line": 5,
+      "vars": {
+       "C": "running"
+      },
+      "out": "A\nchild"
+     },
+     {
+      "note": "Child exits. Status goes to its PCB; parent is woken.",
+      "line": 6,
+      "vars": {
+       "C": "terminated"
+      },
+      "out": "A\nchild",
+      "lists": [
+       {
+        "name": "Processes",
+        "items": [
+         "P(100)",
+         "C(101) zombie"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "wait() returns (zombie reaped). Parent prints with pid=101.",
+      "line": 9,
+      "vars": {
+       "P.pid": 101
+      },
+      "out": "A\nchild\nparent, child=101",
+      "lists": [
+       {
+        "name": "Processes",
+        "items": [
+         "P(100)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Parent ends. Total output: A printed once (before fork), then child, then parent line.",
+      "line": 11,
+      "out": "A\nchild\nparent, child=101"
+     }
+    ]
+   },
+   {
+    "title": "Zombie vs orphan",
+    "kind": "sequence",
+    "actors": [
+     "Parent",
+     "Child",
+     "init (PID 1)"
+    ],
+    "messages": [
+     {
+      "from": "Child",
+      "to": "Parent",
+      "label": "exit(0)  [becomes zombie]",
+      "dashed": true
+     },
+     {
+      "from": "Parent",
+      "to": "Child",
+      "label": "wait() reaps zombie",
+      "dashed": false
+     },
+     {
+      "from": "Parent",
+      "to": "Parent",
+      "label": "exit() first",
+      "dashed": false
+     },
+     {
+      "from": "Child",
+      "to": "init (PID 1)",
+      "label": "adopted as orphan",
+      "dashed": false
+     },
+     {
+      "from": "init (PID 1)",
+      "to": "Child",
+      "label": "wait() when it exits",
+      "dashed": false
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Two situations to compare."
+     },
+     {
+      "step": 1,
+      "note": "Zombie case: child exits but parent has not called wait yet. PCB stays with the exit status."
+     },
+     {
+      "step": 2,
+      "note": "Parent finally calls wait(): the zombie entry is removed."
+     },
+     {
+      "step": 3,
+      "note": "Orphan case: parent terminates while child is still running."
+     },
+     {
+      "step": 4,
+      "note": "Kernel re-parents the child to init."
+     },
+     {
+      "step": 5,
+      "note": "init regularly calls wait, so the orphan never becomes a permanent zombie."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Shell running ls",
+    "code": {
+     "lang": "c",
+     "text": "pid_t pid = fork();\nif (pid == 0) {\n    execlp(\"ls\", \"ls\", \"-l\", NULL);  // child becomes 'ls'\n    perror(\"exec failed\");           // only if exec fails\n    exit(1);\n} else {\n    int status;\n    waitpid(pid, &status, 0);      // shell waits\n}"
+    },
+    "dryRun": [
+     {
+      "step": "fork",
+      "state": "2 processes, both shell"
+     },
+     {
+      "step": "child: exec ls",
+      "state": "child memory replaced by ls; PID same"
+     },
+     {
+      "step": "child: ls finishes",
+      "state": "exit; becomes zombie"
+     },
+     {
+      "step": "parent: waitpid",
+      "state": "reaps child, prompt shown"
+     }
+    ]
+   },
+   {
+    "title": "How many processes? fork() fork() fork()",
+    "problem": "main() { fork(); fork(); fork(); printf(\"X\"); } How many X are printed?",
+    "code": {
+     "lang": "c",
+     "text": "fork();  // 1 -> 2 processes\nfork();  // 2 -> 4\nfork();  // 4 -> 8\nprintf(\"X\");"
+    },
+    "dryRun": [
+     {
+      "step": "after 1st fork",
+      "state": "2 processes"
+     },
+     {
+      "step": "after 2nd",
+      "state": "4"
+     },
+     {
+      "step": "after 3rd",
+      "state": "8"
+     },
+     {
+      "step": "answer",
+      "state": "8 times X (2^n for n forks)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "fork returns 0 in child, child PID in parent.",
+   "exec replaces the program; PID stays.",
+   "wait reaps children; zombies = unreaped, orphans adopted by init.",
+   "n unconditional forks give 2^n processes."
+  ],
+  "pitfalls": [
+   "Code after exec() runs only if exec failed.",
+   "Do not assume the order of parent/child output unless wait is used."
+  ]
+ },
+ {
+  "id": "threads",
+  "section": "Processes & Threads",
+  "emoji": "🧵",
+  "title": "Threads vs Processes",
+  "summary": "Lightweight units of execution inside a process; user vs kernel threads and mapping models.",
+  "concepts": [
+   {
+    "h": "What is a thread?",
+    "p": "A thread is one flow of control inside a process. Threads of the same process share code, data, heap and open files, but each thread has its own stack, registers and program counter. Creation and switching are cheaper than for processes.",
+    "analogy": "A kitchen (process) with several cooks (threads) sharing ingredients but each holding their own recipe step."
+   },
+   {
+    "h": "Process vs thread",
+    "p": "Processes are isolated: a crash stays inside one. Threads share memory, so communication is easy and fast, but a bug or race in one thread can corrupt all. Context switch between threads of one process does not change the address space."
+   },
+   {
+    "h": "User vs kernel threads",
+    "p": "User-level threads are managed by a library; kernel does not know about them (fast, but one blocking call blocks all, no multicore use). Kernel-level threads are managed by the OS (true parallelism, slower to create)."
+   },
+   {
+    "h": "Multithreading models",
+    "p": "Many-to-One: many user threads on one kernel thread. One-to-One: each user thread has a kernel thread (Linux, Windows). Many-to-Many: multiplexes many user threads on a smaller number of kernel threads. Benefits: responsiveness, resource sharing, economy, scalability."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "What threads share and what they own",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      280
+     ],
+     "nodes": [
+      {
+       "id": "proc",
+       "x": 320,
+       "y": 25,
+       "label": "One process",
+       "shape": "box",
+       "w": 520,
+       "h": 30
+      },
+      {
+       "id": "sh",
+       "x": 320,
+       "y": 90,
+       "label": "Shared: Code | Data | Heap | Open files",
+       "shape": "box",
+       "w": 440,
+       "h": 44
+      },
+      {
+       "id": "t1",
+       "x": 130,
+       "y": 210,
+       "label": "Thread 1",
+       "shape": "box",
+       "w": 130,
+       "h": 70,
+       "sub": [
+        "own stack",
+        "own registers/PC"
+       ]
+      },
+      {
+       "id": "t2",
+       "x": 320,
+       "y": 210,
+       "label": "Thread 2",
+       "shape": "box",
+       "w": 130,
+       "h": 70,
+       "sub": [
+        "own stack",
+        "own registers/PC"
+       ]
+      },
+      {
+       "id": "t3",
+       "x": 510,
+       "y": 210,
+       "label": "Thread 3",
+       "shape": "box",
+       "w": 130,
+       "h": 70,
+       "sub": [
+        "own stack",
+        "own registers/PC"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "t1",
+       "to": "sh",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "t2",
+       "to": "sh",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "t3",
+       "to": "sh",
+       "directed": false,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A single process containing three threads."
+     },
+     {
+      "note": "All threads see the same code, global data, heap and open files.",
+      "states": {
+       "sh": "found"
+      }
+     },
+     {
+      "note": "Each thread has a private stack and register set (its own execution context).",
+      "states": {
+       "t1": "active",
+       "t2": "active",
+       "t3": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Threading models",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      540,
+      190
+     ],
+     "nodes": [
+      {
+       "id": "u1",
+       "x": 80,
+       "y": 40,
+       "label": "U1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "u2",
+       "x": 150,
+       "y": 40,
+       "label": "U2",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "u3",
+       "x": 220,
+       "y": 40,
+       "label": "U3",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "k1",
+       "x": 150,
+       "y": 140,
+       "label": "K1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "v1",
+       "x": 380,
+       "y": 40,
+       "label": "U1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "v2",
+       "x": 450,
+       "y": 40,
+       "label": "U2",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "w1",
+       "x": 380,
+       "y": 140,
+       "label": "K1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "w2",
+       "x": 450,
+       "y": 140,
+       "label": "K2",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "u1",
+       "to": "k1",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "u2",
+       "to": "k1",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "u3",
+       "to": "k1",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "v1",
+       "to": "w1",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "v2",
+       "to": "w2",
+       "directed": false,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Left: many-to-one. Three user threads share one kernel thread: if one blocks, all block; no multicore."
+     },
+     {
+      "note": "Right: one-to-one. Each user thread maps to its own kernel thread: real parallelism, higher cost.",
+      "states": {
+       "w1": "found",
+       "w2": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Threads sharing a global (pthreads)",
+    "code": {
+     "lang": "c",
+     "text": "int shared = 0;                 // shared by all threads\nvoid* work(void* arg) {\n    int local = 5;              // private (own stack)\n    shared += local;\n    return NULL;\n}\nint main() {\n    pthread_t t1, t2;\n    pthread_create(&t1, NULL, work, NULL);\n    pthread_create(&t2, NULL, work, NULL);\n    pthread_join(t1, NULL);\n    pthread_join(t2, NULL);\n    printf(\"%d\", shared);      // 10 (if no race)\n}"
+    },
+    "dryRun": [
+     {
+      "step": "global shared",
+      "state": "one copy for both threads"
+     },
+     {
+      "step": "local",
+      "state": "each thread has its own copy on its stack"
+     },
+     {
+      "step": "result",
+      "state": "shared = 10 if updates do not interleave badly"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Threads share code/data/heap/files; own stack and registers.",
+   "Thread switch is cheaper than process switch.",
+   "One-to-one is used by Linux and Windows."
+  ],
+  "pitfalls": [
+   "A thread crash can kill the entire process.",
+   "Shared data needs synchronisation."
+  ]
+ },
+ {
+  "id": "ipc",
+  "section": "Processes & Threads",
+  "emoji": "📬",
+  "title": "Inter-Process Communication",
+  "summary": "How separate processes exchange data: pipes, shared memory, message queues, sockets.",
+  "concepts": [
+   {
+    "h": "Two basic models",
+    "p": "Shared memory: processes map the same region and read/write it directly; fast, but you must synchronise. Message passing: processes send/receive messages through the kernel; slower, but simpler and works across machines.",
+    "analogy": "Shared memory is a shared whiteboard. Message passing is sending letters."
+   },
+   {
+    "h": "Pipes",
+    "p": "A pipe is a one-way byte channel in kernel memory. An unnamed pipe connects related processes (parent and child, like 'ls | wc'). A named pipe (FIFO) has a file name and works between unrelated processes. Reading from an empty pipe blocks."
+   },
+   {
+    "h": "Message queues and shared memory",
+    "p": "Message queue: kernel-held list of typed messages that processes put in and take out (msgsnd/msgrcv). Shared memory (shmget/shmat or mmap): fastest IPC since no kernel copy per access; needs semaphores or mutexes."
+   },
+   {
+    "h": "Sockets and signals",
+    "p": "Sockets give two-way communication, locally (UNIX domain) or over the network (TCP/UDP). Signals are tiny asynchronous notifications (SIGINT, SIGKILL, SIGCHLD); they carry no data."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Unnamed pipe: parent writes, child reads",
+    "kind": "sequence",
+    "actors": [
+     "Parent",
+     "Pipe (kernel)",
+     "Child"
+    ],
+    "messages": [
+     {
+      "from": "Parent",
+      "to": "Pipe (kernel)",
+      "label": "pipe(fd) creates it",
+      "dashed": false
+     },
+     {
+      "from": "Parent",
+      "to": "Child",
+      "label": "fork(): child inherits fd",
+      "dashed": false
+     },
+     {
+      "from": "Parent",
+      "to": "Pipe (kernel)",
+      "label": "write(fd[1], \"hi\")",
+      "dashed": false
+     },
+     {
+      "from": "Pipe (kernel)",
+      "to": "Child",
+      "label": "read(fd[0]) -> \"hi\"",
+      "dashed": false
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Two processes want to communicate."
+     },
+     {
+      "step": 1,
+      "note": "pipe() returns two file descriptors: fd[0] read end, fd[1] write end."
+     },
+     {
+      "step": 2,
+      "note": "fork() duplicates the descriptors, so both processes hold both ends."
+     },
+     {
+      "step": 3,
+      "note": "Parent writes bytes into the pipe buffer (kernel memory)."
+     },
+     {
+      "step": 4,
+      "note": "Child reads them. If empty, read would block. Each side should close its unused end."
+     }
+    ]
+   },
+   {
+    "title": "IPC mechanisms compared",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Quick comparison of the four main IPC tools.",
+      "tables": [
+       {
+        "name": "IPC",
+        "columns": [
+         "Mechanism",
+         "Direction",
+         "Speed",
+         "Needs sync?",
+         "Scope"
+        ],
+        "rows": [
+         [
+          "Pipe",
+          "one-way",
+          "medium",
+          "built-in blocking",
+          "related procs"
+         ],
+         [
+          "FIFO",
+          "one-way",
+          "medium",
+          "built-in",
+          "same machine"
+         ],
+         [
+          "Message queue",
+          "any",
+          "medium",
+          "built-in",
+          "same machine"
+         ],
+         [
+          "Shared memory",
+          "any",
+          "fastest",
+          "YES (you do it)",
+          "same machine"
+         ],
+         [
+          "Socket",
+          "two-way",
+          "slower",
+          "built-in",
+          "network too"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Shared memory is fastest because after setup the kernel is not involved, but you must prevent races yourself.",
+      "tables": [
+       {
+        "name": "IPC",
+        "columns": [
+         "Mechanism",
+         "Direction",
+         "Speed",
+         "Needs sync?",
+         "Scope"
+        ],
+        "rows": [
+         [
+          "Pipe",
+          "one-way",
+          "medium",
+          "built-in blocking",
+          "related procs"
+         ],
+         [
+          "FIFO",
+          "one-way",
+          "medium",
+          "built-in",
+          "same machine"
+         ],
+         [
+          "Message queue",
+          "any",
+          "medium",
+          "built-in",
+          "same machine"
+         ],
+         [
+          "Shared memory",
+          "any",
+          "fastest",
+          "YES (you do it)",
+          "same machine"
+         ],
+         [
+          "Socket",
+          "two-way",
+          "slower",
+          "built-in",
+          "network too"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "pipe + fork in C",
+    "code": {
+     "lang": "c",
+     "text": "int fd[2]; char buf[10];\npipe(fd);\nif (fork() == 0) {          // child\n    close(fd[1]);\n    read(fd[0], buf, 10);\n    printf(\"got %s\\n\", buf);\n} else {                    // parent\n    close(fd[0]);\n    write(fd[1], \"hello\", 6);\n    wait(NULL);\n}"
+    },
+    "dryRun": [
+     {
+      "step": "pipe",
+      "state": "fd[0]=3 (read), fd[1]=4 (write)"
+     },
+     {
+      "step": "fork",
+      "state": "both processes have 3 and 4"
+     },
+     {
+      "step": "parent write",
+      "state": "pipe buffer = hello"
+     },
+     {
+      "step": "child read",
+      "state": "buf = hello, prints: got hello"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Two models: shared memory (fast, needs sync) and message passing (simple).",
+   "Pipe = one-way byte stream; FIFO = named pipe; socket = network-capable.",
+   "Shared memory is the fastest IPC."
+  ],
+  "pitfalls": [
+   "Unnamed pipes only work between related processes.",
+   "Forgetting to close unused pipe ends can hang readers forever."
+  ]
+ }
+]

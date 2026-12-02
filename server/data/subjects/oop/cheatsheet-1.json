@@ -1,0 +1,386 @@
+{
+ "sections": [
+  {
+   "title": "Basics",
+   "items": [
+    [
+     "Class / object",
+     "blueprint / instance; new allocates on heap"
+    ],
+    [
+     "Constructor",
+     "same name, no return type; declaring one removes the default"
+    ],
+    [
+     "static",
+     "belongs to class, shared; no this"
+    ],
+    [
+     "Access",
+     "private < default < protected < public"
+    ],
+    [
+     "Pass by value",
+     "Java copies the reference; reassigning does not affect caller"
+    ],
+    [
+     "GC",
+     "object collected when unreachable"
+    ]
+   ]
+  },
+  {
+   "title": "Four Pillars",
+   "items": [
+    [
+     "Encapsulation",
+     "private state + controlled access"
+    ],
+    [
+     "Abstraction",
+     "expose what, hide how"
+    ],
+    [
+     "Inheritance",
+     "is-a; single class, many interfaces"
+    ],
+    [
+     "Polymorphism",
+     "overload = compile time; override = runtime (dynamic dispatch)"
+    ],
+    [
+     "Diamond",
+     "resolve default-method clash by overriding"
+    ]
+   ]
+  },
+  {
+   "title": "Relationships",
+   "items": [
+    [
+     "Association",
+     "knows/uses, independent lifetimes"
+    ],
+    [
+     "Aggregation",
+     "has-a, parts outlive whole (hollow diamond)"
+    ],
+    [
+     "Composition",
+     "owns, same lifetime (filled diamond)"
+    ],
+    [
+     "Dependency",
+     "short-lived use (dashed arrow)"
+    ],
+    [
+     "Realization",
+     "implements (dashed + hollow triangle)"
+    ],
+    [
+     "Rule",
+     "prefer composition over inheritance; low coupling, high cohesion"
+    ]
+   ]
+  },
+  {
+   "title": "Core Features",
+   "items": [
+    [
+     "equals/hashCode",
+     "equal objects must have equal hashes"
+    ],
+    [
+     "Immutable",
+     "final fields, no setters, defensive copies"
+    ],
+    [
+     "Deep vs shallow copy",
+     "shallow shares references"
+    ],
+    [
+     "Generics",
+     "invariant; erased at runtime; ? extends reads, ? super writes"
+    ],
+    [
+     "Checked exceptions",
+     "must be caught or declared; Runtime/Error are unchecked"
+    ],
+    [
+     "Interface vs abstract",
+     "interface: contract, multiple; abstract: state + partial code"
+    ]
+   ]
+  },
+  {
+   "title": "SOLID",
+   "items": [
+    [
+     "S",
+     "one reason to change"
+    ],
+    [
+     "O",
+     "open for extension, closed for modification"
+    ],
+    [
+     "L",
+     "subtypes must be substitutable"
+    ],
+    [
+     "I",
+     "many small interfaces over one fat one"
+    ],
+    [
+     "D",
+     "depend on abstractions; inject dependencies"
+    ],
+    [
+     "DRY / KISS / YAGNI",
+     "no duplication / keep simple / do not build ahead"
+    ]
+   ]
+  },
+  {
+   "title": "Creational patterns",
+   "items": [
+    [
+     "Singleton",
+     "one instance; enum or holder idiom; DCL needs volatile"
+    ],
+    [
+     "Factory Method",
+     "subclass decides the product"
+    ],
+    [
+     "Abstract Factory",
+     "family of related products"
+    ],
+    [
+     "Builder",
+     "step-by-step construction, many options"
+    ],
+    [
+     "Prototype",
+     "clone an instance"
+    ],
+    [
+     "Object Pool",
+     "reuse expensive objects (connections)"
+    ],
+    [
+     "Dependency Injection",
+     "pass collaborators in; prefer constructor injection"
+    ]
+   ]
+  },
+  {
+   "title": "Structural patterns",
+   "items": [
+    [
+     "Adapter",
+     "convert one interface to another"
+    ],
+    [
+     "Decorator",
+     "wrap to add behaviour dynamically"
+    ],
+    [
+     "Facade",
+     "simple front for a subsystem"
+    ],
+    [
+     "Proxy",
+     "same interface, controls access"
+    ],
+    [
+     "Composite",
+     "tree; leaf and group treated alike"
+    ],
+    [
+     "Bridge",
+     "abstraction + implementation vary independently"
+    ],
+    [
+     "Flyweight",
+     "share immutable intrinsic state"
+    ]
+   ]
+  },
+  {
+   "title": "Behavioral patterns",
+   "items": [
+    [
+     "Observer",
+     "subject notifies subscribers"
+    ],
+    [
+     "Strategy",
+     "swap algorithms via interface"
+    ],
+    [
+     "Command",
+     "request as object; undo, queue"
+    ],
+    [
+     "State",
+     "behaviour changes with internal state"
+    ],
+    [
+     "Template Method",
+     "base skeleton, subclass steps"
+    ],
+    [
+     "Iterator",
+     "traverse without exposing structure"
+    ],
+    [
+     "Chain of Resp.",
+     "pass request until handled"
+    ],
+    [
+     "Mediator",
+     "central hub for interactions"
+    ],
+    [
+     "Memento",
+     "snapshot for undo"
+    ],
+    [
+     "Visitor",
+     "new operations over stable hierarchy (double dispatch)"
+    ],
+    [
+     "Interpreter",
+     "grammar as expression tree"
+    ],
+    [
+     "Null Object",
+     "do-nothing object replaces null"
+    ]
+   ]
+  },
+  {
+   "title": "Concurrency and UML",
+   "items": [
+    [
+     "count++",
+     "not atomic: use synchronized or AtomicInteger"
+    ],
+    [
+     "volatile",
+     "visibility, not atomicity"
+    ],
+    [
+     "UML visibility",
+     "+ public, - private, # protected, ~ package"
+    ],
+    [
+     "Multiplicity",
+     "1, 0..1, *, 1..*"
+    ]
+   ]
+  },
+  {
+   "title": "Practice designs",
+   "items": [
+    [
+     "Parking lot",
+     "Singleton lot, Strategy fees, spot types"
+    ],
+    [
+     "Elevator / Vending",
+     "State pattern"
+    ],
+    [
+     "ATM",
+     "State + Chain of Responsibility for notes"
+    ],
+    [
+     "Tic-tac-toe",
+     "row/col/diag counters for O(1) win check"
+    ],
+    [
+     "Snake and ladder",
+     "Jump(start,end) map, injectable Dice"
+    ],
+    [
+     "Splitwise",
+     "net balance per user, greedy settle, use cents"
+    ],
+    [
+     "LRU cache",
+     "HashMap + doubly linked list, O(1)"
+    ],
+    [
+     "Rate limiter",
+     "token bucket / window counters"
+    ],
+    [
+     "Notification",
+     "Strategy channels, Observer triggers, queue"
+    ],
+    [
+     "BookMyShow",
+     "seat FREE/LOCKED/BOOKED with atomic lock + expiry"
+    ]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "Pattern picker",
+   "rows": [
+    [
+     "Many if/else on type",
+     "Strategy or State"
+    ],
+    [
+     "Need undo",
+     "Command or Memento"
+    ],
+    [
+     "Incompatible interface",
+     "Adapter"
+    ],
+    [
+     "Add features by wrapping",
+     "Decorator"
+    ],
+    [
+     "Notify many on change",
+     "Observer"
+    ],
+    [
+     "Avoid null checks",
+     "Null Object"
+    ],
+    [
+     "Too many M x N classes",
+     "Bridge"
+    ],
+    [
+     "Millions of similar objects",
+     "Flyweight"
+    ]
+   ]
+  },
+  {
+   "title": "Overload vs override",
+   "rows": [
+    [
+     "Overload",
+     "same name, different params, compile time"
+    ],
+    [
+     "Override",
+     "same signature in subclass, runtime"
+    ],
+    [
+     "Static / private",
+     "hidden / not inherited, never overridden"
+    ]
+   ]
+  }
+ ]
+}

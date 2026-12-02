@@ -1,0 +1,314 @@
+{
+ "sections": [
+  {
+   "title": "Fundamentals",
+   "items": [
+    [
+     "Keys",
+     "super key > candidate key > primary key; foreign key references parent key"
+    ],
+    [
+     "Integrity",
+     "entity (PK not null), referential (FK matches or null), domain"
+    ],
+    [
+     "Relational algebra",
+     "select, project, union, difference, product, join, rename, division"
+    ],
+    [
+     "ER to tables",
+     "1:N FK on many side; M:N junction table; weak entity key = owner key + partial key"
+    ],
+    [
+     "Data independence",
+     "physical (internal change) and logical (conceptual change) between schema levels"
+    ]
+   ]
+  },
+  {
+   "title": "SQL",
+   "items": [
+    [
+     "Execution order",
+     "FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT"
+    ],
+    [
+     "NULL",
+     "comparisons give UNKNOWN; use IS NULL; NOT IN with NULL returns nothing"
+    ],
+    [
+     "COUNT",
+     "COUNT(*) counts rows, COUNT(col) skips NULL"
+    ],
+    [
+     "Joins",
+     "INNER matches; LEFT keeps all left rows; FULL keeps both"
+    ],
+    [
+     "Set ops",
+     "UNION removes duplicates, UNION ALL keeps them"
+    ],
+    [
+     "Windows",
+     "RANK has gaps, DENSE_RANK none, ROW_NUMBER unique"
+    ]
+   ]
+  },
+  {
+   "title": "Normalization",
+   "items": [
+    [
+     "1NF",
+     "atomic values"
+    ],
+    [
+     "2NF",
+     "no partial dependency on part of a key"
+    ],
+    [
+     "3NF",
+     "for X->A: X super key or A prime"
+    ],
+    [
+     "BCNF",
+     "every determinant is a super key"
+    ],
+    [
+     "4NF",
+     "no non-trivial MVD unless left side is a super key"
+    ],
+    [
+     "Closure",
+     "X+ = all attributes derivable; X is a key iff X+ = R"
+    ],
+    [
+     "Decomposition",
+     "lossless: common attrs form a key of a part; BCNF may lose dependencies, 3NF synthesis keeps them"
+    ]
+   ]
+  },
+  {
+   "title": "Transactions",
+   "items": [
+    [
+     "ACID",
+     "Atomicity, Consistency, Isolation, Durability"
+    ],
+    [
+     "States",
+     "active, partially committed, committed, failed, aborted"
+    ],
+    [
+     "Conflict",
+     "different txns, same item, at least one write"
+    ],
+    [
+     "Serializable test",
+     "precedence graph acyclic; topological order = serial order"
+    ],
+    [
+     "Recoverable classes",
+     "strict < ACA < recoverable"
+    ],
+    [
+     "Isolation anomalies",
+     "dirty read, non-repeatable read, phantom, lost update, write skew"
+    ]
+   ]
+  },
+  {
+   "title": "Concurrency Control",
+   "items": [
+    [
+     "2PL",
+     "growing then shrinking phase; gives conflict serializability, allows deadlock"
+    ],
+    [
+     "Strict 2PL",
+     "hold X locks to commit; gives strict schedules"
+    ],
+    [
+     "Deadlock",
+     "wait-for graph cycle; wait-die (older waits) / wound-wait (older wounds)"
+    ],
+    [
+     "Timestamp ordering",
+     "read: TS<WTS abort; write: TS<RTS abort; TS<WTS abort or Thomas ignore"
+    ],
+    [
+     "MVCC",
+     "versions + snapshot; readers never block; first committer wins; write skew possible"
+    ]
+   ]
+  },
+  {
+   "title": "Recovery",
+   "items": [
+    [
+     "WAL",
+     "log before data; force log at commit"
+    ],
+    [
+     "Steal / no-force",
+     "needs undo and redo"
+    ],
+    [
+     "Checkpoint",
+     "bounds the log scan"
+    ],
+    [
+     "ARIES",
+     "analysis, redo (repeat history), undo with CLRs; pageLSN, recLSN"
+    ]
+   ]
+  },
+  {
+   "title": "Storage & Indexing",
+   "items": [
+    [
+     "Disk access",
+     "seek + rotational latency (half rotation) + transfer"
+    ],
+    [
+     "Dense / sparse",
+     "dense: entry per record; sparse: entry per block, file sorted"
+    ],
+    [
+     "B-tree",
+     "keys and data in all nodes; median moves up on split"
+    ],
+    [
+     "B+ tree",
+     "data in linked leaves; leaf split copies up, internal split moves up; height = log_fanout(n)"
+    ],
+    [
+     "Extendible hashing",
+     "directory of 2^gd entries; double directory only if ld = gd"
+    ],
+    [
+     "File organization",
+     "heap fast insert; sorted binary search; hash ~1 I/O equality"
+    ]
+   ]
+  },
+  {
+   "title": "Query Processing",
+   "items": [
+    [
+     "Pipeline",
+     "parse, optimize, execute"
+    ],
+    [
+     "Heuristics",
+     "push selections and projections down, avoid cross products"
+    ],
+    [
+     "Join size",
+     "|R||S| / max(V(R,A), V(S,A))"
+    ],
+    [
+     "Block NLJ",
+     "bR + ceil(bR/(M-2)) * bS"
+    ],
+    [
+     "Hash join",
+     "about 3(bR + bS) with partitioning; equality only"
+    ],
+    [
+     "Sort-merge",
+     "sort cost + bR + bS; handles sorted output"
+    ]
+   ]
+  },
+  {
+   "title": "Distributed & NoSQL",
+   "items": [
+    [
+     "CAP",
+     "partition forces choice: consistency or availability"
+    ],
+    [
+     "Quorum",
+     "R + W > N for read-your-latest"
+    ],
+    [
+     "2PC",
+     "prepare/vote then commit/abort; blocking if coordinator fails"
+    ],
+    [
+     "Sharding",
+     "range, hash, consistent hashing (moves ~1/N keys)"
+    ],
+    [
+     "NoSQL",
+     "key-value, document, wide-column, graph; BASE"
+    ]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "Isolation levels (SQL standard)",
+   "rows": [
+    [
+     "READ UNCOMMITTED",
+     "dirty, non-repeatable, phantom possible"
+    ],
+    [
+     "READ COMMITTED",
+     "non-repeatable, phantom possible"
+    ],
+    [
+     "REPEATABLE READ",
+     "phantom possible"
+    ],
+    [
+     "SERIALIZABLE",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Lock compatibility",
+   "rows": [
+    [
+     "S with S",
+     "compatible"
+    ],
+    [
+     "S with X",
+     "conflict"
+    ],
+    [
+     "X with X",
+     "conflict"
+    ]
+   ]
+  },
+  {
+   "title": "Normal form ladder",
+   "rows": [
+    [
+     "1NF",
+     "atomic"
+    ],
+    [
+     "2NF",
+     "no partial deps"
+    ],
+    [
+     "3NF",
+     "no transitive deps"
+    ],
+    [
+     "BCNF",
+     "determinants are keys"
+    ],
+    [
+     "4NF",
+     "no MVD"
+    ]
+   ]
+  }
+ ]
+}

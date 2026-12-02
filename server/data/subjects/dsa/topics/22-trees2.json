@@ -1,0 +1,6858 @@
+[
+ {
+  "id": "heap",
+  "section": "Trees",
+  "emoji": "⛰️",
+  "title": "Heap & Priority Queue",
+  "summary": "A tree in an array that keeps the smallest (or largest) item on top: O(log n) push and pop, perfect for top-K and scheduling.",
+  "concepts": [
+   {
+    "h": "Complete tree in an array",
+    "p": "A binary heap is a complete binary tree stored in an array. Parent of i is (i-1)//2, children are 2i+1 and 2i+2. In a min-heap every parent is <= its children, so the minimum is at index 0.",
+    "analogy": "A tournament bracket where the winner (smallest) is always on top."
+   },
+   {
+    "h": "Push and pop",
+    "p": "push: add at the end and sift up while smaller than the parent. pop: take the root, move the last element to the root and sift down by swapping with the smaller child. Both are O(log n)."
+   },
+   {
+    "h": "Heapify",
+    "p": "Turning an array into a heap by sifting down from the last parent to the root costs only O(n), not O(n log n)."
+   },
+   {
+    "h": "Priority queue and top-K",
+    "p": "A priority queue always gives the best item next; a heap is the standard implementation. For the K largest items keep a min-heap of size K and replace the root when a bigger value arrives: O(n log k)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Min-heap: push 5, 3, 8, 1, 9, 2 (sift up)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def push(h, x):",
+      "    h.append(x)",
+      "    i = len(h) - 1",
+      "    while i > 0 and h[(i-1)//2] > h[i]:",
+      "        p = (i - 1) // 2",
+      "        h[i], h[p] = h[p], h[i]",
+      "        i = p"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Min-heap: every parent is <= its children. The smallest value is always at index 0. Parent of i is (i-1)//2.",
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "cells": [],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "push(5): append at the end (index 0) to keep the tree complete.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "x": 5,
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       5
+      ],
+      "states": {
+       "0": "new"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "Heap order holds (parent <= child). Root is 5.",
+      "line": 4,
+      "vars": {
+       "x": 5,
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       5
+      ],
+      "states": {
+       "0": "done"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "push(3): append at the end (index 1) to keep the tree complete.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "x": 3,
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         5,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       5,
+       3
+      ],
+      "states": {
+       "1": "new"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Parent h[0] = 5 is bigger than 3: swap (sift up).",
+      "line": [
+       4,
+       5,
+       6
+      ],
+      "vars": {
+       "x": 3,
+       "i": 1,
+       "p": 0
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         5,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       5,
+       3
+      ],
+      "states": {
+       "1": "swap",
+       "0": "swap"
+      },
+      "pointers": {
+       "i": 1,
+       "p": 0
+      }
+     },
+     {
+      "note": "Swapped. 3 is now at index 0.",
+      "line": 7,
+      "vars": {
+       "x": 3,
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "Heap order holds (parent <= child). Root is 3.",
+      "line": 4,
+      "vars": {
+       "x": 3,
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5
+      ],
+      "states": {
+       "0": "done"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "push(8): append at the end (index 2) to keep the tree complete.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "x": 8,
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         8
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5,
+       8
+      ],
+      "states": {
+       "2": "new"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Heap order holds (parent <= child). Root is 3.",
+      "line": 4,
+      "vars": {
+       "x": 8,
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         8
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5,
+       8
+      ],
+      "states": {
+       "2": "done"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "push(1): append at the end (index 3) to keep the tree complete.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "x": 1,
+       "i": 3
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5,
+         8,
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5,
+       8,
+       1
+      ],
+      "states": {
+       "3": "new"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "Parent h[1] = 5 is bigger than 1: swap (sift up).",
+      "line": [
+       4,
+       5,
+       6
+      ],
+      "vars": {
+       "x": 1,
+       "i": 3,
+       "p": 1
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5,
+         8,
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5,
+       8,
+       1
+      ],
+      "states": {
+       "3": "swap",
+       "1": "swap"
+      },
+      "pointers": {
+       "i": 3,
+       "p": 1
+      }
+     },
+     {
+      "note": "Swapped. 1 is now at index 1.",
+      "line": 7,
+      "vars": {
+       "x": 1,
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         1,
+         8,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         1,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       1,
+       8,
+       5
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Parent h[0] = 3 is bigger than 1: swap (sift up).",
+      "line": [
+       4,
+       5,
+       6
+      ],
+      "vars": {
+       "x": 1,
+       "i": 1,
+       "p": 0
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         1,
+         8,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         1,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       1,
+       8,
+       5
+      ],
+      "states": {
+       "1": "swap",
+       "0": "swap"
+      },
+      "pointers": {
+       "i": 1,
+       "p": 0
+      }
+     },
+     {
+      "note": "Swapped. 1 is now at index 0.",
+      "line": 7,
+      "vars": {
+       "x": 1,
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         8,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "Heap order holds (parent <= child). Root is 1.",
+      "line": 4,
+      "vars": {
+       "x": 1,
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         8,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "0": "done"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "push(9): append at the end (index 4) to keep the tree complete.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "x": 9,
+       "i": 4
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         8,
+         5,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       8,
+       5,
+       9
+      ],
+      "states": {
+       "4": "new"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "Heap order holds (parent <= child). Root is 1.",
+      "line": 4,
+      "vars": {
+       "x": 9,
+       "i": 4
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         8,
+         5,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       8,
+       5,
+       9
+      ],
+      "states": {
+       "4": "done"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "push(2): append at the end (index 5) to keep the tree complete.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "x": 2,
+       "i": 5
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         8,
+         5,
+         9,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         2
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       8,
+       5,
+       9,
+       2
+      ],
+      "states": {
+       "5": "new"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "Parent h[2] = 8 is bigger than 2: swap (sift up).",
+      "line": [
+       4,
+       5,
+       6
+      ],
+      "vars": {
+       "x": 2,
+       "i": 5,
+       "p": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         8,
+         5,
+         9,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         2
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       8,
+       5,
+       9,
+       2
+      ],
+      "states": {
+       "5": "swap",
+       "2": "swap"
+      },
+      "pointers": {
+       "i": 5,
+       "p": 2
+      }
+     },
+     {
+      "note": "Swapped. 2 is now at index 2.",
+      "line": 7,
+      "vars": {
+       "x": 2,
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         2,
+         5,
+         9,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         8
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       2,
+       5,
+       9,
+       8
+      ],
+      "states": {
+       "2": "active"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Heap order holds (parent <= child). Root is 1.",
+      "line": 4,
+      "vars": {
+       "x": 2,
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         2,
+         5,
+         9,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         8
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       2,
+       5,
+       9,
+       8
+      ],
+      "states": {
+       "2": "done"
+      },
+      "pointers": {
+       "i": 2
+      }
+     }
+    ]
+   },
+   {
+    "title": "Pop the minimum twice (sift down)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def pop(h):",
+      "    top = h[0]",
+      "    h[0] = h.pop()",
+      "    i = 0",
+      "    while True:",
+      "        l, r = 2*i+1, 2*i+2",
+      "        small = i",
+      "        if l < len(h) and h[l] < h[small]: small = l",
+      "        if r < len(h) and h[r] < h[small]: small = r",
+      "        if small == i: break",
+      "        h[i], h[small] = h[small], h[i]",
+      "        i = small",
+      "    return top"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start from the heap built before. pop removes the minimum (the root).",
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         2,
+         5,
+         9,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         8
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       2,
+       5,
+       9,
+       8
+      ],
+      "states": {
+       "0": "found"
+      },
+      "pointers": {}
+     },
+     {
+      "note": "Remember top = 1. This is the minimum we will return.",
+      "line": 2,
+      "vars": {
+       "top": 1
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         1,
+         3,
+         2,
+         5,
+         9,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         8
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       2,
+       5,
+       9,
+       8
+      ],
+      "states": {
+       "0": "found"
+      },
+      "pointers": {}
+     },
+     {
+      "note": "Move the last element (8) to the root and shrink the array. The root is probably too big now.",
+      "line": 3,
+      "vars": {
+       "top": 1
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         8,
+         3,
+         2,
+         5,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       8,
+       3,
+       2,
+       5,
+       9
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "Smallest child is h[2] = 2 < 8: swap (sift down).",
+      "line": [
+       6,
+       7,
+       8,
+       10
+      ],
+      "vars": {
+       "i": 0,
+       "small": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         8,
+         3,
+         2,
+         5,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       8,
+       3,
+       2,
+       5,
+       9
+      ],
+      "states": {
+       "0": "active",
+       "1": "compare",
+       "2": "swap"
+      },
+      "pointers": {
+       "i": 0,
+       "small": 2
+      }
+     },
+     {
+      "note": "Swapped. Continue from index 2.",
+      "line": 11,
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         2,
+         3,
+         8,
+         5,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       3,
+       8,
+       5,
+       9
+      ],
+      "states": {
+       "2": "active"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "h[2] = 8 is not bigger than its children. Stop.",
+      "line": [
+       7,
+       8,
+       9
+      ],
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         2,
+         3,
+         8,
+         5,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       3,
+       8,
+       5,
+       9
+      ],
+      "states": {
+       "2": "done"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "pop() returned 1. Heap is valid again.",
+      "line": 12,
+      "vars": {
+       "returned": 1
+      },
+      "out": "1",
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         2,
+         3,
+         8,
+         5,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       3,
+       8,
+       5,
+       9
+      ],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "Remember top = 2. This is the minimum we will return.",
+      "line": 2,
+      "vars": {
+       "top": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         2,
+         3,
+         8,
+         5,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       3,
+       8,
+       5,
+       9
+      ],
+      "states": {
+       "0": "found"
+      },
+      "pointers": {}
+     },
+     {
+      "note": "Move the last element (9) to the root and shrink the array. The root is probably too big now.",
+      "line": 3,
+      "vars": {
+       "top": 2
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         9,
+         3,
+         8,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "Smallest child is h[1] = 3 < 9: swap (sift down).",
+      "line": [
+       6,
+       7,
+       8,
+       10
+      ],
+      "vars": {
+       "i": 0,
+       "small": 1
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         9,
+         3,
+         8,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "0": "active",
+       "1": "swap",
+       "2": "compare"
+      },
+      "pointers": {
+       "i": 0,
+       "small": 1
+      }
+     },
+     {
+      "note": "Swapped. Continue from index 1.",
+      "line": 11,
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         9,
+         8,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         9,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       9,
+       8,
+       5
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Smallest child is h[3] = 5 < 9: swap (sift down).",
+      "line": [
+       6,
+       7,
+       8,
+       10
+      ],
+      "vars": {
+       "i": 1,
+       "small": 3
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         9,
+         8,
+         5
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         9,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       9,
+       8,
+       5
+      ],
+      "states": {
+       "1": "active",
+       "3": "swap"
+      },
+      "pointers": {
+       "i": 1,
+       "small": 3
+      }
+     },
+     {
+      "note": "Swapped. Continue from index 3.",
+      "line": 11,
+      "vars": {
+       "i": 3
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5,
+         8,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5,
+       8,
+       9
+      ],
+      "states": {
+       "3": "active"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "h[3] = 9 is not bigger than its children. Stop.",
+      "line": [
+       7,
+       8,
+       9
+      ],
+      "vars": {
+       "i": 3
+      },
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5,
+         8,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5,
+       8,
+       9
+      ],
+      "states": {
+       "3": "done"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "pop() returned 2. Heap is valid again.",
+      "line": 12,
+      "vars": {
+       "returned": 2
+      },
+      "out": "2",
+      "lists": [
+       {
+        "name": "Heap array",
+        "items": [
+         3,
+         5,
+         8,
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         8
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       3,
+       5,
+       8,
+       9
+      ],
+      "states": {},
+      "pointers": {}
+     }
+    ]
+   },
+   {
+    "title": "Heapify [9,5,6,2,3,7] bottom-up",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def heapify(a):",
+      "    n = len(a)",
+      "    for start in range(n // 2 - 1, -1, -1):",
+      "        i = start",
+      "        while True:",
+      "            small = i",
+      "            l, r = 2*i+1, 2*i+2",
+      "            if l < n and a[l] < a[small]: small = l",
+      "            if r < n and a[r] < a[small]: small = r",
+      "            if small == i: break",
+      "            a[i], a[small] = a[small], a[i]",
+      "            i = small"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Build a heap in place. Leaves are already heaps, so start at the last parent (index n//2-1 = 2) and sift each one down, going back to index 0.",
+      "line": [
+       2,
+       3
+      ],
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         2,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       5,
+       6,
+       2,
+       3,
+       7
+      ],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "Sift down from index 2 (value 6).",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "start": 2
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         2,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       5,
+       6,
+       2,
+       3,
+       7
+      ],
+      "states": {
+       "2": "active"
+      },
+      "pointers": {
+       "start": 2
+      }
+     },
+     {
+      "note": "6 is <= its children: this subtree is a heap.",
+      "line": [
+       6,
+       7,
+       8,
+       9
+      ],
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         2,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       5,
+       6,
+       2,
+       3,
+       7
+      ],
+      "states": {
+       "2": "done"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Sift down from index 1 (value 5).",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "start": 1
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         2,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       5,
+       6,
+       2,
+       3,
+       7
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "start": 1
+      }
+     },
+     {
+      "note": "Swap 5 with smaller child 2.",
+      "line": [
+       8,
+       9,
+       10
+      ],
+      "vars": {
+       "i": 1,
+       "small": 3
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         5,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         2,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       5,
+       6,
+       2,
+       3,
+       7
+      ],
+      "states": {
+       "1": "swap",
+       "3": "swap"
+      },
+      "pointers": {
+       "i": 1,
+       "small": 3
+      }
+     },
+     {
+      "note": "Now at index 3. Keep sifting.",
+      "line": 11,
+      "vars": {
+       "i": 3
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         2,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       2,
+       6,
+       5,
+       3,
+       7
+      ],
+      "states": {
+       "3": "active"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "5 is <= its children: this subtree is a heap.",
+      "line": [
+       6,
+       7,
+       8,
+       9
+      ],
+      "vars": {
+       "i": 3
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         2,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       2,
+       6,
+       5,
+       3,
+       7
+      ],
+      "states": {
+       "3": "done"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "Sift down from index 0 (value 9).",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "start": 0
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         2,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       2,
+       6,
+       5,
+       3,
+       7
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "start": 0
+      }
+     },
+     {
+      "note": "Swap 9 with smaller child 2.",
+      "line": [
+       8,
+       9,
+       10
+      ],
+      "vars": {
+       "i": 0,
+       "small": 1
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         9
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         2,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       9,
+       2,
+       6,
+       5,
+       3,
+       7
+      ],
+      "states": {
+       "0": "swap",
+       "1": "swap"
+      },
+      "pointers": {
+       "i": 0,
+       "small": 1
+      }
+     },
+     {
+      "note": "Now at index 1. Keep sifting.",
+      "line": 11,
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         9,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       9,
+       6,
+       5,
+       3,
+       7
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Swap 9 with smaller child 3.",
+      "line": [
+       8,
+       9,
+       10
+      ],
+      "vars": {
+       "i": 1,
+       "small": 4
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         9,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         3,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       9,
+       6,
+       5,
+       3,
+       7
+      ],
+      "states": {
+       "1": "swap",
+       "4": "swap"
+      },
+      "pointers": {
+       "i": 1,
+       "small": 4
+      }
+     },
+     {
+      "note": "Now at index 4. Keep sifting.",
+      "line": 11,
+      "vars": {
+       "i": 4
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       3,
+       6,
+       5,
+       9,
+       7
+      ],
+      "states": {
+       "4": "active"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "9 is <= its children: this subtree is a heap.",
+      "line": [
+       6,
+       7,
+       8,
+       9
+      ],
+      "vars": {
+       "i": 4
+      },
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       3,
+       6,
+       5,
+       9,
+       7
+      ],
+      "states": {
+       "4": "done"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "Heap built in O(n) total (most nodes are near the bottom and move very little).",
+      "lists": [
+       {
+        "name": "Tree level 0",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 1",
+        "items": [
+         3,
+         6
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "Tree level 2",
+        "items": [
+         5,
+         9,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       2,
+       3,
+       6,
+       5,
+       9,
+       7
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done"
+      },
+      "pointers": {}
+     }
+    ]
+   },
+   {
+    "title": "A heap as an array and as a tree",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "1",
+       "x": 320,
+       "y": 45,
+       "label": "1"
+      },
+      {
+       "id": "3",
+       "x": 160,
+       "y": 140,
+       "label": "3"
+      },
+      {
+       "id": "2",
+       "x": 480,
+       "y": 140,
+       "label": "2"
+      },
+      {
+       "id": "7",
+       "x": 80,
+       "y": 235,
+       "label": "7"
+      },
+      {
+       "id": "4",
+       "x": 240,
+       "y": 235,
+       "label": "4"
+      },
+      {
+       "id": "5",
+       "x": 400,
+       "y": 235,
+       "label": "5"
+      },
+      {
+       "id": "6",
+       "x": 560,
+       "y": 235,
+       "label": "6"
+      }
+     ],
+     "edges": [
+      {
+       "from": "1",
+       "to": "3"
+      },
+      {
+       "from": "1",
+       "to": "2"
+      },
+      {
+       "from": "3",
+       "to": "7"
+      },
+      {
+       "from": "3",
+       "to": "4"
+      },
+      {
+       "from": "2",
+       "to": "5"
+      },
+      {
+       "from": "2",
+       "to": "6"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A heap is a complete binary tree stored in an array. Node at index i has children 2i+1 and 2i+2, parent (i-1)//2. No pointers needed.",
+      "lists": [
+       {
+        "name": "Array",
+        "items": [
+         1,
+         3,
+         2,
+         7,
+         4,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {}
+     },
+     {
+      "note": "Index 0 (value 1): children at 1 and 2 = values 3, 2.",
+      "lists": [
+       {
+        "name": "Array",
+        "items": [
+         1,
+         3,
+         2,
+         7,
+         4,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "1": "current",
+       "3": "active",
+       "2": "active"
+      },
+      "labels": {
+       "1": "idx 0"
+      }
+     },
+     {
+      "note": "Index 1 (value 3): children at 3 and 4 = values 7, 4. Parent index is (1-1)//2 = 0.",
+      "lists": [
+       {
+        "name": "Array",
+        "items": [
+         1,
+         3,
+         2,
+         7,
+         4,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "3": "current",
+       "7": "active",
+       "4": "active"
+      },
+      "labels": {
+       "3": "idx 1"
+      }
+     },
+     {
+      "note": "Index 2 (value 2): children at 5 and 6 = values 5, 6. Parent index is (2-1)//2 = 0.",
+      "lists": [
+       {
+        "name": "Array",
+        "items": [
+         1,
+         3,
+         2,
+         7,
+         4,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "2": "current",
+       "5": "active",
+       "6": "active"
+      },
+      "labels": {
+       "2": "idx 2"
+      }
+     },
+     {
+      "note": "Index 4 (value 4): children at 9 and 10. Parent index is (4-1)//2 = 1.",
+      "lists": [
+       {
+        "name": "Array",
+        "items": [
+         1,
+         3,
+         2,
+         7,
+         4,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "4": "current"
+      },
+      "labels": {
+       "4": "idx 4"
+      }
+     },
+     {
+      "note": "Min-heap rule: each parent is <= both children, so the minimum is at the root. Siblings have no order between them.",
+      "lists": [
+       {
+        "name": "Array",
+        "items": [
+         1,
+         3,
+         2,
+         7,
+         4,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "1": "done",
+       "3": "done",
+       "2": "done",
+       "7": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Top-3 largest of a stream with a min-heap",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def top_k(nums, k):",
+      "    heap = []",
+      "    for x in nums:",
+      "        if len(heap) < k:",
+      "            heappush(heap, x)",
+      "        elif x > heap[0]:",
+      "            heapreplace(heap, x)",
+      "    return sorted(heap, reverse=True)"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Find the 3 largest. Keep a MIN-heap of size 3: its root is the smallest of the current top 3, so it is the one to kick out.",
+      "line": [
+       1,
+       2
+      ],
+      "lists": [
+       {
+        "name": "Min-heap (size <= 3)",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       4,
+       1,
+       7,
+       3,
+       8,
+       5
+      ],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "Heap has room: push 4.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "x": 4
+      },
+      "lists": [
+       {
+        "name": "Min-heap (size <= 3)",
+        "items": [
+         4
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       4,
+       1,
+       7,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "0": "new"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "Heap has room: push 1.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "x": 1
+      },
+      "lists": [
+       {
+        "name": "Min-heap (size <= 3)",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       4,
+       1,
+       7,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "1": "new"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Heap has room: push 7.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "x": 7
+      },
+      "lists": [
+       {
+        "name": "Min-heap (size <= 3)",
+        "items": [
+         1,
+         4,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       4,
+       1,
+       7,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "2": "new"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "3 > heap root 1: replace the root with 3.",
+      "line": [
+       6,
+       7
+      ],
+      "vars": {
+       "x": 3,
+       "removed": 1
+      },
+      "lists": [
+       {
+        "name": "Min-heap (size <= 3)",
+        "items": [
+         3,
+         4,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       4,
+       1,
+       7,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "3": "new"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "8 > heap root 3: replace the root with 8.",
+      "line": [
+       6,
+       7
+      ],
+      "vars": {
+       "x": 8,
+       "removed": 3
+      },
+      "lists": [
+       {
+        "name": "Min-heap (size <= 3)",
+        "items": [
+         4,
+         8,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       4,
+       1,
+       7,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "4": "new"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "5 > heap root 4: replace the root with 5.",
+      "line": [
+       6,
+       7
+      ],
+      "vars": {
+       "x": 5,
+       "removed": 4
+      },
+      "lists": [
+       {
+        "name": "Min-heap (size <= 3)",
+        "items": [
+         5,
+         8,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       4,
+       1,
+       7,
+       3,
+       8,
+       5
+      ],
+      "states": {
+       "5": "new"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "Done. The heap holds the 3 largest values: 5, 7, 8. Cost O(n log k).",
+      "line": 8,
+      "out": "[8, 7, 5]",
+      "lists": [
+       {
+        "name": "Min-heap (size <= 3)",
+        "items": [
+         5,
+         8,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       4,
+       1,
+       7,
+       3,
+       8,
+       5
+      ],
+      "states": {},
+      "pointers": {}
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Top-K largest",
+    "codes": {
+     "python": "import heapq\ndef top_k(nums, k):\n    heap = []\n    for x in nums:\n        if len(heap) < k:\n            heapq.heappush(heap, x)\n        elif x > heap[0]:\n            heapq.heapreplace(heap, x)\n    return sorted(heap, reverse=True)",
+     "java": "static List<Integer> topK(int[] nums, int k) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>();   // min-heap\n    for (int x : nums) {\n        if (heap.size() < k) heap.add(x);\n        else if (x > heap.peek()) { heap.poll(); heap.add(x); }\n    }\n    List<Integer> res = new ArrayList<>(heap);\n    res.sort(Collections.reverseOrder());\n    return res;\n}",
+     "cpp": "vector<int> topK(const vector<int>& nums, int k) {\n    priority_queue<int, vector<int>, greater<int>> heap;   // min-heap\n    for (int x : nums) {\n        if ((int)heap.size() < k) heap.push(x);\n        else if (x > heap.top()) { heap.pop(); heap.push(x); }\n    }\n    vector<int> res;\n    while (!heap.empty()) { res.push_back(heap.top()); heap.pop(); }\n    reverse(res.begin(), res.end());\n    return res;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "nums=[4,1,7,3,8,5], k=3",
+      "state": "heap=[]"
+     },
+     {
+      "step": "4,1,7",
+      "state": "push -> heap [1,4,7]"
+     },
+     {
+      "step": "3",
+      "state": "3 > 1 -> replace -> [3,4,7]"
+     },
+     {
+      "step": "8",
+      "state": "8 > 3 -> replace -> [4,8,7]"
+     },
+     {
+      "step": "5",
+      "state": "5 > 4 -> replace -> [5,8,7]"
+     },
+     {
+      "step": "answer",
+      "state": "[8,7,5]"
+     }
+    ]
+   },
+   {
+    "title": "Push and pop on an array heap",
+    "codes": {
+     "python": "def push(h, x):\n    h.append(x); i = len(h) - 1\n    while i > 0 and h[(i-1)//2] > h[i]:\n        p = (i - 1) // 2\n        h[i], h[p] = h[p], h[i]; i = p\n\ndef pop(h):\n    top, h[0] = h[0], h[-1]; h.pop()\n    i = 0\n    while True:\n        s, l, r = i, 2*i+1, 2*i+2\n        if l < len(h) and h[l] < h[s]: s = l\n        if r < len(h) and h[r] < h[s]: s = r\n        if s == i: return top\n        h[i], h[s] = h[s], h[i]; i = s"
+    },
+    "explanation": "When the heap has one element, h[0] = h[-1] followed by pop() leaves an empty heap, which is correct."
+   }
+  ],
+  "takeaways": [
+   "Min-heap: parent <= children; min at index 0.",
+   "push sifts up, pop sifts down: O(log n).",
+   "Heapify an array in O(n).",
+   "Top-K: keep a heap of size K, O(n log k)."
+  ],
+  "complexity": {
+   "time": "push/pop O(log n), peek O(1), heapify O(n)",
+   "space": "O(n)",
+   "notes": "Heaps do not support fast arbitrary search."
+  },
+  "pitfalls": [
+   "Using a max-heap when you need the K largest (use a min-heap of size K).",
+   "Python heapq is a min-heap only: negate values for a max-heap."
+  ]
+ },
+ {
+  "id": "trie",
+  "section": "Trees",
+  "emoji": "🔤",
+  "title": "Trie (Prefix Tree)",
+  "summary": "A tree where each edge is a letter: insert, search and prefix queries in O(word length).",
+  "concepts": [
+   {
+    "h": "Characters on edges",
+    "p": "A trie (prefix tree) stores words by sharing prefixes. Each edge is a character; each node may be marked as the end of a word. \"cat\", \"car\" and \"cart\" share the path c-a.",
+    "analogy": "A phone keyboard autocomplete: typing prefixes narrows down the words."
+   },
+   {
+    "h": "Insert and search",
+    "p": "Insert walks the word, creating missing nodes, then marks the last node. Search walks the word and checks the end flag. Cost is O(L) for a word of length L, independent of how many words are stored."
+   },
+   {
+    "h": "Prefix queries",
+    "p": "startsWith just walks the prefix and does not need the end flag. That makes tries ideal for autocomplete, spell check and longest-common-prefix problems."
+   },
+   {
+    "h": "Memory trade-off",
+    "p": "Each node holds up to 26 child links (or a hash map), so a trie can use more memory than a hash set. In exchange you get fast prefix lookups that hash sets cannot do."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Insert cat, car, cart, dog, do into a trie",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def insert(word):",
+      "    node = root",
+      "    for ch in word:",
+      "        if ch not in node.kids:",
+      "            node.kids[ch] = Node()",
+      "        node = node.kids[ch]",
+      "    node.end = True"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "root",
+       "x": 320,
+       "y": 40,
+       "label": "*"
+      },
+      {
+       "id": "c",
+       "x": 170,
+       "y": 110,
+       "label": "c"
+      },
+      {
+       "id": "ca",
+       "x": 170,
+       "y": 180,
+       "label": "a"
+      },
+      {
+       "id": "cat",
+       "x": 100,
+       "y": 250,
+       "label": "t"
+      },
+      {
+       "id": "car",
+       "x": 240,
+       "y": 250,
+       "label": "r"
+      },
+      {
+       "id": "cart",
+       "x": 240,
+       "y": 320,
+       "label": "t"
+      },
+      {
+       "id": "d",
+       "x": 470,
+       "y": 110,
+       "label": "d"
+      },
+      {
+       "id": "do",
+       "x": 470,
+       "y": 180,
+       "label": "o"
+      },
+      {
+       "id": "dog",
+       "x": 470,
+       "y": 250,
+       "label": "g"
+      }
+     ],
+     "edges": [
+      {
+       "from": "root",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "ca"
+      },
+      {
+       "from": "ca",
+       "to": "cat"
+      },
+      {
+       "from": "ca",
+       "to": "car"
+      },
+      {
+       "from": "car",
+       "to": "cart"
+      },
+      {
+       "from": "root",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "do"
+      },
+      {
+       "from": "do",
+       "to": "dog"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "An empty trie: only the root. Each edge is a character; a node can be marked as the end of a word.",
+      "line": 2,
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "c": "dim",
+       "ca": "dim",
+       "cat": "dim",
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim"
+      },
+      "edgeStates": {
+       "root-c": "dim",
+       "c-ca": "dim",
+       "ca-cat": "dim",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {}
+     },
+     {
+      "note": "insert(\"cat\"): start at the root.",
+      "line": 2,
+      "vars": {
+       "word": "cat"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "c": "dim",
+       "ca": "dim",
+       "cat": "dim",
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "current"
+      },
+      "edgeStates": {
+       "root-c": "dim",
+       "c-ca": "dim",
+       "ca-cat": "dim",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {}
+     },
+     {
+      "note": "\"c\" is not a child yet: create a new node for prefix \"c\".",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "word": "cat",
+       "ch": "c"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "ca": "dim",
+       "cat": "dim",
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "new"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "dim",
+       "ca-cat": "dim",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {}
+     },
+     {
+      "note": "\"a\" is not a child yet: create a new node for prefix \"ca\".",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "word": "cat",
+       "ch": "a"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "cat": "dim",
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "new"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "dim",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {}
+     },
+     {
+      "note": "\"t\" is not a child yet: create a new node for prefix \"cat\".",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "word": "cat",
+       "ch": "t"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "cat": "new"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Mark \"cat\" as the end of the word \"cat\".",
+      "line": 7,
+      "vars": {
+       "word": "cat"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "cat": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "cat": "end"
+      }
+     },
+     {
+      "note": "insert(\"car\"): start at the root.",
+      "line": 2,
+      "vars": {
+       "word": "car"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "cat": "end"
+      }
+     },
+     {
+      "note": "\"c\" already exists (shared prefix \"c\"): reuse it.",
+      "line": [
+       4,
+       6
+      ],
+      "vars": {
+       "word": "car",
+       "ch": "c"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "cat": "end"
+      }
+     },
+     {
+      "note": "\"a\" already exists (shared prefix \"ca\"): reuse it.",
+      "line": [
+       4,
+       6
+      ],
+      "vars": {
+       "word": "car",
+       "ch": "a"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "car": "dim",
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "dim",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "cat": "end"
+      }
+     },
+     {
+      "note": "\"r\" is not a child yet: create a new node for prefix \"car\".",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "word": "car",
+       "ch": "r"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "car": "new"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "cat": "end"
+      }
+     },
+     {
+      "note": "Mark \"car\" as the end of the word \"car\".",
+      "line": 7,
+      "vars": {
+       "word": "car"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "car": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end"
+      }
+     },
+     {
+      "note": "insert(\"cart\"): start at the root.",
+      "line": 2,
+      "vars": {
+       "word": "cart"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end"
+      }
+     },
+     {
+      "note": "\"c\" already exists (shared prefix \"c\"): reuse it.",
+      "line": [
+       4,
+       6
+      ],
+      "vars": {
+       "word": "cart",
+       "ch": "c"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end"
+      }
+     },
+     {
+      "note": "\"a\" already exists (shared prefix \"ca\"): reuse it.",
+      "line": [
+       4,
+       6
+      ],
+      "vars": {
+       "word": "cart",
+       "ch": "a"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end"
+      }
+     },
+     {
+      "note": "\"r\" already exists (shared prefix \"car\"): reuse it.",
+      "line": [
+       4,
+       6
+      ],
+      "vars": {
+       "word": "cart",
+       "ch": "r"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "cart": "dim",
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "car": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "dim",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end"
+      }
+     },
+     {
+      "note": "\"t\" is not a child yet: create a new node for prefix \"cart\".",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "word": "cart",
+       "ch": "t"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "car": "visited",
+       "cart": "new"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end"
+      }
+     },
+     {
+      "note": "Mark \"cart\" as the end of the word \"cart\".",
+      "line": 7,
+      "vars": {
+       "word": "cart"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "car": "visited",
+       "cart": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end"
+      }
+     },
+     {
+      "note": "insert(\"dog\"): start at the root.",
+      "line": 2,
+      "vars": {
+       "word": "dog"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "d": "dim",
+       "do": "dim",
+       "dog": "dim",
+       "root": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "dim",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end"
+      }
+     },
+     {
+      "note": "\"d\" is not a child yet: create a new node for prefix \"d\".",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "word": "dog",
+       "ch": "d"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "do": "dim",
+       "dog": "dim",
+       "root": "visited",
+       "d": "new"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "done",
+       "d-do": "dim",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end"
+      }
+     },
+     {
+      "note": "\"o\" is not a child yet: create a new node for prefix \"do\".",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "word": "dog",
+       "ch": "o"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "dog": "dim",
+       "root": "visited",
+       "d": "visited",
+       "do": "new"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "done",
+       "d-do": "done",
+       "do-dog": "dim"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end"
+      }
+     },
+     {
+      "note": "\"g\" is not a child yet: create a new node for prefix \"dog\".",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "word": "dog",
+       "ch": "g"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "root": "visited",
+       "d": "visited",
+       "do": "visited",
+       "dog": "new"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "done",
+       "d-do": "done",
+       "do-dog": "done"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end"
+      }
+     },
+     {
+      "note": "Mark \"dog\" as the end of the word \"dog\".",
+      "line": 7,
+      "vars": {
+       "word": "dog"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat",
+         "dog"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "root": "visited",
+       "d": "visited",
+       "do": "visited",
+       "dog": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "done",
+       "d-do": "done",
+       "do-dog": "done"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end",
+       "dog": "end"
+      }
+     },
+     {
+      "note": "insert(\"do\"): start at the root.",
+      "line": 2,
+      "vars": {
+       "word": "do"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat",
+         "dog"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "root": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "done",
+       "d-do": "done",
+       "do-dog": "done"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end",
+       "dog": "end"
+      }
+     },
+     {
+      "note": "\"d\" already exists (shared prefix \"d\"): reuse it.",
+      "line": [
+       4,
+       6
+      ],
+      "vars": {
+       "word": "do",
+       "ch": "d"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat",
+         "dog"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "root": "visited",
+       "d": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "done",
+       "d-do": "done",
+       "do-dog": "done"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end",
+       "dog": "end"
+      }
+     },
+     {
+      "note": "\"o\" already exists (shared prefix \"do\"): reuse it.",
+      "line": [
+       4,
+       6
+      ],
+      "vars": {
+       "word": "do",
+       "ch": "o"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat",
+         "dog"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "root": "visited",
+       "d": "visited",
+       "do": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "done",
+       "d-do": "done",
+       "do-dog": "done"
+      },
+      "labels": {
+       "car": "end",
+       "cat": "end",
+       "cart": "end",
+       "dog": "end"
+      }
+     },
+     {
+      "note": "Mark \"do\" as the end of the word \"do\".",
+      "line": 7,
+      "vars": {
+       "word": "do"
+      },
+      "lists": [
+       {
+        "name": "Words stored",
+        "items": [
+         "car",
+         "cart",
+         "cat",
+         "do",
+         "dog"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "root": "visited",
+       "d": "visited",
+       "do": "current"
+      },
+      "edgeStates": {
+       "root-c": "done",
+       "c-ca": "done",
+       "ca-cat": "done",
+       "ca-car": "done",
+       "car-cart": "done",
+       "root-d": "done",
+       "d-do": "done",
+       "do-dog": "done"
+      },
+      "labels": {
+       "cat": "end",
+       "dog": "end",
+       "cart": "end",
+       "car": "end",
+       "do": "end"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Search and prefix queries",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def walk(s):",
+      "    node = root",
+      "    for ch in s:",
+      "        if ch not in node.kids:",
+      "            return None",
+      "        node = node.kids[ch]",
+      "    return node",
+      "def search(word):",
+      "    n = walk(word)",
+      "    return n is not None and n.end",
+      "def starts_with(prefix):",
+      "    return walk(prefix) is not None"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "root",
+       "x": 320,
+       "y": 40,
+       "label": "*"
+      },
+      {
+       "id": "c",
+       "x": 170,
+       "y": 110,
+       "label": "c"
+      },
+      {
+       "id": "ca",
+       "x": 170,
+       "y": 180,
+       "label": "a"
+      },
+      {
+       "id": "cat",
+       "x": 100,
+       "y": 250,
+       "label": "t"
+      },
+      {
+       "id": "car",
+       "x": 240,
+       "y": 250,
+       "label": "r"
+      },
+      {
+       "id": "cart",
+       "x": 240,
+       "y": 320,
+       "label": "t"
+      },
+      {
+       "id": "d",
+       "x": 470,
+       "y": 110,
+       "label": "d"
+      },
+      {
+       "id": "do",
+       "x": 470,
+       "y": 180,
+       "label": "o"
+      },
+      {
+       "id": "dog",
+       "x": 470,
+       "y": 250,
+       "label": "g"
+      }
+     ],
+     "edges": [
+      {
+       "from": "root",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "ca"
+      },
+      {
+       "from": "ca",
+       "to": "cat"
+      },
+      {
+       "from": "ca",
+       "to": "car"
+      },
+      {
+       "from": "car",
+       "to": "cart"
+      },
+      {
+       "from": "root",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "do"
+      },
+      {
+       "from": "do",
+       "to": "dog"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A trie with 5 words is built. Search follows characters from the root.",
+      "line": 1,
+      "states": {},
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "search(\"car\"): start at the root.",
+      "line": [
+       7,
+       8
+      ],
+      "states": {
+       "root": "current"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Follow \"c\" to prefix \"c\".",
+      "line": [
+       2,
+       3,
+       5
+      ],
+      "states": {
+       "root": "visited",
+       "c": "active"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Follow \"a\" to prefix \"ca\".",
+      "line": [
+       2,
+       3,
+       5
+      ],
+      "states": {
+       "root": "visited",
+       "c": "visited",
+       "ca": "active"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Follow \"r\" to prefix \"car\".",
+      "line": [
+       2,
+       3,
+       5
+      ],
+      "states": {
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "car": "active"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Walk finished at \"car\". It is marked end-of-word, so search returns True.",
+      "line": 9,
+      "out": "True",
+      "states": {
+       "root": "visited",
+       "c": "visited",
+       "ca": "visited",
+       "car": "found"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "search(\"ca\"): start at the root.",
+      "line": [
+       7,
+       8
+      ],
+      "states": {
+       "root": "current"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Follow \"c\" to prefix \"c\".",
+      "line": [
+       2,
+       3,
+       5
+      ],
+      "states": {
+       "root": "visited",
+       "c": "active"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Follow \"a\" to prefix \"ca\".",
+      "line": [
+       2,
+       3,
+       5
+      ],
+      "states": {
+       "root": "visited",
+       "c": "visited",
+       "ca": "active"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Walk finished at \"ca\". It is NOT marked end-of-word, so search returns False. It is only a prefix of other words.",
+      "line": 9,
+      "out": "False",
+      "states": {
+       "root": "visited",
+       "c": "visited",
+       "ca": "mismatch"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "search(\"cow\"): start at the root.",
+      "line": [
+       7,
+       8
+      ],
+      "states": {
+       "root": "current"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Follow \"c\" to prefix \"c\".",
+      "line": [
+       2,
+       3,
+       5
+      ],
+      "states": {
+       "root": "visited",
+       "c": "active"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "No child \"o\" under \"c\". The walk fails.",
+      "line": [
+       3,
+       4
+      ],
+      "out": "False",
+      "states": {
+       "root": "visited",
+       "c": "error"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "starts_with(\"do\"): start at the root.",
+      "line": 11,
+      "states": {
+       "root": "current"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Follow \"d\" to prefix \"d\".",
+      "line": [
+       2,
+       3,
+       5
+      ],
+      "states": {
+       "root": "visited",
+       "d": "active"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "Follow \"o\" to prefix \"do\".",
+      "line": [
+       2,
+       3,
+       5
+      ],
+      "states": {
+       "root": "visited",
+       "d": "visited",
+       "do": "active"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     },
+     {
+      "note": "The walk succeeded, so some word starts with \"do\". Returns True (no end flag needed).",
+      "line": 11,
+      "out": "True",
+      "states": {
+       "root": "visited",
+       "d": "visited",
+       "do": "found"
+      },
+      "labels": {
+       "cat": "end",
+       "cart": "end",
+       "dog": "end",
+       "car": "end",
+       "do": "end"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Trie class",
+    "codes": {
+     "python": "class Node:\n    def __init__(self):\n        self.kids, self.end = {}, False\n\nclass Trie:\n    def __init__(self): self.root = Node()\n    def insert(self, word):\n        node = self.root\n        for ch in word:\n            node = node.kids.setdefault(ch, Node())\n        node.end = True\n    def _walk(self, s):\n        node = self.root\n        for ch in s:\n            if ch not in node.kids: return None\n            node = node.kids[ch]\n        return node\n    def search(self, w):\n        n = self._walk(w); return n is not None and n.end\n    def starts_with(self, p):\n        return self._walk(p) is not None",
+     "java": "class Trie {\n    private static class Node { Node[] kids = new Node[26]; boolean end; }\n    private final Node root = new Node();\n    void insert(String w) {\n        Node n = root;\n        for (char c : w.toCharArray()) {\n            if (n.kids[c - 'a'] == null) n.kids[c - 'a'] = new Node();\n            n = n.kids[c - 'a'];\n        }\n        n.end = true;\n    }\n    private Node walk(String s) {\n        Node n = root;\n        for (char c : s.toCharArray()) {\n            n = n.kids[c - 'a'];\n            if (n == null) return null;\n        }\n        return n;\n    }\n    boolean search(String w) { Node n = walk(w); return n != null && n.end; }\n    boolean startsWith(String p) { return walk(p) != null; }\n}",
+     "cpp": "struct Trie {\n    struct Node { Node* kids[26] = {}; bool end = false; };\n    Node* root = new Node();\n    void insert(const string& w) {\n        Node* n = root;\n        for (char c : w) {\n            if (!n->kids[c - 'a']) n->kids[c - 'a'] = new Node();\n            n = n->kids[c - 'a'];\n        }\n        n->end = true;\n    }\n    Node* walk(const string& s) {\n        Node* n = root;\n        for (char c : s) { n = n->kids[c - 'a']; if (!n) return nullptr; }\n        return n;\n    }\n    bool search(const string& w) { Node* n = walk(w); return n && n->end; }\n    bool startsWith(const string& p) { return walk(p) != nullptr; }\n};"
+    },
+    "dryRun": [
+     {
+      "step": "insert \"cat\"",
+      "state": "create c, a, t; mark t"
+     },
+     {
+      "step": "insert \"car\"",
+      "state": "reuse c, a; create r; mark r"
+     },
+     {
+      "step": "insert \"cart\"",
+      "state": "reuse c, a, r; create t; mark"
+     },
+     {
+      "step": "search \"ca\"",
+      "state": "walk ok, but end flag False -> False"
+     },
+     {
+      "step": "starts_with \"ca\"",
+      "state": "True"
+     },
+     {
+      "step": "search \"cow\"",
+      "state": "no child 'o' under c -> False"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Words that share a prefix share nodes.",
+   "All operations cost O(L), the word length.",
+   "search needs the end flag; startsWith does not.",
+   "Great for autocomplete; costs more memory than a hash set."
+  ],
+  "complexity": {
+   "time": "insert/search/prefix O(L)",
+   "space": "O(total characters * alphabet) worst case",
+   "notes": "Use a dict for children when the alphabet is large."
+  },
+  "pitfalls": [
+   "Forgetting the end-of-word flag so \"ca\" looks like a stored word."
+  ]
+ },
+ {
+  "id": "avl-tree",
+  "section": "Trees",
+  "emoji": "⚖️",
+  "title": "AVL / Balanced Trees",
+  "summary": "Self-balancing BSTs use rotations to keep height O(log n), so operations never degrade to O(n).",
+  "concepts": [
+   {
+    "h": "Balance factor",
+    "p": "AVL trees keep a BST balanced. The balance factor of a node is height(left) - height(right) and must be -1, 0 or 1. After each insert or delete, nodes on the path back to the root are re-checked.",
+    "analogy": "Keeping a shelf level: if one side gets too heavy, you shift weight."
+   },
+   {
+    "h": "Single rotations",
+    "p": "Left-Left imbalance (new node in the left child left side): rotate right at the unbalanced node. Right-Right: rotate left. A rotation keeps the BST order and changes only a few pointers: O(1)."
+   },
+   {
+    "h": "Double rotations",
+    "p": "Left-Right: first rotate left at the left child to turn it into Left-Left, then rotate right. Right-Left: rotate right at the right child, then rotate left."
+   },
+   {
+    "h": "Why it matters",
+    "p": "The height is always O(log n), so search, insert and delete are O(log n) even for sorted input. Red-black trees (used in Java TreeMap and C++ std::map) give a similar guarantee with fewer rotations."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "LL case: insert 30, 20, 10 (rotate right)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def rotate_right(y):      # fixes Left-Left",
+      "    x = y.left",
+      "    y.left = x.right",
+      "    x.right = y",
+      "    return x",
+      "def rotate_left(x):       # fixes Right-Right",
+      "    y = x.right",
+      "    x.right = y.left",
+      "    y.left = x",
+      "    return y"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "p0_30",
+       "x": 190,
+       "y": 60,
+       "label": "30"
+      },
+      {
+       "id": "p0_20",
+       "x": 140,
+       "y": 150,
+       "label": "20"
+      },
+      {
+       "id": "p0_10",
+       "x": 90,
+       "y": 240,
+       "label": "10"
+      },
+      {
+       "id": "p1_20",
+       "x": 480,
+       "y": 60,
+       "label": "20"
+      },
+      {
+       "id": "p1_10",
+       "x": 430,
+       "y": 150,
+       "label": "10"
+      },
+      {
+       "id": "p1_30",
+       "x": 530,
+       "y": 150,
+       "label": "30"
+      }
+     ],
+     "edges": [
+      {
+       "from": "p0_30",
+       "to": "p0_20"
+      },
+      {
+       "from": "p0_20",
+       "to": "p0_10"
+      },
+      {
+       "from": "p1_20",
+       "to": "p1_10"
+      },
+      {
+       "from": "p1_20",
+       "to": "p1_30"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Insert 30. Tree is balanced (balance factor of every node is -1, 0 or 1).",
+      "states": {
+       "p0_30": "new",
+       "p0_20": "dim",
+       "p0_10": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_20": "done",
+       "p0_20-p0_10": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      }
+     },
+     {
+      "note": "Insert 20. Tree is balanced (balance factor of every node is -1, 0 or 1).",
+      "states": {
+       "p0_30": "visited",
+       "p0_20": "new",
+       "p0_10": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_20": "done",
+       "p0_20-p0_10": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      }
+     },
+     {
+      "note": "Insert 10. Now check balance factors on the way back up.",
+      "states": {
+       "p0_30": "visited",
+       "p0_20": "visited",
+       "p0_10": "new",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_20": "done",
+       "p0_20-p0_10": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      }
+     },
+     {
+      "note": "Node 30 has balance factor +2 (left height 2, right height 0). The imbalance is in the LEFT child, LEFT side: Left-Left case.",
+      "states": {
+       "p0_30": "error",
+       "p0_20": "compare",
+       "p0_10": "compare",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_20": "done",
+       "p0_20-p0_10": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      },
+      "labels": {
+       "p0_30": "bf=+2",
+       "p0_20": "bf=+1",
+       "p0_10": "bf=0"
+      }
+     },
+     {
+      "note": "Fix with ONE right rotation at 30: its left child 20 moves up and becomes the root; 30 becomes the right child of 20.",
+      "states": {
+       "p0_30": "swap",
+       "p0_20": "new",
+       "p0_10": "done",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_20": "done",
+       "p0_20-p0_10": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      },
+      "labels": {
+       "p0_30": "rotate right"
+      }
+     },
+     {
+      "note": "Result: balanced tree 20 with children 10 and 30. All balance factors are 0.",
+      "states": {
+       "p0_30": "dim",
+       "p0_20": "dim",
+       "p0_10": "dim",
+       "p1_20": "done",
+       "p1_10": "done",
+       "p1_30": "done"
+      },
+      "edgeStates": {
+       "p0_30-p0_20": "dim",
+       "p0_20-p0_10": "dim",
+       "p1_20-p1_10": "done",
+       "p1_20-p1_30": "done"
+      },
+      "labels": {
+       "p1_20": "bf=0"
+      }
+     }
+    ]
+   },
+   {
+    "title": "RR case: insert 10, 20, 30 (rotate left)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def rotate_right(y):      # fixes Left-Left",
+      "    x = y.left",
+      "    y.left = x.right",
+      "    x.right = y",
+      "    return x",
+      "def rotate_left(x):       # fixes Right-Right",
+      "    y = x.right",
+      "    x.right = y.left",
+      "    y.left = x",
+      "    return y"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "p0_10",
+       "x": 90,
+       "y": 60,
+       "label": "10"
+      },
+      {
+       "id": "p0_20",
+       "x": 140,
+       "y": 150,
+       "label": "20"
+      },
+      {
+       "id": "p0_30",
+       "x": 190,
+       "y": 240,
+       "label": "30"
+      },
+      {
+       "id": "p1_20",
+       "x": 480,
+       "y": 60,
+       "label": "20"
+      },
+      {
+       "id": "p1_10",
+       "x": 430,
+       "y": 150,
+       "label": "10"
+      },
+      {
+       "id": "p1_30",
+       "x": 530,
+       "y": 150,
+       "label": "30"
+      }
+     ],
+     "edges": [
+      {
+       "from": "p0_10",
+       "to": "p0_20"
+      },
+      {
+       "from": "p0_20",
+       "to": "p0_30"
+      },
+      {
+       "from": "p1_20",
+       "to": "p1_10"
+      },
+      {
+       "from": "p1_20",
+       "to": "p1_30"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Insert 10. Tree is balanced (balance factor of every node is -1, 0 or 1).",
+      "states": {
+       "p0_10": "new",
+       "p0_20": "dim",
+       "p0_30": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_20": "done",
+       "p0_20-p0_30": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      }
+     },
+     {
+      "note": "Insert 20. Tree is balanced (balance factor of every node is -1, 0 or 1).",
+      "states": {
+       "p0_10": "visited",
+       "p0_20": "new",
+       "p0_30": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_20": "done",
+       "p0_20-p0_30": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      }
+     },
+     {
+      "note": "Insert 30. Now check balance factors on the way back up.",
+      "states": {
+       "p0_10": "visited",
+       "p0_20": "visited",
+       "p0_30": "new",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_20": "done",
+       "p0_20-p0_30": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      }
+     },
+     {
+      "note": "Node 10 has balance factor -2 (right side is 2 taller). The imbalance is Right-Right.",
+      "states": {
+       "p0_10": "error",
+       "p0_20": "compare",
+       "p0_30": "compare",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_20": "done",
+       "p0_20-p0_30": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      },
+      "labels": {
+       "p0_10": "bf=-2",
+       "p0_20": "bf=-1",
+       "p0_30": "bf=0"
+      }
+     },
+     {
+      "note": "Fix with ONE left rotation at 10: its right child 20 moves up; 10 becomes the left child of 20.",
+      "states": {
+       "p0_10": "swap",
+       "p0_20": "new",
+       "p0_30": "done",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p1_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_20": "done",
+       "p0_20-p0_30": "done",
+       "p1_20-p1_10": "dim",
+       "p1_20-p1_30": "dim"
+      },
+      "labels": {
+       "p0_10": "rotate left"
+      }
+     },
+     {
+      "note": "Result: the same balanced tree 10 - 20 - 30 with 20 on top.",
+      "states": {
+       "p0_10": "dim",
+       "p0_20": "dim",
+       "p0_30": "dim",
+       "p1_20": "done",
+       "p1_10": "done",
+       "p1_30": "done"
+      },
+      "edgeStates": {
+       "p0_10-p0_20": "dim",
+       "p0_20-p0_30": "dim",
+       "p1_20-p1_10": "done",
+       "p1_20-p1_30": "done"
+      },
+      "labels": {
+       "p1_20": "bf=0"
+      }
+     }
+    ]
+   },
+   {
+    "title": "LR case: insert 30, 10, 20 (rotate left then right)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def rotate_right(y):      # fixes Left-Left",
+      "    x = y.left",
+      "    y.left = x.right",
+      "    x.right = y",
+      "    return x",
+      "def rotate_left(x):       # fixes Right-Right",
+      "    y = x.right",
+      "    x.right = y.left",
+      "    y.left = x",
+      "    return y"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "p0_30",
+       "x": 110,
+       "y": 60,
+       "label": "30"
+      },
+      {
+       "id": "p0_10",
+       "x": 60,
+       "y": 150,
+       "label": "10"
+      },
+      {
+       "id": "p0_20",
+       "x": 110,
+       "y": 240,
+       "label": "20"
+      },
+      {
+       "id": "p1_30",
+       "x": 380,
+       "y": 60,
+       "label": "30"
+      },
+      {
+       "id": "p1_20",
+       "x": 330,
+       "y": 150,
+       "label": "20"
+      },
+      {
+       "id": "p1_10",
+       "x": 280,
+       "y": 240,
+       "label": "10"
+      },
+      {
+       "id": "p2_20",
+       "x": 540,
+       "y": 60,
+       "label": "20"
+      },
+      {
+       "id": "p2_10",
+       "x": 490,
+       "y": 150,
+       "label": "10"
+      },
+      {
+       "id": "p2_30",
+       "x": 590,
+       "y": 150,
+       "label": "30"
+      }
+     ],
+     "edges": [
+      {
+       "from": "p0_30",
+       "to": "p0_10"
+      },
+      {
+       "from": "p0_10",
+       "to": "p0_20"
+      },
+      {
+       "from": "p1_30",
+       "to": "p1_20"
+      },
+      {
+       "from": "p1_20",
+       "to": "p1_10"
+      },
+      {
+       "from": "p2_20",
+       "to": "p2_10"
+      },
+      {
+       "from": "p2_20",
+       "to": "p2_30"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Insert 30. Tree is balanced (balance factor of every node is -1, 0 or 1).",
+      "states": {
+       "p0_30": "new",
+       "p0_10": "dim",
+       "p0_20": "dim",
+       "p1_30": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_10": "done",
+       "p0_10-p0_20": "done",
+       "p1_30-p1_20": "dim",
+       "p1_20-p1_10": "dim",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      }
+     },
+     {
+      "note": "Insert 10. Tree is balanced (balance factor of every node is -1, 0 or 1).",
+      "states": {
+       "p0_30": "visited",
+       "p0_10": "new",
+       "p0_20": "dim",
+       "p1_30": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_10": "done",
+       "p0_10-p0_20": "done",
+       "p1_30-p1_20": "dim",
+       "p1_20-p1_10": "dim",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      }
+     },
+     {
+      "note": "Insert 20. Now check balance factors on the way back up.",
+      "states": {
+       "p0_30": "visited",
+       "p0_10": "visited",
+       "p0_20": "new",
+       "p1_30": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_10": "done",
+       "p0_10-p0_20": "done",
+       "p1_30-p1_20": "dim",
+       "p1_20-p1_10": "dim",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      }
+     },
+     {
+      "note": "Node 30 has bf=+2, but its left child 10 leans RIGHT (bf=-1). This is Left-Right: a single right rotation would not fix it.",
+      "states": {
+       "p0_30": "error",
+       "p0_10": "compare",
+       "p0_20": "compare",
+       "p1_30": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_10": "done",
+       "p0_10-p0_20": "done",
+       "p1_30-p1_20": "dim",
+       "p1_20-p1_10": "dim",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      },
+      "labels": {
+       "p0_30": "bf=+2",
+       "p0_10": "bf=-1"
+      }
+     },
+     {
+      "note": "Step 1: rotate LEFT at the child 10. 20 moves up, 10 becomes its left child. The tree is now the Left-Left shape.",
+      "states": {
+       "p0_30": "dim",
+       "p0_10": "dim",
+       "p0_20": "dim",
+       "p1_30": "compare",
+       "p1_20": "new",
+       "p1_10": "compare",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_10": "dim",
+       "p0_10-p0_20": "dim",
+       "p1_30-p1_20": "done",
+       "p1_20-p1_10": "done",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      },
+      "labels": {
+       "p1_20": "after step 1"
+      }
+     },
+     {
+      "note": "Step 2: rotate RIGHT at 30. 20 becomes the root.",
+      "states": {
+       "p0_30": "dim",
+       "p0_10": "dim",
+       "p0_20": "dim",
+       "p1_30": "swap",
+       "p1_20": "new",
+       "p1_10": "done",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_30-p0_10": "dim",
+       "p0_10-p0_20": "dim",
+       "p1_30-p1_20": "done",
+       "p1_20-p1_10": "done",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      },
+      "labels": {
+       "p1_30": "rotate right"
+      }
+     },
+     {
+      "note": "Result: balanced.",
+      "states": {
+       "p0_30": "dim",
+       "p0_10": "dim",
+       "p0_20": "dim",
+       "p1_30": "dim",
+       "p1_20": "dim",
+       "p1_10": "dim",
+       "p2_20": "done",
+       "p2_10": "done",
+       "p2_30": "done"
+      },
+      "edgeStates": {
+       "p0_30-p0_10": "dim",
+       "p0_10-p0_20": "dim",
+       "p1_30-p1_20": "dim",
+       "p1_20-p1_10": "dim",
+       "p2_20-p2_10": "done",
+       "p2_20-p2_30": "done"
+      },
+      "labels": {
+       "p2_20": "bf=0"
+      }
+     }
+    ]
+   },
+   {
+    "title": "RL case: insert 10, 30, 20 (rotate right then left)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def rotate_right(y):      # fixes Left-Left",
+      "    x = y.left",
+      "    y.left = x.right",
+      "    x.right = y",
+      "    return x",
+      "def rotate_left(x):       # fixes Right-Right",
+      "    y = x.right",
+      "    x.right = y.left",
+      "    y.left = x",
+      "    return y"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "p0_10",
+       "x": 110,
+       "y": 60,
+       "label": "10"
+      },
+      {
+       "id": "p0_30",
+       "x": 160,
+       "y": 150,
+       "label": "30"
+      },
+      {
+       "id": "p0_20",
+       "x": 110,
+       "y": 240,
+       "label": "20"
+      },
+      {
+       "id": "p1_10",
+       "x": 300,
+       "y": 60,
+       "label": "10"
+      },
+      {
+       "id": "p1_20",
+       "x": 350,
+       "y": 150,
+       "label": "20"
+      },
+      {
+       "id": "p1_30",
+       "x": 400,
+       "y": 240,
+       "label": "30"
+      },
+      {
+       "id": "p2_20",
+       "x": 540,
+       "y": 60,
+       "label": "20"
+      },
+      {
+       "id": "p2_10",
+       "x": 490,
+       "y": 150,
+       "label": "10"
+      },
+      {
+       "id": "p2_30",
+       "x": 590,
+       "y": 150,
+       "label": "30"
+      }
+     ],
+     "edges": [
+      {
+       "from": "p0_10",
+       "to": "p0_30"
+      },
+      {
+       "from": "p0_30",
+       "to": "p0_20"
+      },
+      {
+       "from": "p1_10",
+       "to": "p1_20"
+      },
+      {
+       "from": "p1_20",
+       "to": "p1_30"
+      },
+      {
+       "from": "p2_20",
+       "to": "p2_10"
+      },
+      {
+       "from": "p2_20",
+       "to": "p2_30"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Insert 10. Tree is balanced (balance factor of every node is -1, 0 or 1).",
+      "states": {
+       "p0_10": "new",
+       "p0_30": "dim",
+       "p0_20": "dim",
+       "p1_10": "dim",
+       "p1_20": "dim",
+       "p1_30": "dim",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_30": "done",
+       "p0_30-p0_20": "done",
+       "p1_10-p1_20": "dim",
+       "p1_20-p1_30": "dim",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      }
+     },
+     {
+      "note": "Insert 30. Tree is balanced (balance factor of every node is -1, 0 or 1).",
+      "states": {
+       "p0_10": "visited",
+       "p0_30": "new",
+       "p0_20": "dim",
+       "p1_10": "dim",
+       "p1_20": "dim",
+       "p1_30": "dim",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_30": "done",
+       "p0_30-p0_20": "done",
+       "p1_10-p1_20": "dim",
+       "p1_20-p1_30": "dim",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      }
+     },
+     {
+      "note": "Insert 20. Now check balance factors on the way back up.",
+      "states": {
+       "p0_10": "visited",
+       "p0_30": "visited",
+       "p0_20": "new",
+       "p1_10": "dim",
+       "p1_20": "dim",
+       "p1_30": "dim",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_30": "done",
+       "p0_30-p0_20": "done",
+       "p1_10-p1_20": "dim",
+       "p1_20-p1_30": "dim",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      }
+     },
+     {
+      "note": "Node 10 has bf=-2, but its right child 30 leans LEFT (bf=+1). This is Right-Left.",
+      "states": {
+       "p0_10": "error",
+       "p0_30": "compare",
+       "p0_20": "compare",
+       "p1_10": "dim",
+       "p1_20": "dim",
+       "p1_30": "dim",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_30": "done",
+       "p0_30-p0_20": "done",
+       "p1_10-p1_20": "dim",
+       "p1_20-p1_30": "dim",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      },
+      "labels": {
+       "p0_10": "bf=-2",
+       "p0_30": "bf=+1"
+      }
+     },
+     {
+      "note": "Step 1: rotate RIGHT at the child 30. 20 moves up, 30 becomes its right child. Now the Right-Right shape.",
+      "states": {
+       "p0_10": "dim",
+       "p0_30": "dim",
+       "p0_20": "dim",
+       "p1_10": "compare",
+       "p1_20": "new",
+       "p1_30": "compare",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_30": "dim",
+       "p0_30-p0_20": "dim",
+       "p1_10-p1_20": "done",
+       "p1_20-p1_30": "done",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      },
+      "labels": {
+       "p1_20": "after step 1"
+      }
+     },
+     {
+      "note": "Step 2: rotate LEFT at 10. 20 becomes the root.",
+      "states": {
+       "p0_10": "dim",
+       "p0_30": "dim",
+       "p0_20": "dim",
+       "p1_10": "swap",
+       "p1_20": "new",
+       "p1_30": "done",
+       "p2_20": "dim",
+       "p2_10": "dim",
+       "p2_30": "dim"
+      },
+      "edgeStates": {
+       "p0_10-p0_30": "dim",
+       "p0_30-p0_20": "dim",
+       "p1_10-p1_20": "done",
+       "p1_20-p1_30": "done",
+       "p2_20-p2_10": "dim",
+       "p2_20-p2_30": "dim"
+      },
+      "labels": {
+       "p1_10": "rotate left"
+      }
+     },
+     {
+      "note": "Result: balanced.",
+      "states": {
+       "p0_10": "dim",
+       "p0_30": "dim",
+       "p0_20": "dim",
+       "p1_10": "dim",
+       "p1_20": "dim",
+       "p1_30": "dim",
+       "p2_20": "done",
+       "p2_10": "done",
+       "p2_30": "done"
+      },
+      "edgeStates": {
+       "p0_10-p0_30": "dim",
+       "p0_30-p0_20": "dim",
+       "p1_10-p1_20": "dim",
+       "p1_20-p1_30": "dim",
+       "p2_20-p2_10": "done",
+       "p2_20-p2_30": "done"
+      },
+      "labels": {
+       "p2_20": "bf=0"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Rotations and rebalancing",
+    "codes": {
+     "python": "def height(n): return n.h if n else 0\ndef update(n): n.h = 1 + max(height(n.left), height(n.right))\n\ndef rotate_right(y):\n    x = y.left\n    y.left, x.right = x.right, y\n    update(y); update(x)\n    return x\n\ndef rotate_left(x):\n    y = x.right\n    x.right, y.left = y.left, x\n    update(x); update(y)\n    return y\n\ndef rebalance(n):\n    update(n)\n    bf = height(n.left) - height(n.right)\n    if bf > 1:\n        if height(n.left.left) < height(n.left.right):\n            n.left = rotate_left(n.left)       # LR\n        return rotate_right(n)                 # LL\n    if bf < -1:\n        if height(n.right.right) < height(n.right.left):\n            n.right = rotate_right(n.right)    # RL\n        return rotate_left(n)                  # RR\n    return n",
+     "java": "static int h(Node n) { return n == null ? 0 : n.h; }\nstatic void upd(Node n) { n.h = 1 + Math.max(h(n.left), h(n.right)); }\nstatic Node rotR(Node y) { Node x = y.left; y.left = x.right; x.right = y; upd(y); upd(x); return x; }\nstatic Node rotL(Node x) { Node y = x.right; x.right = y.left; y.left = x; upd(x); upd(y); return y; }\nstatic Node rebalance(Node n) {\n    upd(n);\n    int bf = h(n.left) - h(n.right);\n    if (bf > 1) { if (h(n.left.left) < h(n.left.right)) n.left = rotL(n.left); return rotR(n); }\n    if (bf < -1) { if (h(n.right.right) < h(n.right.left)) n.right = rotR(n.right); return rotL(n); }\n    return n;\n}",
+     "cpp": "int h(Node* n) { return n ? n->h : 0; }\nvoid upd(Node* n) { n->h = 1 + max(h(n->left), h(n->right)); }\nNode* rotR(Node* y) { Node* x = y->left; y->left = x->right; x->right = y; upd(y); upd(x); return x; }\nNode* rotL(Node* x) { Node* y = x->right; x->right = y->left; y->left = x; upd(x); upd(y); return y; }\nNode* rebalance(Node* n) {\n    upd(n);\n    int bf = h(n->left) - h(n->right);\n    if (bf > 1) { if (h(n->left->left) < h(n->left->right)) n->left = rotL(n->left); return rotR(n); }\n    if (bf < -1) { if (h(n->right->right) < h(n->right->left)) n->right = rotR(n->right); return rotL(n); }\n    return n;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "insert 30, 20, 10",
+      "state": "bf(30)=+2, left child bf=+1 -> LL -> rotate right at 30"
+     },
+     {
+      "step": "insert 10, 20, 30",
+      "state": "bf(10)=-2, right child bf=-1 -> RR -> rotate left at 10"
+     },
+     {
+      "step": "insert 30, 10, 20",
+      "state": "bf(30)=+2, left child bf=-1 -> LR -> rotate left at 10, rotate right at 30"
+     },
+     {
+      "step": "insert 10, 30, 20",
+      "state": "bf(10)=-2, right child bf=+1 -> RL -> rotate right at 30, rotate left at 10"
+     },
+     {
+      "step": "every case",
+      "state": "ends as 20 with children 10 and 30"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Balance factor must stay in -1..1.",
+   "LL: rotate right. RR: rotate left.",
+   "LR: rotate left child then right. RL: rotate right child then left.",
+   "Guaranteed O(log n) height and operations."
+  ],
+  "complexity": {
+   "time": "search/insert/delete O(log n)",
+   "space": "O(n)",
+   "notes": "Insert needs at most one (single or double) rotation; delete may need O(log n)."
+  },
+  "pitfalls": [
+   "Applying a single rotation to a zig-zag (LR/RL) case.",
+   "Forgetting to update heights after a rotation."
+  ]
+ },
+ {
+  "id": "segment-fenwick",
+  "section": "Trees",
+  "emoji": "📏",
+  "title": "Segment Tree & Fenwick Tree",
+  "summary": "Answer range-sum queries and point updates in O(log n).",
+  "concepts": [
+   {
+    "h": "Range queries",
+    "p": "Problem: array with point updates and many range-sum (or min/max) queries. A plain prefix array answers queries in O(1) but updates cost O(n). Segment trees and Fenwick trees make both O(log n)."
+   },
+   {
+    "h": "Segment tree",
+    "p": "Each node stores the answer (sum, min, max) of a range; the root covers the whole array and children cover the two halves. A query takes fully covered nodes whole and splits partial ones. An update changes one leaf and recomputes its ancestors."
+   },
+   {
+    "h": "Fenwick tree (BIT)",
+    "p": "Fenwick stores partial sums in one array. tree[i] covers the last (i & -i) elements ending at i. Move down with i -= i & -i for queries and up with i += i & -i for updates. Shorter code and less memory than a segment tree, but only for invertible operations like sum."
+   },
+   {
+    "h": "When to use which",
+    "p": "Fenwick: sums/counts with updates, simplest. Segment tree: min/max, range updates (lazy propagation) and anything more complex."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Segment tree: range sum query [2, 6]",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def query(node, l, r, ql, qr):",
+      "    if qr < l or r < ql: return 0",
+      "    if ql <= l and r <= qr: return tree[node]",
+      "    mid = (l + r) // 2",
+      "    return (query(2*node, l, mid, ql, qr) +",
+      "            query(2*node+1, mid+1, r, ql, qr))"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "0_7",
+       "x": 320,
+       "y": 50,
+       "label": "24"
+      },
+      {
+       "id": "0_3",
+       "x": 160,
+       "y": 135,
+       "label": "11"
+      },
+      {
+       "id": "4_7",
+       "x": 480,
+       "y": 135,
+       "label": "13"
+      },
+      {
+       "id": "0_1",
+       "x": 80,
+       "y": 220,
+       "label": "3"
+      },
+      {
+       "id": "2_3",
+       "x": 240,
+       "y": 220,
+       "label": "8"
+      },
+      {
+       "id": "4_5",
+       "x": 400,
+       "y": 220,
+       "label": "6"
+      },
+      {
+       "id": "6_7",
+       "x": 560,
+       "y": 220,
+       "label": "7"
+      },
+      {
+       "id": "0_0",
+       "x": 40,
+       "y": 305,
+       "label": "2"
+      },
+      {
+       "id": "1_1",
+       "x": 120,
+       "y": 305,
+       "label": "1"
+      },
+      {
+       "id": "2_2",
+       "x": 200,
+       "y": 305,
+       "label": "5"
+      },
+      {
+       "id": "3_3",
+       "x": 280,
+       "y": 305,
+       "label": "3"
+      },
+      {
+       "id": "4_4",
+       "x": 360,
+       "y": 305,
+       "label": "4"
+      },
+      {
+       "id": "5_5",
+       "x": 440,
+       "y": 305,
+       "label": "2"
+      },
+      {
+       "id": "6_6",
+       "x": 520,
+       "y": 305,
+       "label": "6"
+      },
+      {
+       "id": "7_7",
+       "x": 600,
+       "y": 305,
+       "label": "1"
+      }
+     ],
+     "edges": [
+      {
+       "from": "0_7",
+       "to": "0_3"
+      },
+      {
+       "from": "0_7",
+       "to": "4_7"
+      },
+      {
+       "from": "0_3",
+       "to": "0_1"
+      },
+      {
+       "from": "0_3",
+       "to": "2_3"
+      },
+      {
+       "from": "4_7",
+       "to": "4_5"
+      },
+      {
+       "from": "4_7",
+       "to": "6_7"
+      },
+      {
+       "from": "0_1",
+       "to": "0_0"
+      },
+      {
+       "from": "0_1",
+       "to": "1_1"
+      },
+      {
+       "from": "2_3",
+       "to": "2_2"
+      },
+      {
+       "from": "2_3",
+       "to": "3_3"
+      },
+      {
+       "from": "4_5",
+       "to": "4_4"
+      },
+      {
+       "from": "4_5",
+       "to": "5_5"
+      },
+      {
+       "from": "6_7",
+       "to": "6_6"
+      },
+      {
+       "from": "6_7",
+       "to": "7_7"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Array [2, 1, 5, 3, 4, 2, 6, 1]. Each node stores the SUM of a range (its range is shown above it). Query sum of indices 2..6.",
+      "lists": [
+       {
+        "name": "Array",
+        "items": [
+         2,
+         1,
+         5,
+         3,
+         4,
+         2,
+         6,
+         1
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {}
+     },
+     {
+      "note": "Range [0,7] only partly overlaps: split into two halves and ask both children.",
+      "line": [
+       4,
+       5,
+       6
+      ],
+      "vars": {
+       "range": "[0,7]",
+       "total": 0
+      },
+      "states": {
+       "0_7": "active"
+      },
+      "labels": {
+       "0_7": "[0,7]"
+      }
+     },
+     {
+      "note": "Range [0,3] only partly overlaps: split into two halves and ask both children.",
+      "line": [
+       4,
+       5,
+       6
+      ],
+      "vars": {
+       "range": "[0,3]",
+       "total": 0
+      },
+      "states": {
+       "0_7": "active",
+       "0_3": "active"
+      },
+      "labels": {
+       "0_3": "[0,3]"
+      }
+     },
+     {
+      "note": "Range [0,1] is completely outside 2..6: contributes 0.",
+      "line": 2,
+      "vars": {
+       "range": "[0,1]",
+       "total": 0
+      },
+      "states": {
+       "0_7": "active",
+       "0_3": "active",
+       "0_1": "error"
+      },
+      "labels": {
+       "0_1": "[0,1]"
+      }
+     },
+     {
+      "note": "Range [2,3] is completely inside: take its stored sum 8 directly. total = 8.",
+      "line": 3,
+      "vars": {
+       "range": "[2,3]",
+       "total": 8
+      },
+      "states": {
+       "0_7": "active",
+       "0_3": "active",
+       "0_1": "dim",
+       "2_3": "found"
+      },
+      "labels": {
+       "2_3": "[2,3]"
+      }
+     },
+     {
+      "note": "Range [4,7] only partly overlaps: split into two halves and ask both children.",
+      "line": [
+       4,
+       5,
+       6
+      ],
+      "vars": {
+       "range": "[4,7]",
+       "total": 8
+      },
+      "states": {
+       "0_7": "active",
+       "0_3": "active",
+       "0_1": "dim",
+       "2_3": "found",
+       "4_7": "active"
+      },
+      "labels": {
+       "4_7": "[4,7]"
+      }
+     },
+     {
+      "note": "Range [4,5] is completely inside: take its stored sum 6 directly. total = 14.",
+      "line": 3,
+      "vars": {
+       "range": "[4,5]",
+       "total": 14
+      },
+      "states": {
+       "0_7": "active",
+       "0_3": "active",
+       "0_1": "dim",
+       "2_3": "found",
+       "4_7": "active",
+       "4_5": "found"
+      },
+      "labels": {
+       "4_5": "[4,5]"
+      }
+     },
+     {
+      "note": "Range [6,7] only partly overlaps: split into two halves and ask both children.",
+      "line": [
+       4,
+       5,
+       6
+      ],
+      "vars": {
+       "range": "[6,7]",
+       "total": 14
+      },
+      "states": {
+       "0_7": "active",
+       "0_3": "active",
+       "0_1": "dim",
+       "2_3": "found",
+       "4_7": "active",
+       "4_5": "found",
+       "6_7": "active"
+      },
+      "labels": {
+       "6_7": "[6,7]"
+      }
+     },
+     {
+      "note": "Range [6,6] is completely inside: take its stored sum 6 directly. total = 20.",
+      "line": 3,
+      "vars": {
+       "range": "[6,6]",
+       "total": 20
+      },
+      "states": {
+       "0_7": "active",
+       "0_3": "active",
+       "0_1": "dim",
+       "2_3": "found",
+       "4_7": "active",
+       "4_5": "found",
+       "6_7": "active",
+       "6_6": "found"
+      },
+      "labels": {
+       "6_6": "[6,6]"
+      }
+     },
+     {
+      "note": "Range [7,7] is completely outside 2..6: contributes 0.",
+      "line": 2,
+      "vars": {
+       "range": "[7,7]",
+       "total": 20
+      },
+      "states": {
+       "0_7": "active",
+       "0_3": "active",
+       "0_1": "dim",
+       "2_3": "found",
+       "4_7": "active",
+       "4_5": "found",
+       "6_7": "active",
+       "6_6": "found",
+       "7_7": "error"
+      },
+      "labels": {
+       "7_7": "[7,7]"
+      }
+     },
+     {
+      "note": "Answer = 20 = 5 + 3 + 4 + 2 + 6. Only about 2 log n nodes were touched, not every element.",
+      "vars": {
+       "total": 20
+      },
+      "out": "20",
+      "states": {
+       "0_7": "active",
+       "0_3": "active",
+       "0_1": "dim",
+       "2_3": "found",
+       "4_7": "active",
+       "4_5": "found",
+       "6_7": "active",
+       "6_6": "found",
+       "7_7": "dim"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Fenwick tree: prefix sum of the first 7 items",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def prefix_sum(i):           # sum of a[1..i]",
+      "    s = 0",
+      "    while i > 0:",
+      "        s += tree[i]",
+      "        i -= i & -i             # drop the lowest set bit",
+      "    return s",
+      "def update(i, delta):",
+      "    while i <= n:",
+      "        tree[i] += delta",
+      "        i += i & -i"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Fenwick tree (BIT): tree[i] stores the sum of a block of a that ends at i and has length = lowest set bit of i. tree[4] = a1..a4, tree[6] = a5..a6, tree[7] = a7.",
+      "vars": {},
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Query prefix_sum(7) = a1+...+a7.",
+      "line": 1,
+      "vars": {
+       "i": 7,
+       "s": 0
+      },
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {
+         "7": "active"
+        },
+        "pointers": {
+         "i": 7
+        }
+       }
+      ]
+     },
+     {
+      "note": "Add tree[7] = -3. total s = -3.",
+      "line": 3,
+      "vars": {
+       "i": 7,
+       "s": -3
+      },
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {
+         "7": "active"
+        },
+        "pointers": {
+         "i": 7
+        }
+       }
+      ]
+     },
+     {
+      "note": "i & -i = 1 (binary 111 -> drop lowest 1 bit). i = 7 - 1 = 6.",
+      "line": 4,
+      "vars": {
+       "i": 6,
+       "s": -3
+      },
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {
+         "7": "found",
+         "6": "active"
+        },
+        "pointers": {
+         "i": 6
+        }
+       }
+      ]
+     },
+     {
+      "note": "Add tree[6] = 9. total s = 6.",
+      "line": 3,
+      "vars": {
+       "i": 6,
+       "s": 6
+      },
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {
+         "7": "found",
+         "6": "active"
+        },
+        "pointers": {
+         "i": 6
+        }
+       }
+      ]
+     },
+     {
+      "note": "i & -i = 2 (binary 110 -> drop lowest 1 bit). i = 6 - 2 = 4.",
+      "line": 4,
+      "vars": {
+       "i": 4,
+       "s": 6
+      },
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {
+         "7": "found",
+         "6": "found",
+         "4": "active"
+        },
+        "pointers": {
+         "i": 4
+        }
+       }
+      ]
+     },
+     {
+      "note": "Add tree[4] = 10. total s = 16.",
+      "line": 3,
+      "vars": {
+       "i": 4,
+       "s": 16
+      },
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {
+         "7": "found",
+         "6": "found",
+         "4": "active"
+        },
+        "pointers": {
+         "i": 4
+        }
+       }
+      ]
+     },
+     {
+      "note": "i & -i = 4 (binary 100 -> drop lowest 1 bit). i = 4 - 4 = 0.",
+      "line": 4,
+      "vars": {
+       "i": 0,
+       "s": 16
+      },
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {
+         "7": "found",
+         "6": "found",
+         "4": "found"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "i = 0: done. prefix_sum(7) = 16. Range sum(l..r) = prefix(r) - prefix(l-1). Only 3 reads instead of 7.",
+      "line": 5,
+      "vars": {
+       "s": 16
+      },
+      "out": "16",
+      "arrays": [
+       {
+        "name": "a (1-indexed)",
+        "cells": [
+         "-",
+         3,
+         2,
+         -1,
+         6,
+         5,
+         4,
+         -3,
+         3
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "tree (tree[i] sums the last lowbit(i) items)",
+        "cells": [
+         "-",
+         3,
+         5,
+         -1,
+         10,
+         5,
+         9,
+         -3,
+         19
+        ],
+        "states": {
+         "7": "found",
+         "6": "found",
+         "4": "found"
+        },
+        "pointers": {}
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Fenwick tree",
+    "codes": {
+     "python": "class Fenwick:\n    def __init__(self, n):\n        self.n, self.t = n, [0] * (n + 1)\n    def update(self, i, delta):          # 1-indexed\n        while i <= self.n:\n            self.t[i] += delta\n            i += i & -i\n    def prefix(self, i):\n        s = 0\n        while i > 0:\n            s += self.t[i]\n            i -= i & -i\n        return s\n    def range_sum(self, l, r):\n        return self.prefix(r) - self.prefix(l - 1)",
+     "java": "class Fenwick {\n    int n; long[] t;\n    Fenwick(int n) { this.n = n; t = new long[n + 1]; }\n    void update(int i, long d) { for (; i <= n; i += i & -i) t[i] += d; }\n    long prefix(int i) { long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }\n    long range(int l, int r) { return prefix(r) - prefix(l - 1); }\n}",
+     "cpp": "struct Fenwick {\n    int n; vector<long long> t;\n    Fenwick(int n) : n(n), t(n + 1, 0) {}\n    void update(int i, long long d) { for (; i <= n; i += i & -i) t[i] += d; }\n    long long prefix(int i) { long long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }\n    long long range(int l, int r) { return prefix(r) - prefix(l - 1); }\n};"
+    },
+    "dryRun": [
+     {
+      "step": "prefix(7)",
+      "state": "i=7: add t[7]; i=6: add t[6]; i=4: add t[4]; i=0 stop"
+     },
+     {
+      "step": "update(3, +5)",
+      "state": "t[3]+=5, i=4: t[4]+=5, i=8: t[8]+=5, i=16 > n stop"
+     }
+    ]
+   },
+   {
+    "title": "Segment tree (sum)",
+    "codes": {
+     "python": "def build(a):\n    n = len(a); tree = [0] * (2 * n)\n    tree[n:] = a                        # iterative bottom-up version\n    for i in range(n - 1, 0, -1):\n        tree[i] = tree[2*i] + tree[2*i+1]\n    return tree\n\ndef update(tree, n, i, val):\n    i += n; tree[i] = val\n    while i > 1:\n        i //= 2\n        tree[i] = tree[2*i] + tree[2*i+1]\n\ndef query(tree, n, l, r):               # sum of a[l..r]\n    res, l, r = 0, l + n, r + n + 1\n    while l < r:\n        if l & 1: res += tree[l]; l += 1\n        if r & 1: r -= 1; res += tree[r]\n        l //= 2; r //= 2\n    return res"
+    },
+    "explanation": "This compact iterative form works for any size n. The recursive version drawn in the animation is easier to understand and extends to lazy propagation."
+   }
+  ],
+  "takeaways": [
+   "Prefix sums: O(1) query but O(n) update.",
+   "Segment tree and Fenwick: O(log n) for both.",
+   "Fenwick uses i & -i to jump between blocks.",
+   "Use a segment tree for min/max or range updates."
+  ],
+  "complexity": {
+   "time": "build O(n), query O(log n), update O(log n)",
+   "space": "O(n)",
+   "notes": "Fenwick is 1-indexed."
+  },
+  "pitfalls": [
+   "Using index 0 in a Fenwick tree (infinite loop for i & -i = 0).",
+   "Off-by-one on inclusive ranges."
+  ]
+ }
+]

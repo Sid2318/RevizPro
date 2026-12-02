@@ -1,0 +1,218 @@
+{
+ "sections": [
+  {
+   "title": "Basics & Processes",
+   "items": [
+    [
+     "System call",
+     "User -> kernel mode via trap; kernel returns result"
+    ],
+    [
+     "Process states",
+     "New, Ready, Running, Waiting, Terminated; Running->Ready on quantum expiry"
+    ],
+    [
+     "fork()",
+     "Returns 0 in child, child pid in parent; n forks = 2^n processes"
+    ],
+    [
+     "Thread shares",
+     "code, data, heap, files; own stack, registers, PC"
+    ],
+    [
+     "IPC",
+     "Shared memory (fastest), pipes, message queues, sockets, signals"
+    ]
+   ]
+  },
+  {
+   "title": "CPU Scheduling",
+   "items": [
+    [
+     "FCFS",
+     "Non-preemptive; convoy effect"
+    ],
+    [
+     "SJF / SRTF",
+     "Optimal avg waiting time; SRTF preemptive; starvation of long jobs"
+    ],
+    [
+     "Round robin",
+     "Preemptive, quantum q; large q -> FCFS, tiny q -> overhead"
+    ],
+    [
+     "Priority",
+     "Starvation fixed by aging"
+    ],
+    [
+     "Formulas",
+     "TAT = CT - AT; WT = TAT - BT; RT = first run - AT"
+    ]
+   ]
+  },
+  {
+   "title": "Synchronization",
+   "items": [
+    [
+     "CS requirements",
+     "Mutual exclusion, progress, bounded waiting"
+    ],
+    [
+     "Semaphore",
+     "wait (P): decrement/block; signal (V): increment/wake"
+    ],
+    [
+     "Producer-consumer",
+     "empty=N, full=0, mutex=1"
+    ],
+    [
+     "Peterson",
+     "flag[2] + turn, two processes"
+    ],
+    [
+     "Dining philosophers",
+     "Limit to N-1 seats or order forks to avoid deadlock"
+    ]
+   ]
+  },
+  {
+   "title": "Deadlocks",
+   "items": [
+    [
+     "Coffman",
+     "Mutual exclusion, hold and wait, no preemption, circular wait"
+    ],
+    [
+     "Prevention",
+     "Break one condition (resource ordering breaks circular wait)"
+    ],
+    [
+     "Avoidance",
+     "Banker's: Need = Max - Allocation; grant only if safe"
+    ],
+    [
+     "RAG",
+     "Single instance: cycle = deadlock; multi instance: maybe"
+    ]
+   ]
+  },
+  {
+   "title": "Memory Management",
+   "items": [
+    [
+     "Fit strategies",
+     "First, best, worst; external fragmentation"
+    ],
+    [
+     "Paging",
+     "Addr = (page, offset); phys = frame*size + offset; internal frag"
+    ],
+    [
+     "Segmentation",
+     "(segment, offset), check offset < limit; external frag"
+    ],
+    [
+     "EAT (TLB)",
+     "h(t+m) + (1-h)(t+(k+1)m) for k-level table"
+    ],
+    [
+     "EAT (faults)",
+     "(1-p)*m + p*fault_time"
+    ],
+    [
+     "Replacement",
+     "OPT <= LRU; FIFO has Belady's anomaly; LRU/OPT are stack algorithms"
+    ],
+    [
+     "Thrashing",
+     "Too little memory per process; fix with working set / PFF"
+    ]
+   ]
+  },
+  {
+   "title": "Files, Disk & Security",
+   "items": [
+    [
+     "Allocation",
+     "Contiguous (fast, fragments), linked/FAT (slow random), indexed/inode (direct + indirect)"
+    ],
+    [
+     "Inode",
+     "Metadata + pointers; name lives in the directory"
+    ],
+    [
+     "Free space",
+     "Bitmap, linked list, grouping, counting"
+    ],
+    [
+     "Disk access time",
+     "seek + 0.5*60/RPM + transfer"
+    ],
+    [
+     "Disk scheduling",
+     "FCFS fair; SSTF may starve; SCAN/C-SCAN/LOOK elevator"
+    ],
+    [
+     "RAID",
+     "0 stripe, 1 mirror, 5 parity (n-1), 6 double parity (n-2), 10 striped mirrors"
+    ],
+    [
+     "Protection",
+     "ACL (per object), capability (per subject), least privilege, chmod 754 = rwxr-xr--"
+    ]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "Disk scheduling example (head 53, queue 98,183,37,122,14,124,65,67)",
+   "rows": [
+    [
+     "FCFS",
+     "640"
+    ],
+    [
+     "SSTF",
+     "236"
+    ],
+    [
+     "SCAN (to 0 first)",
+     "236"
+    ],
+    [
+     "LOOK (down first)",
+     "208"
+    ],
+    [
+     "C-SCAN (with jump)",
+     "382"
+    ],
+    [
+     "C-LOOK (with jump)",
+     "322"
+    ]
+   ]
+  },
+  {
+   "title": "Belady string 1,2,3,4,1,2,5,1,2,3,4,5",
+   "rows": [
+    [
+     "FIFO 3 frames",
+     "9 faults"
+    ],
+    [
+     "FIFO 4 frames",
+     "10 faults"
+    ],
+    [
+     "LRU 3 / 4 frames",
+     "10 / 8"
+    ],
+    [
+     "OPT 3 frames",
+     "7"
+    ]
+   ]
+  }
+ ]
+}

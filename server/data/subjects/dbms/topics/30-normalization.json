@@ -1,0 +1,3056 @@
+[
+ {
+  "id": "anomalies",
+  "section": "Normalization & Design",
+  "emoji": "🐞",
+  "title": "Update, Insert & Delete Anomalies",
+  "summary": "Why badly designed tables corrupt data, and what redundancy has to do with it.",
+  "concepts": [
+   {
+    "h": "Redundancy",
+    "p": "If one fact (a department's phone) is repeated in many rows, every copy must be kept in sync. That is the root of all anomalies.",
+    "analogy": "The same phone number written on 20 sticky notes."
+   },
+   {
+    "h": "Update anomaly",
+    "p": "Change the fact in one row but forget the others, and the data now contradicts itself."
+   },
+   {
+    "h": "Insert anomaly",
+    "p": "You cannot record a fact until another unrelated fact exists, e.g. cannot add a new department until it has an employee."
+   },
+   {
+    "h": "Delete anomaly",
+    "p": "Deleting one fact accidentally destroys another: removing the last employee of a department erases the department's phone."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Anomalies in one big table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table EmpDept stores department phone with every employee.",
+      "tables": [
+       {
+        "name": "EmpDept",
+        "columns": [
+         "eid",
+         "name",
+         "dept",
+         "dphone"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS",
+          "111"
+         ],
+         [
+          2,
+          "Bob",
+          "CS",
+          "111"
+         ],
+         [
+          3,
+          "Cy",
+          "EE",
+          "222"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "UPDATE anomaly: CS phone changes, but only row 1 is updated. CS now has two phones.",
+      "tables": [
+       {
+        "name": "EmpDept",
+        "columns": [
+         "eid",
+         "name",
+         "dept",
+         "dphone"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS",
+          "999"
+         ],
+         [
+          2,
+          "Bob",
+          "CS",
+          "111"
+         ],
+         [
+          3,
+          "Cy",
+          "EE",
+          "222"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "error"
+        },
+        "cellStates": {
+         "0,3": "new",
+         "1,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "INSERT anomaly: new department ME with no employee yet cannot be stored without NULL eid (primary key!).",
+      "tables": [
+       {
+        "name": "EmpDept",
+        "columns": [
+         "eid",
+         "name",
+         "dept",
+         "dphone"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS",
+          "111"
+         ],
+         [
+          2,
+          "Bob",
+          "CS",
+          "111"
+         ],
+         [
+          3,
+          "Cy",
+          "EE",
+          "222"
+         ],
+         [
+          null,
+          null,
+          "ME",
+          "333"
+         ]
+        ],
+        "rowStates": {
+         "3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DELETE anomaly: Cy leaves; the fact 'EE phone is 222' disappears with him.",
+      "tables": [
+       {
+        "name": "EmpDept",
+        "columns": [
+         "eid",
+         "name",
+         "dept",
+         "dphone"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS",
+          "111"
+         ],
+         [
+          2,
+          "Bob",
+          "CS",
+          "111"
+         ],
+         [
+          3,
+          "Cy",
+          "EE",
+          "222"
+         ]
+        ],
+        "rowStates": {
+         "2": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Fix: split into Emp(eid,name,dept) and Dept(dept,dphone). Each fact stored once.",
+      "tables": [
+       {
+        "name": "Emp",
+        "columns": [
+         "eid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "CS"
+         ],
+         [
+          3,
+          "Cy",
+          "EE"
+         ]
+        ]
+       },
+       {
+        "name": "Dept",
+        "columns": [
+         "dept",
+         "dphone"
+        ],
+        "rows": [
+         [
+          "CS",
+          "111"
+         ],
+         [
+          "EE",
+          "222"
+         ],
+         [
+          "ME",
+          "333"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Where the anomaly comes from",
+    "code": {
+     "lang": "text",
+     "text": "-- dept -> dphone, but dept is not a key of EmpDept.\n-- So dphone repeats for every employee of the dept."
+    },
+    "dryRun": [
+     {
+      "step": "Cause",
+      "state": "A functional dependency whose left side is not a key"
+     },
+     {
+      "step": "Cure",
+      "state": "Decompose until every FD is key-based (normal forms)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Anomalies come from redundancy",
+   "Normalization removes redundancy by splitting tables"
+  ]
+ },
+ {
+  "id": "fd-armstrong",
+  "section": "Normalization & Design",
+  "emoji": "➡️",
+  "title": "Functional Dependencies & Armstrong's Axioms",
+  "summary": "X -> Y means X determines Y. Armstrong's axioms let us derive every implied FD.",
+  "concepts": [
+   {
+    "h": "Functional dependency",
+    "p": "X -> Y holds in a table if whenever two rows agree on X they also agree on Y. Example: sid -> name. FDs are facts about meaning, not about one instance.",
+    "analogy": "Roll number determines name, but name does not determine roll number."
+   },
+   {
+    "h": "Trivial and non-trivial",
+    "p": "X -> Y is trivial if Y is a subset of X (AB -> A). Non-trivial if Y has something not in X. Completely non-trivial if X and Y are disjoint."
+   },
+   {
+    "h": "Armstrong's axioms",
+    "p": "Reflexivity: if Y subset of X then X -> Y. Augmentation: X -> Y gives XZ -> YZ. Transitivity: X -> Y and Y -> Z give X -> Z. They are sound and complete."
+   },
+   {
+    "h": "Derived rules",
+    "p": "Union: X->Y, X->Z gives X->YZ. Decomposition: X->YZ gives X->Y and X->Z. Pseudotransitivity: X->Y, WY->Z gives WX->Z."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Checking whether A -> B holds",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Instance R(A,B,C). Does A -> B hold? Rows with equal A must have equal B.",
+      "tables": [
+       {
+        "name": "R",
+        "columns": [
+         "A",
+         "B",
+         "C"
+        ],
+        "rows": [
+         [
+          1,
+          "x",
+          10
+         ],
+         [
+          1,
+          "x",
+          20
+         ],
+         [
+          2,
+          "y",
+          10
+         ],
+         [
+          3,
+          "y",
+          30
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "A=1 appears twice with the same B=x: fine so far.",
+      "tables": [
+       {
+        "name": "R",
+        "columns": [
+         "A",
+         "B",
+         "C"
+        ],
+        "rows": [
+         [
+          1,
+          "x",
+          10
+         ],
+         [
+          1,
+          "x",
+          20
+         ],
+         [
+          2,
+          "y",
+          10
+         ],
+         [
+          3,
+          "y",
+          30
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "A -> B holds on this instance. But B -> A does not: B=y has A=2 and A=3.",
+      "tables": [
+       {
+        "name": "R",
+        "columns": [
+         "A",
+         "B",
+         "C"
+        ],
+        "rows": [
+         [
+          1,
+          "x",
+          10
+         ],
+         [
+          1,
+          "x",
+          20
+         ],
+         [
+          2,
+          "y",
+          10
+         ],
+         [
+          3,
+          "y",
+          30
+         ]
+        ],
+        "rowStates": {
+         "2": "error",
+         "3": "error"
+        },
+        "cellStates": {
+         "2,0": "error",
+         "3,0": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "A -> C does not hold: A=1 gives C=10 and C=20.",
+      "tables": [
+       {
+        "name": "R",
+        "columns": [
+         "A",
+         "B",
+         "C"
+        ],
+        "rows": [
+         [
+          1,
+          "x",
+          10
+         ],
+         [
+          1,
+          "x",
+          20
+         ],
+         [
+          2,
+          "y",
+          10
+         ],
+         [
+          3,
+          "y",
+          30
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "error"
+        },
+        "cellStates": {
+         "0,2": "error",
+         "1,2": "error"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Derivation",
+    "code": {
+     "lang": "text",
+     "text": "Given F = {A -> B, B -> C}\n1. A -> B        (given)\n2. B -> C        (given)\n3. A -> C        (transitivity 1,2)\n4. AD -> CD      (augmentation of 3 with D)"
+    }
+   }
+  ],
+  "takeaways": [
+   "FD X->Y: equal X means equal Y",
+   "Armstrong: reflexive, augmentation, transitive",
+   "FDs come from meaning, not from sample data"
+  ]
+ },
+ {
+  "id": "attribute-closure",
+  "section": "Normalization & Design",
+  "emoji": "🔒",
+  "title": "Attribute Closure",
+  "summary": "X+ is the set of everything X determines. The most-used GATE tool in normalization.",
+  "concepts": [
+   {
+    "h": "Definition",
+    "p": "The closure X+ is the set of all attributes that can be derived from X using the FDs. X is a super key iff X+ contains every attribute.",
+    "analogy": "Start with the keys you hold, keep opening doors whose lock you can already open."
+   },
+   {
+    "h": "Algorithm",
+    "p": "result = X. Loop: for each FD L -> R, if L is a subset of result, add R to result. Stop when nothing changes."
+   },
+   {
+    "h": "Uses",
+    "p": "Check if X is a key, test whether an FD X->Y follows from F (is Y inside X+?), find candidate keys, test equivalence of FD sets."
+   },
+   {
+    "h": "Exam tip",
+    "p": "Do the loop on paper by crossing out used FDs. The order does not change the final answer."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Closure of {A,D}+ under A->B, B->C, CD->E",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Start: closure = {A,D}. Repeatedly use any FD whose left side is inside the closure.",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "states": {
+       "0": "found",
+       "3": "found"
+      },
+      "lists": [
+       {
+        "name": "FDs",
+        "items": [
+         "A->B",
+         "B->C",
+         "CD->E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "vars": {
+       "closure": "AD"
+      }
+     },
+     {
+      "note": "FD A->B: left side A is in the closure, so add B. New attributes: B.",
+      "states": {
+       "0": "found",
+       "1": "new",
+       "3": "found"
+      },
+      "lists": [
+       {
+        "name": "FDs",
+        "items": [
+         "A->B",
+         "B->C",
+         "CD->E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "vars": {
+       "using": "A->B",
+       "closure": "ABD"
+      }
+     },
+     {
+      "note": "FD B->C: left side B is in the closure, so add C. New attributes: C.",
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "new",
+       "3": "found"
+      },
+      "lists": [
+       {
+        "name": "FDs",
+        "items": [
+         "A->B",
+         "B->C",
+         "CD->E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "vars": {
+       "using": "B->C",
+       "closure": "ABCD"
+      }
+     },
+     {
+      "note": "FD CD->E: left side CD is in the closure, so add E. New attributes: E.",
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found",
+       "3": "found",
+       "4": "new"
+      },
+      "lists": [
+       {
+        "name": "FDs",
+        "items": [
+         "A->B",
+         "B->C",
+         "CD->E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "vars": {
+       "using": "CD->E",
+       "closure": "ABCDE"
+      }
+     },
+     {
+      "note": "No FD adds anything new. Closure {A,D}+ = {A,B,C,D,E} = all attributes, so it is a key.",
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done"
+      },
+      "vars": {
+       "closure": "ABCDE"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Closure of {A,C}+ under A->B, BC->DE, AEF->C",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Start: closure = {A,C}. Repeatedly use any FD whose left side is inside the closure.",
+      "cells": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ],
+      "states": {
+       "0": "found",
+       "2": "found"
+      },
+      "lists": [
+       {
+        "name": "FDs",
+        "items": [
+         "A->B",
+         "BC->DE",
+         "AEF->C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "vars": {
+       "closure": "AC"
+      }
+     },
+     {
+      "note": "FD A->B: left side A is in the closure, so add B. New attributes: B.",
+      "states": {
+       "0": "found",
+       "1": "new",
+       "2": "found"
+      },
+      "lists": [
+       {
+        "name": "FDs",
+        "items": [
+         "A->B",
+         "BC->DE",
+         "AEF->C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "vars": {
+       "using": "A->B",
+       "closure": "ABC"
+      }
+     },
+     {
+      "note": "FD BC->DE: left side BC is in the closure, so add DE. New attributes: D,E.",
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found",
+       "3": "new",
+       "4": "new"
+      },
+      "lists": [
+       {
+        "name": "FDs",
+        "items": [
+         "A->B",
+         "BC->DE",
+         "AEF->C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "vars": {
+       "using": "BC->DE",
+       "closure": "ABCDE"
+      }
+     },
+     {
+      "note": "No FD adds anything new. Closure {A,C}+ = {A,B,C,D,E}, not all attributes: not a key.",
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "dim"
+      },
+      "vars": {
+       "closure": "ABCDE"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Closure in Python",
+    "code": {
+     "lang": "python",
+     "text": "def closure(X, fds):\n    res = set(X)\n    changed = True\n    while changed:\n        changed = False\n        for lhs, rhs in fds:\n            if set(lhs) <= res and not set(rhs) <= res:\n                res |= set(rhs)\n                changed = True\n    return res\n\nF = [(\"A\",\"B\"), (\"B\",\"C\"), (\"CD\",\"E\")]\nprint(sorted(closure(\"AD\", F)))"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "['A', 'B', 'C', 'D', 'E']"
+     },
+     {
+      "step": "A -> E implied?",
+      "state": "E in A+? False, but AD -> E: True"
+     }
+    ]
+   },
+   {
+    "title": "Second dry run",
+    "code": {
+     "lang": "text",
+     "text": "R(ABCDEF), F = A->B, BC->DE, AEF->C\nCompute (AC)+"
+    },
+    "dryRun": [
+     {
+      "step": "Result",
+      "state": "ABCDE"
+     },
+     {
+      "step": "Is AC a key?",
+      "state": "False"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "X+ = everything derivable from X",
+   "X is a super key iff X+ = all attributes",
+   "FD X->Y follows from F iff Y subset of X+"
+  ]
+ },
+ {
+  "id": "candidate-keys",
+  "section": "Normalization & Design",
+  "emoji": "🗝️",
+  "title": "Finding Candidate Keys",
+  "summary": "A systematic method: attributes that never appear on a right side must be in every key.",
+  "concepts": [
+   {
+    "h": "Shortcut 1: must-have attributes",
+    "p": "An attribute that never appears on the right side of any FD cannot be derived, so it must be in every candidate key. Start with those."
+   },
+   {
+    "h": "Shortcut 2: never-needed attributes",
+    "p": "An attribute that appears only on right sides is in no candidate key."
+   },
+   {
+    "h": "Grow and test",
+    "p": "Take the must-have set, compute its closure. If it is everything, done. Otherwise add other attributes one by one and test closures, keeping minimal sets only."
+   },
+   {
+    "h": "Prime attributes",
+    "p": "Attributes that belong to at least one candidate key are prime. Others are non-prime. 2NF and 3NF are defined with them.",
+    "analogy": "Prime = VIP who can open the vault."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Candidate keys of R(ABCD) with AB->C, C->D, D->A",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "R(A,B,C,D), F = AB->C, C->D, D->A. Try attribute sets from small to large; skip supersets of keys already found.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Closure of A is A: missing attributes.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of B is B: missing attributes.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "1": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of C is ACD: missing attributes.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "2": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of D is AD: missing attributes.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "3": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of AB is ABCD: all attributes, and no smaller subset was a key, so it is a candidate key.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AB",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of AC is ACD: missing attributes.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AB",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "AC",
+          "ACD",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "5": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of AD is AD: missing attributes.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AB",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "AC",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AD",
+          "AD",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "6": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of BC is ABCD: all attributes, and no smaller subset was a key, so it is a candidate key.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AB",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "AC",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AD",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "BC",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ]
+        ],
+        "rowStates": {
+         "7": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of BD is ABCD: all attributes, and no smaller subset was a key, so it is a candidate key.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AB",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "AC",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AD",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "BC",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "BD",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ]
+        ],
+        "rowStates": {
+         "8": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of CD is ACD: missing attributes.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AB",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "AC",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AD",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "BC",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "BD",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "CD",
+          "ACD",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "9": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Closure of ACD is ACD: missing attributes.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AB",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "AC",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AD",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "BC",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "BD",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "CD",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "ACD",
+          "ACD",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "10": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Candidate keys: AB, BC, BD. Prime attributes: A,B,C,D.",
+      "tables": [
+       {
+        "name": "tests",
+        "columns": [
+         "set",
+         "closure",
+         "all attrs?",
+         "verdict"
+        ],
+        "rows": [
+         [
+          "A",
+          "A",
+          "no",
+          "not a key"
+         ],
+         [
+          "B",
+          "B",
+          "no",
+          "not a key"
+         ],
+         [
+          "C",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "D",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AB",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "AC",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "AD",
+          "AD",
+          "no",
+          "not a key"
+         ],
+         [
+          "BC",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "BD",
+          "ABCD",
+          "yes",
+          "CANDIDATE KEY"
+         ],
+         [
+          "CD",
+          "ACD",
+          "no",
+          "not a key"
+         ],
+         [
+          "ACD",
+          "ACD",
+          "no",
+          "not a key"
+         ]
+        ],
+        "rowStates": {
+         "4": "found",
+         "7": "found",
+         "8": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Same thing in code",
+    "code": {
+     "lang": "python",
+     "text": "import itertools\ndef keys(R, F):\n    ks = []\n    for n in range(1, len(R)+1):\n        for c in itertools.combinations(R, n):\n            if any(set(k) <= set(c) for k in ks): continue\n            if closure(c, F) >= set(R): ks.append(c)\n    return ks"
+    },
+    "dryRun": [
+     {
+      "step": "R(ABCD), AB->C, C->D, D->A",
+      "state": "keys = AB, BC, BD"
+     },
+     {
+      "step": "Count",
+      "state": "3 candidate keys"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Attributes never on a right side must be in every key",
+   "Test closures from small sets to big, keep minimal ones",
+   "Prime = part of some candidate key"
+  ],
+  "pitfalls": [
+   "Stopping at the first key; a table can have several"
+  ]
+ },
+ {
+  "id": "canonical-cover",
+  "section": "Normalization & Design",
+  "emoji": "✂️",
+  "title": "Canonical Cover (Minimal Cover)",
+  "summary": "The smallest FD set equivalent to the original: no redundant FDs or attributes.",
+  "concepts": [
+   {
+    "h": "Why",
+    "p": "A smaller FD set means cheaper integrity checks and is the input to 3NF synthesis."
+   },
+   {
+    "h": "Three steps",
+    "p": "1) Make every right side a single attribute. 2) Remove extraneous attributes from left sides (A in AB->C is extraneous if B->C already follows). 3) Remove redundant FDs (an FD derivable from the others)."
+   },
+   {
+    "h": "Not unique",
+    "p": "A set can have several canonical covers; all are equivalent. Equivalence check: each FD of one set must be in the closure of the other."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Canonical cover steps",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Split right sides: A->B, A->C, B->C, A->B, AB->C",
+      "tables": [
+       {
+        "name": "steps",
+        "columns": [
+         "#",
+         "action"
+        ],
+        "rows": [
+         [
+          1,
+          "Split right sides: A->B, A->C, B->C, A->B, AB->C"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "AB->C: A is extraneous (B+ already contains C). Now B->C",
+      "tables": [
+       {
+        "name": "steps",
+        "columns": [
+         "#",
+         "action"
+        ],
+        "rows": [
+         [
+          1,
+          "Split right sides: A->B, A->C, B->C, A->B, AB->C"
+         ],
+         [
+          2,
+          "AB->C: A is extraneous (B+ already contains C). Now B->C"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "A->C is redundant (derivable from the others). Remove it.",
+      "tables": [
+       {
+        "name": "steps",
+        "columns": [
+         "#",
+         "action"
+        ],
+        "rows": [
+         [
+          1,
+          "Split right sides: A->B, A->C, B->C, A->B, AB->C"
+         ],
+         [
+          2,
+          "AB->C: A is extraneous (B+ already contains C). Now B->C"
+         ],
+         [
+          3,
+          "A->C is redundant (derivable from the others). Remove it."
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Canonical cover: A->B, B->C",
+      "tables": [
+       {
+        "name": "steps",
+        "columns": [
+         "#",
+         "action"
+        ],
+        "rows": [
+         [
+          1,
+          "Split right sides: A->B, A->C, B->C, A->B, AB->C"
+         ],
+         [
+          2,
+          "AB->C: A is extraneous (B+ already contains C). Now B->C"
+         ],
+         [
+          3,
+          "A->C is redundant (derivable from the others). Remove it."
+         ],
+         [
+          4,
+          "Canonical cover: A->B, B->C"
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Compute it",
+    "code": {
+     "lang": "text",
+     "text": "F = {A->BC, B->C, A->B, AB->C}"
+    },
+    "dryRun": [
+     {
+      "step": "step 1",
+      "state": "Split right sides: A->B, A->C, B->C, A->B, AB->C"
+     },
+     {
+      "step": "step 2",
+      "state": "AB->C: A is extraneous (B+ already contains C). Now B->C"
+     },
+     {
+      "step": "step 3",
+      "state": "A->C is redundant (derivable from the others). Remove it."
+     },
+     {
+      "step": "step 4",
+      "state": "Canonical cover: A->B, B->C"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Single-attribute RHS, no extraneous LHS, no redundant FD",
+   "Canonical cover is equivalent but minimal"
+  ]
+ },
+ {
+  "id": "nf-1nf",
+  "section": "Normalization & Design",
+  "emoji": "1️⃣",
+  "title": "First Normal Form (1NF)",
+  "summary": "Every cell holds one atomic value; no repeating groups.",
+  "concepts": [
+   {
+    "h": "Rule",
+    "p": "A table is in 1NF if every attribute holds atomic (indivisible) values: no lists, sets or nested tables in a cell, and each row is unique.",
+    "analogy": "One item per box, never 'pen, pencil' in one box."
+   },
+   {
+    "h": "Violations",
+    "p": "Multi-valued cells ('555, 777'), repeating columns (phone1, phone2, phone3), composite values you query separately."
+   },
+   {
+    "h": "Fix",
+    "p": "Put each value in its own row (repeat the other columns) or move the multi-valued attribute to a new table keyed by the owner."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Making a table 1NF",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Not 1NF: Ann has two phones in one cell.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "phones"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "555, 777"
+         ],
+         [
+          2,
+          "Bob",
+          "888"
+         ]
+        ],
+        "cellStates": {
+         "0,2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Split the cell into one row per phone.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "555"
+         ],
+         [
+          1,
+          "Ann",
+          "777"
+         ],
+         [
+          2,
+          "Bob",
+          "888"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Better: separate table so the name is not repeated. Student(sid,name) and Phone(sid,phone).",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ]
+       },
+       {
+        "name": "Phone",
+        "columns": [
+         "sid",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "555"
+         ],
+         [
+          1,
+          "777"
+         ],
+         [
+          2,
+          "888"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "SQL",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TABLE Phone (\n  sid INT REFERENCES Student(sid),\n  phone VARCHAR(15),\n  PRIMARY KEY (sid, phone)\n);"
+    }
+   }
+  ],
+  "takeaways": [
+   "1NF = atomic cells",
+   "Relational model already assumes 1NF"
+  ]
+ },
+ {
+  "id": "nf-2nf",
+  "section": "Normalization & Design",
+  "emoji": "2️⃣",
+  "title": "Second Normal Form (2NF)",
+  "summary": "No non-prime attribute depends on part of a candidate key (no partial dependency).",
+  "concepts": [
+   {
+    "h": "Rule",
+    "p": "1NF plus: every non-prime attribute must depend on the WHOLE candidate key. A partial dependency is part-of-key -> non-prime attribute."
+   },
+   {
+    "h": "Only matters for composite keys",
+    "p": "If every candidate key is a single attribute, the table is automatically 2NF."
+   },
+   {
+    "h": "Fix",
+    "p": "Move the partially dependent attributes into a new table together with the part of the key they depend on.",
+    "analogy": "Student's name belongs to the student, not to each (student, course) pair."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Decomposing into 2NF",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Enroll(sid, cid, sname, grade). Key (sid,cid). FDs: sid,cid->grade, sid->sname.",
+      "tables": [
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid",
+         "sname",
+         "grade"
+        ],
+        "rows": [
+         [
+          1,
+          "C1",
+          "Ann",
+          "A"
+         ],
+         [
+          1,
+          "C2",
+          "Ann",
+          "B"
+         ],
+         [
+          2,
+          "C1",
+          "Bob",
+          "A"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Partial dependency: sid -> sname uses only part of the key. Ann is stored twice.",
+      "tables": [
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid",
+         "sname",
+         "grade"
+        ],
+        "rows": [
+         [
+          1,
+          "C1",
+          "Ann",
+          "A"
+         ],
+         [
+          1,
+          "C2",
+          "Ann",
+          "B"
+         ],
+         [
+          2,
+          "C1",
+          "Bob",
+          "A"
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "error"
+        },
+        "cellStates": {
+         "0,0": "active",
+         "1,0": "active",
+         "0,2": "error",
+         "1,2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Decompose: Student(sid, sname) and Enroll(sid, cid, grade).",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "sname"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       },
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid",
+         "grade"
+        ],
+        "rows": [
+         [
+          1,
+          "C1",
+          "A"
+         ],
+         [
+          1,
+          "C2",
+          "B"
+         ],
+         [
+          2,
+          "C1",
+          "A"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new",
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Now sname is stored once; grade depends on the full key. Both tables are in 2NF.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "sname"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ],
+        "rowStates": {
+         "0": "done",
+         "1": "done"
+        }
+       },
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid",
+         "grade"
+        ],
+        "rows": [
+         [
+          1,
+          "C1",
+          "A"
+         ],
+         [
+          1,
+          "C2",
+          "B"
+         ],
+         [
+          2,
+          "C1",
+          "A"
+         ]
+        ],
+        "rowStates": {
+         "0": "done",
+         "1": "done",
+         "2": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Check with closure",
+    "code": {
+     "lang": "text",
+     "text": "R(sid,cid,sname,grade)\nF: sid,cid -> grade ; sid -> sname\nKey = (sid,cid)\nnon-prime: sname, grade\nsid -> sname is a partial dependency => not 2NF"
+    }
+   }
+  ],
+  "takeaways": [
+   "2NF removes partial dependencies",
+   "Single-attribute keys are always 2NF"
+  ]
+ },
+ {
+  "id": "nf-3nf",
+  "section": "Normalization & Design",
+  "emoji": "3️⃣",
+  "title": "Third Normal Form (3NF)",
+  "summary": "No non-prime attribute depends on another non-prime attribute (no transitive dependency).",
+  "concepts": [
+   {
+    "h": "Rule",
+    "p": "2NF plus: for every non-trivial FD X -> A, either X is a super key or A is a prime attribute. Remember the slogan: every non-key attribute depends on the key, the whole key and nothing but the key.",
+    "analogy": "Key, whole key, nothing but the key."
+   },
+   {
+    "h": "Transitive dependency",
+    "p": "sid -> zip and zip -> city means sid -> city only through zip. City is stored again for every student in the same zip."
+   },
+   {
+    "h": "Fix and guarantee",
+    "p": "Split off (zip, city). 3NF decomposition is always lossless AND dependency preserving, which BCNF cannot always promise."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Decomposing into 3NF",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Student(sid, name, zip, city). FDs: sid->name,zip ; zip->city. Key sid.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "zip",
+         "city"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "411",
+          "Pune"
+         ],
+         [
+          2,
+          "Bob",
+          "411",
+          "Pune"
+         ],
+         [
+          3,
+          "Cy",
+          "110",
+          "Delhi"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Transitive: sid -> zip -> city. Pune is repeated for zip 411.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "zip",
+         "city"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "411",
+          "Pune"
+         ],
+         [
+          2,
+          "Bob",
+          "411",
+          "Pune"
+         ],
+         [
+          3,
+          "Cy",
+          "110",
+          "Delhi"
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "error"
+        },
+        "cellStates": {
+         "0,2": "active",
+         "1,2": "active",
+         "0,3": "error",
+         "1,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Decompose: Student(sid,name,zip) and Zip(zip,city).",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "zip"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "411"
+         ],
+         [
+          2,
+          "Bob",
+          "411"
+         ],
+         [
+          3,
+          "Cy",
+          "110"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new",
+         "2": "new"
+        }
+       },
+       {
+        "name": "Zip",
+        "columns": [
+         "zip",
+         "city"
+        ],
+        "rows": [
+         [
+          "411",
+          "Pune"
+         ],
+         [
+          "110",
+          "Delhi"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Each city stored once; zip links the tables.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "zip"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "411"
+         ],
+         [
+          2,
+          "Bob",
+          "411"
+         ],
+         [
+          3,
+          "Cy",
+          "110"
+         ]
+        ],
+        "rowStates": {
+         "0": "done",
+         "1": "done",
+         "2": "done"
+        }
+       },
+       {
+        "name": "Zip",
+        "columns": [
+         "zip",
+         "city"
+        ],
+        "rows": [
+         [
+          "411",
+          "Pune"
+         ],
+         [
+          "110",
+          "Delhi"
+         ]
+        ],
+        "rowStates": {
+         "0": "done",
+         "1": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Test for 3NF",
+    "code": {
+     "lang": "text",
+     "text": "R(A,B,C), F: A->B, B->C. Key = A.\nB->C: B is not a super key, and C is non-prime => violates 3NF.\nDecompose: R1(A,B), R2(B,C)."
+    }
+   }
+  ],
+  "takeaways": [
+   "3NF: for X->A, X is a super key OR A is prime",
+   "3NF is always achievable losslessly with dependency preservation"
+  ],
+  "pitfalls": [
+   "Forgetting the prime-attribute escape clause of 3NF"
+  ]
+ },
+ {
+  "id": "nf-bcnf",
+  "section": "Normalization & Design",
+  "emoji": "🅱️",
+  "title": "Boyce-Codd Normal Form (BCNF)",
+  "summary": "Strict form: for every non-trivial FD X -> Y, X must be a super key.",
+  "concepts": [
+   {
+    "h": "Rule",
+    "p": "For every non-trivial FD X -> Y in the table, X is a super key. No escape clause for prime attributes. Every BCNF table is also 3NF."
+   },
+   {
+    "h": "3NF but not BCNF",
+    "p": "Happens when a non-key attribute determines part of a key. Example: Teach(student, course, teacher) with teacher -> course. Key is (student, course) or (student, teacher), yet teacher is not a key.",
+    "analogy": "A teacher teaches only one course, so the course is hidden inside the teacher."
+   },
+   {
+    "h": "Decomposition algorithm",
+    "p": "While some FD X->Y violates BCNF, split R into (X+) and (R - X+ plus X). Result is lossless but may lose dependency preservation (here student,course -> teacher is no longer checkable in one table)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "BCNF decomposition of Teach(student, course, teacher)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "FDs: (student,course) -> teacher, teacher -> course. Candidate keys: (student,course) and (student,teacher). In 3NF, since course is prime.",
+      "tables": [
+       {
+        "name": "Teach",
+        "columns": [
+         "student",
+         "course",
+         "teacher"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "DB",
+          "Rao"
+         ],
+         [
+          "Bob",
+          "DB",
+          "Rao"
+         ],
+         [
+          "Cy",
+          "OS",
+          "Sen"
+         ],
+         [
+          "Ann",
+          "OS",
+          "Sen"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Violation: teacher -> course, but teacher is not a super key. Rao-DB is repeated.",
+      "tables": [
+       {
+        "name": "Teach",
+        "columns": [
+         "student",
+         "course",
+         "teacher"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "DB",
+          "Rao"
+         ],
+         [
+          "Bob",
+          "DB",
+          "Rao"
+         ],
+         [
+          "Cy",
+          "OS",
+          "Sen"
+         ],
+         [
+          "Ann",
+          "OS",
+          "Sen"
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "error"
+        },
+        "cellStates": {
+         "0,2": "active",
+         "1,2": "active",
+         "0,1": "error",
+         "1,1": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Decompose with X=teacher: R1(teacher, course) = teacher+, R2(student, teacher).",
+      "tables": [
+       {
+        "name": "R1(teacher, course)",
+        "columns": [
+         "teacher",
+         "course"
+        ],
+        "rows": [
+         [
+          "Rao",
+          "DB"
+         ],
+         [
+          "Sen",
+          "OS"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       },
+       {
+        "name": "R2(student, teacher)",
+        "columns": [
+         "student",
+         "teacher"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Rao"
+         ],
+         [
+          "Ann",
+          "Sen"
+         ],
+         [
+          "Bob",
+          "Rao"
+         ],
+         [
+          "Cy",
+          "Sen"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new",
+         "2": "new",
+         "3": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Lossless check: natural join on teacher rebuilds exactly the original 4 rows.",
+      "tables": [
+       {
+        "name": "R1 join R2",
+        "columns": [
+         "student",
+         "course",
+         "teacher"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "DB",
+          "Rao"
+         ],
+         [
+          "Ann",
+          "OS",
+          "Sen"
+         ],
+         [
+          "Bob",
+          "DB",
+          "Rao"
+         ],
+         [
+          "Cy",
+          "OS",
+          "Sen"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Cost: the FD (student,course)->teacher spans both tables, so it is no longer enforceable without a join.",
+      "tables": [
+       {
+        "name": "R1(teacher, course)",
+        "columns": [
+         "teacher",
+         "course"
+        ],
+        "rows": [
+         [
+          "Rao",
+          "DB"
+         ],
+         [
+          "Sen",
+          "OS"
+         ]
+        ]
+       },
+       {
+        "name": "R2(student, teacher)",
+        "columns": [
+         "student",
+         "teacher"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Rao"
+         ],
+         [
+          "Ann",
+          "Sen"
+         ],
+         [
+          "Bob",
+          "Rao"
+         ],
+         [
+          "Cy",
+          "Sen"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Test BCNF",
+    "code": {
+     "lang": "text",
+     "text": "R(C,S,T), F = SC->T, T->C\nkeys: CS, ST\nT->C : T+ = CT is not all attrs => violation\nBCNF result: CT , ST"
+    }
+   }
+  ],
+  "takeaways": [
+   "BCNF: every determinant is a super key",
+   "Always lossless, not always dependency preserving",
+   "BCNF is stricter than 3NF"
+  ],
+  "pitfalls": [
+   "Assuming 3NF implies BCNF"
+  ]
+ },
+ {
+  "id": "lossless-dependency",
+  "section": "Normalization & Design",
+  "emoji": "🧩",
+  "title": "Lossless Join & Dependency Preservation",
+  "summary": "Two tests every decomposition must be judged by.",
+  "concepts": [
+   {
+    "h": "Lossless join",
+    "p": "Joining the decomposed tables must give back exactly the original rows, no more, no fewer. For a binary split R into R1, R2: lossless iff (R1 intersect R2) -> R1 or (R1 intersect R2) -> R2 is implied by F. In words: the common column must be a key of one side.",
+    "analogy": "Cutting a photo in two and gluing it back must reproduce the photo."
+   },
+   {
+    "h": "Lossy decomposition",
+    "p": "If the common attribute is not a key, the join creates spurious (fake) tuples. You lose information about which pairs were true."
+   },
+   {
+    "h": "Dependency preservation",
+    "p": "Every original FD should be checkable inside one decomposed table (or via the union of projected FDs). Otherwise enforcing it requires joins."
+   },
+   {
+    "h": "Summary of guarantees",
+    "p": "Lossless is mandatory. 3NF decomposition: lossless and dependency preserving. BCNF decomposition: lossless, maybe not dependency preserving."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "A lossy split creates fake rows",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "R(A,B,C) with F: A->B only. Rows: (1,x,p), (2,x,q).",
+      "tables": [
+       {
+        "name": "R",
+        "columns": [
+         "A",
+         "B",
+         "C"
+        ],
+        "rows": [
+         [
+          1,
+          "x",
+          "p"
+         ],
+         [
+          2,
+          "x",
+          "q"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Decompose into R1(A,B) and R2(B,C). Common attribute B is not a key of either.",
+      "tables": [
+       {
+        "name": "R1(A,B)",
+        "columns": [
+         "A",
+         "B"
+        ],
+        "rows": [
+         [
+          1,
+          "x"
+         ],
+         [
+          2,
+          "x"
+         ]
+        ]
+       },
+       {
+        "name": "R2(B,C)",
+        "columns": [
+         "B",
+         "C"
+        ],
+        "rows": [
+         [
+          "x",
+          "p"
+         ],
+         [
+          "x",
+          "q"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Join on B: x matches both p and q, giving 4 rows instead of 2. Two are spurious.",
+      "tables": [
+       {
+        "name": "R1 join R2",
+        "columns": [
+         "A",
+         "B",
+         "C"
+        ],
+        "rows": [
+         [
+          1,
+          "x",
+          "p"
+         ],
+         [
+          1,
+          "x",
+          "q"
+         ],
+         [
+          2,
+          "x",
+          "p"
+         ],
+         [
+          2,
+          "x",
+          "q"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "error",
+         "2": "error",
+         "3": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "A correct split uses the key: R1(A,B) and R2(A,C); the common attribute A is a key of both.",
+      "tables": [
+       {
+        "name": "R1(A,B)",
+        "columns": [
+         "A",
+         "B"
+        ],
+        "rows": [
+         [
+          1,
+          "x"
+         ],
+         [
+          2,
+          "x"
+         ]
+        ]
+       },
+       {
+        "name": "R2(A,C)",
+        "columns": [
+         "A",
+         "C"
+        ],
+        "rows": [
+         [
+          1,
+          "p"
+         ],
+         [
+          2,
+          "q"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Test",
+    "code": {
+     "lang": "text",
+     "text": "R(A,B,C), F: A->B ; decompose R1(AB), R2(BC)\nR1 intersect R2 = B ; B+ = B  (neither AB nor BC) => LOSSY\nDecompose R1(AB), R2(AC) : common A, A+ = AB contains R1 => LOSSLESS"
+    }
+   }
+  ],
+  "takeaways": [
+   "Lossless: common attributes form a key of one side",
+   "Dependency preserving: every FD checkable locally",
+   "Spurious tuples = information loss"
+  ]
+ },
+ {
+  "id": "mvd-4nf",
+  "section": "Normalization & Design",
+  "emoji": "4️⃣",
+  "title": "Multivalued Dependencies & 4NF (Brief)",
+  "summary": "When two independent multi-valued facts share a table, rows multiply.",
+  "concepts": [
+   {
+    "h": "MVD",
+    "p": "X ->> Y means each X value has a set of Y values independent of the other attributes. Example: a student has several hobbies and several languages, unrelated to each other: sid ->> hobby and sid ->> lang."
+   },
+   {
+    "h": "The problem",
+    "p": "To store 2 hobbies and 2 languages for one student you need 2x2 = 4 rows, repeating combinations. Adding one language means adding rows for every hobby."
+   },
+   {
+    "h": "Fourth Normal Form",
+    "p": "BCNF plus: every non-trivial MVD X ->> Y has X as a super key. Fix by splitting each independent multi-valued fact into its own table."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Splitting independent multi-valued facts",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Student(sid, hobby, lang): hobbies and languages are independent, so every combination appears.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "hobby",
+         "lang"
+        ],
+        "rows": [
+         [
+          1,
+          "chess",
+          "EN"
+         ],
+         [
+          1,
+          "chess",
+          "HI"
+         ],
+         [
+          1,
+          "golf",
+          "EN"
+         ],
+         [
+          1,
+          "golf",
+          "HI"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "4NF: two tables, 2 + 2 rows instead of 4, and no combinations to maintain.",
+      "tables": [
+       {
+        "name": "Hobby",
+        "columns": [
+         "sid",
+         "hobby"
+        ],
+        "rows": [
+         [
+          1,
+          "chess"
+         ],
+         [
+          1,
+          "golf"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       },
+       {
+        "name": "Lang",
+        "columns": [
+         "sid",
+         "lang"
+        ],
+        "rows": [
+         [
+          1,
+          "EN"
+         ],
+         [
+          1,
+          "HI"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "SQL",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TABLE Hobby(sid INT, hobby TEXT, PRIMARY KEY(sid, hobby));\nCREATE TABLE Lang (sid INT, lang  TEXT, PRIMARY KEY(sid, lang));"
+    }
+   }
+  ],
+  "takeaways": [
+   "MVD = independent multi-valued facts",
+   "4NF = no non-trivial MVD unless X is a super key"
+  ]
+ },
+ {
+  "id": "denormalization",
+  "section": "Normalization & Design",
+  "emoji": "⚖️",
+  "title": "Denormalization Trade-offs",
+  "summary": "Sometimes we deliberately add redundancy to make reads faster.",
+  "concepts": [
+   {
+    "h": "What it is",
+    "p": "Merging tables or copying columns back to avoid joins. Typical in reporting, data warehouses and read-heavy systems."
+   },
+   {
+    "h": "Gains",
+    "p": "Fewer joins, faster reads, simpler queries."
+   },
+   {
+    "h": "Costs",
+    "p": "Redundancy returns: update anomalies, more storage, extra code or triggers to keep copies in sync, slower writes."
+   },
+   {
+    "h": "Rule of thumb",
+    "p": "Normalize first, measure, then denormalize only the hot paths. OLTP (many small writes) prefers normalized; OLAP (big reads) tolerates denormalized star schemas."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Join vs pre-joined copy",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Normalized: Orders and Customers. Showing the customer name needs a join.",
+      "tables": [
+       {
+        "name": "Orders",
+        "columns": [
+         "oid",
+         "cid",
+         "amt"
+        ],
+        "rows": [
+         [
+          1,
+          7,
+          50
+         ],
+         [
+          2,
+          7,
+          20
+         ]
+        ]
+       },
+       {
+        "name": "Customers",
+        "columns": [
+         "cid",
+         "cname"
+        ],
+        "rows": [
+         [
+          7,
+          "Ann"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Denormalized: cname copied into Orders. Reads are join-free.",
+      "tables": [
+       {
+        "name": "Orders",
+        "columns": [
+         "oid",
+         "cid",
+         "cname",
+         "amt"
+        ],
+        "rows": [
+         [
+          1,
+          7,
+          "Ann",
+          50
+         ],
+         [
+          2,
+          7,
+          "Ann",
+          20
+         ]
+        ],
+        "cellStates": {
+         "0,2": "new",
+         "1,2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Cost: Ann renames herself; every order row must be updated or data disagrees.",
+      "tables": [
+       {
+        "name": "Orders",
+        "columns": [
+         "oid",
+         "cid",
+         "cname",
+         "amt"
+        ],
+        "rows": [
+         [
+          1,
+          7,
+          "Anna",
+          50
+         ],
+         [
+          2,
+          7,
+          "Ann",
+          20
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "error"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Read cost",
+    "code": {
+     "lang": "sql",
+     "text": "-- normalized\nSELECT o.oid, c.cname FROM Orders o JOIN Customers c USING (cid);\n-- denormalized\nSELECT oid, cname FROM Orders;"
+    },
+    "explanation": "Faster read, riskier writes."
+   }
+  ],
+  "takeaways": [
+   "Denormalize deliberately, after measuring",
+   "You trade write cost and consistency for read speed"
+  ]
+ }
+]

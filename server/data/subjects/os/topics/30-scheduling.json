@@ -1,0 +1,6350 @@
+[
+ {
+  "id": "scheduling-criteria",
+  "section": "CPU Scheduling",
+  "emoji": "📏",
+  "title": "Scheduling Criteria & Metrics",
+  "summary": "What a scheduler tries to optimise and the formulas used to compare algorithms.",
+  "concepts": [
+   {
+    "h": "Why scheduling?",
+    "p": "With many ready processes and one CPU, the short-term scheduler decides who runs next. The dispatcher then does the context switch and jumps to the chosen process. Dispatch latency is the time this takes.",
+    "analogy": "A single cashier and a line of customers: the rule for picking the next customer is the scheduling policy."
+   },
+   {
+    "h": "Key times",
+    "p": "Arrival time (AT): when it enters the ready queue. Burst time (BT): CPU time needed. Completion time (CT): when it finishes. Turnaround TAT = CT - AT. Waiting WT = TAT - BT (time spent in the ready queue). Response RT = first CPU time - AT."
+   },
+   {
+    "h": "What we optimise",
+    "p": "Maximise CPU utilisation and throughput (jobs per unit time). Minimise average turnaround, waiting and response time. Interactive systems care about response time; batch systems care about throughput and turnaround. Fairness and no starvation also matter."
+   },
+   {
+    "h": "Preemptive vs non-preemptive",
+    "p": "Non-preemptive: once a process gets the CPU it keeps it until it finishes or blocks. Preemptive: the OS can take the CPU away (timer interrupt or a higher priority process arrives). Preemptive is more responsive but needs care with shared data."
+   },
+   {
+    "h": "CPU-I/O burst cycle",
+    "p": "Processes alternate between CPU bursts and I/O waits. I/O-bound processes have many short CPU bursts; CPU-bound ones have a few long bursts. Good schedulers favour short bursts to keep devices busy."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Metrics demo (FCFS, 3 processes): Gantt chart",
+    "kind": "timeline",
+    "rows": [
+     "CPU",
+     "P1",
+     "P2",
+     "P3"
+    ],
+    "bars": [
+     {
+      "row": "CPU",
+      "start": 0,
+      "end": 4,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 0,
+      "end": 4,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 4,
+      "end": 7,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 4,
+      "end": 7,
+      "label": "",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 7,
+      "end": 9,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 7,
+      "end": 9,
+      "label": "",
+      "color": 2
+     }
+    ],
+    "maxTime": 9,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Start. Arrival times: P1@0, P2@1, P3@2. Bars grow as time moves.",
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(4)"
+        ],
+        "kind": "queue"
+       }
+      ],
+      "vars": {
+       "t": 0
+      }
+     },
+     {
+      "time": 4,
+      "note": "P1 runs from 0 to 4. P1 finishes at 4.",
+      "vars": {
+       "t": 4,
+       "finished": "P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P2(3)",
+         "P3(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 7,
+      "note": "P2 runs from 4 to 7. P2 finishes at 7.",
+      "vars": {
+       "t": 7,
+       "finished": "P1,P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 9,
+      "note": "P3 runs from 7 to 9. P3 finishes at 9.",
+      "vars": {
+       "t": 9,
+       "finished": "P1,P2,P3"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Metrics demo (FCFS, 3 processes): waiting and turnaround table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table of results. CT = completion time, TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          4,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P1 finished at 4: TAT = 4 - 0 = 4; WT = 4 - 4 = 0; RT = 0 - 0 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          4,
+          4,
+          4,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P2 finished at 7: TAT = 7 - 1 = 6; WT = 6 - 3 = 3; RT = 4 - 1 = 3.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          4,
+          4,
+          4,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          7,
+          6,
+          3,
+          3
+         ],
+         [
+          "P3",
+          2,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 finished at 9: TAT = 9 - 2 = 7; WT = 7 - 2 = 5; RT = 7 - 2 = 5.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          4,
+          4,
+          4,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          7,
+          6,
+          3,
+          3
+         ],
+         [
+          "P3",
+          2,
+          2,
+          9,
+          7,
+          5,
+          5
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Averages: waiting = 2.67, turnaround = 5.67.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          4,
+          4,
+          4,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          7,
+          6,
+          3,
+          3
+         ],
+         [
+          "P3",
+          2,
+          2,
+          9,
+          7,
+          5,
+          5
+         ],
+         [
+          "AVG",
+          "",
+          "",
+          "",
+          5.67,
+          2.67,
+          2.67
+         ]
+        ],
+        "rowStates": {
+         "3": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Compute metrics by hand",
+    "problem": "P1(AT0,BT4), P2(AT1,BT3), P3(AT2,BT2) under FCFS.",
+    "code": {
+     "lang": "python",
+     "text": "# for each process after simulation:\ntat = completion - arrival\nwt  = tat - burst\nrt  = first_run - arrival\navg_wt = sum(wt) / n"
+    },
+    "dryRun": [
+     {
+      "step": "P1",
+      "state": "AT=0 BT=4 CT=4 TAT=4 WT=0 RT=0"
+     },
+     {
+      "step": "P2",
+      "state": "AT=1 BT=3 CT=7 TAT=6 WT=3 RT=3"
+     },
+     {
+      "step": "P3",
+      "state": "AT=2 BT=2 CT=9 TAT=7 WT=5 RT=5"
+     },
+     {
+      "step": "Average",
+      "state": "waiting = 2.67, turnaround = 5.67"
+     }
+    ],
+    "explanation": "Gantt: P1[0-4] | P2[4-7] | P3[7-9]"
+   }
+  ],
+  "takeaways": [
+   "TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+   "Preemptive schedulers can take the CPU away.",
+   "Batch: throughput. Interactive: response time."
+  ],
+  "pitfalls": [
+   "Waiting time excludes time spent running or doing I/O.",
+   "Response time is not the same as turnaround."
+  ]
+ },
+ {
+  "id": "fcfs",
+  "section": "CPU Scheduling",
+  "emoji": "🚶",
+  "title": "First-Come First-Served (FCFS)",
+  "summary": "Run processes in the order they arrive; simple but suffers from the convoy effect.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "FCFS keeps a FIFO ready queue. The CPU is given to the process at the head and it runs until it finishes or blocks. It is non-preemptive and easy to implement.",
+    "analogy": "A single supermarket queue."
+   },
+   {
+    "h": "Convoy effect",
+    "p": "One long CPU-bound process at the front makes many short processes wait behind it, so the average waiting time is large and devices sit idle. Example: BT 24,3,3 gives average wait 17; order 3,3,24 gives 3."
+   },
+   {
+    "h": "Properties",
+    "p": "Fair in arrival order, no starvation, but poor average waiting time and bad for interactive systems. Waiting time depends on arrival order."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "FCFS: Gantt chart",
+    "kind": "timeline",
+    "rows": [
+     "CPU",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ],
+    "bars": [
+     {
+      "row": "CPU",
+      "start": 0,
+      "end": 5,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 0,
+      "end": 5,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 5,
+      "end": 8,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 5,
+      "end": 8,
+      "label": "",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 8,
+      "end": 16,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 8,
+      "end": 16,
+      "label": "",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 16,
+      "end": 22,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 16,
+      "end": 22,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 22,
+      "end": 24,
+      "label": "P5",
+      "color": 4
+     },
+     {
+      "row": "P5",
+      "start": 22,
+      "end": 24,
+      "label": "",
+      "color": 4
+     }
+    ],
+    "maxTime": 24,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Start. Arrival times: P1@0, P2@1, P3@2, P4@3, P5@4. Bars grow as time moves.",
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(5)"
+        ],
+        "kind": "queue"
+       }
+      ],
+      "vars": {
+       "t": 0
+      }
+     },
+     {
+      "time": 5,
+      "note": "P1 runs from 0 to 5. P1 finishes at 5.",
+      "vars": {
+       "t": 5,
+       "finished": "P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P2(3)",
+         "P3(8)",
+         "P4(6)",
+         "P5(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 8,
+      "note": "P2 runs from 5 to 8. P2 finishes at 8.",
+      "vars": {
+       "t": 8,
+       "finished": "P1,P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(8)",
+         "P4(6)",
+         "P5(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 16,
+      "note": "P3 runs from 8 to 16. P3 finishes at 16.",
+      "vars": {
+       "t": 16,
+       "finished": "P1,P2,P3"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(6)",
+         "P5(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 22,
+      "note": "P4 runs from 16 to 22. P4 finishes at 22.",
+      "vars": {
+       "t": 22,
+       "finished": "P1,P2,P3,P4"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P5(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 24,
+      "note": "P5 runs from 22 to 24. P5 finishes at 24.",
+      "vars": {
+       "t": 24,
+       "finished": "P1,P2,P3,P4,P5"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "FCFS: waiting and turnaround table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table of results. CT = completion time, TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P1 finished at 5: TAT = 5 - 0 = 5; WT = 5 - 5 = 0; RT = 0 - 0 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P2 finished at 8: TAT = 8 - 1 = 7; WT = 7 - 3 = 4; RT = 5 - 1 = 4.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          8,
+          7,
+          4,
+          4
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 finished at 16: TAT = 16 - 2 = 14; WT = 14 - 8 = 6; RT = 8 - 2 = 6.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          8,
+          7,
+          4,
+          4
+         ],
+         [
+          "P3",
+          2,
+          8,
+          16,
+          14,
+          6,
+          6
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 finished at 22: TAT = 22 - 3 = 19; WT = 19 - 6 = 13; RT = 16 - 3 = 13.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          8,
+          7,
+          4,
+          4
+         ],
+         [
+          "P3",
+          2,
+          8,
+          16,
+          14,
+          6,
+          6
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          13
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P5 finished at 24: TAT = 24 - 4 = 20; WT = 20 - 2 = 18; RT = 22 - 4 = 18.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          8,
+          7,
+          4,
+          4
+         ],
+         [
+          "P3",
+          2,
+          8,
+          16,
+          14,
+          6,
+          6
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          13
+         ],
+         [
+          "P5",
+          4,
+          2,
+          24,
+          20,
+          18,
+          18
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Averages: waiting = 8.20, turnaround = 13.00.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          8,
+          7,
+          4,
+          4
+         ],
+         [
+          "P3",
+          2,
+          8,
+          16,
+          14,
+          6,
+          6
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          13
+         ],
+         [
+          "P5",
+          4,
+          2,
+          24,
+          20,
+          18,
+          18
+         ],
+         [
+          "AVG",
+          "",
+          "",
+          "",
+          13.0,
+          8.2,
+          8.2
+         ]
+        ],
+        "rowStates": {
+         "5": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "First-Come First-Served (FCFS) on 5 processes",
+    "problem": "P1(AT0,BT5), P2(1,3), P3(2,8), P4(3,6), P5(4,2). Priority (lower = higher): P1=3, P2=1, P3=4, P4=2, P5=5.",
+    "code": {
+     "lang": "python",
+     "text": "ready = sorted by arrival\nt = 0\nfor p in ready:\n    t = max(t, p.arrival)\n    p.start = t\n    t += p.burst          # runs to completion\n    p.ct = t"
+    },
+    "dryRun": [
+     {
+      "step": "P1",
+      "state": "AT=0 BT=5 CT=5 TAT=5 WT=0 RT=0"
+     },
+     {
+      "step": "P2",
+      "state": "AT=1 BT=3 CT=8 TAT=7 WT=4 RT=4"
+     },
+     {
+      "step": "P3",
+      "state": "AT=2 BT=8 CT=16 TAT=14 WT=6 RT=6"
+     },
+     {
+      "step": "P4",
+      "state": "AT=3 BT=6 CT=22 TAT=19 WT=13 RT=13"
+     },
+     {
+      "step": "P5",
+      "state": "AT=4 BT=2 CT=24 TAT=20 WT=18 RT=18"
+     },
+     {
+      "step": "Average",
+      "state": "waiting = 8.20, turnaround = 13.00"
+     }
+    ],
+    "explanation": "Gantt: P1[0-5] | P2[5-8] | P3[8-16] | P4[16-22] | P5[22-24]. "
+   }
+  ],
+  "takeaways": [
+   "FCFS = FIFO, non-preemptive.",
+   "Convoy effect hurts short jobs.",
+   "No starvation but high average waiting time."
+  ],
+  "pitfalls": [
+   "If the CPU is idle until the next arrival, start time is the arrival time, not the previous finish."
+  ]
+ },
+ {
+  "id": "sjf",
+  "section": "CPU Scheduling",
+  "emoji": "📏",
+  "title": "Shortest Job First (SJF, non-preemptive)",
+  "summary": "Pick the ready process with the smallest burst; gives minimum average waiting time but can starve long jobs.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "When the CPU becomes free, choose among the arrived processes the one with the shortest next CPU burst. Ties are broken by FCFS. Once started it runs to completion.",
+    "analogy": "Express checkout lane: few items go first."
+   },
+   {
+    "h": "Optimal but...",
+    "p": "SJF gives the minimum average waiting time among non-preemptive algorithms. Problem 1: you must know the burst length in advance; real systems predict it by exponential averaging: tau(n+1) = a*t(n) + (1-a)*tau(n). Problem 2: long jobs may starve."
+   },
+   {
+    "h": "Tip for numericals",
+    "p": "Only processes that have already arrived can be chosen. If none has arrived, the CPU is idle until the next arrival."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "SJF: Gantt chart",
+    "kind": "timeline",
+    "rows": [
+     "CPU",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ],
+    "bars": [
+     {
+      "row": "CPU",
+      "start": 0,
+      "end": 5,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 0,
+      "end": 5,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 5,
+      "end": 7,
+      "label": "P5",
+      "color": 4
+     },
+     {
+      "row": "P5",
+      "start": 5,
+      "end": 7,
+      "label": "",
+      "color": 4
+     },
+     {
+      "row": "CPU",
+      "start": 7,
+      "end": 10,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 7,
+      "end": 10,
+      "label": "",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 10,
+      "end": 16,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 10,
+      "end": 16,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 16,
+      "end": 24,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 16,
+      "end": 24,
+      "label": "",
+      "color": 2
+     }
+    ],
+    "maxTime": 24,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Start. Arrival times: P1@0, P2@1, P3@2, P4@3, P5@4. Bars grow as time moves.",
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(5)"
+        ],
+        "kind": "queue"
+       }
+      ],
+      "vars": {
+       "t": 0
+      }
+     },
+     {
+      "time": 5,
+      "note": "P1 runs from 0 to 5. P1 finishes at 5.",
+      "vars": {
+       "t": 5,
+       "finished": "P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P5(2)",
+         "P2(3)",
+         "P4(6)",
+         "P3(8)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 7,
+      "note": "P5 runs from 5 to 7. P5 finishes at 7.",
+      "vars": {
+       "t": 7,
+       "finished": "P1,P5"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P2(3)",
+         "P4(6)",
+         "P3(8)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 10,
+      "note": "P2 runs from 7 to 10. P2 finishes at 10.",
+      "vars": {
+       "t": 10,
+       "finished": "P1,P5,P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(6)",
+         "P3(8)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 16,
+      "note": "P4 runs from 10 to 16. P4 finishes at 16.",
+      "vars": {
+       "t": 16,
+       "finished": "P1,P5,P2,P4"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(8)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 24,
+      "note": "P3 runs from 16 to 24. P3 finishes at 24.",
+      "vars": {
+       "t": 24,
+       "finished": "P1,P5,P2,P4,P3"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "SJF: waiting and turnaround table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table of results. CT = completion time, TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P1 finished at 5: TAT = 5 - 0 = 5; WT = 5 - 5 = 0; RT = 0 - 0 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P5 finished at 7: TAT = 7 - 4 = 3; WT = 3 - 2 = 1; RT = 5 - 4 = 1.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          7,
+          3,
+          1,
+          1
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P2 finished at 10: TAT = 10 - 1 = 9; WT = 9 - 3 = 6; RT = 7 - 1 = 6.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          10,
+          9,
+          6,
+          6
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          7,
+          3,
+          1,
+          1
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 finished at 16: TAT = 16 - 3 = 13; WT = 13 - 6 = 7; RT = 10 - 3 = 7.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          10,
+          9,
+          6,
+          6
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          16,
+          13,
+          7,
+          7
+         ],
+         [
+          "P5",
+          4,
+          2,
+          7,
+          3,
+          1,
+          1
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 finished at 24: TAT = 24 - 2 = 22; WT = 22 - 8 = 14; RT = 16 - 2 = 14.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          10,
+          9,
+          6,
+          6
+         ],
+         [
+          "P3",
+          2,
+          8,
+          24,
+          22,
+          14,
+          14
+         ],
+         [
+          "P4",
+          3,
+          6,
+          16,
+          13,
+          7,
+          7
+         ],
+         [
+          "P5",
+          4,
+          2,
+          7,
+          3,
+          1,
+          1
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Averages: waiting = 5.60, turnaround = 10.40.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          5,
+          5,
+          0,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          10,
+          9,
+          6,
+          6
+         ],
+         [
+          "P3",
+          2,
+          8,
+          24,
+          22,
+          14,
+          14
+         ],
+         [
+          "P4",
+          3,
+          6,
+          16,
+          13,
+          7,
+          7
+         ],
+         [
+          "P5",
+          4,
+          2,
+          7,
+          3,
+          1,
+          1
+         ],
+         [
+          "AVG",
+          "",
+          "",
+          "",
+          10.4,
+          5.6,
+          5.6
+         ]
+        ],
+        "rowStates": {
+         "5": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Shortest Job First (SJF, non-preemptive) on 5 processes",
+    "problem": "P1(AT0,BT5), P2(1,3), P3(2,8), P4(3,6), P5(4,2). Priority (lower = higher): P1=3, P2=1, P3=4, P4=2, P5=5.",
+    "code": {
+     "lang": "python",
+     "text": "t = 0\nwhile not all done:\n    ready = [p for p in procs if p.arrival <= t and not p.done]\n    if not ready: t += 1; continue\n    p = min(ready, key=lambda x: x.burst)\n    t += p.burst\n    p.ct = t"
+    },
+    "dryRun": [
+     {
+      "step": "P1",
+      "state": "AT=0 BT=5 CT=5 TAT=5 WT=0 RT=0"
+     },
+     {
+      "step": "P2",
+      "state": "AT=1 BT=3 CT=10 TAT=9 WT=6 RT=6"
+     },
+     {
+      "step": "P3",
+      "state": "AT=2 BT=8 CT=24 TAT=22 WT=14 RT=14"
+     },
+     {
+      "step": "P4",
+      "state": "AT=3 BT=6 CT=16 TAT=13 WT=7 RT=7"
+     },
+     {
+      "step": "P5",
+      "state": "AT=4 BT=2 CT=7 TAT=3 WT=1 RT=1"
+     },
+     {
+      "step": "Average",
+      "state": "waiting = 5.60, turnaround = 10.40"
+     }
+    ],
+    "explanation": "Gantt: P1[0-5] | P5[5-7] | P2[7-10] | P4[10-16] | P3[16-24]. "
+   }
+  ],
+  "takeaways": [
+   "SJF minimises average waiting time (non-preemptive).",
+   "Needs burst estimates; starvation possible.",
+   "Choose only among arrived processes."
+  ],
+  "pitfalls": [
+   "Do not pick the shortest of all processes, only of those that have arrived."
+  ]
+ },
+ {
+  "id": "srtf",
+  "section": "CPU Scheduling",
+  "emoji": "⏩",
+  "title": "Shortest Remaining Time First (SRTF)",
+  "summary": "Preemptive SJF: whenever a shorter job arrives, it takes the CPU.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "SRTF is the preemptive version of SJF. At every arrival the scheduler compares the new process's burst with the remaining time of the running one. If shorter, the running process is preempted.",
+    "analogy": "Doctor stops a long checkup when an emergency that takes 1 minute walks in."
+   },
+   {
+    "h": "Pros and cons",
+    "p": "Gives the minimum average waiting time of all algorithms (for known bursts). But it has more context switches, needs prediction, and long jobs can starve."
+   },
+   {
+    "h": "How to solve",
+    "p": "Keep a table of remaining times. At each arrival (or completion) choose the smallest remaining. Draw the Gantt chart in pieces; the number of segments may be larger than the number of processes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "SRTF: Gantt chart",
+    "kind": "timeline",
+    "rows": [
+     "CPU",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ],
+    "bars": [
+     {
+      "row": "CPU",
+      "start": 0,
+      "end": 1,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 0,
+      "end": 1,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 1,
+      "end": 4,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 1,
+      "end": 4,
+      "label": "",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 4,
+      "end": 6,
+      "label": "P5",
+      "color": 4
+     },
+     {
+      "row": "P5",
+      "start": 4,
+      "end": 6,
+      "label": "",
+      "color": 4
+     },
+     {
+      "row": "CPU",
+      "start": 6,
+      "end": 10,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 6,
+      "end": 10,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 10,
+      "end": 16,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 10,
+      "end": 16,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 16,
+      "end": 24,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 16,
+      "end": 24,
+      "label": "",
+      "color": 2
+     }
+    ],
+    "maxTime": 24,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Start. Arrival times: P1@0, P2@1, P3@2, P4@3, P5@4. Bars grow as time moves.",
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(5)"
+        ],
+        "kind": "queue"
+       }
+      ],
+      "vars": {
+       "t": 0
+      }
+     },
+     {
+      "time": 1,
+      "note": "P1 runs from 0 to 1.",
+      "vars": {
+       "t": 1,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P2(3)",
+         "P1(4)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 4,
+      "note": "P2 runs from 1 to 4. P2 finishes at 4.",
+      "vars": {
+       "t": 4,
+       "finished": "P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P5(2)",
+         "P1(4)",
+         "P4(6)",
+         "P3(8)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 6,
+      "note": "P5 runs from 4 to 6. P5 finishes at 6.",
+      "vars": {
+       "t": 6,
+       "finished": "P2,P5"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(4)",
+         "P4(6)",
+         "P3(8)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 10,
+      "note": "P1 runs from 6 to 10. P1 finishes at 10.",
+      "vars": {
+       "t": 10,
+       "finished": "P2,P5,P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(6)",
+         "P3(8)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 16,
+      "note": "P4 runs from 10 to 16. P4 finishes at 16.",
+      "vars": {
+       "t": 16,
+       "finished": "P2,P5,P1,P4"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(8)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 24,
+      "note": "P3 runs from 16 to 24. P3 finishes at 24.",
+      "vars": {
+       "t": 24,
+       "finished": "P2,P5,P1,P4,P3"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "SRTF: waiting and turnaround table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table of results. CT = completion time, TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P2 finished at 4: TAT = 4 - 1 = 3; WT = 3 - 3 = 0; RT = 1 - 1 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P5 finished at 6: TAT = 6 - 4 = 2; WT = 2 - 2 = 0; RT = 4 - 4 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          6,
+          2,
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P1 finished at 10: TAT = 10 - 0 = 10; WT = 10 - 5 = 5; RT = 0 - 0 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          10,
+          10,
+          5,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          6,
+          2,
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 finished at 16: TAT = 16 - 3 = 13; WT = 13 - 6 = 7; RT = 10 - 3 = 7.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          10,
+          10,
+          5,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          16,
+          13,
+          7,
+          7
+         ],
+         [
+          "P5",
+          4,
+          2,
+          6,
+          2,
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 finished at 24: TAT = 24 - 2 = 22; WT = 22 - 8 = 14; RT = 16 - 2 = 14.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          10,
+          10,
+          5,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          24,
+          22,
+          14,
+          14
+         ],
+         [
+          "P4",
+          3,
+          6,
+          16,
+          13,
+          7,
+          7
+         ],
+         [
+          "P5",
+          4,
+          2,
+          6,
+          2,
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Averages: waiting = 5.20, turnaround = 10.00.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          10,
+          10,
+          5,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          24,
+          22,
+          14,
+          14
+         ],
+         [
+          "P4",
+          3,
+          6,
+          16,
+          13,
+          7,
+          7
+         ],
+         [
+          "P5",
+          4,
+          2,
+          6,
+          2,
+          0,
+          0
+         ],
+         [
+          "AVG",
+          "",
+          "",
+          "",
+          10.0,
+          5.2,
+          4.2
+         ]
+        ],
+        "rowStates": {
+         "5": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Shortest Remaining Time First (SRTF) on 5 processes",
+    "problem": "P1(AT0,BT5), P2(1,3), P3(2,8), P4(3,6), P5(4,2). Priority (lower = higher): P1=3, P2=1, P3=4, P4=2, P5=5.",
+    "code": {
+     "lang": "python",
+     "text": "t = 0\nwhile not all done:\n    ready = [p for p in procs if p.arrival <= t and p.rem > 0]\n    p = min(ready, key=lambda x: x.rem)   # re-checked each time unit\n    p.rem -= 1; t += 1\n    if p.rem == 0: p.ct = t"
+    },
+    "dryRun": [
+     {
+      "step": "P1",
+      "state": "AT=0 BT=5 CT=10 TAT=10 WT=5 RT=0"
+     },
+     {
+      "step": "P2",
+      "state": "AT=1 BT=3 CT=4 TAT=3 WT=0 RT=0"
+     },
+     {
+      "step": "P3",
+      "state": "AT=2 BT=8 CT=24 TAT=22 WT=14 RT=14"
+     },
+     {
+      "step": "P4",
+      "state": "AT=3 BT=6 CT=16 TAT=13 WT=7 RT=7"
+     },
+     {
+      "step": "P5",
+      "state": "AT=4 BT=2 CT=6 TAT=2 WT=0 RT=0"
+     },
+     {
+      "step": "Average",
+      "state": "waiting = 5.20, turnaround = 10.00"
+     }
+    ],
+    "explanation": "Gantt: P1[0-1] | P2[1-4] | P5[4-6] | P1[6-10] | P4[10-16] | P3[16-24]. "
+   }
+  ],
+  "takeaways": [
+   "SRTF = preemptive SJF, best average waiting time.",
+   "Compare new arrival with REMAINING time of the running process.",
+   "More switches, starvation possible."
+  ],
+  "pitfalls": [
+   "Compare with remaining time, not the original burst."
+  ]
+ },
+ {
+  "id": "round-robin",
+  "section": "CPU Scheduling",
+  "emoji": "🔁",
+  "title": "Round Robin (RR)",
+  "summary": "Each process gets a fixed time quantum in turn; the standard for time-sharing systems.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "RR is FCFS with preemption. Each process runs for at most one quantum q. If it is not finished, it goes to the back of the ready queue. New arrivals go to the back too (an arrival at the same instant as a preemption is queued before the preempted process).",
+    "analogy": "Children taking turns on a swing: two minutes each."
+   },
+   {
+    "h": "Choosing the quantum",
+    "p": "If q is very large, RR becomes FCFS. If q is very small, there are too many context switches and overhead dominates. Rule of thumb: about 80% of CPU bursts should be shorter than q. With n processes, each waits at most (n-1)*q before its next turn."
+   },
+   {
+    "h": "Properties",
+    "p": "Good response time and no starvation, but the average turnaround is often worse than SJF. Fair to all processes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Round Robin (q=2): Gantt chart",
+    "kind": "timeline",
+    "rows": [
+     "CPU",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ],
+    "bars": [
+     {
+      "row": "CPU",
+      "start": 0,
+      "end": 2,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 0,
+      "end": 2,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 2,
+      "end": 4,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 2,
+      "end": 4,
+      "label": "",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 4,
+      "end": 6,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 4,
+      "end": 6,
+      "label": "",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 6,
+      "end": 8,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 6,
+      "end": 8,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 8,
+      "end": 10,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 8,
+      "end": 10,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 10,
+      "end": 12,
+      "label": "P5",
+      "color": 4
+     },
+     {
+      "row": "P5",
+      "start": 10,
+      "end": 12,
+      "label": "",
+      "color": 4
+     },
+     {
+      "row": "CPU",
+      "start": 12,
+      "end": 13,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 12,
+      "end": 13,
+      "label": "",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 13,
+      "end": 15,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 13,
+      "end": 15,
+      "label": "",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 15,
+      "end": 16,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 15,
+      "end": 16,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 16,
+      "end": 18,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 16,
+      "end": 18,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 18,
+      "end": 20,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 18,
+      "end": 20,
+      "label": "",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 20,
+      "end": 22,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 20,
+      "end": 22,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 22,
+      "end": 24,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 22,
+      "end": 24,
+      "label": "",
+      "color": 2
+     }
+    ],
+    "maxTime": 24,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Start. Arrival times: P1@0, P2@1, P3@2, P4@3, P5@4. Bars grow as time moves.",
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(5)"
+        ],
+        "kind": "queue"
+       }
+      ],
+      "vars": {
+       "t": 0
+      }
+     },
+     {
+      "time": 2,
+      "note": "P1 runs from 0 to 2.",
+      "vars": {
+       "t": 2,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P2(3)",
+         "P3(8)",
+         "P1(3)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 4,
+      "note": "P2 runs from 2 to 4.",
+      "vars": {
+       "t": 4,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(8)",
+         "P1(3)",
+         "P4(6)",
+         "P5(2)",
+         "P2(1)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 6,
+      "note": "P3 runs from 4 to 6.",
+      "vars": {
+       "t": 6,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(3)",
+         "P4(6)",
+         "P5(2)",
+         "P2(1)",
+         "P3(6)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 8,
+      "note": "P1 runs from 6 to 8.",
+      "vars": {
+       "t": 8,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(6)",
+         "P5(2)",
+         "P2(1)",
+         "P3(6)",
+         "P1(1)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 10,
+      "note": "P4 runs from 8 to 10.",
+      "vars": {
+       "t": 10,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P5(2)",
+         "P2(1)",
+         "P3(6)",
+         "P1(1)",
+         "P4(4)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 12,
+      "note": "P5 runs from 10 to 12. P5 finishes at 12.",
+      "vars": {
+       "t": 12,
+       "finished": "P5"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P2(1)",
+         "P3(6)",
+         "P1(1)",
+         "P4(4)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 13,
+      "note": "P2 runs from 12 to 13. P2 finishes at 13.",
+      "vars": {
+       "t": 13,
+       "finished": "P5,P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(6)",
+         "P1(1)",
+         "P4(4)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 15,
+      "note": "P3 runs from 13 to 15.",
+      "vars": {
+       "t": 15,
+       "finished": "P5,P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(1)",
+         "P4(4)",
+         "P3(4)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 16,
+      "note": "P1 runs from 15 to 16. P1 finishes at 16.",
+      "vars": {
+       "t": 16,
+       "finished": "P5,P2,P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(4)",
+         "P3(4)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 18,
+      "note": "P4 runs from 16 to 18.",
+      "vars": {
+       "t": 18,
+       "finished": "P5,P2,P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(4)",
+         "P4(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 20,
+      "note": "P3 runs from 18 to 20.",
+      "vars": {
+       "t": 20,
+       "finished": "P5,P2,P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(2)",
+         "P3(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 22,
+      "note": "P4 runs from 20 to 22. P4 finishes at 22.",
+      "vars": {
+       "t": 22,
+       "finished": "P5,P2,P1,P4"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 24,
+      "note": "P3 runs from 22 to 24. P3 finishes at 24.",
+      "vars": {
+       "t": 24,
+       "finished": "P5,P2,P1,P4,P3"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Round Robin (q=2): waiting and turnaround table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table of results. CT = completion time, TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P5 finished at 12: TAT = 12 - 4 = 8; WT = 8 - 2 = 6; RT = 10 - 4 = 6.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          12,
+          8,
+          6,
+          6
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P2 finished at 13: TAT = 13 - 1 = 12; WT = 12 - 3 = 9; RT = 2 - 1 = 1.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          13,
+          12,
+          9,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          12,
+          8,
+          6,
+          6
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P1 finished at 16: TAT = 16 - 0 = 16; WT = 16 - 5 = 11; RT = 0 - 0 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          16,
+          16,
+          11,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          13,
+          12,
+          9,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          12,
+          8,
+          6,
+          6
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 finished at 22: TAT = 22 - 3 = 19; WT = 19 - 6 = 13; RT = 8 - 3 = 5.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          16,
+          16,
+          11,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          13,
+          12,
+          9,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          5
+         ],
+         [
+          "P5",
+          4,
+          2,
+          12,
+          8,
+          6,
+          6
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 finished at 24: TAT = 24 - 2 = 22; WT = 22 - 8 = 14; RT = 4 - 2 = 2.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          16,
+          16,
+          11,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          13,
+          12,
+          9,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          24,
+          22,
+          14,
+          2
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          5
+         ],
+         [
+          "P5",
+          4,
+          2,
+          12,
+          8,
+          6,
+          6
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Averages: waiting = 10.60, turnaround = 15.40.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          16,
+          16,
+          11,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          13,
+          12,
+          9,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          24,
+          22,
+          14,
+          2
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          5
+         ],
+         [
+          "P5",
+          4,
+          2,
+          12,
+          8,
+          6,
+          6
+         ],
+         [
+          "AVG",
+          "",
+          "",
+          "",
+          15.4,
+          10.6,
+          2.8
+         ]
+        ],
+        "rowStates": {
+         "5": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Round Robin (RR) on 5 processes",
+    "problem": "P1(AT0,BT5), P2(1,3), P3(2,8), P4(3,6), P5(4,2). Priority (lower = higher): P1=3, P2=1, P3=4, P4=2, P5=5.",
+    "code": {
+     "lang": "python",
+     "text": "queue = [first arrivals]\nwhile queue:\n    p = queue.pop(0)\n    run = min(q, p.rem)\n    t += run; p.rem -= run\n    add new arrivals up to t to queue\n    if p.rem > 0: queue.append(p)\n    else: p.ct = t"
+    },
+    "dryRun": [
+     {
+      "step": "P1",
+      "state": "AT=0 BT=5 CT=16 TAT=16 WT=11 RT=0"
+     },
+     {
+      "step": "P2",
+      "state": "AT=1 BT=3 CT=13 TAT=12 WT=9 RT=1"
+     },
+     {
+      "step": "P3",
+      "state": "AT=2 BT=8 CT=24 TAT=22 WT=14 RT=2"
+     },
+     {
+      "step": "P4",
+      "state": "AT=3 BT=6 CT=22 TAT=19 WT=13 RT=5"
+     },
+     {
+      "step": "P5",
+      "state": "AT=4 BT=2 CT=12 TAT=8 WT=6 RT=6"
+     },
+     {
+      "step": "Average",
+      "state": "waiting = 10.60, turnaround = 15.40"
+     }
+    ],
+    "explanation": "Gantt: P1[0-2] | P2[2-4] | P3[4-6] | P1[6-8] | P4[8-10] | P5[10-12] | P2[12-13] | P3[13-15] | P1[15-16] | P4[16-18] | P3[18-20] | P4[20-22] | P3[22-24]. Quantum q=2. "
+   },
+   {
+    "title": "Effect of the quantum",
+    "dryRun": [
+     {
+      "step": "q=1",
+      "state": "avg WT = 10.20, avg TAT = 15.00, context switches = 23"
+     },
+     {
+      "step": "q=2",
+      "state": "avg WT = 10.60, avg TAT = 15.40, context switches = 12"
+     },
+     {
+      "step": "q=4",
+      "state": "avg WT = 10.80, avg TAT = 15.60, context switches = 7"
+     },
+     {
+      "step": "q=8",
+      "state": "avg WT = 8.20, avg TAT = 13.00, context switches = 4"
+     }
+    ],
+    "explanation": "q=8 is larger than every burst, so RR behaves exactly like FCFS."
+   }
+  ],
+  "takeaways": [
+   "RR = FCFS + time quantum.",
+   "Large q -> FCFS, tiny q -> overhead.",
+   "Each process waits at most (n-1)*q between turns."
+  ],
+  "pitfalls": [
+   "Context switch time is ignored in textbook problems but is real overhead."
+  ]
+ },
+ {
+  "id": "priority",
+  "section": "CPU Scheduling",
+  "emoji": "🏅",
+  "title": "Priority Scheduling & Aging",
+  "summary": "Each process has a priority; the highest runs first. Aging prevents starvation.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Every process gets a priority number (here: smaller number = higher priority). The CPU goes to the highest-priority ready process. Can be preemptive (a new higher-priority arrival takes the CPU) or non-preemptive. SJF is priority scheduling where priority = 1/burst.",
+    "analogy": "Hospital triage."
+   },
+   {
+    "h": "Starvation",
+    "p": "Low-priority processes may wait forever if high-priority ones keep arriving. Famous story: an IBM 7094 job submitted in 1967 was found waiting in 1973."
+   },
+   {
+    "h": "Aging",
+    "p": "Aging gradually raises the priority of processes that wait a long time (for example by 1 every few minutes), so every process eventually runs.",
+    "analogy": "Like a queue number that gets more urgent the longer you wait."
+   },
+   {
+    "h": "Priority assignment",
+    "p": "Internal priorities come from measurable things (time limits, memory, I/O-to-CPU ratio). External ones come from importance, money or policy."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Priority (preemptive): Gantt chart",
+    "kind": "timeline",
+    "rows": [
+     "CPU",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ],
+    "bars": [
+     {
+      "row": "CPU",
+      "start": 0,
+      "end": 1,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 0,
+      "end": 1,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 1,
+      "end": 4,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 1,
+      "end": 4,
+      "label": "",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 4,
+      "end": 10,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 4,
+      "end": 10,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 10,
+      "end": 14,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 10,
+      "end": 14,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 14,
+      "end": 22,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 14,
+      "end": 22,
+      "label": "",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 22,
+      "end": 24,
+      "label": "P5",
+      "color": 4
+     },
+     {
+      "row": "P5",
+      "start": 22,
+      "end": 24,
+      "label": "",
+      "color": 4
+     }
+    ],
+    "maxTime": 24,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Start. Arrival times: P1@0, P2@1, P3@2, P4@3, P5@4. Bars grow as time moves.",
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(5)"
+        ],
+        "kind": "queue"
+       }
+      ],
+      "vars": {
+       "t": 0
+      }
+     },
+     {
+      "time": 1,
+      "note": "P1 runs from 0 to 1.",
+      "vars": {
+       "t": 1,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P2(3)",
+         "P1(4)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 4,
+      "note": "P2 runs from 1 to 4. P2 finishes at 4.",
+      "vars": {
+       "t": 4,
+       "finished": "P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(6)",
+         "P1(4)",
+         "P3(8)",
+         "P5(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 10,
+      "note": "P4 runs from 4 to 10. P4 finishes at 10.",
+      "vars": {
+       "t": 10,
+       "finished": "P2,P4"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(4)",
+         "P3(8)",
+         "P5(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 14,
+      "note": "P1 runs from 10 to 14. P1 finishes at 14.",
+      "vars": {
+       "t": 14,
+       "finished": "P2,P4,P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(8)",
+         "P5(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 22,
+      "note": "P3 runs from 14 to 22. P3 finishes at 22.",
+      "vars": {
+       "t": 22,
+       "finished": "P2,P4,P1,P3"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P5(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 24,
+      "note": "P5 runs from 22 to 24. P5 finishes at 24.",
+      "vars": {
+       "t": 24,
+       "finished": "P2,P4,P1,P3,P5"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Priority (preemptive): waiting and turnaround table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table of results. CT = completion time, TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P2 finished at 4: TAT = 4 - 1 = 3; WT = 3 - 3 = 0; RT = 1 - 1 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 finished at 10: TAT = 10 - 3 = 7; WT = 7 - 6 = 1; RT = 4 - 3 = 1.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          10,
+          7,
+          1,
+          1
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P1 finished at 14: TAT = 14 - 0 = 14; WT = 14 - 5 = 9; RT = 0 - 0 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          14,
+          14,
+          9,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          10,
+          7,
+          1,
+          1
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 finished at 22: TAT = 22 - 2 = 20; WT = 20 - 8 = 12; RT = 14 - 2 = 12.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          14,
+          14,
+          9,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          22,
+          20,
+          12,
+          12
+         ],
+         [
+          "P4",
+          3,
+          6,
+          10,
+          7,
+          1,
+          1
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P5 finished at 24: TAT = 24 - 4 = 20; WT = 20 - 2 = 18; RT = 22 - 4 = 18.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          14,
+          14,
+          9,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          22,
+          20,
+          12,
+          12
+         ],
+         [
+          "P4",
+          3,
+          6,
+          10,
+          7,
+          1,
+          1
+         ],
+         [
+          "P5",
+          4,
+          2,
+          24,
+          20,
+          18,
+          18
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Averages: waiting = 8.00, turnaround = 12.80.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          14,
+          14,
+          9,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          22,
+          20,
+          12,
+          12
+         ],
+         [
+          "P4",
+          3,
+          6,
+          10,
+          7,
+          1,
+          1
+         ],
+         [
+          "P5",
+          4,
+          2,
+          24,
+          20,
+          18,
+          18
+         ],
+         [
+          "AVG",
+          "",
+          "",
+          "",
+          12.8,
+          8.0,
+          6.2
+         ]
+        ],
+        "rowStates": {
+         "5": "done"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Priority with aging (priority improves by 1 every 3 units of waiting): Gantt chart",
+    "kind": "timeline",
+    "rows": [
+     "CPU",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ],
+    "bars": [
+     {
+      "row": "CPU",
+      "start": 0,
+      "end": 1,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 0,
+      "end": 1,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 1,
+      "end": 4,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 1,
+      "end": 4,
+      "label": "",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 4,
+      "end": 6,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 4,
+      "end": 6,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 6,
+      "end": 9,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 6,
+      "end": 9,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 9,
+      "end": 11,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 9,
+      "end": 11,
+      "label": "",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 11,
+      "end": 12,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 11,
+      "end": 12,
+      "label": "",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 12,
+      "end": 15,
+      "label": "P4",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 12,
+      "end": 15,
+      "label": "",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 15,
+      "end": 22,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 15,
+      "end": 22,
+      "label": "",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 22,
+      "end": 24,
+      "label": "P5",
+      "color": 4
+     },
+     {
+      "row": "P5",
+      "start": 22,
+      "end": 24,
+      "label": "",
+      "color": 4
+     }
+    ],
+    "maxTime": 24,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Start. Arrival times: P1@0, P2@1, P3@2, P4@3, P5@4. Bars grow as time moves.",
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(5)"
+        ],
+        "kind": "queue"
+       }
+      ],
+      "vars": {
+       "t": 0
+      }
+     },
+     {
+      "time": 1,
+      "note": "P1 runs from 0 to 1.",
+      "vars": {
+       "t": 1,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P2(pr1)",
+         "P1(pr3)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 4,
+      "note": "P2 runs from 1 to 4. P2 finishes at 4.",
+      "vars": {
+       "t": 4,
+       "finished": "P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(pr2)",
+         "P4(pr2)",
+         "P3(pr4)",
+         "P5(pr5)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 6,
+      "note": "P1 runs from 4 to 6.",
+      "vars": {
+       "t": 6,
+       "finished": "P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(pr1)",
+         "P1(pr2)",
+         "P3(pr3)",
+         "P5(pr5)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 9,
+      "note": "P4 runs from 6 to 9.",
+      "vars": {
+       "t": 9,
+       "finished": "P2"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(pr1)",
+         "P4(pr1)",
+         "P3(pr2)",
+         "P5(pr4)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 11,
+      "note": "P1 runs from 9 to 11. P1 finishes at 11.",
+      "vars": {
+       "t": 11,
+       "finished": "P2,P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(pr1)",
+         "P4(pr1)",
+         "P5(pr3)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 12,
+      "note": "P3 runs from 11 to 12.",
+      "vars": {
+       "t": 12,
+       "finished": "P2,P1"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P4(pr0)",
+         "P3(pr1)",
+         "P5(pr3)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 15,
+      "note": "P4 runs from 12 to 15. P4 finishes at 15.",
+      "vars": {
+       "t": 15,
+       "finished": "P2,P1,P4"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P3(pr0)",
+         "P5(pr2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 22,
+      "note": "P3 runs from 15 to 22. P3 finishes at 22.",
+      "vars": {
+       "t": 22,
+       "finished": "P2,P1,P4,P3"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P5(pr0)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 24,
+      "note": "P5 runs from 22 to 24. P5 finishes at 24.",
+      "vars": {
+       "t": 24,
+       "finished": "P2,P1,P4,P3,P5"
+      },
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Priority with aging (priority improves by 1 every 3 units of waiting): waiting and turnaround table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table of results. CT = completion time, TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P2 finished at 4: TAT = 4 - 1 = 3; WT = 3 - 3 = 0; RT = 1 - 1 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P1 finished at 11: TAT = 11 - 0 = 11; WT = 11 - 5 = 6; RT = 0 - 0 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          11,
+          11,
+          6,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 finished at 15: TAT = 15 - 3 = 12; WT = 12 - 6 = 6; RT = 6 - 3 = 3.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          11,
+          11,
+          6,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          15,
+          12,
+          6,
+          3
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 finished at 22: TAT = 22 - 2 = 20; WT = 20 - 8 = 12; RT = 11 - 2 = 9.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          11,
+          11,
+          6,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          22,
+          20,
+          12,
+          9
+         ],
+         [
+          "P4",
+          3,
+          6,
+          15,
+          12,
+          6,
+          3
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P5 finished at 24: TAT = 24 - 4 = 20; WT = 20 - 2 = 18; RT = 22 - 4 = 18.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          11,
+          11,
+          6,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          22,
+          20,
+          12,
+          9
+         ],
+         [
+          "P4",
+          3,
+          6,
+          15,
+          12,
+          6,
+          3
+         ],
+         [
+          "P5",
+          4,
+          2,
+          24,
+          20,
+          18,
+          18
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Averages: waiting = 8.40, turnaround = 13.20.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          11,
+          11,
+          6,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          4,
+          3,
+          0,
+          0
+         ],
+         [
+          "P3",
+          2,
+          8,
+          22,
+          20,
+          12,
+          9
+         ],
+         [
+          "P4",
+          3,
+          6,
+          15,
+          12,
+          6,
+          3
+         ],
+         [
+          "P5",
+          4,
+          2,
+          24,
+          20,
+          18,
+          18
+         ],
+         [
+          "AVG",
+          "",
+          "",
+          "",
+          13.2,
+          8.4,
+          6.0
+         ]
+        ],
+        "rowStates": {
+         "5": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Priority Scheduling & Aging on 5 processes",
+    "problem": "P1(AT0,BT5), P2(1,3), P3(2,8), P4(3,6), P5(4,2). Priority (lower = higher): P1=3, P2=1, P3=4, P4=2, P5=5.",
+    "code": {
+     "lang": "python",
+     "text": "p = min(ready, key=lambda x: x.priority)   # lower number = higher priority\n# aging: every 3 time units a process waits:\n#     p.priority = max(0, p.priority - 1)"
+    },
+    "dryRun": [
+     {
+      "step": "P1",
+      "state": "AT=0 BT=5 CT=14 TAT=14 WT=9 RT=0"
+     },
+     {
+      "step": "P2",
+      "state": "AT=1 BT=3 CT=4 TAT=3 WT=0 RT=0"
+     },
+     {
+      "step": "P3",
+      "state": "AT=2 BT=8 CT=22 TAT=20 WT=12 RT=12"
+     },
+     {
+      "step": "P4",
+      "state": "AT=3 BT=6 CT=10 TAT=7 WT=1 RT=1"
+     },
+     {
+      "step": "P5",
+      "state": "AT=4 BT=2 CT=24 TAT=20 WT=18 RT=18"
+     },
+     {
+      "step": "Average",
+      "state": "waiting = 8.00, turnaround = 12.80"
+     }
+    ],
+    "explanation": "Gantt: P1[0-1] | P2[1-4] | P4[4-10] | P1[10-14] | P3[14-22] | P5[22-24]. With aging (every 3 units): P1[0-1] | P2[1-4] | P1[4-6] | P4[6-9] | P1[9-11] | P3[11-12] | P4[12-15] | P3[15-22] | P5[22-24]; average waiting = 8.40 (without aging 8.00)."
+   }
+  ],
+  "takeaways": [
+   "Highest priority runs first; preemptive or not.",
+   "Starvation is the main danger.",
+   "Aging raises priority with waiting time."
+  ],
+  "pitfalls": [
+   "Check whether lower number means higher priority in the question."
+  ]
+ },
+ {
+  "id": "mlfq",
+  "section": "CPU Scheduling",
+  "emoji": "🪜",
+  "title": "Multilevel Queue & Multilevel Feedback Queue",
+  "summary": "Several ready queues with different rules; feedback lets processes move between them.",
+  "concepts": [
+   {
+    "h": "Multilevel queue",
+    "p": "The ready queue is split into separate queues, for example foreground (interactive, RR) and background (batch, FCFS). A process is permanently assigned to one queue. Queues are scheduled by fixed priority (foreground first) or by time slices (80% / 20%).",
+    "analogy": "An airport: separate lines for first class and economy."
+   },
+   {
+    "h": "Multilevel feedback queue (MLFQ)",
+    "p": "Processes can move between queues. New jobs start in the top queue with a short quantum. If a job uses its entire quantum it is demoted (it is probably CPU-bound). Jobs that wait too long can be promoted (aging). This favours short and I/O-bound jobs without knowing burst lengths."
+   },
+   {
+    "h": "Parameters",
+    "p": "Number of queues, scheduling algorithm per queue, rules for promotion and demotion, and which queue a new process enters. Here: Q0 RR q=2, Q1 RR q=4, Q2 FCFS. Lower queues run only when all higher queues are empty."
+   },
+   {
+    "h": "Why it is popular",
+    "p": "It approximates SJF without needing to know burst times, has good response time for interactive jobs, and is used (in variants) by Windows, macOS and old Linux/BSD schedulers."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "MLFQ (Q0 q=2, Q1 q=4, Q2 FCFS): Gantt chart",
+    "kind": "timeline",
+    "rows": [
+     "CPU",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ],
+    "bars": [
+     {
+      "row": "CPU",
+      "start": 0,
+      "end": 2,
+      "label": "P1(Q0)",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 0,
+      "end": 2,
+      "label": "P1(Q0)",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 2,
+      "end": 4,
+      "label": "P2(Q0)",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 2,
+      "end": 4,
+      "label": "P2(Q0)",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 4,
+      "end": 6,
+      "label": "P3(Q0)",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 4,
+      "end": 6,
+      "label": "P3(Q0)",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 6,
+      "end": 8,
+      "label": "P4(Q0)",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 6,
+      "end": 8,
+      "label": "P4(Q0)",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 8,
+      "end": 10,
+      "label": "P5(Q0)",
+      "color": 4
+     },
+     {
+      "row": "P5",
+      "start": 8,
+      "end": 10,
+      "label": "P5(Q0)",
+      "color": 4
+     },
+     {
+      "row": "CPU",
+      "start": 10,
+      "end": 13,
+      "label": "P1(Q1)",
+      "color": 0
+     },
+     {
+      "row": "P1",
+      "start": 10,
+      "end": 13,
+      "label": "P1(Q1)",
+      "color": 0
+     },
+     {
+      "row": "CPU",
+      "start": 13,
+      "end": 14,
+      "label": "P2(Q1)",
+      "color": 1
+     },
+     {
+      "row": "P2",
+      "start": 13,
+      "end": 14,
+      "label": "P2(Q1)",
+      "color": 1
+     },
+     {
+      "row": "CPU",
+      "start": 14,
+      "end": 18,
+      "label": "P3(Q1)",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 14,
+      "end": 18,
+      "label": "P3(Q1)",
+      "color": 2
+     },
+     {
+      "row": "CPU",
+      "start": 18,
+      "end": 22,
+      "label": "P4(Q1)",
+      "color": 3
+     },
+     {
+      "row": "P4",
+      "start": 18,
+      "end": 22,
+      "label": "P4(Q1)",
+      "color": 3
+     },
+     {
+      "row": "CPU",
+      "start": 22,
+      "end": 24,
+      "label": "P3(Q2)",
+      "color": 2
+     },
+     {
+      "row": "P3",
+      "start": 22,
+      "end": 24,
+      "label": "P3(Q2)",
+      "color": 2
+     }
+    ],
+    "maxTime": 24,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Start. Arrival times: P1@0, P2@1, P3@2, P4@3, P5@4. Bars grow as time moves.",
+      "lists": [
+       {
+        "name": "Ready queue",
+        "items": [
+         "P1(5)"
+        ],
+        "kind": "queue"
+       }
+      ],
+      "vars": {
+       "t": 0
+      }
+     },
+     {
+      "time": 2,
+      "note": "P1 runs from 0 to 2. Its quantum is used up: demoted to Q1.",
+      "vars": {
+       "t": 2,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [
+         "P2(3)",
+         "P3(8)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [
+         "P1(3)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 4,
+      "note": "P2 runs from 2 to 4. Its quantum is used up: demoted to Q1.",
+      "vars": {
+       "t": 4,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [
+         "P3(8)",
+         "P4(6)",
+         "P5(2)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [
+         "P1(3)",
+         "P2(1)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 6,
+      "note": "P3 runs from 4 to 6. Its quantum is used up: demoted to Q1.",
+      "vars": {
+       "t": 6,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [
+         "P4(6)",
+         "P5(2)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [
+         "P1(3)",
+         "P2(1)",
+         "P3(6)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 8,
+      "note": "P4 runs from 6 to 8. Its quantum is used up: demoted to Q1.",
+      "vars": {
+       "t": 8,
+       "finished": "none"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [
+         "P5(2)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [
+         "P1(3)",
+         "P2(1)",
+         "P3(6)",
+         "P4(4)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 10,
+      "note": "P5 runs from 8 to 10. P5 finishes at 10.",
+      "vars": {
+       "t": 10,
+       "finished": "P5"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [
+         "P1(3)",
+         "P2(1)",
+         "P3(6)",
+         "P4(4)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 13,
+      "note": "P1 runs from 10 to 13. P1 finishes at 13.",
+      "vars": {
+       "t": 13,
+       "finished": "P5,P1"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [
+         "P2(1)",
+         "P3(6)",
+         "P4(4)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 14,
+      "note": "P2 runs from 13 to 14. P2 finishes at 14.",
+      "vars": {
+       "t": 14,
+       "finished": "P5,P1,P2"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [
+         "P3(6)",
+         "P4(4)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 18,
+      "note": "P3 runs from 14 to 18. Its quantum is used up: demoted to Q2.",
+      "vars": {
+       "t": 18,
+       "finished": "P5,P1,P2"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [
+         "P4(4)"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [
+         "P3(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 22,
+      "note": "P4 runs from 18 to 22. P4 finishes at 22.",
+      "vars": {
+       "t": 22,
+       "finished": "P5,P1,P2,P4"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [
+         "P3(2)"
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 24,
+      "note": "P3 runs from 22 to 24. P3 finishes at 24.",
+      "vars": {
+       "t": 24,
+       "finished": "P5,P1,P2,P4,P3"
+      },
+      "lists": [
+       {
+        "name": "Q0",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Q1",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Q2",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "MLFQ (Q0 q=2, Q1 q=4, Q2 FCFS): waiting and turnaround table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table of results. CT = completion time, TAT = CT - AT, WT = TAT - BT, RT = first run - AT.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P5 finished at 10: TAT = 10 - 4 = 6; WT = 6 - 2 = 4; RT = 8 - 4 = 4.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          10,
+          6,
+          4,
+          4
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P1 finished at 13: TAT = 13 - 0 = 13; WT = 13 - 5 = 8; RT = 0 - 0 = 0.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          13,
+          13,
+          8,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          10,
+          6,
+          4,
+          4
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P2 finished at 14: TAT = 14 - 1 = 13; WT = 13 - 3 = 10; RT = 2 - 1 = 1.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          13,
+          13,
+          8,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          14,
+          13,
+          10,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P5",
+          4,
+          2,
+          10,
+          6,
+          4,
+          4
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 finished at 22: TAT = 22 - 3 = 19; WT = 19 - 6 = 13; RT = 6 - 3 = 3.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          13,
+          13,
+          8,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          14,
+          13,
+          10,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          "-",
+          "-",
+          "-",
+          "-"
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          3
+         ],
+         [
+          "P5",
+          4,
+          2,
+          10,
+          6,
+          4,
+          4
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 finished at 24: TAT = 24 - 2 = 22; WT = 22 - 8 = 14; RT = 4 - 2 = 2.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          13,
+          13,
+          8,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          14,
+          13,
+          10,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          24,
+          22,
+          14,
+          2
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          3
+         ],
+         [
+          "P5",
+          4,
+          2,
+          10,
+          6,
+          4,
+          4
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Averages: waiting = 9.80, turnaround = 14.60.",
+      "tables": [
+       {
+        "name": "Metrics",
+        "columns": [
+         "PID",
+         "AT",
+         "BT",
+         "CT",
+         "TAT",
+         "WT",
+         "RT"
+        ],
+        "rows": [
+         [
+          "P1",
+          0,
+          5,
+          13,
+          13,
+          8,
+          0
+         ],
+         [
+          "P2",
+          1,
+          3,
+          14,
+          13,
+          10,
+          1
+         ],
+         [
+          "P3",
+          2,
+          8,
+          24,
+          22,
+          14,
+          2
+         ],
+         [
+          "P4",
+          3,
+          6,
+          22,
+          19,
+          13,
+          3
+         ],
+         [
+          "P5",
+          4,
+          2,
+          10,
+          6,
+          4,
+          4
+         ],
+         [
+          "AVG",
+          "",
+          "",
+          "",
+          14.6,
+          9.8,
+          2.0
+         ]
+        ],
+        "rowStates": {
+         "5": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "MLFQ on 5 processes",
+    "problem": "Same processes. Q0: RR q=2, Q1: RR q=4, Q2: FCFS. Higher queue pre-empts lower.",
+    "code": {
+     "lang": "python",
+     "text": "on arrival: put in Q0\npick front of the highest non-empty queue\nrun it; if it uses full quantum: move to next lower queue\nif a higher queue gets a process: preempt (stay in same queue)\nQ2 is FCFS (run to completion)"
+    },
+    "dryRun": [
+     {
+      "step": "P1",
+      "state": "AT=0 BT=5 CT=13 TAT=13 WT=8 RT=0"
+     },
+     {
+      "step": "P2",
+      "state": "AT=1 BT=3 CT=14 TAT=13 WT=10 RT=1"
+     },
+     {
+      "step": "P3",
+      "state": "AT=2 BT=8 CT=24 TAT=22 WT=14 RT=2"
+     },
+     {
+      "step": "P4",
+      "state": "AT=3 BT=6 CT=22 TAT=19 WT=13 RT=3"
+     },
+     {
+      "step": "P5",
+      "state": "AT=4 BT=2 CT=10 TAT=6 WT=4 RT=4"
+     },
+     {
+      "step": "Average",
+      "state": "waiting = 9.80, turnaround = 14.60"
+     }
+    ],
+    "explanation": "Gantt: P1[0-2] | P2[2-4] | P3[4-6] | P4[6-8] | P5[8-10] | P1[10-13] | P2[13-14] | P3[14-18] | P4[18-22] | P3[22-24]"
+   }
+  ],
+  "takeaways": [
+   "MLQ: fixed queues. MLFQ: processes move between queues.",
+   "Use a full quantum -> demote; this favours short jobs.",
+   "Aging/promotion prevents starvation."
+  ],
+  "pitfalls": [
+   "MLFQ can be gamed by a program that gives up the CPU just before the quantum ends."
+  ]
+ }
+]

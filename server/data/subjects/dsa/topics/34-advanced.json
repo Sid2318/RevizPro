@@ -1,0 +1,5476 @@
+[
+ {
+  "id": "intervals",
+  "section": "Advanced Patterns",
+  "emoji": "\ud83e\uddf1",
+  "title": "Interval Problems (Merge, Insert)",
+  "summary": "Sort by start, sweep once, and compare each interval with the last result. Covers merge, insert, and overlap counting.",
+  "concepts": [
+   {
+    "h": "Overlap test",
+    "p": "Two intervals [a,b] and [c,d] with a <= c overlap if c <= b. After sorting by start, you only need to compare each interval with the previous result."
+   },
+   {
+    "h": "Merge intervals",
+    "p": "Sort by start. Keep a result list. If the new start <= last end, extend last end to max(lastEnd, newEnd). Otherwise append a new interval."
+   },
+   {
+    "h": "Insert interval",
+    "p": "Intervals are already sorted. Add everything that ends before the new one, merge everything that overlaps, then add the rest. One pass, no sorting."
+   },
+   {
+    "h": "Counting overlap",
+    "p": "For the minimum meeting rooms, split into starts and ends, sort both, and sweep: a start is +1 room, an end is -1. The max running count is the answer."
+   },
+   {
+    "h": "Pitfalls to remember",
+    "p": "Decide if touching intervals ([1,2],[2,3]) count as overlapping (usually yes for merge, no for rooms). Never forget to sort first."
+   }
+  ],
+  "complexity": {
+   "time": "O(n log n) for sort",
+   "space": "O(n)"
+  },
+  "visuals": [
+   {
+    "title": "Merge intervals [[1,3],[2,6],[8,10],[15,18],[17,20]]",
+    "kind": "timeline",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "intervals.sort()",
+      "merged = [intervals[0]]",
+      "for s, e in intervals[1:]:",
+      "    if s <= merged[-1][1]:",
+      "        merged[-1][1] = max(merged[-1][1], e)",
+      "    else:",
+      "        merged.append([s, e])"
+     ]
+    },
+    "rows": [
+     "I1",
+     "I2",
+     "I3",
+     "I4",
+     "I5",
+     "Merged"
+    ],
+    "bars": [
+     {
+      "row": "I1",
+      "start": 1,
+      "end": 3,
+      "label": "[1,3]",
+      "color": 0
+     },
+     {
+      "row": "I2",
+      "start": 2,
+      "end": 6,
+      "label": "[2,6]",
+      "color": 0
+     },
+     {
+      "row": "I3",
+      "start": 8,
+      "end": 10,
+      "label": "[8,10]",
+      "color": 0
+     },
+     {
+      "row": "I4",
+      "start": 15,
+      "end": 18,
+      "label": "[15,18]",
+      "color": 0
+     },
+     {
+      "row": "I5",
+      "start": 17,
+      "end": 20,
+      "label": "[17,20]",
+      "color": 0
+     },
+     {
+      "row": "Merged",
+      "start": 1,
+      "end": 6,
+      "label": "[1,6]",
+      "color": 3
+     },
+     {
+      "row": "Merged",
+      "start": 8,
+      "end": 10,
+      "label": "[8,10]",
+      "color": 4
+     },
+     {
+      "row": "Merged",
+      "start": 15,
+      "end": 20,
+      "label": "[15,20]",
+      "color": 5
+     }
+    ],
+    "maxTime": 21,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Intervals are already sorted by start. The Merged row will grow as we sweep from left to right.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "merged": "[[1, 3]]"
+      }
+     },
+     {
+      "time": 6,
+      "note": "[2,6] starts at 2 <= current end, so they overlap. Extend the end to 6.",
+      "line": 5,
+      "vars": {
+       "s": 2,
+       "e": 6,
+       "merged": "[[1, 6]]"
+      }
+     },
+     {
+      "time": 10,
+      "note": "[8,10] starts after the previous end: a gap. Start a new merged interval.",
+      "line": 7,
+      "vars": {
+       "s": 8,
+       "e": 10,
+       "merged": "[[1, 6], [8, 10]]"
+      }
+     },
+     {
+      "time": 18,
+      "note": "[15,18] starts after the previous end: a gap. Start a new merged interval.",
+      "line": 7,
+      "vars": {
+       "s": 15,
+       "e": 18,
+       "merged": "[[1, 6], [8, 10], [15, 18]]"
+      }
+     },
+     {
+      "time": 20,
+      "note": "[17,20] starts at 17 <= current end, so they overlap. Extend the end to 20.",
+      "line": 5,
+      "vars": {
+       "s": 17,
+       "e": 20,
+       "merged": "[[1, 6], [8, 10], [15, 20]]"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Merge and insert intervals",
+    "codes": {
+     "python": "def merge(intervals):\n    intervals.sort()\n    merged = [intervals[0]]\n    for s, e in intervals[1:]:\n        if s <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], e)\n        else:\n            merged.append([s, e])\n    return merged\n\ndef insert(intervals, new):\n    out, i, n = [], 0, len(intervals)\n    while i < n and intervals[i][1] < new[0]:\n        out.append(intervals[i]); i += 1\n    while i < n and intervals[i][0] <= new[1]:\n        new = [min(new[0], intervals[i][0]), max(new[1], intervals[i][1])]; i += 1\n    out.append(new)\n    out.extend(intervals[i:])\n    return out",
+     "java": "static int[][] merge(int[][] iv) {\n    java.util.Arrays.sort(iv, (a, b) -> a[0] - b[0]);\n    List<int[]> res = new ArrayList<>();\n    for (int[] cur : iv) {\n        if (res.isEmpty() || cur[0] > res.get(res.size() - 1)[1]) res.add(cur);\n        else res.get(res.size() - 1)[1] = Math.max(res.get(res.size() - 1)[1], cur[1]);\n    }\n    return res.toArray(new int[0][]);\n}",
+     "cpp": "vector<vector<int>> merge(vector<vector<int>>& iv) {\n    sort(iv.begin(), iv.end());\n    vector<vector<int>> res;\n    for (auto& cur : iv) {\n        if (res.empty() || cur[0] > res.back()[1]) res.push_back(cur);\n        else res.back()[1] = max(res.back()[1], cur[1]);\n    }\n    return res;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "[1,3]",
+      "state": "merged=[[1,3]]"
+     },
+     {
+      "step": "[2,6]",
+      "state": "2<=3 -> [[1,6]]"
+     },
+     {
+      "step": "[8,10]",
+      "state": "8>6 -> [[1,6],[8,10]]"
+     },
+     {
+      "step": "[15,18]",
+      "state": "new -> [[1,6],[8,10],[15,18]]"
+     },
+     {
+      "step": "[17,20]",
+      "state": "17<=18 -> [[1, 6], [8, 10], [15, 20]]"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Sort by start, then compare with the last merged interval.",
+   "Overlap when next.start <= last.end.",
+   "Insert interval is a 3-phase single pass.",
+   "Rooms: sweep sorted starts and ends."
+  ],
+  "pitfalls": [
+   "Forgetting to sort or sorting by end.",
+   "Using max for the end: [1,10],[2,3] must stay [1,10]."
+  ]
+ },
+ {
+  "id": "monotonic-stack",
+  "section": "Advanced Patterns",
+  "emoji": "\ud83d\udcda",
+  "title": "Monotonic Stack & Queue Problems",
+  "summary": "Keep a stack (or deque) in sorted order to answer \"next greater/smaller\" questions in O(n).",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "A monotonic stack keeps elements in increasing or decreasing order. When a new element breaks the order, pop until it fits. Each popped element has just found its answer."
+   },
+   {
+    "h": "Next greater element",
+    "p": "Keep a decreasing stack of indices. When x is bigger than the top, the top has found its next greater element: x. Daily temperatures, stock span and next greater are all this."
+   },
+   {
+    "h": "Why O(n)",
+    "p": "Every element is pushed once and popped at most once, so total work is 2n even though there is a loop inside the loop."
+   },
+   {
+    "h": "Histogram / rectangles",
+    "p": "Largest rectangle in a histogram uses an increasing stack: when a shorter bar arrives, pop taller bars and compute their rectangles. Trapping rain water also has a stack form."
+   },
+   {
+    "h": "Monotonic queue",
+    "p": "Sliding window maximum: keep a deque of indices with decreasing values. Pop from the back while smaller than the new value, pop from the front when it leaves the window. Front is always the max."
+   }
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(n)"
+  },
+  "visuals": [
+   {
+    "title": "Daily temperatures with a monotonic stack",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "res = [0] * n; stack = []   # indices, temps decreasing",
+      "for i, x in enumerate(t):",
+      "    while stack and t[stack[-1]] < x:",
+      "        j = stack.pop()",
+      "        res[j] = i - j",
+      "    stack.append(i)"
+     ]
+    },
+    "frames": [
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "0": "current"
+        },
+        "pointers": {
+         "i": 0
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Look at day 0 with temperature 73.",
+      "line": 2,
+      "vars": {
+       "i": 0,
+       "stack (indices)": "[]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "0": "active"
+        },
+        "pointers": {
+         "i": 0
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Push day 0. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
+      "line": 6,
+      "vars": {
+       "i": 0,
+       "stack (indices)": "[0]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         0
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "1": "current"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Look at day 1 with temperature 74.",
+      "line": 2,
+      "vars": {
+       "i": 1,
+       "stack (indices)": "[0]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         0
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "1": "current",
+         "0": "found"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "74 is warmer than 73 (day 0). Pop day 0: it waited 1-0 = 1 days.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "stack (indices)": "[]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "1": "active"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Push day 1. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
+      "line": 6,
+      "vars": {
+       "i": 1,
+       "stack (indices)": "[1]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         1
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "2": "current"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Look at day 2 with temperature 75.",
+      "line": 2,
+      "vars": {
+       "i": 2,
+       "stack (indices)": "[1]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         1
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "2": "current",
+         "1": "found"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "75 is warmer than 74 (day 1). Pop day 1: it waited 2-1 = 1 days.",
+      "line": 5,
+      "vars": {
+       "i": 2,
+       "stack (indices)": "[]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "2": "active"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Push day 2. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
+      "line": 6,
+      "vars": {
+       "i": 2,
+       "stack (indices)": "[2]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "3": "current"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Look at day 3 with temperature 71.",
+      "line": 2,
+      "vars": {
+       "i": 3,
+       "stack (indices)": "[2]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "3": "active"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Push day 3. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
+      "line": 6,
+      "vars": {
+       "i": 3,
+       "stack (indices)": "[2, 3]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2,
+         3
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "4": "current"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Look at day 4 with temperature 69.",
+      "line": 2,
+      "vars": {
+       "i": 4,
+       "stack (indices)": "[2, 3]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2,
+         3
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "4": "active"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Push day 4. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
+      "line": 6,
+      "vars": {
+       "i": 4,
+       "stack (indices)": "[2, 3, 4]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2,
+         3,
+         4
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "5": "current"
+        },
+        "pointers": {
+         "i": 5
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Look at day 5 with temperature 72.",
+      "line": 2,
+      "vars": {
+       "i": 5,
+       "stack (indices)": "[2, 3, 4]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2,
+         3,
+         4
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "5": "current",
+         "4": "found"
+        },
+        "pointers": {
+         "i": 5
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "72 is warmer than 69 (day 4). Pop day 4: it waited 5-4 = 1 days.",
+      "line": 5,
+      "vars": {
+       "i": 5,
+       "stack (indices)": "[2, 3]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2,
+         3
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "5": "current",
+         "3": "found"
+        },
+        "pointers": {
+         "i": 5
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         2,
+         1,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "72 is warmer than 71 (day 3). Pop day 3: it waited 5-3 = 2 days.",
+      "line": 5,
+      "vars": {
+       "i": 5,
+       "stack (indices)": "[2]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "5": "active"
+        },
+        "pointers": {
+         "i": 5
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         2,
+         1,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Push day 5. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
+      "line": 6,
+      "vars": {
+       "i": 5,
+       "stack (indices)": "[2, 5]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2,
+         5
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "6": "current"
+        },
+        "pointers": {
+         "i": 6
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         2,
+         1,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Look at day 6 with temperature 76.",
+      "line": 2,
+      "vars": {
+       "i": 6,
+       "stack (indices)": "[2, 5]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2,
+         5
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "6": "current",
+         "5": "found"
+        },
+        "pointers": {
+         "i": 6
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         0,
+         2,
+         1,
+         1,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "76 is warmer than 72 (day 5). Pop day 5: it waited 6-5 = 1 days.",
+      "line": 5,
+      "vars": {
+       "i": 6,
+       "stack (indices)": "[2]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         2
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "6": "current",
+         "2": "found"
+        },
+        "pointers": {
+         "i": 6
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         4,
+         2,
+         1,
+         1,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "76 is warmer than 75 (day 2). Pop day 2: it waited 6-2 = 4 days.",
+      "line": 5,
+      "vars": {
+       "i": 6,
+       "stack (indices)": "[]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "6": "active"
+        },
+        "pointers": {
+         "i": 6
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         4,
+         2,
+         1,
+         1,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Push day 6. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
+      "line": 6,
+      "vars": {
+       "i": 6,
+       "stack (indices)": "[6]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         6
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "7": "current"
+        },
+        "pointers": {
+         "i": 7
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         4,
+         2,
+         1,
+         1,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Look at day 7 with temperature 73.",
+      "line": 2,
+      "vars": {
+       "i": 7,
+       "stack (indices)": "[6]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         6
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {
+         "7": "active"
+        },
+        "pointers": {
+         "i": 7
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         4,
+         2,
+         1,
+         1,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Push day 7. The stack now holds days that are still waiting for a warmer day (temps decreasing).",
+      "line": 6,
+      "vars": {
+       "i": 7,
+       "stack (indices)": "[6, 7]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         6,
+         7
+        ],
+        "kind": "stack"
+       }
+      ]
+     },
+     {
+      "arrays": [
+       {
+        "name": "temps",
+        "cells": [
+         73,
+         74,
+         75,
+         71,
+         69,
+         72,
+         76,
+         73
+        ],
+        "states": {},
+        "pointers": {
+         "i": 7
+        }
+       },
+       {
+        "name": "days to wait",
+        "cells": [
+         1,
+         1,
+         4,
+         2,
+         1,
+         1,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "Days left on the stack never see a warmer day, so they keep 0.",
+      "line": 6,
+      "vars": {
+       "i": 7,
+       "stack (indices)": "[6, 7]"
+      },
+      "lists": [
+       {
+        "name": "Stack of indices",
+        "items": [
+         6,
+         7
+        ],
+        "kind": "stack"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Next greater and sliding window maximum",
+    "codes": {
+     "python": "from collections import deque\n\ndef daily_temperatures(t):\n    res, stack = [0] * len(t), []\n    for i, x in enumerate(t):\n        while stack and t[stack[-1]] < x:\n            j = stack.pop()\n            res[j] = i - j\n        stack.append(i)\n    return res\n\ndef max_sliding_window(nums, k):\n    dq, out = deque(), []          # indices, values decreasing\n    for i, x in enumerate(nums):\n        while dq and nums[dq[-1]] <= x:\n            dq.pop()\n        dq.append(i)\n        if dq[0] <= i - k:\n            dq.popleft()\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out",
+     "java": "static int[] dailyTemperatures(int[] t) {\n    int[] res = new int[t.length];\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i < t.length; i++) {\n        while (!st.isEmpty() && t[st.peek()] < t[i]) {\n            int j = st.pop();\n            res[j] = i - j;\n        }\n        st.push(i);\n    }\n    return res;\n}",
+     "cpp": "vector<int> dailyTemperatures(vector<int>& t) {\n    vector<int> res(t.size(), 0);\n    stack<int> st;\n    for (int i = 0; i < (int)t.size(); i++) {\n        while (!st.empty() && t[st.top()] < t[i]) {\n            res[st.top()] = i - st.top();\n            st.pop();\n        }\n        st.push(i);\n    }\n    return res;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "i=0..2",
+      "state": "stack grows: [0],[0,1]->pop 0 (1 day),[1,2]->pop 1 (1 day)... ends [2]"
+     },
+     {
+      "step": "i=3,4",
+      "state": "push 3, push 4 -> [2,3,4]"
+     },
+     {
+      "step": "i=5 (72)",
+      "state": "pop 4 (1 day), pop 3 (2 days), push 5 -> [2,5]"
+     },
+     {
+      "step": "i=6 (76)",
+      "state": "pop 5 (1), pop 2 (4), push 6"
+     },
+     {
+      "step": "result",
+      "state": "[1, 1, 4, 2, 1, 1, 0, 0]"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Monotonic stack answers next greater/smaller for all elements in O(n).",
+   "Store indices, not values, so you can compute distances.",
+   "Decreasing stack -> next greater; increasing stack -> next smaller.",
+   "Deque version solves sliding window max."
+  ],
+  "pitfalls": [
+   "Using < vs <= incorrectly with duplicate values.",
+   "Forgetting to process the leftover stack at the end (histogram)."
+  ]
+ },
+ {
+  "id": "fast-slow-advanced",
+  "section": "Advanced Patterns",
+  "emoji": "\ud83d\udc22",
+  "title": "Fast & Slow Pointers Beyond Linked Lists",
+  "summary": "Floyd cycle detection works on any sequence defined by a \"next\" function: arrays as graphs, digit sums, and more.",
+  "concepts": [
+   {
+    "h": "Any function is a list",
+    "p": "If each value x has a unique next value f(x), repeatedly applying f forms a path that may end in a cycle. Fast and slow pointers detect that cycle with O(1) memory."
+   },
+   {
+    "h": "Find the duplicate number",
+    "p": "Array of n+1 values in 1..n. Think of index i pointing to nums[i]. Two equal values mean two arrows into one node, so there is a cycle starting at the duplicate."
+   },
+   {
+    "h": "Phase 1 and 2",
+    "p": "Phase 1: slow moves 1, fast moves 2 until they meet inside the cycle. Phase 2: put slow back at the start; move both 1 step; where they meet is the cycle entrance."
+   },
+   {
+    "h": "Happy number",
+    "p": "f(n) = sum of squares of digits. The chain either hits 1 (happy) or loops forever. Use fast/slow instead of a set to avoid memory."
+   },
+   {
+    "h": "Other uses",
+    "p": "Middle of a list, palindrome list, circular array loop, detect cycle in a functional graph, find the start of a cycle."
+   }
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "visuals": [
+   {
+    "title": "Find the duplicate in [1,3,4,2,2] (Floyd on an array)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "slow = fast = nums[0]",
+      "while True:",
+      "    slow = nums[slow]",
+      "    fast = nums[nums[fast]]",
+      "    if slow == fast: break",
+      "slow = nums[0]",
+      "while slow != fast:",
+      "    slow = nums[slow]; fast = nums[fast]",
+      "return slow"
+     ]
+    },
+    "frames": [
+     {
+      "cells": [
+       1,
+       3,
+       4,
+       2,
+       2
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "slow": 1,
+       "fast": 1
+      },
+      "note": "Treat nums as a graph: index i points to nums[i]. A duplicate value means two indexes point to the same place, creating a cycle. Both pointers start at nums[0] = 1.",
+      "line": 1,
+      "vars": {
+       "slow": 1,
+       "fast": 1
+      }
+     },
+     {
+      "cells": [
+       1,
+       3,
+       4,
+       2,
+       2
+      ],
+      "states": {
+       "3": "active",
+       "2": "compare"
+      },
+      "pointers": {
+       "slow": 3,
+       "fast": 2
+      },
+      "note": "slow moves 1 step to 3, fast moves 2 steps to 2.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "slow": 3,
+       "fast": 2
+      }
+     },
+     {
+      "cells": [
+       1,
+       3,
+       4,
+       2,
+       2
+      ],
+      "states": {
+       "2": "found"
+      },
+      "pointers": {
+       "slow": 2,
+       "fast": 2
+      },
+      "note": "slow moves 1 step to 2, fast moves 2 steps to 2. They meet inside the cycle.",
+      "line": 5,
+      "vars": {
+       "slow": 2,
+       "fast": 2
+      }
+     },
+     {
+      "cells": [
+       1,
+       3,
+       4,
+       2,
+       2
+      ],
+      "states": {
+       "1": "active",
+       "2": "compare"
+      },
+      "pointers": {
+       "slow": 1,
+       "fast": 2
+      },
+      "note": "Phase 2: reset slow to the start, nums[0]. Now move both one step at a time; they meet at the cycle entrance, which is the duplicate.",
+      "line": 6,
+      "vars": {
+       "slow": 1,
+       "fast": 2
+      }
+     },
+     {
+      "cells": [
+       1,
+       3,
+       4,
+       2,
+       2
+      ],
+      "states": {
+       "3": "active",
+       "4": "compare"
+      },
+      "pointers": {
+       "slow": 3,
+       "fast": 4
+      },
+      "note": "Both step once: slow=3, fast=4.",
+      "line": 8,
+      "vars": {
+       "slow": 3,
+       "fast": 4
+      }
+     },
+     {
+      "cells": [
+       1,
+       3,
+       4,
+       2,
+       2
+      ],
+      "states": {
+       "2": "found"
+      },
+      "pointers": {
+       "slow": 2,
+       "fast": 2
+      },
+      "note": "Both step once: slow=2, fast=2. Duplicate = 2.",
+      "line": 9,
+      "vars": {
+       "slow": 2,
+       "fast": 2
+      }
+     }
+    ]
+   },
+   {
+    "title": "Happy number 19 with fast and slow pointers",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def step(n): return sum(int(d)**2 for d in str(n))",
+      "slow, fast = n, step(n)",
+      "while fast != 1 and slow != fast:",
+      "    slow = step(slow)",
+      "    fast = step(step(fast))",
+      "return fast == 1"
+     ]
+    },
+    "frames": [
+     {
+      "cells": [
+       19,
+       82,
+       68,
+       100,
+       1
+      ],
+      "states": {
+       "0": "active",
+       "1": "compare"
+      },
+      "pointers": {
+       "slow": 0,
+       "fast": 1
+      },
+      "note": "Happy number 19: repeat \"sum of squares of digits\". The chain is [19, 82, 68, 100, 1]. It reaches 1, so 19 is happy. Slow and fast walk along this chain.",
+      "line": 2,
+      "vars": {
+       "slow": 19,
+       "fast": 82
+      }
+     },
+     {
+      "cells": [
+       19,
+       82,
+       68,
+       100,
+       1
+      ],
+      "states": {
+       "1": "active",
+       "3": "compare"
+      },
+      "pointers": {
+       "slow": 1,
+       "fast": 3
+      },
+      "note": "slow -> 82, fast -> 100.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "slow": 82,
+       "fast": 100
+      }
+     },
+     {
+      "cells": [
+       19,
+       82,
+       68,
+       100,
+       1
+      ],
+      "states": {
+       "2": "active",
+       "4": "compare"
+      },
+      "pointers": {
+       "slow": 2,
+       "fast": 4
+      },
+      "note": "slow -> 68, fast -> 1.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "slow": 68,
+       "fast": 1
+      }
+     },
+     {
+      "cells": [
+       19,
+       82,
+       68,
+       100,
+       1
+      ],
+      "states": {
+       "4": "found"
+      },
+      "pointers": {
+       "fast": 4
+      },
+      "note": "fast reached 1 (a fixed point), so the number is happy. If it never reaches 1, slow meets fast inside a cycle instead.",
+      "line": 6,
+      "vars": {
+       "fast": 1
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Find duplicate and happy number",
+    "codes": {
+     "python": "def find_duplicate(nums):\n    slow = fast = nums[0]\n    while True:\n        slow = nums[slow]\n        fast = nums[nums[fast]]\n        if slow == fast:\n            break\n    slow = nums[0]\n    while slow != fast:\n        slow = nums[slow]\n        fast = nums[fast]\n    return slow\n\ndef is_happy(n):\n    step = lambda x: sum(int(d) ** 2 for d in str(x))\n    slow, fast = n, step(n)\n    while fast != 1 and slow != fast:\n        slow = step(slow)\n        fast = step(step(fast))\n    return fast == 1",
+     "java": "static int findDuplicate(int[] nums) {\n    int slow = nums[0], fast = nums[0];\n    do {\n        slow = nums[slow];\n        fast = nums[nums[fast]];\n    } while (slow != fast);\n    slow = nums[0];\n    while (slow != fast) { slow = nums[slow]; fast = nums[fast]; }\n    return slow;\n}",
+     "cpp": "int findDuplicate(vector<int>& nums) {\n    int slow = nums[0], fast = nums[0];\n    do {\n        slow = nums[slow];\n        fast = nums[nums[fast]];\n    } while (slow != fast);\n    slow = nums[0];\n    while (slow != fast) { slow = nums[slow]; fast = nums[fast]; }\n    return slow;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "start",
+      "state": "slow=fast=nums[0]=1"
+     },
+     {
+      "step": "step 1",
+      "state": "slow=3, fast=nums[nums[1]]=nums[3]=2"
+     },
+     {
+      "step": "step 2",
+      "state": "slow=2, fast=nums[nums[2]]=nums[4]=2 -> meet"
+     },
+     {
+      "step": "phase 2",
+      "state": "slow=0, fast=2 -> slow=1,fast=4 -> slow=3,fast=2 -> slow=2,fast=2: duplicate 2"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Any \"next\" function can be treated as a linked list.",
+   "Floyd phase 1 detects a cycle, phase 2 finds its entrance.",
+   "O(1) memory instead of a hash set."
+  ],
+  "pitfalls": [
+   "Starting fast and slow at different spots in phase 2 breaks the math.",
+   "Requires values in range 1..n (no pointer outside the array)."
+  ]
+ },
+ {
+  "id": "grid-patterns",
+  "section": "Advanced Patterns",
+  "emoji": "\ud83c\udfdd\ufe0f",
+  "title": "Matrix & Grid Patterns: Flood Fill, Islands",
+  "summary": "Treat a grid as a graph: each cell has up to four neighbours. DFS/BFS explores connected regions.",
+  "concepts": [
+   {
+    "h": "Grid as a graph",
+    "p": "Cell (r,c) connects to (r+1,c), (r-1,c), (r,c+1), (r,c-1). Use a directions list to avoid repeating code. Diagonals add 4 more."
+   },
+   {
+    "h": "Flood fill",
+    "p": "From a starting cell, recolour every connected cell of the same colour. DFS (recursion or stack) or BFS (queue) both work."
+   },
+   {
+    "h": "Number of islands",
+    "p": "Scan all cells. When you meet a 1 that is not visited, count an island and flood fill it so all its cells are visited."
+   },
+   {
+    "h": "Mark visited",
+    "p": "Either change the cell value in place (grid[r][c] = 2), or keep a visited set. In-place saves memory but modifies the input."
+   },
+   {
+    "h": "BFS for shortest path",
+    "p": "In an unweighted grid, BFS from the start gives the shortest number of steps to every cell. Multi-source BFS (rotting oranges, walls and gates) pushes all sources first."
+   }
+  ],
+  "complexity": {
+   "time": "O(R x C)",
+   "space": "O(R x C) worst-case stack"
+  },
+  "visuals": [
+   {
+    "title": "Number of islands via flood fill",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def dfs(r, c):",
+      "    if out of bounds or grid[r][c] != 1: return",
+      "    grid[r][c] = 2          # mark visited",
+      "    dfs(r+1,c); dfs(r-1,c); dfs(r,c+1); dfs(r,c-1)",
+      "islands = 0",
+      "for r in range(R):",
+      "    for c in range(C):",
+      "        if grid[r][c] == 1:",
+      "            islands += 1; dfs(r, c)"
+     ]
+    },
+    "frames": [
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {},
+      "note": "Count islands: groups of 1s connected up/down/left/right. We scan every cell; on an unvisited 1 we start a flood fill (DFS) and count one island.",
+      "line": 5,
+      "vars": {
+       "islands": 0
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "active"
+      },
+      "note": "Cell (0,0) is an unvisited 1: new island #1. Start DFS.",
+      "line": 9,
+      "vars": {
+       "islands": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "active"
+      },
+      "note": "Visit (0,0) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "visited",
+       "0,1": "active"
+      },
+      "note": "Visit (0,1) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "visited",
+       "0,1": "visited",
+       "1,0": "active"
+      },
+      "note": "Visit (1,0) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done"
+      },
+      "note": "Island #1 is fully explored (3 cells). It will not be counted again.",
+      "line": 4,
+      "vars": {
+       "islands": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "active"
+      },
+      "note": "Cell (0,5) is an unvisited 1: new island #2. Start DFS.",
+      "line": 9,
+      "vars": {
+       "islands": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "active"
+      },
+      "note": "Visit (0,5) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "visited",
+       "1,5": "active"
+      },
+      "note": "Visit (1,5) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done"
+      },
+      "note": "Island #2 is fully explored (2 cells). It will not be counted again.",
+      "line": 4,
+      "vars": {
+       "islands": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "active"
+      },
+      "note": "Cell (1,3) is an unvisited 1: new island #3. Start DFS.",
+      "line": 9,
+      "vars": {
+       "islands": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "active"
+      },
+      "note": "Visit (1,3) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "visited",
+       "2,3": "active"
+      },
+      "note": "Visit (2,3) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "visited",
+       "2,3": "visited",
+       "2,2": "active"
+      },
+      "note": "Visit (2,2) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done"
+      },
+      "note": "Island #3 is fully explored (3 cells). It will not be counted again.",
+      "line": 4,
+      "vars": {
+       "islands": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "active"
+      },
+      "note": "Cell (4,0) is an unvisited 1: new island #4. Start DFS.",
+      "line": 9,
+      "vars": {
+       "islands": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "active"
+      },
+      "note": "Visit (4,0) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "visited",
+       "4,1": "active"
+      },
+      "note": "Visit (4,1) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "done",
+       "4,1": "done"
+      },
+      "note": "Island #4 is fully explored (2 cells). It will not be counted again.",
+      "line": 4,
+      "vars": {
+       "islands": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "done",
+       "4,1": "done",
+       "4,4": "active"
+      },
+      "note": "Cell (4,4) is an unvisited 1: new island #5. Start DFS.",
+      "line": 9,
+      "vars": {
+       "islands": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "done",
+       "4,1": "done",
+       "4,4": "active"
+      },
+      "note": "Visit (4,4) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "done",
+       "4,1": "done",
+       "4,4": "visited",
+       "4,5": "active"
+      },
+      "note": "Visit (4,5) and mark it visited.",
+      "line": 3,
+      "vars": {
+       "islands": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "done",
+       "4,1": "done",
+       "4,4": "done",
+       "4,5": "done"
+      },
+      "note": "Island #5 is fully explored (2 cells). It will not be counted again.",
+      "line": 4,
+      "vars": {
+       "islands": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "0,1": "done",
+       "1,0": "done",
+       "0,5": "done",
+       "1,5": "done",
+       "1,3": "done",
+       "2,3": "done",
+       "2,2": "done",
+       "4,0": "done",
+       "4,1": "done",
+       "4,4": "done",
+       "4,5": "done"
+      },
+      "note": "Scan finished: 5 islands.",
+      "line": 9,
+      "vars": {
+       "islands": 5
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Number of islands (DFS)",
+    "codes": {
+     "python": "def num_islands(grid):\n    R, C = len(grid), len(grid[0])\n    def dfs(r, c):\n        if r < 0 or c < 0 or r >= R or c >= C or grid[r][c] != 1:\n            return\n        grid[r][c] = 2\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            dfs(r + dr, c + dc)\n    count = 0\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == 1:\n                count += 1\n                dfs(r, c)\n    return count",
+     "java": "static int numIslands(int[][] g) {\n    int count = 0;\n    for (int r = 0; r < g.length; r++)\n        for (int c = 0; c < g[0].length; c++)\n            if (g[r][c] == 1) { count++; dfs(g, r, c); }\n    return count;\n}\nstatic void dfs(int[][] g, int r, int c) {\n    if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != 1) return;\n    g[r][c] = 2;\n    dfs(g, r + 1, c); dfs(g, r - 1, c); dfs(g, r, c + 1); dfs(g, r, c - 1);\n}",
+     "cpp": "void dfs(vector<vector<int>>& g, int r, int c) {\n    if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || g[r][c] != 1) return;\n    g[r][c] = 2;\n    dfs(g, r + 1, c); dfs(g, r - 1, c); dfs(g, r, c + 1); dfs(g, r, c - 1);\n}\nint numIslands(vector<vector<int>>& g) {\n    int count = 0;\n    for (int r = 0; r < (int)g.size(); r++)\n        for (int c = 0; c < (int)g[0].size(); c++)\n            if (g[r][c] == 1) { count++; dfs(g, r, c); }\n    return count;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "(0,0)",
+      "state": "island 1: cells (0,0),(0,1),(1,0)"
+     },
+     {
+      "step": "(0,5)",
+      "state": "island 2: (0,5),(1,5)"
+     },
+     {
+      "step": "(1,3)",
+      "state": "island 3: (1,3),(2,3),(2,2)"
+     },
+     {
+      "step": "(4,0)",
+      "state": "island 4: (4,0),(4,1)"
+     },
+     {
+      "step": "(4,4)",
+      "state": "island 5: (4,4),(4,5) -> total 5"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Grid = implicit graph; use a directions array.",
+   "Mark visited to avoid infinite loops.",
+   "Scan + flood fill counts connected components.",
+   "BFS gives shortest steps in an unweighted grid."
+  ],
+  "pitfalls": [
+   "Forgetting bounds checks.",
+   "Deep recursion on huge grids (use an explicit stack or BFS)."
+  ]
+ },
+ {
+  "id": "kmp",
+  "section": "Advanced Patterns",
+  "emoji": "\ud83d\udd0d",
+  "title": "KMP String Matching",
+  "summary": "Find a pattern in a text in O(n + m) by never moving the text pointer backwards.",
+  "concepts": [
+   {
+    "h": "The problem with brute force",
+    "p": "Comparing the pattern at every start position is O(n x m). After a mismatch it throws away everything it learned about the text."
+   },
+   {
+    "h": "Prefix table (lps)",
+    "p": "lps[i] = length of the longest proper prefix of the pattern that is also a suffix ending at i. Example ABABCABAB: lps = 0 0 1 2 0 1 2 3 4."
+   },
+   {
+    "h": "Using it in the search",
+    "p": "On a mismatch at pattern index j, set j = lps[j-1] instead of 0. The text index i never goes back, so the scan is linear.",
+    "analogy": "Like not rereading the pages you already know when you lose your place."
+   },
+   {
+    "h": "Why O(n + m)",
+    "p": "Each step either advances i, or decreases j. j can decrease only as many times as it increased, so total work is at most 2n. Building the table is O(m) the same way."
+   },
+   {
+    "h": "Related",
+    "p": "The same table gives the shortest repeating unit of a string, and checks if one string is a rotation of another."
+   }
+  ],
+  "complexity": {
+   "time": "O(n + m)",
+   "space": "O(m)"
+  },
+  "visuals": [
+   {
+    "title": "KMP: building the prefix table (lps) for ABABCABAB",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "lps = [0] * len(p); k = 0",
+      "for i in range(1, len(p)):",
+      "    while k and p[i] != p[k]:",
+      "        k = lps[k-1]",
+      "    if p[i] == p[k]:",
+      "        k += 1",
+      "    lps[i] = k"
+     ]
+    },
+    "frames": [
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {},
+        "pointers": {
+         "i": 1,
+         "k": 0
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "lps[i] = length of the longest proper prefix of the pattern that is also a suffix of p[0..i]. It tells us how far we can fall back after a mismatch. lps[0] = 0.",
+      "line": 1,
+      "vars": {
+       "i": 1,
+       "k": 0
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "1": "mismatch"
+        },
+        "pointers": {
+         "i": 1,
+         "k": 0
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "1": "new"
+        }
+       }
+      ],
+      "note": "p[1]=B != p[0]=A: k stays 0. lps[1] = 0.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "k": 0
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "2": "match",
+         "0": "match"
+        },
+        "pointers": {
+         "i": 2,
+         "k": 1
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "2": "new"
+        }
+       }
+      ],
+      "note": "p[2]=A matches p[0]: k becomes 1. lps[2] = 1.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "k": 1
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "3": "match",
+         "1": "match"
+        },
+        "pointers": {
+         "i": 3,
+         "k": 2
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         1,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "3": "new"
+        }
+       }
+      ],
+      "note": "p[3]=B matches p[1]: k becomes 2. lps[3] = 2.",
+      "line": 7,
+      "vars": {
+       "i": 3,
+       "k": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "4": "mismatch",
+         "2": "compare"
+        },
+        "pointers": {
+         "i": 4,
+         "k": 0
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         1,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {}
+       }
+      ],
+      "note": "p[4]=C != p[2]=A: fall back k = lps[1] = 0.",
+      "line": 4,
+      "vars": {
+       "i": 4,
+       "k": 0
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "4": "mismatch"
+        },
+        "pointers": {
+         "i": 4,
+         "k": 0
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         1,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "4": "new"
+        }
+       }
+      ],
+      "note": "p[4]=C != p[0]=A: k stays 0. lps[4] = 0.",
+      "line": 7,
+      "vars": {
+       "i": 4,
+       "k": 0
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "5": "match",
+         "0": "match"
+        },
+        "pointers": {
+         "i": 5,
+         "k": 1
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         1,
+         2,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "5": "new"
+        }
+       }
+      ],
+      "note": "p[5]=A matches p[0]: k becomes 1. lps[5] = 1.",
+      "line": 7,
+      "vars": {
+       "i": 5,
+       "k": 1
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "6": "match",
+         "1": "match"
+        },
+        "pointers": {
+         "i": 6,
+         "k": 2
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         1,
+         2,
+         0,
+         1,
+         2,
+         0,
+         0
+        ],
+        "states": {
+         "6": "new"
+        }
+       }
+      ],
+      "note": "p[6]=B matches p[1]: k becomes 2. lps[6] = 2.",
+      "line": 7,
+      "vars": {
+       "i": 6,
+       "k": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "7": "match",
+         "2": "match"
+        },
+        "pointers": {
+         "i": 7,
+         "k": 3
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         1,
+         2,
+         0,
+         1,
+         2,
+         3,
+         0
+        ],
+        "states": {
+         "7": "new"
+        }
+       }
+      ],
+      "note": "p[7]=A matches p[2]: k becomes 3. lps[7] = 3.",
+      "line": 7,
+      "vars": {
+       "i": 7,
+       "k": 3
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "pattern",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B"
+        ],
+        "states": {
+         "8": "match",
+         "3": "match"
+        },
+        "pointers": {
+         "i": 8,
+         "k": 4
+        }
+       },
+       {
+        "name": "lps",
+        "cells": [
+         0,
+         0,
+         1,
+         2,
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "states": {
+         "8": "new"
+        }
+       }
+      ],
+      "note": "p[8]=B matches p[3]: k becomes 4. lps[8] = 4.",
+      "line": 7,
+      "vars": {
+       "i": 8,
+       "k": 4
+      }
+     }
+    ]
+   },
+   {
+    "title": "KMP search: pattern ABABC in ABABABCABABC",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "j = 0",
+      "for i, ch in enumerate(text):",
+      "    while j and ch != p[j]:",
+      "        j = lps[j-1]",
+      "    if ch == p[j]: j += 1",
+      "    if j == len(p):",
+      "        report match at i - j + 1; j = lps[j-1]"
+     ]
+    },
+    "frames": [
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match"
+        },
+        "pointers": {
+         "i": 0
+        }
+       },
+       {
+        "name": "pattern (shifted to start -1)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match"
+        },
+        "pointers": {
+         "j": 1
+        }
+       }
+      ],
+      "note": "text[0]=A matches p[0]. j = 1.",
+      "line": 5,
+      "vars": {
+       "i": 0,
+       "j": 1,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "1": "match"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "pattern (shifted to start -1)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match"
+        },
+        "pointers": {
+         "j": 2
+        }
+       }
+      ],
+      "note": "text[1]=B matches p[1]. j = 2.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "j": 2,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "2": "match"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "pattern (shifted to start -1)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match",
+         "2": "match"
+        },
+        "pointers": {
+         "j": 3
+        }
+       }
+      ],
+      "note": "text[2]=A matches p[2]. j = 3.",
+      "line": 5,
+      "vars": {
+       "i": 2,
+       "j": 3,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "3": "match"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "pattern (shifted to start -1)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match"
+        },
+        "pointers": {
+         "j": 4
+        }
+       }
+      ],
+      "note": "text[3]=B matches p[3]. j = 4.",
+      "line": 5,
+      "vars": {
+       "i": 3,
+       "j": 4,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "4": "mismatch"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "pattern (shifted to start 2)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "4": "mismatch"
+        },
+        "pointers": {
+         "j": 2
+        }
+       }
+      ],
+      "note": "text[4]=A != p[4]=C. Instead of restarting, fall back j = lps[3] = 2: we already know the last 2 letters match.",
+      "line": 4,
+      "vars": {
+       "i": 4,
+       "j": 2,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "4": "match"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "pattern (shifted to start 1)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match",
+         "2": "match"
+        },
+        "pointers": {
+         "j": 3
+        }
+       }
+      ],
+      "note": "text[4]=A matches p[2]. j = 3.",
+      "line": 5,
+      "vars": {
+       "i": 4,
+       "j": 3,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "5": "match"
+        },
+        "pointers": {
+         "i": 5
+        }
+       },
+       {
+        "name": "pattern (shifted to start 1)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match"
+        },
+        "pointers": {
+         "j": 4
+        }
+       }
+      ],
+      "note": "text[5]=B matches p[3]. j = 4.",
+      "line": 5,
+      "vars": {
+       "i": 5,
+       "j": 4,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "6": "match"
+        },
+        "pointers": {
+         "i": 6
+        }
+       },
+       {
+        "name": "pattern (shifted to start 1)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match",
+         "4": "match"
+        },
+        "pointers": {
+         "j": 5
+        }
+       }
+      ],
+      "note": "text[6]=C matches p[4]. j = 5.",
+      "line": 5,
+      "vars": {
+       "i": 6,
+       "j": 5,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "2": "found",
+         "3": "found",
+         "4": "found",
+         "5": "found",
+         "6": "found"
+        },
+        "pointers": {
+         "i": 6
+        }
+       },
+       {
+        "name": "pattern (shifted to start 1)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "found",
+         "1": "found",
+         "2": "found",
+         "3": "found",
+         "4": "found"
+        },
+        "pointers": {
+         "j": 5
+        }
+       }
+      ],
+      "note": "Whole pattern matched! It starts at index 2.",
+      "line": 7,
+      "vars": {
+       "i": 6,
+       "j": 5,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "7": "match"
+        },
+        "pointers": {
+         "i": 7
+        }
+       },
+       {
+        "name": "pattern (shifted to start 6)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match"
+        },
+        "pointers": {
+         "j": 1
+        }
+       }
+      ],
+      "note": "text[7]=A matches p[0]. j = 1.",
+      "line": 5,
+      "vars": {
+       "i": 7,
+       "j": 1,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "8": "match"
+        },
+        "pointers": {
+         "i": 8
+        }
+       },
+       {
+        "name": "pattern (shifted to start 6)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match"
+        },
+        "pointers": {
+         "j": 2
+        }
+       }
+      ],
+      "note": "text[8]=B matches p[1]. j = 2.",
+      "line": 5,
+      "vars": {
+       "i": 8,
+       "j": 2,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "9": "match"
+        },
+        "pointers": {
+         "i": 9
+        }
+       },
+       {
+        "name": "pattern (shifted to start 6)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match",
+         "2": "match"
+        },
+        "pointers": {
+         "j": 3
+        }
+       }
+      ],
+      "note": "text[9]=A matches p[2]. j = 3.",
+      "line": 5,
+      "vars": {
+       "i": 9,
+       "j": 3,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "10": "match"
+        },
+        "pointers": {
+         "i": 10
+        }
+       },
+       {
+        "name": "pattern (shifted to start 6)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match"
+        },
+        "pointers": {
+         "j": 4
+        }
+       }
+      ],
+      "note": "text[10]=B matches p[3]. j = 4.",
+      "line": 5,
+      "vars": {
+       "i": 10,
+       "j": 4,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "11": "match"
+        },
+        "pointers": {
+         "i": 11
+        }
+       },
+       {
+        "name": "pattern (shifted to start 6)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match",
+         "4": "match"
+        },
+        "pointers": {
+         "j": 5
+        }
+       }
+      ],
+      "note": "text[11]=C matches p[4]. j = 5.",
+      "line": 5,
+      "vars": {
+       "i": 11,
+       "j": 5,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "text",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C",
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "7": "found",
+         "8": "found",
+         "9": "found",
+         "10": "found",
+         "11": "found"
+        },
+        "pointers": {
+         "i": 11
+        }
+       },
+       {
+        "name": "pattern (shifted to start 6)",
+        "cells": [
+         "A",
+         "B",
+         "A",
+         "B",
+         "C"
+        ],
+        "states": {
+         "0": "found",
+         "1": "found",
+         "2": "found",
+         "3": "found",
+         "4": "found"
+        },
+        "pointers": {
+         "j": 5
+        }
+       }
+      ],
+      "note": "Whole pattern matched! It starts at index 7.",
+      "line": 7,
+      "vars": {
+       "i": 11,
+       "j": 5,
+       "lps": "[0, 0, 1, 2, 0]"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "KMP",
+    "codes": {
+     "python": "def build_lps(p):\n    lps, k = [0] * len(p), 0\n    for i in range(1, len(p)):\n        while k and p[i] != p[k]:\n            k = lps[k - 1]\n        if p[i] == p[k]:\n            k += 1\n        lps[i] = k\n    return lps\n\ndef kmp_search(text, p):\n    lps, j, res = build_lps(p), 0, []\n    for i, ch in enumerate(text):\n        while j and ch != p[j]:\n            j = lps[j - 1]\n        if ch == p[j]:\n            j += 1\n        if j == len(p):\n            res.append(i - j + 1)\n            j = lps[j - 1]\n    return res",
+     "java": "static int[] buildLps(String p) {\n    int[] lps = new int[p.length()];\n    for (int i = 1, k = 0; i < p.length(); i++) {\n        while (k > 0 && p.charAt(i) != p.charAt(k)) k = lps[k - 1];\n        if (p.charAt(i) == p.charAt(k)) k++;\n        lps[i] = k;\n    }\n    return lps;\n}\nstatic List<Integer> search(String t, String p) {\n    int[] lps = buildLps(p);\n    List<Integer> res = new ArrayList<>();\n    for (int i = 0, j = 0; i < t.length(); i++) {\n        while (j > 0 && t.charAt(i) != p.charAt(j)) j = lps[j - 1];\n        if (t.charAt(i) == p.charAt(j)) j++;\n        if (j == p.length()) { res.add(i - j + 1); j = lps[j - 1]; }\n    }\n    return res;\n}",
+     "cpp": "vector<int> buildLps(const string& p) {\n    vector<int> lps(p.size(), 0);\n    for (int i = 1, k = 0; i < (int)p.size(); i++) {\n        while (k > 0 && p[i] != p[k]) k = lps[k - 1];\n        if (p[i] == p[k]) k++;\n        lps[i] = k;\n    }\n    return lps;\n}\nvector<int> kmpSearch(const string& t, const string& p) {\n    vector<int> lps = buildLps(p), res;\n    for (int i = 0, j = 0; i < (int)t.size(); i++) {\n        while (j > 0 && t[i] != p[j]) j = lps[j - 1];\n        if (t[i] == p[j]) j++;\n        if (j == (int)p.size()) { res.push_back(i - j + 1); j = lps[j - 1]; }\n    }\n    return res;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "lps of ABABC",
+      "state": "[0, 0, 1, 2, 0]"
+     },
+     {
+      "step": "lps of ABABCABAB",
+      "state": "[0, 0, 1, 2, 0, 1, 2, 3, 4]"
+     },
+     {
+      "step": "search ABABC in ABABABCABABC",
+      "state": "matches start at [2, 7]"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "KMP precomputes how far to fall back on a mismatch.",
+   "Text pointer never moves backward: O(n + m).",
+   "lps = longest proper prefix that is also a suffix."
+  ],
+  "pitfalls": [
+   "Falling back to lps[j] instead of lps[j-1].",
+   "Forgetting to reset j = lps[j-1] after a full match (misses overlapping matches)."
+  ]
+ },
+ {
+  "id": "rabin-karp",
+  "section": "Advanced Patterns",
+  "emoji": "\ud83c\udfb2",
+  "title": "Rabin-Karp Rolling Hash",
+  "summary": "Compare hashes of windows instead of letters; the hash updates in O(1) as the window slides.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Turn each window of length m into a number (a hash). If two hashes differ, the strings differ. If they are equal, compare letters to be sure."
+   },
+   {
+    "h": "Rolling update",
+    "p": "Treat the window as digits in base b: hash = s0*b^(m-1) + ... + s(m-1). To slide: subtract s0*b^(m-1), multiply by b, add the new letter. Use % mod to keep numbers small."
+   },
+   {
+    "h": "Collisions",
+    "p": "Different strings may share a hash (a spurious hit). That is why equal hashes are verified by direct comparison. Large random mod makes this rare."
+   },
+   {
+    "h": "Complexity",
+    "p": "Expected O(n + m); worst case O(n x m) if many collisions. Its real power: matching many patterns at once, or finding repeated substrings with binary search plus hashing."
+   },
+   {
+    "h": "Typical uses",
+    "p": "Plagiarism detection, longest duplicate substring, find repeated DNA sequences."
+   }
+  ],
+  "complexity": {
+   "time": "O(n + m) expected, O(nm) worst",
+   "space": "O(1)"
+  },
+  "visuals": [
+   {
+    "title": "Rabin-Karp: find 159 in 31415926 (base 10, mod 13)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "hp = hash(p); ht = hash(text[:m])",
+      "for i in range(n - m + 1):",
+      "    if hp == ht and text[i:i+m] == p:",
+      "        report match at i",
+      "    ht = (ht - val(text[i]) * high) * base + val(text[i+m])   (mod)"
+     ]
+    },
+    "frames": [
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "0": "window",
+       "1": "window",
+       "2": "window"
+      },
+      "pointers": {
+       "start": 0
+      },
+      "note": "Window \"314\": hash 2 != pattern hash 3. Skip without comparing letters.",
+      "line": 3,
+      "vars": {
+       "window": "314",
+       "window hash": 2,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "0": "remove",
+       "3": "new"
+      },
+      "pointers": {
+       "start": 1
+      },
+      "note": "Roll the hash: remove \"3\" from the left, shift, add \"1\" on the right in O(1). New hash 11.",
+      "line": 5,
+      "vars": {
+       "window hash": 11,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "1": "window",
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "start": 1
+      },
+      "note": "Window \"141\": hash 11 != pattern hash 3. Skip without comparing letters.",
+      "line": 3,
+      "vars": {
+       "window": "141",
+       "window hash": 11,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "1": "remove",
+       "4": "new"
+      },
+      "pointers": {
+       "start": 2
+      },
+      "note": "Roll the hash: remove \"1\" from the left, shift, add \"5\" on the right in O(1). New hash 12.",
+      "line": 5,
+      "vars": {
+       "window hash": 12,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "2": "window",
+       "3": "window",
+       "4": "window"
+      },
+      "pointers": {
+       "start": 2
+      },
+      "note": "Window \"415\": hash 12 != pattern hash 3. Skip without comparing letters.",
+      "line": 3,
+      "vars": {
+       "window": "415",
+       "window hash": 12,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "2": "remove",
+       "5": "new"
+      },
+      "pointers": {
+       "start": 3
+      },
+      "note": "Roll the hash: remove \"4\" from the left, shift, add \"9\" on the right in O(1). New hash 3.",
+      "line": 5,
+      "vars": {
+       "window hash": 3,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "3": "found",
+       "4": "found",
+       "5": "found"
+      },
+      "pointers": {
+       "start": 3
+      },
+      "note": "Window \"159\": hash 3 equals pattern hash 3, and the letters really match. Match at index 3!",
+      "line": 4,
+      "vars": {
+       "window": "159",
+       "window hash": 3,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "3": "remove",
+       "6": "new"
+      },
+      "pointers": {
+       "start": 4
+      },
+      "note": "Roll the hash: remove \"1\" from the left, shift, add \"2\" on the right in O(1). New hash 7.",
+      "line": 5,
+      "vars": {
+       "window hash": 7,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "4": "window",
+       "5": "window",
+       "6": "window"
+      },
+      "pointers": {
+       "start": 4
+      },
+      "note": "Window \"592\": hash 7 != pattern hash 3. Skip without comparing letters.",
+      "line": 3,
+      "vars": {
+       "window": "592",
+       "window hash": 7,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "4": "remove",
+       "7": "new"
+      },
+      "pointers": {
+       "start": 5
+      },
+      "note": "Roll the hash: remove \"5\" from the left, shift, add \"6\" on the right in O(1). New hash 3.",
+      "line": 5,
+      "vars": {
+       "window hash": 3,
+       "pattern hash": 3
+      }
+     },
+     {
+      "cells": [
+       "3",
+       "1",
+       "4",
+       "1",
+       "5",
+       "9",
+       "2",
+       "6"
+      ],
+      "states": {
+       "5": "mismatch",
+       "6": "mismatch",
+       "7": "mismatch"
+      },
+      "pointers": {
+       "start": 5
+      },
+      "note": "Window \"926\": hash 3 equals 3 but letters differ. A spurious hit (collision). We must compare letters to be sure.",
+      "line": 3,
+      "vars": {
+       "window": "926",
+       "window hash": 3,
+       "pattern hash": 3
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Rabin-Karp",
+    "codes": {
+     "python": "def rabin_karp(text, p, base=256, mod=1_000_000_007):\n    n, m = len(text), len(p)\n    if m > n: return []\n    high = pow(base, m - 1, mod)\n    hp = ht = 0\n    for i in range(m):\n        hp = (hp * base + ord(p[i])) % mod\n        ht = (ht * base + ord(text[i])) % mod\n    res = []\n    for i in range(n - m + 1):\n        if hp == ht and text[i:i + m] == p:\n            res.append(i)\n        if i + m < n:\n            ht = ((ht - ord(text[i]) * high) * base + ord(text[i + m])) % mod\n    return res",
+     "java": "static List<Integer> rabinKarp(String t, String p) {\n    long base = 256, mod = 1_000_000_007L;\n    int n = t.length(), m = p.length();\n    List<Integer> res = new ArrayList<>();\n    if (m > n) return res;\n    long high = 1, hp = 0, ht = 0;\n    for (int i = 0; i < m - 1; i++) high = high * base % mod;\n    for (int i = 0; i < m; i++) {\n        hp = (hp * base + p.charAt(i)) % mod;\n        ht = (ht * base + t.charAt(i)) % mod;\n    }\n    for (int i = 0; i + m <= n; i++) {\n        if (hp == ht && t.substring(i, i + m).equals(p)) res.add(i);\n        if (i + m < n)\n            ht = ((ht - t.charAt(i) * high % mod + mod) * base + t.charAt(i + m)) % mod;\n    }\n    return res;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "pattern 159",
+      "state": "hash = 159 mod 13 = 3"
+     },
+     {
+      "step": "window 314",
+      "state": "314 mod 13 = 2"
+     },
+     {
+      "step": "window 141",
+      "state": "141 mod 13 = 11"
+     },
+     {
+      "step": "window 415",
+      "state": "415 mod 13 = 12"
+     },
+     {
+      "step": "window 159",
+      "state": "159 mod 13 = 3, letters match -> index 3"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Rolling hash updates in O(1).",
+   "Equal hash must be verified; collisions exist.",
+   "Expected O(n + m), good for multi-pattern search."
+  ],
+  "pitfalls": [
+   "Negative values after subtraction: add mod before taking %.",
+   "Using a tiny mod causes many collisions."
+  ]
+ },
+ {
+  "id": "z-algorithm",
+  "section": "Advanced Patterns",
+  "emoji": "\ud83d\udd24",
+  "title": "Z-Algorithm (Brief)",
+  "summary": "Z[i] = how long the match with the string prefix is at position i. Pattern search in O(n + m).",
+  "concepts": [
+   {
+    "h": "Definition",
+    "p": "For string s, z[i] is the length of the longest substring starting at i that is also a prefix of s. For \"aabxaab\": z = [7,1,0,0,3,1,0]."
+   },
+   {
+    "h": "The box trick",
+    "p": "Keep [l, r), the right-most segment that matches a prefix. For i inside the box, the answer is copied from z[i-l] (capped by r-i); only positions beyond r need new comparisons."
+   },
+   {
+    "h": "Pattern search",
+    "p": "Build z for pattern + \"#\" + text. Any position with z == len(pattern) is a match. The separator \"#\" must not appear in the strings."
+   },
+   {
+    "h": "Compared to KMP",
+    "p": "Same O(n + m) power. Z is often easier to code and to reason about; KMP builds the table of the pattern only."
+   }
+  ],
+  "complexity": {
+   "time": "O(n + m)",
+   "space": "O(n + m)"
+  },
+  "visuals": [
+   {
+    "title": "Z-array of \"aabxaab\"",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "z = [0] * n; l = r = 0",
+      "for i in range(1, n):",
+      "    if i < r: z[i] = min(r - i, z[i - l])",
+      "    while i + z[i] < n and s[z[i]] == s[i + z[i]]:",
+      "        z[i] += 1",
+      "    if i + z[i] > r: l, r = i, i + z[i]"
+     ]
+    },
+    "frames": [
+     {
+      "arrays": [
+       {
+        "name": "s",
+        "cells": [
+         "a",
+         "a",
+         "b",
+         "x",
+         "a",
+         "a",
+         "b"
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "z",
+        "cells": [
+         7,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "0": "done"
+        }
+       }
+      ],
+      "note": "z[i] = length of the longest substring starting at i that equals a prefix of s. z[0] is the whole string by convention. [l, r) is the right-most prefix match box found so far.",
+      "line": 1
+     },
+     {
+      "arrays": [
+       {
+        "name": "s",
+        "cells": [
+         "a",
+         "a",
+         "b",
+         "x",
+         "a",
+         "a",
+         "b"
+        ],
+        "states": {
+         "1": "match",
+         "0": "compare"
+        },
+        "pointers": {
+         "i": 1,
+         "l": 1,
+         "r": 2
+        }
+       },
+       {
+        "name": "z",
+        "cells": [
+         7,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "1": "new"
+        }
+       }
+      ],
+      "note": "Outside any box: start from 0. Extend by comparing letters: z[1] = 1. New box [1,2).",
+      "line": 4,
+      "vars": {
+       "i": 1,
+       "l": 1,
+       "r": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "s",
+        "cells": [
+         "a",
+         "a",
+         "b",
+         "x",
+         "a",
+         "a",
+         "b"
+        ],
+        "states": {},
+        "pointers": {
+         "i": 2,
+         "l": 1,
+         "r": 2
+        }
+       },
+       {
+        "name": "z",
+        "cells": [
+         7,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "2": "new"
+        }
+       }
+      ],
+      "note": "Outside any box: start from 0. Extend by comparing letters: z[2] = 0.",
+      "line": 3,
+      "vars": {
+       "i": 2,
+       "l": 1,
+       "r": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "s",
+        "cells": [
+         "a",
+         "a",
+         "b",
+         "x",
+         "a",
+         "a",
+         "b"
+        ],
+        "states": {},
+        "pointers": {
+         "i": 3,
+         "l": 3,
+         "r": 3
+        }
+       },
+       {
+        "name": "z",
+        "cells": [
+         7,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "3": "new"
+        }
+       }
+      ],
+      "note": "Outside any box: start from 0. Extend by comparing letters: z[3] = 0. New box [3,3).",
+      "line": 3,
+      "vars": {
+       "i": 3,
+       "l": 3,
+       "r": 3
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "s",
+        "cells": [
+         "a",
+         "a",
+         "b",
+         "x",
+         "a",
+         "a",
+         "b"
+        ],
+        "states": {
+         "4": "match",
+         "5": "match",
+         "6": "match",
+         "0": "compare",
+         "1": "compare",
+         "2": "compare"
+        },
+        "pointers": {
+         "i": 4,
+         "l": 4,
+         "r": 7
+        }
+       },
+       {
+        "name": "z",
+        "cells": [
+         7,
+         1,
+         0,
+         0,
+         3,
+         0,
+         0
+        ],
+        "states": {
+         "4": "new"
+        }
+       }
+      ],
+      "note": "Outside any box: start from 0. Extend by comparing letters: z[4] = 3. New box [4,7).",
+      "line": 4,
+      "vars": {
+       "i": 4,
+       "l": 4,
+       "r": 7
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "s",
+        "cells": [
+         "a",
+         "a",
+         "b",
+         "x",
+         "a",
+         "a",
+         "b"
+        ],
+        "states": {
+         "5": "match",
+         "0": "compare"
+        },
+        "pointers": {
+         "i": 5,
+         "l": 4,
+         "r": 7
+        }
+       },
+       {
+        "name": "z",
+        "cells": [
+         7,
+         1,
+         0,
+         0,
+         3,
+         1,
+         0
+        ],
+        "states": {
+         "5": "new"
+        }
+       }
+      ],
+      "note": "Inside the box [4,7): start with z = min(r-i, z[i-l]) = 1. Extend by comparing letters: z[5] = 1.",
+      "line": 3,
+      "vars": {
+       "i": 5,
+       "l": 4,
+       "r": 7
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "s",
+        "cells": [
+         "a",
+         "a",
+         "b",
+         "x",
+         "a",
+         "a",
+         "b"
+        ],
+        "states": {},
+        "pointers": {
+         "i": 6,
+         "l": 4,
+         "r": 7
+        }
+       },
+       {
+        "name": "z",
+        "cells": [
+         7,
+         1,
+         0,
+         0,
+         3,
+         1,
+         0
+        ],
+        "states": {
+         "6": "new"
+        }
+       }
+      ],
+      "note": "Inside the box [4,7): start with z = min(r-i, z[i-l]) = 0. Extend by comparing letters: z[6] = 0.",
+      "line": 3,
+      "vars": {
+       "i": 6,
+       "l": 4,
+       "r": 7
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Z-function and search",
+    "codes": {
+     "python": "def z_function(s):\n    n = len(s)\n    z = [0] * n\n    l = r = 0\n    for i in range(1, n):\n        if i < r:\n            z[i] = min(r - i, z[i - l])\n        while i + z[i] < n and s[z[i]] == s[i + z[i]]:\n            z[i] += 1\n        if i + z[i] > r:\n            l, r = i, i + z[i]\n    return z\n\ndef find_all(text, p):\n    z = z_function(p + \"#\" + text)\n    return [i - len(p) - 1 for i in range(len(z)) if z[i] == len(p)]",
+     "cpp": "vector<int> zFunction(const string& s) {\n    int n = s.size();\n    vector<int> z(n, 0);\n    for (int i = 1, l = 0, r = 0; i < n; i++) {\n        if (i < r) z[i] = min(r - i, z[i - l]);\n        while (i + z[i] < n && s[z[i]] == s[i + z[i]]) z[i]++;\n        if (i + z[i] > r) { l = i; r = i + z[i]; }\n    }\n    return z;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "z array",
+      "state": "z[1..6] = [1, 0, 0, 3, 1, 0]"
+     },
+     {
+      "step": "find \"aab\" in \"aabxaab\"",
+      "state": "string \"aab#aabxaab\" has z == 3 at text positions 0 and 4"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Z-array = prefix match length at each index.",
+   "The [l, r) box lets us reuse earlier work: linear time.",
+   "Pattern search by concatenating pattern + separator + text."
+  ],
+  "pitfalls": [
+   "Separator character that appears in the data.",
+   "Setting z[0] = n affects min() only if misused; the loop starts at 1."
+  ]
+ }
+]

@@ -1,0 +1,6908 @@
+[
+ {
+  "id": "disk-storage",
+  "section": "Storage & Indexing",
+  "emoji": "💽",
+  "title": "Disk, Blocks & Slotted Pages",
+  "summary": "Databases live on disk; the unit of I/O is a page, so everything is designed to minimise page reads.",
+  "concepts": [
+   {
+    "h": "Memory hierarchy",
+    "p": "Registers, cache, RAM (fast, small, volatile), SSD and magnetic disk (slow, large, non-volatile), tape. A disk access is roughly 100,000 times slower than a RAM access, so the DBMS counts page I/Os, not CPU steps."
+   },
+   {
+    "h": "Disk access time",
+    "p": "Access time = seek time (move the arm) + rotational latency (average half a rotation) + transfer time. For a 7200 RPM disk the average rotational latency is 4.17 ms. Sequential reads avoid repeated seeks and are far cheaper than random ones.",
+    "analogy": "Finding a book: walking to the shelf (seek), waiting for the right page to turn (rotation), then reading."
+   },
+   {
+    "h": "Pages and the buffer pool",
+    "p": "Data is stored in fixed-size pages (4 to 16 KB). The buffer manager keeps recently used pages in RAM and evicts others with a replacement policy such as LRU or clock. Dirty pages are written back later."
+   },
+   {
+    "h": "Slotted page",
+    "p": "A page has a header, a slot directory growing forward and records growing backward. A record id is (page number, slot number). Deleting just clears a slot, so other record ids stay stable; variable-length records are easy."
+   },
+   {
+    "h": "RAID",
+    "p": "Combine disks for speed and safety: RAID 0 striping (fast, no redundancy), RAID 1 mirroring, RAID 5 striping with distributed parity (survives one disk loss), RAID 10 mirrored stripes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Slotted page: insert and delete",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "An empty 100-byte page: 8-byte header, slot array grows from the front, records grow from the back. Free space is in the middle.",
+      "tables": [
+       {
+        "name": "slot directory",
+        "columns": [
+         "slot",
+         "offset",
+         "length",
+         "record"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "free bytes": 92,
+       "free_end": 100,
+       "record id": "(page, slot)"
+      }
+     },
+     {
+      "note": "Insert 'Ann,CS,21' (9 bytes): stored at offset 91, slot 0. Record id = (page, 0).",
+      "tables": [
+       {
+        "name": "slot directory",
+        "columns": [
+         "slot",
+         "offset",
+         "length",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          91,
+          9,
+          "Ann,CS,21"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ],
+      "vars": {
+       "free bytes": 79,
+       "free_end": 91,
+       "record id": "(page, slot)"
+      }
+     },
+     {
+      "note": "Insert 'Bob,EE,22,Pune' (14 bytes): stored at offset 77, slot 1. Record id = (page, 1).",
+      "tables": [
+       {
+        "name": "slot directory",
+        "columns": [
+         "slot",
+         "offset",
+         "length",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          91,
+          9,
+          "Ann,CS,21"
+         ],
+         [
+          1,
+          77,
+          14,
+          "Bob,EE,22,Pune"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ],
+      "vars": {
+       "free bytes": 61,
+       "free_end": 77,
+       "record id": "(page, slot)"
+      }
+     },
+     {
+      "note": "Insert 'Cy,ME,20' (8 bytes): stored at offset 69, slot 2. Record id = (page, 2).",
+      "tables": [
+       {
+        "name": "slot directory",
+        "columns": [
+         "slot",
+         "offset",
+         "length",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          91,
+          9,
+          "Ann,CS,21"
+         ],
+         [
+          1,
+          77,
+          14,
+          "Bob,EE,22,Pune"
+         ],
+         [
+          2,
+          69,
+          8,
+          "Cy,ME,20"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ],
+      "vars": {
+       "free bytes": 49,
+       "free_end": 69,
+       "record id": "(page, slot)"
+      }
+     },
+     {
+      "note": "Delete slot 1: the slot is marked empty but other slots keep their numbers, so record ids (and index pointers) of other rows stay valid. Space can be reclaimed by compaction.",
+      "tables": [
+       {
+        "name": "slot directory",
+        "columns": [
+         "slot",
+         "offset",
+         "length",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          91,
+          9,
+          "Ann,CS,21"
+         ],
+         [
+          1,
+          "-",
+          "-",
+          "(deleted)"
+         ],
+         [
+          2,
+          69,
+          8,
+          "Cy,ME,20"
+         ]
+        ],
+        "rowStates": {
+         "1": "remove"
+        }
+       }
+      ],
+      "vars": {
+       "free bytes": 49,
+       "free_end": 69,
+       "record id": "(page, slot)"
+      }
+     },
+     {
+      "note": "Insert 'Di,CS,23': free bytes are enough; a new slot 3 is added (a smarter page would reuse slot 1).",
+      "tables": [
+       {
+        "name": "slot directory",
+        "columns": [
+         "slot",
+         "offset",
+         "length",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          91,
+          9,
+          "Ann,CS,21"
+         ],
+         [
+          1,
+          "-",
+          "-",
+          "(deleted)"
+         ],
+         [
+          2,
+          69,
+          8,
+          "Cy,ME,20"
+         ],
+         [
+          3,
+          61,
+          8,
+          "Di,CS,23"
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ],
+      "vars": {
+       "free bytes": 37,
+       "free_end": 61,
+       "record id": "(page, slot)"
+      }
+     },
+     {
+      "note": "Try to insert a 60-byte record: not enough free space; the record goes to another page.",
+      "tables": [
+       {
+        "name": "slot directory",
+        "columns": [
+         "slot",
+         "offset",
+         "length",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          91,
+          9,
+          "Ann,CS,21"
+         ],
+         [
+          1,
+          "-",
+          "-",
+          "(deleted)"
+         ],
+         [
+          2,
+          69,
+          8,
+          "Cy,ME,20"
+         ],
+         [
+          3,
+          61,
+          8,
+          "Di,CS,23"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "free bytes": 37,
+       "free_end": 61,
+       "record id": "(page, slot)"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Average random read time",
+    "code": {
+     "lang": "python",
+     "text": "def disk_time(seek_ms, rpm, kb, mb_per_s):\n    rot = 60000 / rpm / 2\n    xfer = kb / 1024 / mb_per_s * 1000\n    return round(seek_ms + rot + xfer, 2), round(rot, 2), round(xfer, 3)\n\nprint(disk_time(9, 7200, 4, 100))"
+    },
+    "dryRun": [
+     {
+      "step": "seek",
+      "state": "9 ms"
+     },
+     {
+      "step": "rotational latency",
+      "state": "4.17 ms"
+     },
+     {
+      "step": "transfer of 4 KB at 100 MB/s",
+      "state": "0.039 ms"
+     },
+     {
+      "step": "total",
+      "state": "13.21 ms"
+     }
+    ],
+    "explanation": "Seek and rotation dominate; transfer is almost free. That is why we read whole pages and prefer sequential access."
+   },
+   {
+    "title": "Slotted page insert",
+    "code": {
+     "lang": "python",
+     "text": "    def free_space(self):\n        return self.free_end - (self.HDR + self.SLOT * len(self.slots))\n\n    def insert(self, rec):\n        need = len(rec) + self.SLOT\n        if self.free_space() < need: return None\n        self.free_end -= len(rec)\n        self.slots.append((self.free_end, len(rec))); self.data[len(self.slots) - 1] = rec\n        return len(self.slots) - 1"
+    },
+    "explanation": "A record needs len(record) bytes plus one slot entry."
+   }
+  ],
+  "takeaways": [
+   "I/O cost is counted in pages",
+   "Access time = seek + rotational latency + transfer",
+   "Record id = (page, slot) stays stable inside a slotted page",
+   "Buffer pool caches pages in RAM"
+  ],
+  "pitfalls": [
+   "Forgetting the slot-entry overhead when computing how many records fit"
+  ]
+ },
+ {
+  "id": "file-organization",
+  "section": "Storage & Indexing",
+  "emoji": "🗃️",
+  "title": "File Organization: Heap, Sorted, Hashed, Clustered",
+  "summary": "How records are placed inside the pages of a file decides which queries are cheap.",
+  "concepts": [
+   {
+    "h": "Heap file",
+    "p": "Records go wherever there is space (usually the end). Insert is cheap. Search scans every page. Good for bulk load and for queries that read everything."
+   },
+   {
+    "h": "Sorted (sequential) file",
+    "p": "Records kept in order of a search key. Equality search is binary search over pages (log2 b). Range queries read consecutive pages. Insert is expensive because records must shift (or go to an overflow area).",
+    "analogy": "A dictionary."
+   },
+   {
+    "h": "Hashed file",
+    "p": "A hash function maps the key to a bucket page. Equality search costs about one I/O. Useless for ranges or order. Needs overflow handling, or dynamic schemes such as extendible hashing."
+   },
+   {
+    "h": "Clustered file and index-organised table",
+    "p": "Rows of related tables (or rows with the same key) are stored physically together so that a join or range scan touches few pages. In an index-organised table (InnoDB primary key) the data lives inside the B+ tree leaves."
+   },
+   {
+    "h": "Choosing",
+    "p": "Equality only: hash. Ranges and ordering: sorted or B+ tree. Mostly full scans or heavy inserts: heap."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Sorted file: binary search for key 77",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "A sorted file of 16 pages; the array shows the LARGEST key on each page. Find key 77 by binary search on pages (a heap file would scan up to 16 pages).",
+      "cells": [
+       12,
+       25,
+       38,
+       48,
+       61,
+       74,
+       84,
+       97,
+       110,
+       120,
+       133,
+       146,
+       156,
+       169,
+       182,
+       192
+      ],
+      "pointers": {
+       "lo": 0,
+       "hi": 15
+      },
+      "states": {}
+     },
+     {
+      "note": "I/O #1: read page 7 (max key 97). 97 >= 77: key is on this page or to the left.",
+      "pointers": {
+       "lo": 0,
+       "mid": 7,
+       "hi": 15
+      },
+      "states": {
+       "7": "compare"
+      }
+     },
+     {
+      "note": "I/O #2: read page 3 (max key 48). 48 < 77: go right.",
+      "pointers": {
+       "lo": 0,
+       "mid": 3,
+       "hi": 6
+      },
+      "states": {
+       "3": "compare"
+      }
+     },
+     {
+      "note": "I/O #3: read page 5 (max key 74). 74 < 77: go right.",
+      "pointers": {
+       "lo": 4,
+       "mid": 5,
+       "hi": 6
+      },
+      "states": {
+       "5": "compare"
+      }
+     },
+     {
+      "note": "I/O #4: read page 6 (max key 84). 84 >= 77: key is on this page or to the left.",
+      "pointers": {
+       "lo": 6,
+       "mid": 6,
+       "hi": 6
+      },
+      "states": {
+       "6": "compare"
+      }
+     },
+     {
+      "note": "Page 6 is the first page whose max key is >= 77: the key lives there. Total 4 page reads instead of up to 16.",
+      "pointers": {
+       "page": 6
+      },
+      "states": {
+       "6": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Costs in page I/Os (b = 1000)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Equality search cost.",
+      "tables": [
+       {
+        "name": "page I/Os for a file of b = 1000 pages",
+        "columns": [
+         "operation",
+         "heap",
+         "sorted",
+         "hashed"
+        ],
+        "rows": [
+         [
+          "equality search",
+          "b/2 = 500 (avg), b = 1000 (worst)",
+          "ceil(log2 b) = 10",
+          "about 1"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert cost: heap wins, sorted must keep order.",
+      "tables": [
+       {
+        "name": "page I/Os for a file of b = 1000 pages",
+        "columns": [
+         "operation",
+         "heap",
+         "sorted",
+         "hashed"
+        ],
+        "rows": [
+         [
+          "equality search",
+          "b/2 = 500 (avg), b = 1000 (worst)",
+          "ceil(log2 b) = 10",
+          "about 1"
+         ],
+         [
+          "insert",
+          "2 (read last page, write it)",
+          "search + shift ~ b = 1000",
+          "about 2"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Delete cost. Hashing is cheap for single keys but cannot answer ranges.",
+      "tables": [
+       {
+        "name": "page I/Os for a file of b = 1000 pages",
+        "columns": [
+         "operation",
+         "heap",
+         "sorted",
+         "hashed"
+        ],
+        "rows": [
+         [
+          "equality search",
+          "b/2 = 500 (avg), b = 1000 (worst)",
+          "ceil(log2 b) = 10",
+          "about 1"
+         ],
+         [
+          "insert",
+          "2 (read last page, write it)",
+          "search + shift ~ b = 1000",
+          "about 2"
+         ],
+         [
+          "delete",
+          "search + 1 write",
+          "search + shift ~ b = 1000",
+          "about 2 (range search impossible)"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Binary search over pages",
+    "code": {
+     "lang": "python",
+     "text": "def binary_search_pages(page_max, key):\n    lo, hi, reads, trace = 0, len(page_max) - 1, 0, []\n    while lo <= hi:\n        mid = (lo + hi) // 2; reads += 1; trace.append((lo, mid, hi, page_max[mid]))\n        if page_max[mid] < key: lo = mid + 1\n        else:\n            if mid == 0 or page_max[mid - 1] < key: return mid, reads, trace\n            hi = mid - 1\n    return None, reads, trace"
+    },
+    "dryRun": [
+     {
+      "step": "I/O 1",
+      "state": "page 7, max key 97"
+     },
+     {
+      "step": "I/O 2",
+      "state": "page 3, max key 48"
+     },
+     {
+      "step": "I/O 3",
+      "state": "page 5, max key 74"
+     },
+     {
+      "step": "I/O 4",
+      "state": "page 6, max key 84"
+     },
+     {
+      "step": "Result",
+      "state": "page 6 after 4 reads"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Heap: fast insert, slow search",
+   "Sorted: log2(b) search, good for ranges, slow insert",
+   "Hashed: ~1 I/O equality, no ranges",
+   "Clustering puts related rows on the same pages"
+  ]
+ },
+ {
+  "id": "indexing-basics",
+  "section": "Storage & Indexing",
+  "emoji": "📇",
+  "title": "Indexing: Dense, Sparse, Primary, Secondary",
+  "summary": "An index is a small sorted structure that points into the big data file, like a book's index.",
+  "concepts": [
+   {
+    "h": "Search key and entries",
+    "p": "An index entry is (search key value, pointer to record or block). The index file is much smaller than the data file, so searching it is cheap.",
+    "analogy": "The index at the back of a textbook."
+   },
+   {
+    "h": "Dense vs sparse",
+    "p": "Dense: an entry for EVERY record (works on unsorted files). Sparse: an entry for each BLOCK (first key of the block); needs the data file sorted on the key. Sparse is smaller but you must scan one block."
+   },
+   {
+    "h": "Primary, clustering, secondary",
+    "p": "Primary index: on the sorted ordering key that is also unique (sparse). Clustering index: ordering field that is not unique. Secondary index: on a non-ordering field; must be dense because the file is not ordered by it. A file can have one clustered/primary ordering but many secondary indexes."
+   },
+   {
+    "h": "Multilevel index",
+    "p": "If the index itself is too big, build an index on the index (sparse, since the index is sorted). Repeat until one block remains. This is the idea behind the B+ tree."
+   },
+   {
+    "h": "Costs of indexing",
+    "p": "Every insert, delete and update must also change the indexes: reads get faster, writes get slower, and storage grows."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Sparse index lookup of key 44",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Sparse index: one entry (first key) per data block. Look up key 44: find the LAST index entry <= 44.",
+      "arrays": [
+       {
+        "name": "sparse index (first key of each block)",
+        "cells": [
+         5,
+         15,
+         27,
+         40,
+         52,
+         65
+        ],
+        "pointers": {
+         "lo": 0,
+         "hi": 5
+        }
+       },
+       {
+        "name": "data blocks (flattened)",
+        "cells": [
+         5,
+         8,
+         12,
+         15,
+         19,
+         23,
+         27,
+         31,
+         34,
+         40,
+         44,
+         48,
+         52,
+         57,
+         60,
+         65,
+         70,
+         75
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Binary search the index: mid=2, entry 27 <= 44.",
+      "arrays": [
+       {
+        "name": "sparse index (first key of each block)",
+        "cells": [
+         5,
+         15,
+         27,
+         40,
+         52,
+         65
+        ],
+        "states": {
+         "2": "compare"
+        },
+        "pointers": {
+         "lo": 0,
+         "mid": 2,
+         "hi": 5
+        }
+       },
+       {
+        "name": "data blocks (flattened)",
+        "cells": [
+         5,
+         8,
+         12,
+         15,
+         19,
+         23,
+         27,
+         31,
+         34,
+         40,
+         44,
+         48,
+         52,
+         57,
+         60,
+         65,
+         70,
+         75
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Binary search the index: mid=4, entry 52 > 44.",
+      "arrays": [
+       {
+        "name": "sparse index (first key of each block)",
+        "cells": [
+         5,
+         15,
+         27,
+         40,
+         52,
+         65
+        ],
+        "states": {
+         "4": "compare"
+        },
+        "pointers": {
+         "lo": 3,
+         "mid": 4,
+         "hi": 5
+        }
+       },
+       {
+        "name": "data blocks (flattened)",
+        "cells": [
+         5,
+         8,
+         12,
+         15,
+         19,
+         23,
+         27,
+         31,
+         34,
+         40,
+         44,
+         48,
+         52,
+         57,
+         60,
+         65,
+         70,
+         75
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Binary search the index: mid=3, entry 40 <= 44.",
+      "arrays": [
+       {
+        "name": "sparse index (first key of each block)",
+        "cells": [
+         5,
+         15,
+         27,
+         40,
+         52,
+         65
+        ],
+        "states": {
+         "3": "compare"
+        },
+        "pointers": {
+         "lo": 3,
+         "mid": 3,
+         "hi": 3
+        }
+       },
+       {
+        "name": "data blocks (flattened)",
+        "cells": [
+         5,
+         8,
+         12,
+         15,
+         19,
+         23,
+         27,
+         31,
+         34,
+         40,
+         44,
+         48,
+         52,
+         57,
+         60,
+         65,
+         70,
+         75
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Anchor entry 40 points to block 3. Read that ONE block into memory.",
+      "arrays": [
+       {
+        "name": "sparse index (first key of each block)",
+        "cells": [
+         5,
+         15,
+         27,
+         40,
+         52,
+         65
+        ],
+        "states": {
+         "3": "found"
+        }
+       },
+       {
+        "name": "data blocks (flattened)",
+        "cells": [
+         5,
+         8,
+         12,
+         15,
+         19,
+         23,
+         27,
+         31,
+         34,
+         40,
+         44,
+         48,
+         52,
+         57,
+         60,
+         65,
+         70,
+         75
+        ],
+        "states": {
+         "9": "window",
+         "10": "window",
+         "11": "window"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Scan inside the block in memory: 44 found. Cost = index I/Os + 1 data block I/O.",
+      "arrays": [
+       {
+        "name": "sparse index (first key of each block)",
+        "cells": [
+         5,
+         15,
+         27,
+         40,
+         52,
+         65
+        ],
+        "states": {
+         "3": "done"
+        }
+       },
+       {
+        "name": "data blocks (flattened)",
+        "cells": [
+         5,
+         8,
+         12,
+         15,
+         19,
+         23,
+         27,
+         31,
+         34,
+         40,
+         44,
+         48,
+         52,
+         57,
+         60,
+         65,
+         70,
+         75
+        ],
+        "states": {
+         "10": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Index size arithmetic",
+    "code": {
+     "lang": "python",
+     "text": "def index_sizes(r, rec_size, blk, key_size, ptr_size):\n    bf = blk // rec_size; b = math.ceil(r / bf)\n    ibf = blk // (key_size + ptr_size)\n    dense = math.ceil(r / ibf); sparse = math.ceil(b / ibf)\n    levels, cur = [sparse], sparse\n    while cur > 1:\n        cur = math.ceil(cur / ibf); levels.append(cur)\n    return {\"records/block\": bf, \"data blocks\": b, \"index entries/block\": ibf, \"dense index blocks\": dense, \"sparse index blocks\": sparse,\n            \"file binary search I/Os\": math.ceil(math.log2(b)), \"dense index search I/Os\": math.ceil(math.log2(dense)) + 1, \"sparse index search I/Os\": math.ceil(math.log2(sparse)) + 1,\n            \"multilevel index blocks per level\": levels, \"multilevel search I/Os\": len(levels) + 1}\n\nprint(index_sizes(30000, 100, 1000, 10, 6))"
+    },
+    "dryRun": [
+     {
+      "step": "records/block",
+      "state": "10"
+     },
+     {
+      "step": "data blocks",
+      "state": "3000"
+     },
+     {
+      "step": "index entries/block",
+      "state": "62"
+     },
+     {
+      "step": "dense index blocks",
+      "state": "484"
+     },
+     {
+      "step": "sparse index blocks",
+      "state": "49"
+     },
+     {
+      "step": "file binary search I/Os",
+      "state": "12"
+     },
+     {
+      "step": "dense index search I/Os",
+      "state": "10"
+     },
+     {
+      "step": "sparse index search I/Os",
+      "state": "7"
+     },
+     {
+      "step": "multilevel index blocks per level",
+      "state": "[49, 1]"
+     },
+     {
+      "step": "multilevel search I/Os",
+      "state": "3"
+     }
+    ],
+    "explanation": "30000 records of 100 bytes, 1000-byte blocks, 16-byte index entries."
+   }
+  ],
+  "takeaways": [
+   "Dense = entry per record; sparse = entry per block",
+   "Sparse needs a sorted data file",
+   "Secondary indexes are dense",
+   "Indexes trade write cost and space for read speed"
+  ],
+  "pitfalls": [
+   "Believing a sparse secondary index is possible: the file is not ordered on that field"
+  ]
+ },
+ {
+  "id": "btree",
+  "section": "Storage & Indexing",
+  "emoji": "🌳",
+  "title": "B-Tree Insertion",
+  "summary": "A balanced multiway search tree where every node is a disk page. Dry run on real code.",
+  "concepts": [
+   {
+    "h": "Properties",
+    "p": "A B-tree of order m: every node has at most m children and m-1 keys; every non-root node has at least ceil(m/2) children; the root has at least 2 children (unless it is a leaf); ALL leaves are at the same depth. Keys inside a node are sorted, and keys and data pointers live in internal nodes too."
+   },
+   {
+    "h": "Why it is shallow",
+    "p": "A node holds hundreds of keys (one disk page), so a tree with 3 or 4 levels indexes millions of rows: a search costs 3 or 4 page reads.",
+    "analogy": "A filing cabinet with many drawers per level instead of two."
+   },
+   {
+    "h": "Insertion",
+    "p": "Search down to the proper leaf and insert the key in sorted order. If the node now has too many keys (m), split it: the median key moves UP to the parent, smaller keys stay left, larger keys go to a new right node. If the parent overflows, split it too. If the root splits, a new root is created: the only way the tree grows taller (from the top, so it stays balanced)."
+   },
+   {
+    "h": "Cost",
+    "p": "Search, insert and delete are O(log_m n) page I/Os. Splits are rare and amortised."
+   },
+   {
+    "h": "This dry run",
+    "p": "Order 3 (max 2 keys per node), inserting 10, 20, 5, 6, 12, 30, 7, 17. The visuals are produced by running the code below and recording the tree after each insert."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Insert 5 into the B-tree (root split, height grows)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "N3",
+       "x": 320,
+       "y": 40,
+       "label": "10",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N1",
+       "x": 213,
+       "y": 260,
+       "label": "5",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N2",
+       "x": 427,
+       "y": 260,
+       "label": "20",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "N3",
+       "to": "N1"
+      },
+      {
+       "from": "N3",
+       "to": "N2"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "BEFORE (level by level): [10, 20]. Insert 5: descend to the leaf where 5 belongs and insert it in sorted order. The picture shows the tree AFTER the insert (scrub to the end).",
+      "vars": {
+       "insert": 5,
+       "before": "[10, 20]"
+      },
+      "states": {
+       "N3": "dim",
+       "N1": "dim",
+       "N2": "dim"
+      }
+     },
+     {
+      "note": "Node [5, 10, 20] overflows (max 2 keys): median 10 moves up, left keeps [5], new right node gets [20].",
+      "vars": {
+       "insert": 5
+      },
+      "states": {
+       "N3": "dim",
+       "N1": "dim",
+       "N2": "dim"
+      }
+     },
+     {
+      "note": "The root split, so a new root is created holding 10. The tree grows one level taller.",
+      "vars": {
+       "insert": 5
+      },
+      "states": {
+       "N3": "dim",
+       "N1": "dim",
+       "N2": "dim"
+      }
+     },
+     {
+      "note": "AFTER: [10] / [5] [20]. Highlighted nodes were created ('new') or changed ('active') by this insert.",
+      "vars": {
+       "after": "[10] / [5] [20]",
+       "height": 2
+      },
+      "states": {
+       "N1": "active",
+       "N2": "new",
+       "N3": "new"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Insert 30 into the B-tree (a split)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "N3",
+       "x": 320,
+       "y": 40,
+       "label": "10 | 20",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N1",
+       "x": 160,
+       "y": 260,
+       "label": "5 | 6",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N2",
+       "x": 320,
+       "y": 260,
+       "label": "12",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N4",
+       "x": 480,
+       "y": 260,
+       "label": "30",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "N3",
+       "to": "N1"
+      },
+      {
+       "from": "N3",
+       "to": "N2"
+      },
+      {
+       "from": "N3",
+       "to": "N4"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "BEFORE (level by level): [10] / [5, 6] [12, 20]. Insert 30: descend to the leaf where 30 belongs and insert it in sorted order. The picture shows the tree AFTER the insert (scrub to the end).",
+      "vars": {
+       "insert": 30,
+       "before": "[10] / [5, 6] [12, 20]"
+      },
+      "states": {
+       "N3": "dim",
+       "N1": "dim",
+       "N2": "dim",
+       "N4": "dim"
+      }
+     },
+     {
+      "note": "Node [12, 20, 30] overflows (max 2 keys): median 20 moves up, left keeps [12], new right node gets [30].",
+      "vars": {
+       "insert": 30
+      },
+      "states": {
+       "N3": "dim",
+       "N1": "dim",
+       "N2": "dim",
+       "N4": "dim"
+      }
+     },
+     {
+      "note": "AFTER: [10, 20] / [5, 6] [12] [30]. Highlighted nodes were created ('new') or changed ('active') by this insert.",
+      "vars": {
+       "after": "[10, 20] / [5, 6] [12] [30]",
+       "height": 2
+      },
+      "states": {
+       "N2": "active",
+       "N3": "active",
+       "N4": "new"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Insert 7 into the B-tree (root split, height grows)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "N7",
+       "x": 320,
+       "y": 40,
+       "label": "10",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N3",
+       "x": 192,
+       "y": 150,
+       "label": "6",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N1",
+       "x": 128,
+       "y": 260,
+       "label": "5",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N5",
+       "x": 256,
+       "y": 260,
+       "label": "7",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N6",
+       "x": 448,
+       "y": 150,
+       "label": "20",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N2",
+       "x": 384,
+       "y": 260,
+       "label": "12",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N4",
+       "x": 512,
+       "y": 260,
+       "label": "30",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "N3",
+       "to": "N1"
+      },
+      {
+       "from": "N3",
+       "to": "N5"
+      },
+      {
+       "from": "N7",
+       "to": "N3"
+      },
+      {
+       "from": "N6",
+       "to": "N2"
+      },
+      {
+       "from": "N6",
+       "to": "N4"
+      },
+      {
+       "from": "N7",
+       "to": "N6"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "BEFORE (level by level): [10, 20] / [5, 6] [12] [30]. Insert 7: descend to the leaf where 7 belongs and insert it in sorted order. The picture shows the tree AFTER the insert (scrub to the end).",
+      "vars": {
+       "insert": 7,
+       "before": "[10, 20] / [5, 6] [12] [30]"
+      },
+      "states": {
+       "N7": "dim",
+       "N3": "dim",
+       "N1": "dim",
+       "N5": "dim",
+       "N6": "dim",
+       "N2": "dim",
+       "N4": "dim"
+      }
+     },
+     {
+      "note": "Node [5, 6, 7] overflows (max 2 keys): median 6 moves up, left keeps [5], new right node gets [7].",
+      "vars": {
+       "insert": 7
+      },
+      "states": {
+       "N7": "dim",
+       "N3": "dim",
+       "N1": "dim",
+       "N5": "dim",
+       "N6": "dim",
+       "N2": "dim",
+       "N4": "dim"
+      }
+     },
+     {
+      "note": "Node [6, 10, 20] overflows (max 2 keys): median 10 moves up, left keeps [6], new right node gets [20].",
+      "vars": {
+       "insert": 7
+      },
+      "states": {
+       "N7": "dim",
+       "N3": "dim",
+       "N1": "dim",
+       "N5": "dim",
+       "N6": "dim",
+       "N2": "dim",
+       "N4": "dim"
+      }
+     },
+     {
+      "note": "The root split, so a new root is created holding 10. The tree grows one level taller.",
+      "vars": {
+       "insert": 7
+      },
+      "states": {
+       "N7": "dim",
+       "N3": "dim",
+       "N1": "dim",
+       "N5": "dim",
+       "N6": "dim",
+       "N2": "dim",
+       "N4": "dim"
+      }
+     },
+     {
+      "note": "AFTER: [10] / [6] [20] / [5] [7] [12] [30]. Highlighted nodes were created ('new') or changed ('active') by this insert.",
+      "vars": {
+       "after": "[10] / [6] [20] / [5] [7] [12] [30]",
+       "height": 3
+      },
+      "states": {
+       "N1": "active",
+       "N3": "active",
+       "N5": "new",
+       "N6": "new",
+       "N7": "new"
+      }
+     }
+    ]
+   },
+   {
+    "title": "B-tree order 3: all inserts",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Each row is the tree after one insert (levels separated by '/'). Rows with splits are highlighted.",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Insert 10: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          10,
+          "[10]",
+          1,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 20: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          10,
+          "[10]",
+          1,
+          "no"
+         ],
+         [
+          20,
+          "[10, 20]",
+          1,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 5: Node [5, 10, 20] overflows (max 2 keys): median 10 moves up, left keeps [5], new right node gets [20].",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          10,
+          "[10]",
+          1,
+          "no"
+         ],
+         [
+          20,
+          "[10, 20]",
+          1,
+          "no"
+         ],
+         [
+          5,
+          "[10] / [5] [20]",
+          2,
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 6: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          10,
+          "[10]",
+          1,
+          "no"
+         ],
+         [
+          20,
+          "[10, 20]",
+          1,
+          "no"
+         ],
+         [
+          5,
+          "[10] / [5] [20]",
+          2,
+          "yes"
+         ],
+         [
+          6,
+          "[10] / [5, 6] [20]",
+          2,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "error",
+         "3": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 12: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          10,
+          "[10]",
+          1,
+          "no"
+         ],
+         [
+          20,
+          "[10, 20]",
+          1,
+          "no"
+         ],
+         [
+          5,
+          "[10] / [5] [20]",
+          2,
+          "yes"
+         ],
+         [
+          6,
+          "[10] / [5, 6] [20]",
+          2,
+          "no"
+         ],
+         [
+          12,
+          "[10] / [5, 6] [12, 20]",
+          2,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "error",
+         "3": "dim",
+         "4": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 30: Node [12, 20, 30] overflows (max 2 keys): median 20 moves up, left keeps [12], new right node gets [30].",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          10,
+          "[10]",
+          1,
+          "no"
+         ],
+         [
+          20,
+          "[10, 20]",
+          1,
+          "no"
+         ],
+         [
+          5,
+          "[10] / [5] [20]",
+          2,
+          "yes"
+         ],
+         [
+          6,
+          "[10] / [5, 6] [20]",
+          2,
+          "no"
+         ],
+         [
+          12,
+          "[10] / [5, 6] [12, 20]",
+          2,
+          "no"
+         ],
+         [
+          30,
+          "[10, 20] / [5, 6] [12] [30]",
+          2,
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "error",
+         "3": "dim",
+         "4": "dim",
+         "5": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 7: Node [5, 6, 7] overflows (max 2 keys): median 6 moves up, left keeps [5], new right node gets [7].",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          10,
+          "[10]",
+          1,
+          "no"
+         ],
+         [
+          20,
+          "[10, 20]",
+          1,
+          "no"
+         ],
+         [
+          5,
+          "[10] / [5] [20]",
+          2,
+          "yes"
+         ],
+         [
+          6,
+          "[10] / [5, 6] [20]",
+          2,
+          "no"
+         ],
+         [
+          12,
+          "[10] / [5, 6] [12, 20]",
+          2,
+          "no"
+         ],
+         [
+          30,
+          "[10, 20] / [5, 6] [12] [30]",
+          2,
+          "yes"
+         ],
+         [
+          7,
+          "[10] / [6] [20] / [5] [7] [12] [30]",
+          3,
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "error",
+         "3": "dim",
+         "4": "dim",
+         "5": "error",
+         "6": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 17: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B-tree order 3: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          10,
+          "[10]",
+          1,
+          "no"
+         ],
+         [
+          20,
+          "[10, 20]",
+          1,
+          "no"
+         ],
+         [
+          5,
+          "[10] / [5] [20]",
+          2,
+          "yes"
+         ],
+         [
+          6,
+          "[10] / [5, 6] [20]",
+          2,
+          "no"
+         ],
+         [
+          12,
+          "[10] / [5, 6] [12, 20]",
+          2,
+          "no"
+         ],
+         [
+          30,
+          "[10, 20] / [5, 6] [12] [30]",
+          2,
+          "yes"
+         ],
+         [
+          7,
+          "[10] / [6] [20] / [5] [7] [12] [30]",
+          3,
+          "yes"
+         ],
+         [
+          17,
+          "[10] / [6] [20] / [5] [7] [12, 17] [30]",
+          3,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "error",
+         "3": "dim",
+         "4": "dim",
+         "5": "error",
+         "6": "error",
+         "7": "dim"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Search 17 in the final tree",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "N7",
+       "x": 320,
+       "y": 40,
+       "label": "10",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N3",
+       "x": 192,
+       "y": 150,
+       "label": "6",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N1",
+       "x": 128,
+       "y": 260,
+       "label": "5",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N5",
+       "x": 256,
+       "y": 260,
+       "label": "7",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N6",
+       "x": 448,
+       "y": 150,
+       "label": "20",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N2",
+       "x": 384,
+       "y": 260,
+       "label": "12 | 17",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N4",
+       "x": 512,
+       "y": 260,
+       "label": "30",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "N3",
+       "to": "N1"
+      },
+      {
+       "from": "N3",
+       "to": "N5"
+      },
+      {
+       "from": "N7",
+       "to": "N3"
+      },
+      {
+       "from": "N6",
+       "to": "N2"
+      },
+      {
+       "from": "N6",
+       "to": "N4"
+      },
+      {
+       "from": "N7",
+       "to": "N6"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Final B-tree [10]{[6]{[5] [7]} [20]{[12, 17] [30]}}. Search for key 17: start at the root.",
+      "states": {
+       "N7": "current"
+      }
+     },
+     {
+      "note": "Visit node [10]: 17 is greater than 10, follow the child pointer in between.",
+      "states": {
+       "N7": "current"
+      }
+     },
+     {
+      "note": "Visit node [20]: 17 is smaller than all keys, follow the child pointer in between.",
+      "states": {
+       "N7": "visited",
+       "N6": "current"
+      }
+     },
+     {
+      "note": "Visit node [12, 17]: 17 is in this node: FOUND (a B-tree can stop at an internal node).",
+      "states": {
+       "N7": "visited",
+       "N6": "visited",
+       "N2": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "B-tree insert (order 3)",
+    "code": {
+     "lang": "python",
+     "text": "class Node:\n    def __init__(self, leaf=True):\n        self.uid = next(UID); self.keys = []; self.kids = []; self.leaf = leaf; self.next = None\n\ndef btree_insert(root, k, maxk, ev):\n    res = _bins(root, k, maxk, ev)\n    if res:\n        mid, right = res\n        top = Node(False); top.keys = [mid]; top.kids = [root, right]\n        ev.append(f\"The root split, so a new root is created holding {mid}. The tree grows one level taller.\")\n        return top\n    return root\n\ndef _bins(node, k, maxk, ev):\n    if node.leaf:\n        bisect.insort(node.keys, k)\n    else:\n        i = bisect.bisect(node.keys, k)\n        r = _bins(node.kids[i], k, maxk, ev)\n        if r:\n            node.keys.insert(i, r[0]); node.kids.insert(i + 1, r[1])\n    if len(node.keys) > maxk:\n        m = len(node.keys) // 2\n        right = Node(node.leaf)\n        right.keys = node.keys[m + 1:]; mid = node.keys[m]\n        if not node.leaf: right.kids = node.kids[m + 1:]; node.kids = node.kids[:m + 1]\n        ev.append(f\"Node {node.keys} overflows (max {maxk} keys): median {mid} moves up, left keeps {node.keys[:m]}, new right node gets {right.keys}.\")\n        node.keys = node.keys[:m]\n        return mid, right\n    return None"
+    },
+    "dryRun": [
+     {
+      "step": "insert 10",
+      "state": "[10]"
+     },
+     {
+      "step": "insert 20",
+      "state": "[10, 20]"
+     },
+     {
+      "step": "insert 5",
+      "state": "[10] / [5] [20]"
+     },
+     {
+      "step": "insert 6",
+      "state": "[10] / [5, 6] [20]"
+     },
+     {
+      "step": "insert 12",
+      "state": "[10] / [5, 6] [12, 20]"
+     },
+     {
+      "step": "insert 30",
+      "state": "[10, 20] / [5, 6] [12] [30]"
+     },
+     {
+      "step": "insert 7",
+      "state": "[10] / [6] [20] / [5] [7] [12] [30]"
+     },
+     {
+      "step": "insert 17",
+      "state": "[10] / [6] [20] / [5] [7] [12, 17] [30]"
+     }
+    ],
+    "explanation": "The generator uses this exact algorithm (with extra bookkeeping for highlighting) to draw the frames."
+   }
+  ],
+  "takeaways": [
+   "Insert at the leaf, split on overflow, push the median up",
+   "Only a root split increases height",
+   "All leaves stay at the same depth",
+   "Height is O(log n) with a huge base (the fan-out)"
+  ],
+  "pitfalls": [
+   "Splitting downward instead of promoting the median",
+   "Forgetting that a B-tree keeps data in internal nodes, unlike a B+ tree"
+  ]
+ },
+ {
+  "id": "bplus-tree",
+  "section": "Storage & Indexing",
+  "emoji": "🌲",
+  "title": "B+ Tree Insertion & Range Scan",
+  "summary": "The index structure of nearly every relational database: data only in the leaves, leaves chained.",
+  "concepts": [
+   {
+    "h": "B+ tree vs B-tree",
+    "p": "In a B+ tree all records (or record pointers) are in the LEAVES; internal nodes hold only separator keys to guide search. Leaves are linked in a sequential chain. Internal nodes are smaller, so the fan-out is higher and the tree is shallower."
+   },
+   {
+    "h": "Leaf split: copy up",
+    "p": "When a leaf overflows, split it in two halves. The first key of the right leaf is COPIED up into the parent as a separator (it stays in the leaf, because leaves must contain every key)."
+   },
+   {
+    "h": "Internal split: move up",
+    "p": "When an internal node overflows, the middle key is MOVED up (it appears only in the parent), as in a B-tree."
+   },
+   {
+    "h": "Range queries",
+    "p": "Find the start leaf by descending the tree, then walk the leaf chain until the upper bound. No need to go back to the root. This is why B+ trees beat B-trees and hash indexes for ranges and ORDER BY."
+   },
+   {
+    "h": "Practical numbers",
+    "p": "With 8 KB pages and 16-byte entries the fan-out is about 500: 3 levels hold 125 million keys. The root and often the second level stay cached in memory. Order 4 (max 3 keys per node) is used here for drawing."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Insert 10 into the B+ tree (root split, height grows)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "N10",
+       "x": 320,
+       "y": 40,
+       "label": "7",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N8",
+       "x": 213,
+       "y": 260,
+       "label": "1 | 4",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N9",
+       "x": 427,
+       "y": 260,
+       "label": "7 | 10",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "N10",
+       "to": "N8"
+      },
+      {
+       "from": "N10",
+       "to": "N9"
+      },
+      {
+       "from": "N8",
+       "to": "N9",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "BEFORE (level by level): [1, 4, 7]. Insert 10: descend to the leaf where 10 belongs and insert it in sorted order. The picture shows the tree AFTER the insert (scrub to the end).",
+      "vars": {
+       "insert": 10,
+       "before": "[1, 4, 7]"
+      },
+      "states": {
+       "N10": "dim",
+       "N8": "dim",
+       "N9": "dim"
+      }
+     },
+     {
+      "note": "Leaf [1, 4, 7, 10] overflows: split into [1, 4] and [7, 10]; the separator 7 is COPIED up (it stays in the leaf).",
+      "vars": {
+       "insert": 10
+      },
+      "states": {
+       "N10": "dim",
+       "N8": "dim",
+       "N9": "dim"
+      }
+     },
+     {
+      "note": "The root split: a new root holding 7 is created. The tree grows one level.",
+      "vars": {
+       "insert": 10
+      },
+      "states": {
+       "N10": "dim",
+       "N8": "dim",
+       "N9": "dim"
+      }
+     },
+     {
+      "note": "AFTER: [7] / [1, 4] [7, 10]. Highlighted nodes were created ('new') or changed ('active') by this insert.",
+      "vars": {
+       "after": "[7] / [1, 4] [7, 10]",
+       "height": 2
+      },
+      "states": {
+       "N8": "active",
+       "N9": "new",
+       "N10": "new"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Insert 10 into the B+ tree (root split, height grows)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "N10",
+       "x": 320,
+       "y": 40,
+       "label": "7",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N8",
+       "x": 213,
+       "y": 260,
+       "label": "1 | 4",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N9",
+       "x": 427,
+       "y": 260,
+       "label": "7 | 10",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "N10",
+       "to": "N8"
+      },
+      {
+       "from": "N10",
+       "to": "N9"
+      },
+      {
+       "from": "N8",
+       "to": "N9",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "BEFORE (level by level): [1, 4, 7]. Insert 10: descend to the leaf where 10 belongs and insert it in sorted order. The picture shows the tree AFTER the insert (scrub to the end).",
+      "vars": {
+       "insert": 10,
+       "before": "[1, 4, 7]"
+      },
+      "states": {
+       "N10": "dim",
+       "N8": "dim",
+       "N9": "dim"
+      }
+     },
+     {
+      "note": "Leaf [1, 4, 7, 10] overflows: split into [1, 4] and [7, 10]; the separator 7 is COPIED up (it stays in the leaf).",
+      "vars": {
+       "insert": 10
+      },
+      "states": {
+       "N10": "dim",
+       "N8": "dim",
+       "N9": "dim"
+      }
+     },
+     {
+      "note": "The root split: a new root holding 7 is created. The tree grows one level.",
+      "vars": {
+       "insert": 10
+      },
+      "states": {
+       "N10": "dim",
+       "N8": "dim",
+       "N9": "dim"
+      }
+     },
+     {
+      "note": "AFTER: [7] / [1, 4] [7, 10]. Highlighted nodes were created ('new') or changed ('active') by this insert.",
+      "vars": {
+       "after": "[7] / [1, 4] [7, 10]",
+       "height": 2
+      },
+      "states": {
+       "N8": "active",
+       "N9": "new",
+       "N10": "new"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Insert 42 into the B+ tree (a split)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "N15",
+       "x": 320,
+       "y": 40,
+       "label": "20",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N10",
+       "x": 183,
+       "y": 150,
+       "label": "7 | 17",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N8",
+       "x": 91,
+       "y": 260,
+       "label": "1 | 4",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N9",
+       "x": 183,
+       "y": 260,
+       "label": "7 | 10",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N11",
+       "x": 274,
+       "y": 260,
+       "label": "17 | 19",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N14",
+       "x": 457,
+       "y": 150,
+       "label": "25 | 31",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N13",
+       "x": 366,
+       "y": 260,
+       "label": "20 | 21",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N12",
+       "x": 457,
+       "y": 260,
+       "label": "25 | 28",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N16",
+       "x": 549,
+       "y": 260,
+       "label": "31 | 42",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "N10",
+       "to": "N8"
+      },
+      {
+       "from": "N10",
+       "to": "N9"
+      },
+      {
+       "from": "N10",
+       "to": "N11"
+      },
+      {
+       "from": "N15",
+       "to": "N10"
+      },
+      {
+       "from": "N14",
+       "to": "N13"
+      },
+      {
+       "from": "N14",
+       "to": "N12"
+      },
+      {
+       "from": "N14",
+       "to": "N16"
+      },
+      {
+       "from": "N15",
+       "to": "N14"
+      },
+      {
+       "from": "N8",
+       "to": "N9",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N9",
+       "to": "N11",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N11",
+       "to": "N13",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N13",
+       "to": "N12",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N12",
+       "to": "N16",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "BEFORE (level by level): [20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28, 31]. Insert 42: descend to the leaf where 42 belongs and insert it in sorted order. The picture shows the tree AFTER the insert (scrub to the end).",
+      "vars": {
+       "insert": 42,
+       "before": "[20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28, 31]"
+      },
+      "states": {
+       "N15": "dim",
+       "N10": "dim",
+       "N8": "dim",
+       "N9": "dim",
+       "N11": "dim",
+       "N14": "dim",
+       "N13": "dim",
+       "N12": "dim",
+       "N16": "dim"
+      }
+     },
+     {
+      "note": "Leaf [25, 28, 31, 42] overflows: split into [25, 28] and [31, 42]; the separator 31 is COPIED up (it stays in the leaf).",
+      "vars": {
+       "insert": 42
+      },
+      "states": {
+       "N15": "dim",
+       "N10": "dim",
+       "N8": "dim",
+       "N9": "dim",
+       "N11": "dim",
+       "N14": "dim",
+       "N13": "dim",
+       "N12": "dim",
+       "N16": "dim"
+      }
+     },
+     {
+      "note": "AFTER: [20] / [7, 17] [25, 31] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28] [31, 42]. Highlighted nodes were created ('new') or changed ('active') by this insert.",
+      "vars": {
+       "after": "[20] / [7, 17] [25, 31] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28] [31, 42]",
+       "height": 3
+      },
+      "states": {
+       "N16": "new",
+       "N12": "active",
+       "N14": "active",
+       "N15": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "B+ tree order 4: all inserts",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Each row is the tree after one insert (levels separated by '/'). Rows with splits are highlighted.",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Insert 1: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 4: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 7: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 10: Leaf [1, 4, 7, 10] overflows: split into [1, 4] and [7, 10]; the separator 7 is COPIED up (it stays in the leaf).",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 17: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ],
+         [
+          17,
+          "[7] / [1, 4] [7, 10, 17]",
+          2,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error",
+         "4": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 21: Leaf [7, 10, 17, 21] overflows: split into [7, 10] and [17, 21]; the separator 17 is COPIED up (it stays in the leaf).",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ],
+         [
+          17,
+          "[7] / [1, 4] [7, 10, 17]",
+          2,
+          "no"
+         ],
+         [
+          21,
+          "[7, 17] / [1, 4] [7, 10] [17, 21]",
+          2,
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error",
+         "4": "dim",
+         "5": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 31: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ],
+         [
+          17,
+          "[7] / [1, 4] [7, 10, 17]",
+          2,
+          "no"
+         ],
+         [
+          21,
+          "[7, 17] / [1, 4] [7, 10] [17, 21]",
+          2,
+          "yes"
+         ],
+         [
+          31,
+          "[7, 17] / [1, 4] [7, 10] [17, 21, 31]",
+          2,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error",
+         "4": "dim",
+         "5": "error",
+         "6": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 25: Leaf [17, 21, 25, 31] overflows: split into [17, 21] and [25, 31]; the separator 25 is COPIED up (it stays in the leaf).",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ],
+         [
+          17,
+          "[7] / [1, 4] [7, 10, 17]",
+          2,
+          "no"
+         ],
+         [
+          21,
+          "[7, 17] / [1, 4] [7, 10] [17, 21]",
+          2,
+          "yes"
+         ],
+         [
+          31,
+          "[7, 17] / [1, 4] [7, 10] [17, 21, 31]",
+          2,
+          "no"
+         ],
+         [
+          25,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 21] [25, 31]",
+          2,
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error",
+         "4": "dim",
+         "5": "error",
+         "6": "dim",
+         "7": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 19: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ],
+         [
+          17,
+          "[7] / [1, 4] [7, 10, 17]",
+          2,
+          "no"
+         ],
+         [
+          21,
+          "[7, 17] / [1, 4] [7, 10] [17, 21]",
+          2,
+          "yes"
+         ],
+         [
+          31,
+          "[7, 17] / [1, 4] [7, 10] [17, 21, 31]",
+          2,
+          "no"
+         ],
+         [
+          25,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 21] [25, 31]",
+          2,
+          "yes"
+         ],
+         [
+          19,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 19, 21] [25, 31]",
+          2,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error",
+         "4": "dim",
+         "5": "error",
+         "6": "dim",
+         "7": "error",
+         "8": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 20: Leaf [17, 19, 20, 21] overflows: split into [17, 19] and [20, 21]; the separator 20 is COPIED up (it stays in the leaf).",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ],
+         [
+          17,
+          "[7] / [1, 4] [7, 10, 17]",
+          2,
+          "no"
+         ],
+         [
+          21,
+          "[7, 17] / [1, 4] [7, 10] [17, 21]",
+          2,
+          "yes"
+         ],
+         [
+          31,
+          "[7, 17] / [1, 4] [7, 10] [17, 21, 31]",
+          2,
+          "no"
+         ],
+         [
+          25,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 21] [25, 31]",
+          2,
+          "yes"
+         ],
+         [
+          19,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 19, 21] [25, 31]",
+          2,
+          "no"
+         ],
+         [
+          20,
+          "[20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 31]",
+          3,
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error",
+         "4": "dim",
+         "5": "error",
+         "6": "dim",
+         "7": "error",
+         "8": "dim",
+         "9": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 28: fits in its leaf, no split.",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ],
+         [
+          17,
+          "[7] / [1, 4] [7, 10, 17]",
+          2,
+          "no"
+         ],
+         [
+          21,
+          "[7, 17] / [1, 4] [7, 10] [17, 21]",
+          2,
+          "yes"
+         ],
+         [
+          31,
+          "[7, 17] / [1, 4] [7, 10] [17, 21, 31]",
+          2,
+          "no"
+         ],
+         [
+          25,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 21] [25, 31]",
+          2,
+          "yes"
+         ],
+         [
+          19,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 19, 21] [25, 31]",
+          2,
+          "no"
+         ],
+         [
+          20,
+          "[20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 31]",
+          3,
+          "yes"
+         ],
+         [
+          28,
+          "[20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28, 31]",
+          3,
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error",
+         "4": "dim",
+         "5": "error",
+         "6": "dim",
+         "7": "error",
+         "8": "dim",
+         "9": "error",
+         "10": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 42: Leaf [25, 28, 31, 42] overflows: split into [25, 28] and [31, 42]; the separator 31 is COPIED up (it stays in the leaf).",
+      "tables": [
+       {
+        "name": "B+ tree order 4: all inserts",
+        "columns": [
+         "insert",
+         "tree after insert (level order)",
+         "height",
+         "split?"
+        ],
+        "rows": [
+         [
+          1,
+          "[1]",
+          1,
+          "no"
+         ],
+         [
+          4,
+          "[1, 4]",
+          1,
+          "no"
+         ],
+         [
+          7,
+          "[1, 4, 7]",
+          1,
+          "no"
+         ],
+         [
+          10,
+          "[7] / [1, 4] [7, 10]",
+          2,
+          "yes"
+         ],
+         [
+          17,
+          "[7] / [1, 4] [7, 10, 17]",
+          2,
+          "no"
+         ],
+         [
+          21,
+          "[7, 17] / [1, 4] [7, 10] [17, 21]",
+          2,
+          "yes"
+         ],
+         [
+          31,
+          "[7, 17] / [1, 4] [7, 10] [17, 21, 31]",
+          2,
+          "no"
+         ],
+         [
+          25,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 21] [25, 31]",
+          2,
+          "yes"
+         ],
+         [
+          19,
+          "[7, 17, 25] / [1, 4] [7, 10] [17, 19, 21] [25, 31]",
+          2,
+          "no"
+         ],
+         [
+          20,
+          "[20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 31]",
+          3,
+          "yes"
+         ],
+         [
+          28,
+          "[20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28, 31]",
+          3,
+          "no"
+         ],
+         [
+          42,
+          "[20] / [7, 17] [25, 31] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28] [31, 42]",
+          3,
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "dim",
+         "2": "dim",
+         "3": "error",
+         "4": "dim",
+         "5": "error",
+         "6": "dim",
+         "7": "error",
+         "8": "dim",
+         "9": "error",
+         "10": "dim",
+         "11": "error"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Range scan 17..31 along the leaf chain",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "N15",
+       "x": 320,
+       "y": 40,
+       "label": "20",
+       "shape": "box",
+       "w": 40,
+       "h": 30
+      },
+      {
+       "id": "N10",
+       "x": 183,
+       "y": 150,
+       "label": "7 | 17",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N8",
+       "x": 91,
+       "y": 260,
+       "label": "1 | 4",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N9",
+       "x": 183,
+       "y": 260,
+       "label": "7 | 10",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N11",
+       "x": 274,
+       "y": 260,
+       "label": "17 | 19",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N14",
+       "x": 457,
+       "y": 150,
+       "label": "25 | 31",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N13",
+       "x": 366,
+       "y": 260,
+       "label": "20 | 21",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N12",
+       "x": 457,
+       "y": 260,
+       "label": "25 | 28",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      },
+      {
+       "id": "N16",
+       "x": 549,
+       "y": 260,
+       "label": "31 | 42",
+       "shape": "box",
+       "w": 62,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "N10",
+       "to": "N8"
+      },
+      {
+       "from": "N10",
+       "to": "N9"
+      },
+      {
+       "from": "N10",
+       "to": "N11"
+      },
+      {
+       "from": "N15",
+       "to": "N10"
+      },
+      {
+       "from": "N14",
+       "to": "N13"
+      },
+      {
+       "from": "N14",
+       "to": "N12"
+      },
+      {
+       "from": "N14",
+       "to": "N16"
+      },
+      {
+       "from": "N15",
+       "to": "N14"
+      },
+      {
+       "from": "N8",
+       "to": "N9",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N9",
+       "to": "N11",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N11",
+       "to": "N13",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N13",
+       "to": "N12",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N12",
+       "to": "N16",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Final B+ tree. Query: keys BETWEEN 17 AND 31. Step 1: descend from the root to the leaf that would contain 17.",
+      "states": {
+       "N15": "current"
+      }
+     },
+     {
+      "note": "Internal node [20]: pick the child for 17.",
+      "states": {
+       "N15": "current"
+      }
+     },
+     {
+      "note": "Internal node [7, 17]: pick the child for 17.",
+      "states": {
+       "N15": "visited",
+       "N10": "current"
+      }
+     },
+     {
+      "note": "Leaf [17, 19]: collect keys in range. Follow the leaf link to the next leaf.",
+      "states": {
+       "N15": "visited",
+       "N10": "visited",
+       "N11": "found"
+      },
+      "out": "result so far: [17, 19]",
+      "vars": {
+       "leaves read": 1
+      }
+     },
+     {
+      "note": "Leaf [20, 21]: collect keys in range. Follow the leaf link to the next leaf.",
+      "states": {
+       "N15": "visited",
+       "N10": "visited",
+       "N11": "done",
+       "N13": "found"
+      },
+      "out": "result so far: [17, 19, 20, 21]",
+      "vars": {
+       "leaves read": 2
+      }
+     },
+     {
+      "note": "Leaf [25, 28]: collect keys in range. Follow the leaf link to the next leaf.",
+      "states": {
+       "N15": "visited",
+       "N10": "visited",
+       "N11": "done",
+       "N13": "done",
+       "N12": "found"
+      },
+      "out": "result so far: [17, 19, 20, 21, 25, 28]",
+      "vars": {
+       "leaves read": 3
+      }
+     },
+     {
+      "note": "Leaf [31, 42]: collect keys in range. A key above 31 was seen, so stop.",
+      "states": {
+       "N15": "visited",
+       "N10": "visited",
+       "N11": "done",
+       "N13": "done",
+       "N12": "done",
+       "N16": "found"
+      },
+      "out": "result so far: [17, 19, 20, 21, 25, 28, 31]",
+      "vars": {
+       "leaves read": 4
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "B+ tree insert and range scan",
+    "code": {
+     "lang": "python",
+     "text": "def bplus_insert(root, k, maxk, ev):\n    res = _pins(root, k, maxk, ev)\n    if res:\n        sep, right = res\n        top = Node(False); top.keys = [sep]; top.kids = [root, right]\n        ev.append(f\"The root split: a new root holding {sep} is created. The tree grows one level.\")\n        return top\n    return root\n\ndef _pins(node, k, maxk, ev):\n    if node.leaf:\n        bisect.insort(node.keys, k)\n    else:\n        i = bisect.bisect(node.keys, k)\n        r = _pins(node.kids[i], k, maxk, ev)\n        if r:\n            node.keys.insert(i, r[0]); node.kids.insert(i + 1, r[1])\n    if len(node.keys) > maxk:\n        right = Node(node.leaf)\n        if node.leaf:\n            m = (len(node.keys) + 1) // 2\n            right.keys = node.keys[m:]; sep = right.keys[0]\n            right.next = node.next; node.next = right\n            ev.append(f\"Leaf {node.keys} overflows: split into {node.keys[:m]} and {right.keys}; the separator {sep} is COPIED up (it stays in the leaf).\")\n            node.keys = node.keys[:m]\n        else:\n            m = len(node.keys) // 2\n            sep = node.keys[m]\n            right.keys = node.keys[m + 1:]; right.kids = node.kids[m + 1:]\n            ev.append(f\"Internal node {node.keys} overflows: {sep} is MOVED up (not kept below); left {node.keys[:m]}, right {right.keys}.\")\n            node.keys = node.keys[:m]; node.kids = node.kids[:m + 1]\n        \n        return sep, right\n    return None\n\ndef range_scan(root, lo, hi):\n    n, path = root, []\n    while not n.leaf:\n        path.append(n); n = n.kids[bisect.bisect(n.keys, lo)]\n    out, leaves_read = [], [n]\n    while n:\n        for k in n.keys:\n            if k >= lo and k <= hi: out.append(k)\n            if k > hi: return out, path, leaves_read\n        n = n.next\n        if n: leaves_read.append(n)\n    return out, path, leaves_read"
+    },
+    "dryRun": [
+     {
+      "step": "insert 1",
+      "state": "[1]"
+     },
+     {
+      "step": "insert 4",
+      "state": "[1, 4]"
+     },
+     {
+      "step": "insert 7",
+      "state": "[1, 4, 7]"
+     },
+     {
+      "step": "insert 10",
+      "state": "[7] / [1, 4] [7, 10]"
+     },
+     {
+      "step": "insert 17",
+      "state": "[7] / [1, 4] [7, 10, 17]"
+     },
+     {
+      "step": "insert 21",
+      "state": "[7, 17] / [1, 4] [7, 10] [17, 21]"
+     },
+     {
+      "step": "insert 31",
+      "state": "[7, 17] / [1, 4] [7, 10] [17, 21, 31]"
+     },
+     {
+      "step": "insert 25",
+      "state": "[7, 17, 25] / [1, 4] [7, 10] [17, 21] [25, 31]"
+     },
+     {
+      "step": "insert 19",
+      "state": "[7, 17, 25] / [1, 4] [7, 10] [17, 19, 21] [25, 31]"
+     },
+     {
+      "step": "insert 20",
+      "state": "[20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 31]"
+     },
+     {
+      "step": "insert 28",
+      "state": "[20] / [7, 17] [25] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28, 31]"
+     },
+     {
+      "step": "insert 42",
+      "state": "[20] / [7, 17] [25, 31] / [1, 4] [7, 10] [17, 19] [20, 21] [25, 28] [31, 42]"
+     },
+     {
+      "step": "range 17..31",
+      "state": "[17, 19, 20, 21, 25, 28, 31]"
+     }
+    ],
+    "explanation": "Leaf split uses ceil half to the left; the generator records every frame from this code."
+   }
+  ],
+  "takeaways": [
+   "Data only in leaves; leaves are linked",
+   "Leaf split COPIES the separator up, internal split MOVES it up",
+   "Range scan = one descent + a walk along the leaves",
+   "Fan-out in the hundreds keeps height at 3-4"
+  ],
+  "pitfalls": [
+   "Mixing up copy-up (leaf) with move-up (internal)",
+   "Deleting from a B+ tree may need borrowing or merging; separators in internal nodes need not be deleted"
+  ]
+ },
+ {
+  "id": "extendible-hashing",
+  "section": "Storage & Indexing",
+  "emoji": "#️⃣",
+  "title": "Hash Indexes & Extendible Hashing",
+  "summary": "Hashing gives about one I/O per equality lookup; extendible hashing lets it grow without rehashing everything.",
+  "concepts": [
+   {
+    "h": "Static hashing",
+    "p": "h(key) mod N picks one of N bucket pages. Collisions fill the bucket, then overflow pages chain on. If the file grows, N is fixed, so chains lengthen: performance degrades. Rehashing everything is expensive."
+   },
+   {
+    "h": "Extendible hashing",
+    "p": "A directory of 2^gd pointers (gd = global depth) indexed by the first (here: last) gd bits of the hash. Several directory entries may share one bucket. Each bucket has a local depth ld <= gd saying how many bits really matter to it.",
+    "analogy": "A phone book whose index grows by one letter only for the crowded letters."
+   },
+   {
+    "h": "Insert and split",
+    "p": "Find the bucket. If full: if ld < gd, split the bucket only (increase ld, redistribute by the next bit, repoint half of its directory entries). If ld = gd, double the directory first (gd+1), then split. Only one bucket's keys move."
+   },
+   {
+    "h": "Linear hashing",
+    "p": "Another dynamic scheme: no directory; buckets are split in a fixed round-robin order using a split pointer, allowing overflow chains meanwhile."
+   },
+   {
+    "h": "Limits",
+    "p": "Hash indexes support only equality; no ranges, no ORDER BY, no prefix search. B+ trees are the general default."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Extendible hashing: insert 16, 4, 6, 22, 24, 10, 31, 7, 9, 20, 26",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Extendible hashing: use the LOW gd bits of the key (here its binary form) to index a directory of bucket pointers. Capacity 3 keys per bucket. Start with gd=1 and two buckets.",
+      "tables": [
+       {
+        "name": "directory (global depth 1)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "0",
+          "A"
+         ],
+         [
+          "1",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          1,
+          "-"
+         ],
+         [
+          "B",
+          1,
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 16 (binary 10000): last 1 bit(s) -> directory slot 0. The bucket has room.",
+      "tables": [
+       {
+        "name": "directory (global depth 1)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "0",
+          "A"
+         ],
+         [
+          "1",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          1,
+          "16=10000"
+         ],
+         [
+          "B",
+          1,
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 4 (binary 00100): last 1 bit(s) -> directory slot 0. The bucket has room.",
+      "tables": [
+       {
+        "name": "directory (global depth 1)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "0",
+          "A"
+         ],
+         [
+          "1",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          1,
+          "16=10000, 4=00100"
+         ],
+         [
+          "B",
+          1,
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 6 (binary 00110): last 1 bit(s) -> directory slot 0. The bucket has room.",
+      "tables": [
+       {
+        "name": "directory (global depth 1)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "0",
+          "A"
+         ],
+         [
+          "1",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          1,
+          "16=10000, 4=00100, 6=00110"
+         ],
+         [
+          "B",
+          1,
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 22 (binary 10110): last 1 bit(s) -> directory slot 0. Bucket A is full and its local depth equals the global depth: the DIRECTORY DOUBLES to global depth 2. Bucket A splits on bit 2: keys [4, 6, 16] are redistributed between A (local depth 2) and new bucket C.",
+      "tables": [
+       {
+        "name": "directory (global depth 2)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "00",
+          "A"
+         ],
+         [
+          "01",
+          "B"
+         ],
+         [
+          "10",
+          "C"
+         ],
+         [
+          "11",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "16=10000, 4=00100"
+         ],
+         [
+          "B",
+          1,
+          "-"
+         ],
+         [
+          "C",
+          2,
+          "6=00110, 22=10110"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 24 (binary 11000): last 2 bit(s) -> directory slot 00. The bucket has room.",
+      "tables": [
+       {
+        "name": "directory (global depth 2)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "00",
+          "A"
+         ],
+         [
+          "01",
+          "B"
+         ],
+         [
+          "10",
+          "C"
+         ],
+         [
+          "11",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "16=10000, 4=00100, 24=11000"
+         ],
+         [
+          "B",
+          1,
+          "-"
+         ],
+         [
+          "C",
+          2,
+          "6=00110, 22=10110"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 10 (binary 01010): last 2 bit(s) -> directory slot 10. The bucket has room.",
+      "tables": [
+       {
+        "name": "directory (global depth 2)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "00",
+          "A"
+         ],
+         [
+          "01",
+          "B"
+         ],
+         [
+          "10",
+          "C"
+         ],
+         [
+          "11",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "16=10000, 4=00100, 24=11000"
+         ],
+         [
+          "B",
+          1,
+          "-"
+         ],
+         [
+          "C",
+          2,
+          "6=00110, 22=10110, 10=01010"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 31 (binary 11111): last 2 bit(s) -> directory slot 11. The bucket has room.",
+      "tables": [
+       {
+        "name": "directory (global depth 2)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "00",
+          "A"
+         ],
+         [
+          "01",
+          "B"
+         ],
+         [
+          "10",
+          "C"
+         ],
+         [
+          "11",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "16=10000, 4=00100, 24=11000"
+         ],
+         [
+          "B",
+          1,
+          "31=11111"
+         ],
+         [
+          "C",
+          2,
+          "6=00110, 22=10110, 10=01010"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 7 (binary 00111): last 2 bit(s) -> directory slot 11. The bucket has room.",
+      "tables": [
+       {
+        "name": "directory (global depth 2)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "00",
+          "A"
+         ],
+         [
+          "01",
+          "B"
+         ],
+         [
+          "10",
+          "C"
+         ],
+         [
+          "11",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "16=10000, 4=00100, 24=11000"
+         ],
+         [
+          "B",
+          1,
+          "31=11111, 7=00111"
+         ],
+         [
+          "C",
+          2,
+          "6=00110, 22=10110, 10=01010"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 9 (binary 01001): last 2 bit(s) -> directory slot 01. The bucket has room.",
+      "tables": [
+       {
+        "name": "directory (global depth 2)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "00",
+          "A"
+         ],
+         [
+          "01",
+          "B"
+         ],
+         [
+          "10",
+          "C"
+         ],
+         [
+          "11",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          "16=10000, 4=00100, 24=11000"
+         ],
+         [
+          "B",
+          1,
+          "31=11111, 7=00111, 9=01001"
+         ],
+         [
+          "C",
+          2,
+          "6=00110, 22=10110, 10=01010"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Insert 20 (binary 10100): last 2 bit(s) -> directory slot 00. Bucket A is full and its local depth equals the global depth: the DIRECTORY DOUBLES to global depth 3. Bucket A splits on bit 3: keys [4, 16, 24] are redistributed between A (local depth 3) and new bucket D.",
+      "tables": [
+       {
+        "name": "directory (global depth 3)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "000",
+          "A"
+         ],
+         [
+          "001",
+          "B"
+         ],
+         [
+          "010",
+          "C"
+         ],
+         [
+          "011",
+          "B"
+         ],
+         [
+          "100",
+          "D"
+         ],
+         [
+          "101",
+          "B"
+         ],
+         [
+          "110",
+          "C"
+         ],
+         [
+          "111",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          3,
+          "16=10000, 24=11000"
+         ],
+         [
+          "B",
+          1,
+          "31=11111, 7=00111, 9=01001"
+         ],
+         [
+          "C",
+          2,
+          "6=00110, 22=10110, 10=01010"
+         ],
+         [
+          "D",
+          3,
+          "4=00100, 20=10100"
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Insert 26 (binary 11010): last 3 bit(s) -> directory slot 010. Bucket C splits on bit 3: keys [6, 10, 22] are redistributed between C (local depth 3) and new bucket E.",
+      "tables": [
+       {
+        "name": "directory (global depth 3)",
+        "columns": [
+         "index",
+         "points to"
+        ],
+        "rows": [
+         [
+          "000",
+          "A"
+         ],
+         [
+          "001",
+          "B"
+         ],
+         [
+          "010",
+          "C"
+         ],
+         [
+          "011",
+          "B"
+         ],
+         [
+          "100",
+          "D"
+         ],
+         [
+          "101",
+          "B"
+         ],
+         [
+          "110",
+          "E"
+         ],
+         [
+          "111",
+          "B"
+         ]
+        ]
+       },
+       {
+        "name": "buckets (capacity 3)",
+        "columns": [
+         "bucket",
+         "local depth",
+         "keys (binary)"
+        ],
+        "rows": [
+         [
+          "A",
+          3,
+          "16=10000, 24=11000"
+         ],
+         [
+          "B",
+          1,
+          "31=11111, 7=00111, 9=01001"
+         ],
+         [
+          "C",
+          3,
+          "10=01010, 26=11010"
+         ],
+         [
+          "D",
+          3,
+          "4=00100, 20=10100"
+         ],
+         [
+          "E",
+          3,
+          "6=00110, 22=10110"
+         ]
+        ],
+        "rowStates": {
+         "4": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Extendible hashing insert",
+    "code": {
+     "lang": "python",
+     "text": "    def insert(self, k, ev):\n        while True:\n            b = self.dir[k & ((1 << self.gd) - 1)]\n            if len(b.keys) < self.cap:\n                b.keys.append(k); return\n            if b.ld == self.gd:\n                self.dir = self.dir + self.dir; self.gd += 1\n                ev.append(f\"Bucket {b.name} is full and its local depth equals the global depth: the DIRECTORY DOUBLES to global depth {self.gd}.\")\n            b.ld += 1; nb = self.new(b.ld)\n            old = b.keys; b.keys = []\n            for i in range(len(self.dir)):\n                if self.dir[i] is b and (i >> (b.ld - 1)) & 1: self.dir[i] = nb\n            for x in old: self.dir[x & ((1 << self.gd) - 1)].keys.append(x)\n            ev.append(f\"Bucket {b.name} splits on bit {b.ld}: keys {sorted(old)} are redistributed between {b.name} (local depth {b.ld}) and new bucket {nb.name}.\")"
+    },
+    "dryRun": [
+     {
+      "step": "final global depth",
+      "state": "3"
+     },
+     {
+      "step": "directory",
+      "state": "000->A 001->B 010->C 011->B 100->D 101->B 110->E 111->B"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Directory size doubles only when ld = gd",
+   "A bucket split moves keys of just one bucket",
+   "Hash index: equality only",
+   "Lookup = 1 directory access + 1 bucket access"
+  ],
+  "pitfalls": [
+   "Doubling the directory whenever any bucket splits: only needed when ld = gd"
+  ]
+ },
+ {
+  "id": "query-processing",
+  "section": "Query Processing",
+  "emoji": "⚙️",
+  "title": "Query Processing Pipeline & Selection",
+  "summary": "From SQL text to result rows: parse, optimise, execute, and how a single selection is evaluated.",
+  "concepts": [
+   {
+    "h": "Stages",
+    "p": "Parsing and translation (to relational algebra), optimization (choose an evaluation plan), evaluation (execute the plan). The plan is a tree of physical operators such as TableScan, IndexScan, NestedLoopJoin, HashJoin, Sort."
+   },
+   {
+    "h": "Selection algorithms",
+    "p": "A1 linear scan: read all b pages. A2 binary search on a file sorted on the attribute. A3 primary index equality: height + 1 I/Os. A4 secondary index: height + number of matching records (each may be on a different page). A5/A6 range via B+ tree: descend once then follow leaves. Conjunctions use one index and filter the rest, or intersect rid-lists."
+   },
+   {
+    "h": "Pipelining vs materialization",
+    "p": "Pipelined operators pass rows to the parent on demand without writing temp results (iterator model: open, next, close). Blocking operators such as sort or hash build materialise input first.",
+    "analogy": "An assembly line vs piling boxes in a warehouse between steps."
+   },
+   {
+    "h": "External sort",
+    "p": "When data does not fit in memory: create sorted runs of M pages, then merge M-1 runs at a time. Cost about 2b(1 + ceil(log_{M-1}(b/M))) page I/Os."
+   },
+   {
+    "h": "Seeing the plan",
+    "p": "EXPLAIN (or EXPLAIN ANALYZE) shows the chosen plan. Reading plans is the main way to debug slow queries."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Query processing pipeline",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      230
+     ],
+     "nodes": [
+      {
+       "id": "sql",
+       "x": 70,
+       "y": 60,
+       "label": "SQL text",
+       "shape": "box",
+       "w": 100,
+       "h": 36
+      },
+      {
+       "id": "parse",
+       "x": 230,
+       "y": 60,
+       "label": "Parser",
+       "shape": "box",
+       "w": 90,
+       "h": 36
+      },
+      {
+       "id": "opt",
+       "x": 390,
+       "y": 60,
+       "label": "Optimizer",
+       "shape": "box",
+       "w": 100,
+       "h": 36
+      },
+      {
+       "id": "exec",
+       "x": 550,
+       "y": 60,
+       "label": "Executor",
+       "shape": "box",
+       "w": 100,
+       "h": 36
+      },
+      {
+       "id": "cat",
+       "x": 390,
+       "y": 170,
+       "label": "Catalog / statistics",
+       "shape": "box",
+       "w": 150,
+       "h": 36
+      },
+      {
+       "id": "stor",
+       "x": 550,
+       "y": 170,
+       "label": "Storage & buffer",
+       "shape": "box",
+       "w": 130,
+       "h": 36
+      }
+     ],
+     "edges": [
+      {
+       "from": "sql",
+       "to": "parse",
+       "directed": true
+      },
+      {
+       "from": "parse",
+       "to": "opt",
+       "directed": true,
+       "label": "relational algebra"
+      },
+      {
+       "from": "opt",
+       "to": "exec",
+       "directed": true,
+       "label": "plan"
+      },
+      {
+       "from": "cat",
+       "to": "opt",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "exec",
+       "to": "stor",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A query passes through several stages before any row is read.",
+      "states": {}
+     },
+     {
+      "note": "Parser: checks syntax and that tables/columns exist (using the catalog); produces a parse tree, then a relational-algebra expression.",
+      "states": {
+       "parse": "active"
+      }
+     },
+     {
+      "note": "Optimizer: generates equivalent plans (access paths, join order, join algorithms), estimates the cost of each from catalog statistics (row counts, distinct values, histograms) and picks the cheapest.",
+      "states": {
+       "parse": "done",
+       "opt": "active",
+       "cat": "compare"
+      },
+      "edgeStates": {
+       "cat-opt": "active"
+      }
+     },
+     {
+      "note": "Executor: runs the chosen plan as a tree of operators, usually pipelined (each operator pulls rows from its children) and asks the storage layer and buffer pool for pages.",
+      "states": {
+       "parse": "done",
+       "opt": "done",
+       "exec": "active",
+       "stor": "compare"
+      },
+      "edgeStates": {
+       "exec-stor": "active"
+      }
+     },
+     {
+      "note": "Result rows flow back to the client.",
+      "states": {
+       "parse": "done",
+       "opt": "done",
+       "exec": "done",
+       "stor": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Same query, before and after an index (real SQLite plans)",
+    "code": {
+     "lang": "sql",
+     "text": "-- SELECT name FROM emp WHERE dept = 'HR'\n-- before CREATE INDEX ix_dept ON emp(dept):  SCAN emp\n-- after:                                     SEARCH emp USING INDEX ix_dept (dept=?)\n-- SELECT name FROM emp WHERE id = 7\n-- primary key lookup:                        SEARCH emp USING INTEGER PRIMARY KEY (rowid=?)"
+    },
+    "dryRun": [
+     {
+      "step": "Selection cost, b=1000 pages, 50 matches",
+      "state": ""
+     },
+     {
+      "step": "linear scan",
+      "state": "1000 I/Os"
+     },
+     {
+      "step": "binary search (sorted)",
+      "state": "14 I/Os"
+     },
+     {
+      "step": "B+ tree, key lookup (height h=3)",
+      "state": "4 I/Os"
+     },
+     {
+      "step": "B+ tree range, secondary (h + one I/O per match)",
+      "state": "53 I/Os"
+     }
+    ],
+    "explanation": "SCAN reads every row; SEARCH ... USING INDEX jumps via the B+ tree."
+   }
+  ],
+  "takeaways": [
+   "Parse -> optimize -> execute",
+   "Plans are trees of physical operators",
+   "Index lookup beats scan when few rows match",
+   "Use EXPLAIN to see the plan"
+  ],
+  "pitfalls": [
+   "Assuming an index is always used: the optimizer may prefer a scan when most rows match"
+  ]
+ },
+ {
+  "id": "query-optimization",
+  "section": "Query Processing",
+  "emoji": "🧮",
+  "title": "Query Optimization: Heuristics & Join Order",
+  "summary": "The optimizer rewrites the query into cheaper equivalent forms and picks the best join order from cost estimates.",
+  "concepts": [
+   {
+    "h": "Equivalence rules",
+    "p": "Selections can be split and reordered: sigma(c1 and c2) = sigma(c1)(sigma(c2)). A selection can be pushed through a join when it only mentions one side. Joins are commutative and associative. Projections can be pushed down if needed columns are kept. Cross product followed by a selection on join condition equals a join."
+   },
+   {
+    "h": "Heuristic optimization",
+    "p": "Rules of thumb: do selections as early as possible, do projections early, combine cross product + selection into a join, perform the most restrictive selections and joins first. No statistics needed, but not always optimal."
+   },
+   {
+    "h": "Cost-based optimization",
+    "p": "Enumerate plans, estimate each one's cost from statistics (table size, distinct values V(A), index heights, histograms) and choose the cheapest. Join size estimate: |R join S| = |R||S| / max(V(R,A), V(S,A)). With n relations there are n! orders, so systems use dynamic programming over subsets (System R) and consider only left-deep trees; large queries use heuristics or genetic search."
+   },
+   {
+    "h": "Statistics and selectivity",
+    "p": "Selectivity is the fraction of rows passing a predicate. Wrong estimates (stale statistics, correlated columns) are the main cause of bad plans. Run ANALYZE after bulk loads."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Pushing selections and projections down",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Query: SELECT name FROM Emp JOIN Dept ON Emp.dept=Dept.id WHERE Dept.city='Pune'. Naive plan: join everything first, then filter.",
+      "tables": [
+       {
+        "name": "naive plan row counts",
+        "columns": [
+         "step",
+         "rows"
+        ],
+        "rows": [
+         [
+          "Emp x Dept (join)",
+          "10,000"
+         ],
+         [
+          "filter city='Pune'",
+          "~3,333"
+         ],
+         [
+          "project name",
+          "~3,333"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Heuristic 1: push the selection down. Filter Dept first (1 of 3 cities): 33 rows, then join with Emp. The join processes far fewer rows.",
+      "tables": [
+       {
+        "name": "pushed-down plan row counts",
+        "columns": [
+         "step",
+         "rows"
+        ],
+        "rows": [
+         [
+          "filter Dept city='Pune'",
+          "33"
+         ],
+         [
+          "join with Emp",
+          "~3,333"
+         ],
+         [
+          "project name",
+          "~3,333"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Heuristic 2: project early too. Keep only the columns needed (Emp.name, Emp.dept) before joining: narrower rows, fewer pages, and more rows per page.",
+      "tables": [
+       {
+        "name": "pushed-down plan row counts",
+        "columns": [
+         "step",
+         "rows"
+        ],
+        "rows": [
+         [
+          "filter Dept city='Pune'",
+          "33"
+         ],
+         [
+          "project Emp(name,dept) early",
+          "10,000 (narrow)"
+         ],
+         [
+          "join",
+          "~3,333"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Choosing a left-deep join order by cost",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Join Emp(10000) , Dept(100), Loc(10) with predicates Emp.dept=Dept.id (100 distinct) and Dept.loc=Loc.id (10 distinct). Cost model: sum of intermediate result sizes (the final result is the same for all orders).",
+      "tables": [
+       {
+        "name": "left-deep join orders",
+        "columns": [
+         "order",
+         "intermediate sizes",
+         "cost"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Order Dept , Loc , Emp: first join gives 100 rows, then 10,000. Cost = 100. Cheapest so far.",
+      "tables": [
+       {
+        "name": "left-deep join orders",
+        "columns": [
+         "order",
+         "intermediate sizes",
+         "cost"
+        ],
+        "rows": [
+         [
+          "Dept , Loc , Emp",
+          "100 then 10,000",
+          "100"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order Loc , Dept , Emp: first join gives 100 rows, then 10,000. Cost = 100.",
+      "tables": [
+       {
+        "name": "left-deep join orders",
+        "columns": [
+         "order",
+         "intermediate sizes",
+         "cost"
+        ],
+        "rows": [
+         [
+          "Dept , Loc , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Loc , Dept , Emp",
+          "100 then 10,000",
+          "100"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order Emp , Dept , Loc: first join gives 10,000 rows, then 10,000. Cost = 10,000.",
+      "tables": [
+       {
+        "name": "left-deep join orders",
+        "columns": [
+         "order",
+         "intermediate sizes",
+         "cost"
+        ],
+        "rows": [
+         [
+          "Dept , Loc , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Loc , Dept , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Emp , Dept , Loc",
+          "10,000 then 10,000",
+          "10,000"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order Dept , Emp , Loc: first join gives 10,000 rows, then 10,000. Cost = 10,000.",
+      "tables": [
+       {
+        "name": "left-deep join orders",
+        "columns": [
+         "order",
+         "intermediate sizes",
+         "cost"
+        ],
+        "rows": [
+         [
+          "Dept , Loc , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Loc , Dept , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Emp , Dept , Loc",
+          "10,000 then 10,000",
+          "10,000"
+         ],
+         [
+          "Dept , Emp , Loc",
+          "10,000 then 10,000",
+          "10,000"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order Emp , Loc , Dept: first join gives 100,000 rows, then 100,000. Cost = 100,000.",
+      "tables": [
+       {
+        "name": "left-deep join orders",
+        "columns": [
+         "order",
+         "intermediate sizes",
+         "cost"
+        ],
+        "rows": [
+         [
+          "Dept , Loc , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Loc , Dept , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Emp , Dept , Loc",
+          "10,000 then 10,000",
+          "10,000"
+         ],
+         [
+          "Dept , Emp , Loc",
+          "10,000 then 10,000",
+          "10,000"
+         ],
+         [
+          "Emp , Loc , Dept",
+          "100,000 then 100,000",
+          "100,000"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim",
+         "4": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order Loc , Emp , Dept: first join gives 100,000 rows, then 100,000. Cost = 100,000.",
+      "tables": [
+       {
+        "name": "left-deep join orders",
+        "columns": [
+         "order",
+         "intermediate sizes",
+         "cost"
+        ],
+        "rows": [
+         [
+          "Dept , Loc , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Loc , Dept , Emp",
+          "100 then 10,000",
+          "100"
+         ],
+         [
+          "Emp , Dept , Loc",
+          "10,000 then 10,000",
+          "10,000"
+         ],
+         [
+          "Dept , Emp , Loc",
+          "10,000 then 10,000",
+          "10,000"
+         ],
+         [
+          "Emp , Loc , Dept",
+          "100,000 then 100,000",
+          "100,000"
+         ],
+         [
+          "Loc , Emp , Dept",
+          "100,000 then 100,000",
+          "100,000"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim",
+         "4": "dim",
+         "5": "dim"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Enumerate join orders",
+    "code": {
+     "lang": "python",
+     "text": "def join_size(sizes, dist, a, b):\n    \"\"\"a, b: frozenset of relations; sizes: dict set->size. dist: {(rel,rel): V}\"\"\"\n    v = None\n    for (x, y), d in dist.items():\n        if (x in a and y in b) or (y in a and x in b): v = max(v or 1, d)\n    return sizes[a] * sizes[b] // v if v else sizes[a] * sizes[b]\n\ndef best_order(card, dist):\n    results = []\n    for order in itertools.permutations(card):\n        cur = frozenset([order[0]]); size = card[order[0]]; inter = []\n        sizes = {frozenset([r]): card[r] for r in card}\n        for r in order[1:]:\n            sizes[cur] = size\n            size = join_size(sizes, dist, cur, frozenset([r])); cur = cur | {r}; inter.append(size)\n        results.append((order, inter, sum(inter[:-1])))\n    return sorted(results, key=lambda x: x[2])\n\nprint(best_order({'Emp': 10000, 'Dept': 100, 'Loc': 10}, {('Emp', 'Dept'): 100, ('Dept', 'Loc'): 10})[0])"
+    },
+    "dryRun": [
+     {
+      "step": "Dept , Loc , Emp",
+      "state": "intermediates [100, 10000], cost 100"
+     },
+     {
+      "step": "Loc , Dept , Emp",
+      "state": "intermediates [100, 10000], cost 100"
+     },
+     {
+      "step": "Emp , Dept , Loc",
+      "state": "intermediates [10000, 10000], cost 10,000"
+     },
+     {
+      "step": "Dept , Emp , Loc",
+      "state": "intermediates [10000, 10000], cost 10,000"
+     },
+     {
+      "step": "Emp , Loc , Dept",
+      "state": "intermediates [100000, 100000], cost 100,000"
+     },
+     {
+      "step": "Loc , Emp , Dept",
+      "state": "intermediates [100000, 100000], cost 100,000"
+     }
+    ],
+    "explanation": "Joining Dept and Loc first keeps the intermediate result at 100 rows; starting with Emp and Loc forms a 100,000-row cross product."
+   }
+  ],
+  "takeaways": [
+   "Push selections and projections down",
+   "Join size = |R||S| / max V",
+   "Cost-based optimizers use statistics, not just rules",
+   "Cross products explode: avoid joining unrelated relations early"
+  ],
+  "pitfalls": [
+   "Stale statistics lead to terrible plans"
+  ]
+ },
+ {
+  "id": "join-algorithms",
+  "section": "Query Processing",
+  "emoji": "🤝",
+  "title": "Join Algorithms: Nested Loop, Hash, Sort-Merge",
+  "summary": "Three ways to execute a join, with very different costs depending on sizes, memory and ordering.",
+  "concepts": [
+   {
+    "h": "Nested loop join",
+    "p": "For each outer row, scan the inner table. Simple, works for any condition (not just equality), but O(|R||S|) comparisons. Block nested loop reads the outer a block at a time: cost b_R + ceil(b_R/(M-2)) * b_S page I/Os with M buffer pages. With an index on the inner join column (index nested loop) each outer row costs only one index lookup."
+   },
+   {
+    "h": "Hash join",
+    "p": "Build an in-memory hash table on the smaller input, probe with the larger. About b_R + b_S I/Os if the build side fits in memory; otherwise partition both inputs first (grace hash join, about 3(b_R + b_S)). Equality joins only."
+   },
+   {
+    "h": "Sort-merge join",
+    "p": "Sort both inputs on the join key and merge. Cost = sorting cost + b_R + b_S. Wins when inputs are already sorted (index order, ORDER BY needed anyway) and handles equality and range-ish (band) conditions. Output is sorted."
+   },
+   {
+    "h": "Choosing",
+    "p": "Tiny or indexed inner: index nested loop. Large unsorted equality join: hash join. Sorted inputs or sorted output wanted: sort-merge. Non-equality (theta) join: nested loop."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Nested loop join",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Nested loop join: for every row of R (outer), scan all of S (inner). 4 x 4 = 16 comparisons regardless of data.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ]
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Outer row (1, 'a'): compare with all 4 rows of S (4 comparisons so far). no match.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 4
+      }
+     },
+     {
+      "note": "Outer row (2, 'b'): compare with all 4 rows of S (8 comparisons so far). 1 match(es).",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 8
+      }
+     },
+     {
+      "note": "Outer row (3, 'c'): compare with all 4 rows of S (12 comparisons so far). 2 match(es).",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "1": "match",
+         "2": "match"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ],
+         [
+          3,
+          "c",
+          "z"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 12
+      }
+     },
+     {
+      "note": "Outer row (4, 'd'): compare with all 4 rows of S (16 comparisons so far). no match.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ],
+         [
+          3,
+          "c",
+          "z"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 16
+      }
+     }
+    ]
+   },
+   {
+    "title": "Hash join: build then probe",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Hash join: BUILD a hash table on R (hash = k mod 3), then PROBE it with each row of S. Each row is touched once; only rows in the same bucket are compared.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ]
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Build: row (1, 'a') goes to bucket 1.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ],
+      "lists": [
+       {
+        "name": "bucket 1",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Build: row (2, 'b') goes to bucket 2.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ],
+      "lists": [
+       {
+        "name": "bucket 1",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 2",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Build: row (3, 'c') goes to bucket 0.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ],
+      "lists": [
+       {
+        "name": "bucket 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 1",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 2",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Build: row (4, 'd') goes to bucket 1.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ],
+      "lists": [
+       {
+        "name": "bucket 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 1",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 2",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Probe with (2, 'x'): bucket 2 holds 1 candidate(s); 1 match.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 1
+      },
+      "lists": [
+       {
+        "name": "bucket 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 1",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 2",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Probe with (3, 'y'): bucket 0 holds 1 candidate(s); 1 match.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "2": "match"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 2
+      },
+      "lists": [
+       {
+        "name": "bucket 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 1",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 2",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Probe with (3, 'z'): bucket 0 holds 1 candidate(s); 1 match.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "2": "match"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ],
+         [
+          3,
+          "c",
+          "z"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 3
+      },
+      "lists": [
+       {
+        "name": "bucket 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 1",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 2",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Probe with (5, 'w'): bucket 2 holds 1 candidate(s); 0 match.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ]
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ],
+         [
+          3,
+          "c",
+          "z"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 4
+      },
+      "lists": [
+       {
+        "name": "bucket 0",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 1",
+        "items": [
+         1,
+         4
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "bucket 2",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Sort-merge join",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Sort-merge join: sort both inputs on the join key (already sorted here), then advance two pointers like merging.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ]
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ]
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "R.k=1 < S.k=2: advance R.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 1
+      }
+     },
+     {
+      "note": "Keys equal (2): output R row with all 1 S row(s) of the same key (duplicates need a short inner loop).",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 2
+      }
+     },
+     {
+      "note": "R.k=3 > S.k=2: advance S.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 3
+      }
+     },
+     {
+      "note": "Keys equal (3): output R row with all 2 S row(s) of the same key (duplicates need a short inner loop).",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "2": "match"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "1": "match",
+         "2": "match"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ],
+         [
+          3,
+          "c",
+          "z"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 4
+      }
+     },
+     {
+      "note": "R.k=4 > S.k=3: advance S.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "1": "dim"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ],
+         [
+          3,
+          "c",
+          "z"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 5
+      }
+     },
+     {
+      "note": "R.k=4 > S.k=3: advance S.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "2": "dim"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ],
+         [
+          3,
+          "c",
+          "z"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 6
+      }
+     },
+     {
+      "note": "R.k=4 < S.k=5: advance R.",
+      "tables": [
+       {
+        "name": "R(k, a)",
+        "columns": [
+         "k",
+         "a"
+        ],
+        "rows": [
+         [
+          1,
+          "a"
+         ],
+         [
+          2,
+          "b"
+         ],
+         [
+          3,
+          "c"
+         ],
+         [
+          4,
+          "d"
+         ]
+        ],
+        "rowStates": {
+         "3": "dim"
+        }
+       },
+       {
+        "name": "S(k, b)",
+        "columns": [
+         "k",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "x"
+         ],
+         [
+          3,
+          "y"
+         ],
+         [
+          3,
+          "z"
+         ],
+         [
+          5,
+          "w"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "result",
+        "columns": [
+         "k",
+         "a",
+         "b"
+        ],
+        "rows": [
+         [
+          2,
+          "b",
+          "x"
+         ],
+         [
+          3,
+          "c",
+          "y"
+         ],
+         [
+          3,
+          "c",
+          "z"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "comparisons": 7
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Three joins in Python",
+    "code": {
+     "lang": "python",
+     "text": "def nested_loop_join(R, S):\n    out, comps = [], 0\n    for r in R:\n        for s in S:\n            comps += 1\n            if r[0] == s[0]: out.append(r + s[1:])\n    return out, comps\n\ndef hash_join(R, S):\n    table = {}\n    for r in R: table.setdefault(r[0] % 3, []).append(r)         # build on smaller input\n    out, comps = [], 0\n    for s in S:                                                   # probe\n        for r in table.get(s[0] % 3, []):\n            comps += 1\n            if r[0] == s[0]: out.append(r + s[1:])\n    return out, comps\n\ndef sort_merge_join(R, S):\n    R, S = sorted(R), sorted(S); i = j = 0; out, comps = [], 0\n    while i < len(R) and j < len(S):\n        comps += 1\n        if R[i][0] < S[j][0]: i += 1\n        elif R[i][0] > S[j][0]: j += 1\n        else:\n            k = j\n            while k < len(S) and S[k][0] == R[i][0]:\n                out.append(R[i] + S[k][1:]); k += 1\n            i += 1\n    return out, comps"
+    },
+    "dryRun": [
+     {
+      "step": "nested loop comparisons",
+      "state": "16"
+     },
+     {
+      "step": "hash join comparisons",
+      "state": "4"
+     },
+     {
+      "step": "sort-merge comparisons",
+      "state": "7"
+     },
+     {
+      "step": "result rows (same for all)",
+      "state": "3"
+     }
+    ]
+   },
+   {
+    "title": "Page I/O cost: bR=100, bS=1000, M=12",
+    "code": {
+     "lang": "python",
+     "text": "def join_costs(bR, bS, M):\n    return {\"block nested loop (R outer)\": bR + math.ceil(bR / (M - 2)) * bS, \"hash join (no recursive partitioning)\": 3 * (bR + bS),\n            \"sort-merge (inputs unsorted)\": sum(2 * b * (1 + math.ceil(math.log(max(b / M, 1), M - 1))) for b in (bR, bS)) + bR + bS}"
+    },
+    "dryRun": [
+     {
+      "step": "block nested loop (R outer)",
+      "state": "10,100"
+     },
+     {
+      "step": "hash join (no recursive partitioning)",
+      "state": "3,300"
+     },
+     {
+      "step": "sort-merge (inputs unsorted)",
+      "state": "7,500"
+     }
+    ],
+    "explanation": "Block nested loop with a small outer is competitive; hash join is linear in the input size."
+   }
+  ],
+  "takeaways": [
+   "NLJ: any condition, O(|R||S|)",
+   "Hash join: equality only, about linear",
+   "Sort-merge: great when sorted; output sorted",
+   "Put the smaller relation as outer or build side"
+  ],
+  "pitfalls": [
+   "Forgetting duplicates in sort-merge: equal keys need a mini cross product"
+  ]
+ }
+]

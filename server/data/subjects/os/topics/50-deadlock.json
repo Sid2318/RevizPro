@@ -1,0 +1,2388 @@
+[
+ {
+  "id": "deadlock-conditions",
+  "section": "Deadlocks",
+  "emoji": "🔗",
+  "title": "Deadlock & the Four Conditions",
+  "summary": "Processes stuck forever, each waiting for something another holds.",
+  "concepts": [
+   {
+    "h": "What is deadlock?",
+    "p": "A set of processes is deadlocked when each one waits for a resource held by another process in the set, so none can ever continue. Example: P1 holds the printer and wants the scanner; P2 holds the scanner and wants the printer.",
+    "analogy": "Two cars meeting on a one-lane bridge: neither will reverse."
+   },
+   {
+    "h": "Four necessary conditions (Coffman)",
+    "p": "All four must hold at once: 1) Mutual exclusion: a resource can be used by only one process. 2) Hold and wait: a process holds some resources while waiting for others. 3) No preemption: a resource cannot be forcibly taken away. 4) Circular wait: a cycle P1 -> P2 -> ... -> P1 of waiting.",
+    "analogy": "Remember: MHNC."
+   },
+   {
+    "h": "Necessary, not sufficient",
+    "p": "If any one condition is missing, deadlock is impossible. All four present means deadlock is possible (for single-instance resources, a cycle means certain deadlock)."
+   },
+   {
+    "h": "Deadlock vs starvation",
+    "p": "In starvation a process waits a long time but others make progress (e.g. low priority). In deadlock nobody in the set can progress."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Four conditions in the printer/scanner example",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      540,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "P1",
+       "x": 110,
+       "y": 70,
+       "label": "P1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P2",
+       "x": 110,
+       "y": 230,
+       "label": "P2",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "R1",
+       "x": 400,
+       "y": 70,
+       "label": "Printer",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "R2",
+       "x": 400,
+       "y": 230,
+       "label": "Scanner",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "R1",
+       "to": "P1",
+       "directed": true,
+       "dashed": false,
+       "label": "held by"
+      },
+      {
+       "from": "P1",
+       "to": "R2",
+       "directed": true,
+       "dashed": false,
+       "label": "wants"
+      },
+      {
+       "from": "R2",
+       "to": "P2",
+       "directed": true,
+       "dashed": false,
+       "label": "held by"
+      },
+      {
+       "from": "P2",
+       "to": "R1",
+       "directed": true,
+       "dashed": false,
+       "label": "wants"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two processes and two single-instance resources."
+     },
+     {
+      "note": "1) Mutual exclusion: printer and scanner can be used by one process at a time. P1 holds the printer, P2 holds the scanner.",
+      "states": {
+       "R1": "found",
+       "R2": "found"
+      },
+      "edgeStates": {
+       "R1-P1": "active",
+       "R2-P2": "active"
+      }
+     },
+     {
+      "note": "2) Hold and wait: P1 keeps the printer while asking for the scanner; P2 keeps the scanner while asking for the printer.",
+      "states": {
+       "P1": "current",
+       "P2": "current"
+      },
+      "edgeStates": {
+       "P1-R2": "active",
+       "P2-R1": "active"
+      }
+     },
+     {
+      "note": "3) No preemption: the OS cannot take the printer from P1 by force.",
+      "states": {
+       "R1": "error",
+       "R2": "error"
+      }
+     },
+     {
+      "note": "4) Circular wait: P1 -> scanner -> P2 -> printer -> P1. All four hold: deadlock.",
+      "states": {
+       "P1": "error",
+       "P2": "error",
+       "R1": "error",
+       "R2": "error"
+      },
+      "edgeStates": {
+       "R1-P1": "active",
+       "P1-R2": "active",
+       "R2-P2": "active",
+       "P2-R1": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Deadlock in code (two mutexes)",
+    "code": {
+     "lang": "c",
+     "text": "// Thread 1             // Thread 2\nlock(A);                 lock(B);\nlock(B);   // waits      lock(A);   // waits\n...                      ...\n// Fix: both threads lock in the SAME order (A then B)"
+    },
+    "dryRun": [
+     {
+      "step": "T1 lock(A)",
+      "state": "T1 owns A"
+     },
+     {
+      "step": "T2 lock(B)",
+      "state": "T2 owns B"
+     },
+     {
+      "step": "T1 lock(B)",
+      "state": "blocks: B owned by T2"
+     },
+     {
+      "step": "T2 lock(A)",
+      "state": "blocks: A owned by T1 -> DEADLOCK"
+     },
+     {
+      "step": "Fix",
+      "state": "global lock order breaks circular wait"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Four conditions: mutual exclusion, hold and wait, no preemption, circular wait.",
+   "All four must hold simultaneously.",
+   "A fixed lock order removes circular wait."
+  ],
+  "pitfalls": [
+   "A cycle in the graph with multiple-instance resources does not always mean deadlock."
+  ]
+ },
+ {
+  "id": "rag",
+  "section": "Deadlocks",
+  "emoji": "🕸️",
+  "title": "Resource Allocation Graph",
+  "summary": "A picture of who holds and who wants which resource; cycles reveal deadlock.",
+  "concepts": [
+   {
+    "h": "Notation",
+    "p": "Circles are processes, rectangles are resources (dots inside show instances). Request edge: P -> R (P wants R). Assignment edge: R -> P (R is held by P). Claim edge (dashed P -> R) means P may request R in the future (used for avoidance)."
+   },
+   {
+    "h": "Reading the graph",
+    "p": "No cycle: no deadlock. Cycle with single-instance resources: deadlock for sure. Cycle with multiple instances: deadlock is possible but not certain; check whether some process outside the cycle can release an instance."
+   },
+   {
+    "h": "Wait-for graph",
+    "p": "For single-instance resources, remove the resource nodes and draw P1 -> P2 if P1 waits for something P2 holds. A cycle here equals deadlock. Detection algorithms search this graph."
+   },
+   {
+    "h": "Example",
+    "p": "Below: R1 held by P1, R2 held by P2, P1 wants R2, P2 wants R1: cycle P1 -> R2 -> P2 -> R1 -> P1 gives deadlock. P3 waiting for R1 is also stuck (blocked by the cycle but not part of it)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "RAG with a cycle",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      620,
+      310
+     ],
+     "nodes": [
+      {
+       "id": "P1",
+       "x": 90,
+       "y": 60,
+       "label": "P1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P2",
+       "x": 90,
+       "y": 250,
+       "label": "P2",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P3",
+       "x": 530,
+       "y": 150,
+       "label": "P3",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "R1",
+       "x": 310,
+       "y": 60,
+       "label": "R1",
+       "shape": "box",
+       "w": 60,
+       "h": 40
+      },
+      {
+       "id": "R2",
+       "x": 310,
+       "y": 250,
+       "label": "R2",
+       "shape": "box",
+       "w": 60,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "R1",
+       "to": "P1",
+       "directed": true,
+       "dashed": false,
+       "label": "assign"
+      },
+      {
+       "from": "P1",
+       "to": "R2",
+       "directed": true,
+       "dashed": false,
+       "label": "request"
+      },
+      {
+       "from": "R2",
+       "to": "P2",
+       "directed": true,
+       "dashed": false,
+       "label": "assign"
+      },
+      {
+       "from": "P2",
+       "to": "R1",
+       "directed": true,
+       "dashed": false,
+       "label": "request"
+      },
+      {
+       "from": "P3",
+       "to": "R1",
+       "directed": true,
+       "dashed": true,
+       "label": "request"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start with assignments: R1 is allocated to P1 and R2 to P2."
+     },
+     {
+      "note": "P1 requests R2 (held by P2). P1 now waits.",
+      "edgeStates": {
+       "R1-P1": "active",
+       "R2-P2": "active",
+       "P1-R2": "visited"
+      },
+      "states": {
+       "P1": "active"
+      }
+     },
+     {
+      "note": "P2 requests R1 (held by P1). A cycle closes: P1 -> R2 -> P2 -> R1 -> P1.",
+      "edgeStates": {
+       "P1-R2": "error",
+       "R2-P2": "error",
+       "P2-R1": "error",
+       "R1-P1": "error"
+      },
+      "states": {
+       "P1": "error",
+       "P2": "error",
+       "R1": "error",
+       "R2": "error"
+      }
+     },
+     {
+      "note": "Single-instance resources + cycle = DEADLOCK. P3 also asks for R1 and is stuck indirectly.",
+      "edgeStates": {
+       "P3-R1": "active"
+      },
+      "states": {
+       "P3": "current",
+       "P1": "error",
+       "P2": "error",
+       "R1": "error",
+       "R2": "error"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Cycle but no deadlock (R1 has 2 instances)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 100,
+       "y": 80,
+       "label": "P1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 100,
+       "y": 230,
+       "label": "P2",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "X",
+       "x": 330,
+       "y": 80,
+       "label": "R1 (x2)",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "Y",
+       "x": 330,
+       "y": 230,
+       "label": "R2",
+       "shape": "box",
+       "w": 70,
+       "h": 40
+      },
+      {
+       "id": "Z",
+       "x": 540,
+       "y": 80,
+       "label": "P3",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "X",
+       "to": "A",
+       "directed": true,
+       "dashed": false,
+       "label": "inst 1"
+      },
+      {
+       "from": "X",
+       "to": "Z",
+       "directed": true,
+       "dashed": false,
+       "label": "inst 2"
+      },
+      {
+       "from": "A",
+       "to": "Y",
+       "directed": true,
+       "dashed": false,
+       "label": "request"
+      },
+      {
+       "from": "Y",
+       "to": "B",
+       "directed": true,
+       "dashed": false,
+       "label": "assign"
+      },
+      {
+       "from": "B",
+       "to": "X",
+       "directed": true,
+       "dashed": false,
+       "label": "request"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "R1 has two instances: one held by P1, one by P3. R2 held by P2. P1 requests R2, P2 requests R1. Cycle P1 -> R2 -> P2 -> R1 -> P1 exists.",
+      "states": {
+       "A": "current",
+       "B": "current"
+      }
+     },
+     {
+      "note": "But P3 is not waiting for anything. When P3 finishes it releases an instance of R1, P2 gets it, finishes, releases R2, and P1 continues. No deadlock.",
+      "states": {
+       "Z": "found",
+       "B": "visited",
+       "A": "visited"
+      },
+      "edgeStates": {
+       "X-Z": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Wait-for graph from RAG",
+    "dryRun": [
+     {
+      "step": "RAG edges",
+      "state": "R1->P1, P1->R2, R2->P2, P2->R1"
+     },
+     {
+      "step": "P1 waits for",
+      "state": "R2 held by P2: edge P1 -> P2"
+     },
+     {
+      "step": "P2 waits for",
+      "state": "R1 held by P1: edge P2 -> P1"
+     },
+     {
+      "step": "Cycle P1->P2->P1",
+      "state": "deadlock"
+     }
+    ],
+    "explanation": "Algorithm: DFS cycle detection, O(n^2) for n processes."
+   }
+  ],
+  "takeaways": [
+   "Request edge P->R, assignment edge R->P.",
+   "No cycle = no deadlock; single-instance cycle = deadlock.",
+   "Multi-instance cycle: maybe deadlock."
+  ],
+  "pitfalls": [
+   "Do not confuse the direction of request and assignment edges."
+  ]
+ },
+ {
+  "id": "prevention-avoidance",
+  "section": "Deadlocks",
+  "emoji": "🛡️",
+  "title": "Deadlock Prevention & Avoidance",
+  "summary": "Break one of the four conditions (prevention) or only grant requests that stay safe (avoidance).",
+  "concepts": [
+   {
+    "h": "Prevention: attack a condition",
+    "p": "Mutual exclusion: make resources shareable (read-only files); not always possible. Hold and wait: request all resources at once, or release everything before asking again (low utilisation, starvation). No preemption: if a request cannot be granted, take away what the process holds. Circular wait: give every resource a number and require requests in increasing order (most practical)."
+   },
+   {
+    "h": "Avoidance",
+    "p": "The OS has advance information (maximum demand of each process) and grants a request only if the system stays in a safe state. This needs more information but allows higher utilisation than prevention.",
+    "analogy": "A bank that only lends money if it can still satisfy all customers' maximum needs in some order."
+   },
+   {
+    "h": "Safe, unsafe, deadlock",
+    "p": "A state is safe if there is some order (safe sequence) in which every process can finish even if each asks for its maximum. Safe means no deadlock possible. Unsafe means deadlock MAY happen (not certain). Deadlock states are a subset of unsafe states."
+   },
+   {
+    "h": "Algorithms",
+    "p": "Single instance per resource: RAG with claim edges (grant only if converting a claim edge into assignment edge makes no cycle). Multiple instances: Banker's algorithm (next topic)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Prevention: which condition is broken",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Each prevention method removes one necessary condition.",
+      "tables": [
+       {
+        "name": "Prevention",
+        "columns": [
+         "Condition",
+         "How to break it",
+         "Drawback"
+        ],
+        "rows": [
+         [
+          "Mutual exclusion",
+          "spooling, shareable resources",
+          "not possible for printers, locks"
+         ],
+         [
+          "Hold and wait",
+          "request all at start / release before request",
+          "low utilisation, starvation"
+         ],
+         [
+          "No preemption",
+          "take resources from waiting process",
+          "only for savable state (CPU, memory)"
+         ],
+         [
+          "Circular wait",
+          "global resource ordering",
+          "must know order in advance"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Resource ordering is the method used in practice (e.g. lock ordering in kernels).",
+      "tables": [
+       {
+        "name": "Prevention",
+        "columns": [
+         "Condition",
+         "How to break it",
+         "Drawback"
+        ],
+        "rows": [
+         [
+          "Mutual exclusion",
+          "spooling, shareable resources",
+          "not possible for printers, locks"
+         ],
+         [
+          "Hold and wait",
+          "request all at start / release before request",
+          "low utilisation, starvation"
+         ],
+         [
+          "No preemption",
+          "take resources from waiting process",
+          "only for savable state (CPU, memory)"
+         ],
+         [
+          "Circular wait",
+          "global resource ordering",
+          "must know order in advance"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Safe, unsafe and deadlock states",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      310
+     ],
+     "nodes": [
+      {
+       "id": "all",
+       "x": 320,
+       "y": 40,
+       "label": "All states",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "safe",
+       "x": 150,
+       "y": 150,
+       "label": "SAFE\n(a safe sequence exists)",
+       "shape": "box",
+       "w": 190,
+       "h": 60
+      },
+      {
+       "id": "unsafe",
+       "x": 490,
+       "y": 150,
+       "label": "UNSAFE\n(deadlock possible)",
+       "shape": "box",
+       "w": 190,
+       "h": 60
+      },
+      {
+       "id": "dead",
+       "x": 490,
+       "y": 260,
+       "label": "DEADLOCK",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "all",
+       "to": "safe",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "all",
+       "to": "unsafe",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "unsafe",
+       "to": "dead",
+       "directed": true,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Every system state is either safe or unsafe."
+     },
+     {
+      "note": "Safe: the OS can finish all processes in some order. Avoidance keeps the system here.",
+      "states": {
+       "safe": "found"
+      }
+     },
+     {
+      "note": "Unsafe: not yet deadlocked, but a bad sequence of requests could cause it.",
+      "states": {
+       "unsafe": "compare"
+      }
+     },
+     {
+      "note": "Deadlock is a subset of unsafe states. Avoidance refuses requests that lead to unsafe states.",
+      "states": {
+       "dead": "error",
+       "unsafe": "compare"
+      },
+      "edgeStates": {
+       "unsafe-dead": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Breaking circular wait with ordering",
+    "code": {
+     "lang": "c",
+     "text": "// number the locks: A=1, B=2, C=3\n// rule: acquire in increasing number only\nlock(A); lock(B);       // OK  (1 then 2)\n// lock(B); lock(A);    // FORBIDDEN (2 then 1)"
+    },
+    "dryRun": [
+     {
+      "step": "Rule",
+      "state": "request resource j only if you hold nothing numbered >= j"
+     },
+     {
+      "step": "Why no cycle",
+      "state": "an edge always goes to a higher number; a cycle needs a lower number somewhere"
+     },
+     {
+      "step": "Result",
+      "state": "circular wait impossible"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Prevention breaks a condition; avoidance checks safety at run time.",
+   "Safe state: a safe sequence exists.",
+   "Unsafe does not mean deadlocked."
+  ],
+  "pitfalls": [
+   "Resource ordering needs a fixed, known order."
+  ]
+ },
+ {
+  "id": "bankers-algorithm",
+  "section": "Deadlocks",
+  "emoji": "🏦",
+  "title": "Banker's Algorithm",
+  "summary": "Deadlock avoidance for multiple-instance resources: the safety algorithm and the resource-request algorithm.",
+  "concepts": [
+   {
+    "h": "Data structures",
+    "p": "For n processes and m resource types: Available[m] (free instances), Max[n][m] (maximum demand), Allocation[n][m] (currently held) and Need[n][m] = Max - Allocation (what each may still ask for).",
+    "analogy": "A banker who has promised each customer a credit limit (Max)."
+   },
+   {
+    "h": "Safety algorithm",
+    "p": "1) Work = Available, Finish[i] = false. 2) Find i with Finish[i] false and Need[i] <= Work. 3) Work = Work + Allocation[i]; Finish[i] = true; repeat. 4) If all Finish are true, the state is safe and the order found is a safe sequence. Complexity O(m * n^2)."
+   },
+   {
+    "h": "Resource-request algorithm",
+    "p": "When Pi requests Request[i]: if Request > Need, error; if Request > Available, wait; otherwise pretend to allocate (Available -= Request, Allocation += Request, Need -= Request) and run the safety algorithm. If safe, grant; otherwise restore and make Pi wait."
+   },
+   {
+    "h": "Numbers used here",
+    "p": "5 processes, resources A=10, B=5, C=7. Allocation P0..P4 = (0,1,0) (2,0,0) (3,0,2) (2,1,1) (0,0,2); Max = (7,5,3) (3,2,2) (9,0,2) (2,2,2) (4,3,3). Available = (3,3,2)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Safety algorithm dry run",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Total resources A=10, B=5, C=7. Available = Total - sum(Allocation) = (3,3,2). Need = Max - Allocation. Work starts as Available.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "no"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ]
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(3,3,2)",
+          "(none)"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Check P0: Need (7,4,3) <= Work (3,3,2)? NO, skip for now.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "no"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(3,3,2)",
+          "(none)"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Check P1: Need (1,2,2) <= Work (3,3,2)? YES.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "no"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(3,3,2)",
+          "(none)"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P1 can finish and returns its allocation: Work = (5,3,2). Add P1 to the sequence.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(5,3,2)",
+          "P1"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Check P0: Need (7,4,3) <= Work (5,3,2)? NO, skip for now.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(5,3,2)",
+          "P1"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Check P2: Need (6,0,0) <= Work (5,3,2)? NO, skip for now.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "2": "error"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(5,3,2)",
+          "P1"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Check P3: Need (0,1,1) <= Work (5,3,2)? YES.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(5,3,2)",
+          "P1"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P3 can finish and returns its allocation: Work = (7,4,3). Add P3 to the sequence.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "done"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(7,4,3)",
+          "P1 -> P3"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Check P0: Need (7,4,3) <= Work (7,4,3)? YES.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "done"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(7,4,3)",
+          "P1 -> P3"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P0 can finish and returns its allocation: Work = (7,5,3). Add P0 to the sequence.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "done"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "done"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(7,5,3)",
+          "P1 -> P3 -> P0"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Check P2: Need (6,0,0) <= Work (7,5,3)? YES.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "done"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "done"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(7,5,3)",
+          "P1 -> P3 -> P0"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P2 can finish and returns its allocation: Work = (10,5,5). Add P2 to the sequence.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "done"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "done"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "done"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(10,5,5)",
+          "P1 -> P3 -> P0 -> P2"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Check P4: Need (4,3,1) <= Work (10,5,5)? YES.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "done"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "done"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "done"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "4": "active"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(10,5,5)",
+          "P1 -> P3 -> P0 -> P2"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P4 can finish and returns its allocation: Work = (10,5,7). Add P4 to the sequence.",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "done"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "done"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "done"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "done"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(10,5,7)",
+          "P1 -> P3 -> P0 -> P2 -> P4"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "SAFE: all processes can finish. Safe sequence: P1 -> P3 -> P0 -> P2 -> P4",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "done"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "done"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "done"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "done"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "done"
+         ]
+        ]
+       },
+       {
+        "name": "Work / Available",
+        "columns": [
+         "Work (A,B,C)",
+         "Safe sequence so far"
+        ],
+        "rows": [
+         [
+          "(10,5,7)",
+          "P1 -> P3 -> P0 -> P2 -> P4"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Resource-request algorithm",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Resource-request algorithm. Current state: Available (3,3,2). P1 asks for (1,0,2).",
+      "tables": [
+       {
+        "name": "Banker's tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Max",
+         "Need",
+         "Finished"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(7,5,3)",
+          "(7,4,3)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(3,2,2)",
+          "(1,2,2)",
+          "no"
+         ],
+         [
+          "P2",
+          "(3,0,2)",
+          "(9,0,2)",
+          "(6,0,0)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(2,2,2)",
+          "(0,1,1)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(4,3,3)",
+          "(4,3,1)",
+          "no"
+         ]
+        ]
+       },
+       {
+        "name": "Request",
+        "columns": [
+         "Process",
+         "Request",
+         "Available"
+        ],
+        "rows": [
+         [
+          "P1",
+          "(1,0,2)",
+          "(3,3,2)"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Step 1: Request (1,0,2) <= Need of P1 (1,2,2)? Yes. Step 2: Request <= Available (3,3,2)? Yes.",
+      "tables": [
+       {
+        "name": "Checks",
+        "columns": [
+         "Check",
+         "Result"
+        ],
+        "rows": [
+         [
+          "Request <= Need",
+          "(1,0,2) <= (1,2,2) yes"
+         ],
+         [
+          "Request <= Available",
+          "(1,0,2) <= (3,3,2) yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Step 3: pretend to allocate. Available = (2,3,0); P1 Allocation = (3,0,2); P1 Need = (0,2,0). Now run the safety algorithm.",
+      "tables": [
+       {
+        "name": "Pretend state",
+        "columns": [
+         "Item",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Available",
+          "(2,3,0)"
+         ],
+         [
+          "P1 Allocation",
+          "(3,0,2)"
+         ],
+         [
+          "P1 Need",
+          "(0,2,0)"
+         ]
+        ],
+        "rowStates": {
+         "0": "swap",
+         "1": "swap",
+         "2": "swap"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Safety check result: GRANTED, safe sequence P1 -> P3 -> P0 -> P2 -> P4.",
+      "tables": [
+       {
+        "name": "Decision",
+        "columns": [
+         "Request",
+         "Decision"
+        ],
+        "rows": [
+         [
+          "P1 asks (1,0,2)",
+          "GRANTED, safe sequence P1 -> P3 -> P0 -> P2 -> P4"
+         ],
+         [
+          "P4 asks (3,3,0)",
+          "DENIED (would be unsafe), request waits"
+         ],
+         [
+          "P0 asks (0,2,0)",
+          "GRANTED, safe sequence P3 -> P1 -> P0 -> P2 -> P4"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 asks (3,3,0) in the ORIGINAL state: Available is (3,3,2) so resources exist, and the answer from the algorithm is: DENIED (would be unsafe), request waits. P0 asks (0,2,0): GRANTED, safe sequence P3 -> P1 -> P0 -> P2 -> P4.",
+      "tables": [
+       {
+        "name": "Decision",
+        "columns": [
+         "Request",
+         "Decision"
+        ],
+        "rows": [
+         [
+          "P1 asks (1,0,2)",
+          "GRANTED, safe sequence P1 -> P3 -> P0 -> P2 -> P4"
+         ],
+         [
+          "P4 asks (3,3,0)",
+          "DENIED (would be unsafe), request waits"
+         ],
+         [
+          "P0 asks (0,2,0)",
+          "GRANTED, safe sequence P3 -> P1 -> P0 -> P2 -> P4"
+         ]
+        ],
+        "rowStates": {
+         "1": "error"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Banker's algorithm in Python",
+    "code": {
+     "lang": "python",
+     "text": "def is_safe(avail, alloc, need):\n    work, fin, seq = avail[:], [False]*len(alloc), []\n    while True:\n        for i in range(len(alloc)):\n            if not fin[i] and all(n <= w for n, w in zip(need[i], work)):\n                work = [w + a for w, a in zip(work, alloc[i])]\n                fin[i] = True; seq.append(i); break\n        else:\n            return all(fin), seq"
+    },
+    "dryRun": [
+     {
+      "step": "Need P0..P4",
+      "state": "P0(7,4,3), P1(1,2,2), P2(6,0,0), P3(0,1,1), P4(4,3,1)"
+     },
+     {
+      "step": "Available",
+      "state": "(3,3,2)"
+     },
+     {
+      "step": "Safe sequence",
+      "state": "P1 -> P3 -> P0 -> P2 -> P4"
+     },
+     {
+      "step": "P1 asks (1,0,2)",
+      "state": "GRANTED, safe sequence P1 -> P3 -> P0 -> P2 -> P4"
+     },
+     {
+      "step": "P4 asks (3,3,0)",
+      "state": "DENIED (would be unsafe), request waits"
+     },
+     {
+      "step": "P0 asks (0,2,0)",
+      "state": "GRANTED, safe sequence P3 -> P1 -> P0 -> P2 -> P4"
+     }
+    ],
+    "explanation": "The safe sequence is not unique; the algorithm returns the first one found scanning P0..P4."
+   }
+  ],
+  "takeaways": [
+   "Need = Max - Allocation.",
+   "Safe sequence found by repeatedly choosing a process whose Need <= Work.",
+   "Grant a request only if the resulting state is still safe."
+  ],
+  "pitfalls": [
+   "Avoidance requires knowing Max in advance and a fixed number of processes.",
+   "Safe sequence may not be unique."
+  ]
+ },
+ {
+  "id": "deadlock-detection-recovery",
+  "section": "Deadlocks",
+  "emoji": "🩺",
+  "title": "Deadlock Detection & Recovery",
+  "summary": "Let deadlocks happen, find them with an algorithm, then recover.",
+  "concepts": [
+   {
+    "h": "Strategies",
+    "p": "Prevention, avoidance, detection + recovery, or the ostrich algorithm (ignore it; used by Linux and Windows for general resources, because deadlocks are rare and the other methods are costly).",
+    "analogy": "Ostrich: head in the sand."
+   },
+   {
+    "h": "Detection",
+    "p": "Single-instance resources: look for a cycle in the wait-for graph. Multiple instances: use a Banker-like algorithm with the Request matrix instead of Need. Processes that can never finish are the deadlocked ones. Run it periodically or when CPU utilisation drops."
+   },
+   {
+    "h": "Recovery: kill processes",
+    "p": "Abort all deadlocked processes (simple, costly) or abort one at a time until the cycle breaks. Choose the victim by priority, how long it has run, resources it holds, and how many more it needs."
+   },
+   {
+    "h": "Recovery: preempt resources",
+    "p": "Take resources from some processes and give them to others. Needs: victim selection, rollback to a safe checkpoint, and protection against starvation (don't always pick the same victim)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Wait-for graph with a cycle",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      600,
+      290
+     ],
+     "nodes": [
+      {
+       "id": "P1",
+       "x": 120,
+       "y": 70,
+       "label": "P1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P2",
+       "x": 320,
+       "y": 70,
+       "label": "P2",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P3",
+       "x": 220,
+       "y": 220,
+       "label": "P3",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P4",
+       "x": 480,
+       "y": 220,
+       "label": "P4",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "P1",
+       "to": "P2",
+       "directed": true,
+       "dashed": false,
+       "label": "waits for"
+      },
+      {
+       "from": "P2",
+       "to": "P3",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "P3",
+       "to": "P1",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "P4",
+       "to": "P2",
+       "directed": true,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Edge Pa -> Pb means Pa waits for a resource held by Pb."
+     },
+     {
+      "note": "Follow the edges: P1 -> P2 -> P3 -> P1. A cycle means deadlock.",
+      "states": {
+       "P1": "error",
+       "P2": "error",
+       "P3": "error"
+      },
+      "edgeStates": {
+       "P1-P2": "active",
+       "P2-P3": "active",
+       "P3-P1": "active"
+      }
+     },
+     {
+      "note": "P4 waits on the cycle but is not part of it. It is blocked, though.",
+      "states": {
+       "P4": "current",
+       "P1": "error",
+       "P2": "error",
+       "P3": "error"
+      }
+     },
+     {
+      "note": "Recovery: kill P3 (victim). The cycle is broken, P2 and P1 can proceed, then P4.",
+      "states": {
+       "P3": "remove",
+       "P1": "found",
+       "P2": "found",
+       "P4": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Detection algorithm (multiple instances)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Detection uses Allocation and Request (not Max). Available = (0,0,0). Work = Available.",
+      "tables": [
+       {
+        "name": "Detection tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Request",
+         "Finish"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(0,0,0)",
+          "no"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(2,0,2)",
+          "no"
+         ],
+         [
+          "P2",
+          "(3,0,3)",
+          "(0,0,1)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(1,0,0)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(0,0,2)",
+          "no"
+         ]
+        ]
+       },
+       {
+        "name": "Work",
+        "columns": [
+         "Work",
+         "Order"
+        ],
+        "rows": [
+         [
+          "(0,0,0)",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P0: Request (0,0,0) <= Work, so it can finish; Work becomes (0,1,0).",
+      "tables": [
+       {
+        "name": "Detection tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Request",
+         "Finish"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(0,0,0)",
+          "yes"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(2,0,2)",
+          "no"
+         ],
+         [
+          "P2",
+          "(3,0,3)",
+          "(0,0,1)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(1,0,0)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(0,0,2)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       },
+       {
+        "name": "Work",
+        "columns": [
+         "Work",
+         "Order"
+        ],
+        "rows": [
+         [
+          "(0,1,0)",
+          "P0"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "DEADLOCK: processes P1, P2, P3, P4 can never finish.",
+      "tables": [
+       {
+        "name": "Detection tables (A,B,C)",
+        "columns": [
+         "Proc",
+         "Allocation",
+         "Request",
+         "Finish"
+        ],
+        "rows": [
+         [
+          "P0",
+          "(0,1,0)",
+          "(0,0,0)",
+          "yes"
+         ],
+         [
+          "P1",
+          "(2,0,0)",
+          "(2,0,2)",
+          "no"
+         ],
+         [
+          "P2",
+          "(3,0,3)",
+          "(0,0,1)",
+          "no"
+         ],
+         [
+          "P3",
+          "(2,1,1)",
+          "(1,0,0)",
+          "no"
+         ],
+         [
+          "P4",
+          "(0,0,2)",
+          "(0,0,2)",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "1": "error",
+         "2": "error",
+         "3": "error",
+         "4": "error"
+        }
+       },
+       {
+        "name": "Work",
+        "columns": [
+         "Work",
+         "Order"
+        ],
+        "rows": [
+         [
+          "(0,1,0)",
+          "P0"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Detection result",
+    "dryRun": [
+     {
+      "step": "Request matrix",
+      "state": "P0 (0,0,0), P1 (2,0,2), P2 (0,0,1), P3 (1,0,0), P4 (0,0,2)"
+     },
+     {
+      "step": "Work",
+      "state": "(0,0,0) at start"
+     },
+     {
+      "step": "P0 finishes",
+      "state": "Work = (0,1,0)"
+     },
+     {
+      "step": "Others",
+      "state": "no request fits in Work, so P1,P2,P3,P4 are deadlocked"
+     },
+     {
+      "step": "If P2 requested (0,0,0)",
+      "state": "no deadlock: all can finish"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Detection: cycle in wait-for graph, or Banker-like algorithm with Request.",
+   "Recovery: abort processes or preempt resources.",
+   "Linux/Windows mostly ignore deadlock (ostrich)."
+  ],
+  "pitfalls": [
+   "Detection uses Request; avoidance uses Max/Need."
+  ]
+ }
+]

@@ -1,0 +1,2505 @@
+[
+ {
+  "id": "dbms-vs-fs",
+  "section": "Fundamentals",
+  "emoji": "🗄️",
+  "title": "DBMS vs File System",
+  "summary": "Why we use a database system instead of plain files: less redundancy, safe sharing, and fast queries.",
+  "concepts": [
+   {
+    "h": "What is a DBMS",
+    "p": "A Database Management System is software that stores data and lets many users and programs read, change and protect it. Examples: PostgreSQL, MySQL, Oracle, SQL Server, SQLite.",
+    "analogy": "A DBMS is a librarian; a file system is a pile of loose papers."
+   },
+   {
+    "h": "Problems with plain files",
+    "p": "Files copy the same data in many places (redundancy), so copies disagree (inconsistency). Every program must parse the file format itself. There is no built-in locking, so two writers corrupt each other. No access control, no crash recovery."
+   },
+   {
+    "h": "What a DBMS adds",
+    "p": "Query language (SQL), integrity constraints, concurrency control, crash recovery, security and data independence. The cost: more memory, more complexity and sometimes more money."
+   },
+   {
+    "h": "Who uses it",
+    "p": "End users run apps, application programmers write code that calls the DBMS, and the DBA (database administrator) designs schemas, tunes indexes, manages backups and permissions."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Same student stored in two files vs one table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "File system: the student 'Ann' is copied into the Library file and the Fees file.",
+      "tables": [
+       {
+        "name": "library.txt",
+        "columns": [
+         "name",
+         "city"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Pune"
+         ],
+         [
+          "Bob",
+          "Delhi"
+         ]
+        ]
+       },
+       {
+        "name": "fees.txt",
+        "columns": [
+         "name",
+         "city",
+         "paid"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Pune",
+          500
+         ],
+         [
+          "Bob",
+          "Delhi",
+          0
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Ann moves to Mumbai. Only one file gets updated by the programmer.",
+      "tables": [
+       {
+        "name": "library.txt",
+        "columns": [
+         "name",
+         "city"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Mumbai"
+         ],
+         [
+          "Bob",
+          "Delhi"
+         ]
+        ],
+        "cellStates": {
+         "0,1": "new"
+        }
+       },
+       {
+        "name": "fees.txt",
+        "columns": [
+         "name",
+         "city",
+         "paid"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Pune",
+          500
+         ],
+         [
+          "Bob",
+          "Delhi",
+          0
+         ]
+        ],
+        "cellStates": {
+         "0,1": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Result: inconsistency. Ann lives in two cities at once.",
+      "tables": [
+       {
+        "name": "library.txt",
+        "columns": [
+         "name",
+         "city"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Mumbai"
+         ],
+         [
+          "Bob",
+          "Delhi"
+         ]
+        ],
+        "rowStates": {
+         "0": "mismatch"
+        }
+       },
+       {
+        "name": "fees.txt",
+        "columns": [
+         "name",
+         "city",
+         "paid"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Pune",
+          500
+         ],
+         [
+          "Bob",
+          "Delhi",
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "mismatch"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DBMS: city is stored once in Student; Fees refers to it by id. One update is enough.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "city"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "Mumbai"
+         ],
+         [
+          2,
+          "Bob",
+          "Delhi"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "Fees",
+        "columns": [
+         "sid",
+         "paid"
+        ],
+        "rows": [
+         [
+          1,
+          500
+         ],
+         [
+          2,
+          0
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "A task that is trivial in SQL",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT name FROM Student WHERE city = 'Mumbai';"
+    },
+    "dryRun": [
+     {
+      "step": "File system",
+      "state": "Write a program, open file, parse each line, filter, print"
+     },
+     {
+      "step": "DBMS",
+      "state": "One declarative line; the engine picks the best way to run it"
+     }
+    ],
+    "explanation": "You say WHAT you want. The DBMS decides HOW."
+   }
+  ],
+  "takeaways": [
+   "DBMS removes redundancy and inconsistency",
+   "It gives concurrency, recovery, security and a query language",
+   "Cost: complexity and overhead"
+  ],
+  "pitfalls": [
+   "Thinking a DBMS is only storage; it also guarantees correctness"
+  ]
+ },
+ {
+  "id": "three-schema",
+  "section": "Fundamentals",
+  "emoji": "🏛️",
+  "title": "3-Schema Architecture & Data Independence",
+  "summary": "External, conceptual and internal levels hide storage details from users.",
+  "concepts": [
+   {
+    "h": "Internal level",
+    "p": "How data is physically stored: files, pages, indexes, compression. Only the DBMS and DBA care.",
+    "analogy": "The warehouse layout."
+   },
+   {
+    "h": "Conceptual level",
+    "p": "The logical design of the whole database: tables, columns, keys, constraints. One conceptual schema per database.",
+    "analogy": "The catalogue of everything the shop sells."
+   },
+   {
+    "h": "External level (views)",
+    "p": "Each user group sees a customised part of the data, e.g. a clerk sees Student without the fees column. Many external schemas exist.",
+    "analogy": "A shop window showing only some items."
+   },
+   {
+    "h": "Data independence",
+    "p": "Logical independence: change the conceptual schema (add a column) without breaking views or apps. Physical independence: change storage (add an index, move files) without changing the conceptual schema. Physical independence is easier to achieve."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Three schema layers",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "V1",
+       "x": 160,
+       "y": 50,
+       "label": "View: Clerk",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "V2",
+       "x": 480,
+       "y": 50,
+       "label": "View: Teacher",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "CS",
+       "x": 320,
+       "y": 160,
+       "label": "Conceptual schema",
+       "sub": [
+        "Student, Course, Enroll"
+       ],
+       "shape": "box",
+       "w": 220,
+       "h": 50
+      },
+      {
+       "id": "IS",
+       "x": 320,
+       "y": 290,
+       "label": "Internal schema",
+       "sub": [
+        "files, B+ trees, pages"
+       ],
+       "shape": "box",
+       "w": 220,
+       "h": 50
+      }
+     ],
+     "edges": [
+      {
+       "from": "V1",
+       "to": "CS",
+       "label": "logical map"
+      },
+      {
+       "from": "V2",
+       "to": "CS"
+      },
+      {
+       "from": "CS",
+       "to": "IS",
+       "label": "physical map"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Three levels, top to bottom.",
+      "states": {}
+     },
+     {
+      "note": "External level: views per user group.",
+      "states": {
+       "V1": "active",
+       "V2": "active"
+      }
+     },
+     {
+      "note": "Mapping external/conceptual gives LOGICAL data independence.",
+      "states": {
+       "V1": "done",
+       "V2": "done",
+       "CS": "active"
+      },
+      "edgeStates": {
+       "V1-CS": "active",
+       "V2-CS": "active"
+      }
+     },
+     {
+      "note": "Conceptual/internal mapping gives PHYSICAL data independence.",
+      "states": {
+       "CS": "done",
+       "IS": "active"
+      },
+      "edgeStates": {
+       "CS-IS": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Data independence in SQL",
+    "code": {
+     "lang": "sql",
+     "text": "-- Physical independence: no query changes\nCREATE INDEX idx_name ON Student(name);\n-- Logical independence: view keeps old shape\nALTER TABLE Student ADD COLUMN email TEXT;\nCREATE VIEW ClerkView AS SELECT sid, name FROM Student;"
+    },
+    "dryRun": [
+     {
+      "step": "Add index",
+      "state": "queries unchanged, only faster"
+     },
+     {
+      "step": "Add column",
+      "state": "ClerkView still returns sid,name"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "3 levels: external, conceptual, internal",
+   "Logical independence: schema change without app change",
+   "Physical independence: storage change without schema change"
+  ]
+ },
+ {
+  "id": "data-models",
+  "section": "Fundamentals",
+  "emoji": "🧱",
+  "title": "Data Models",
+  "summary": "A data model is the set of ideas used to describe data: structure, operations and constraints.",
+  "concepts": [
+   {
+    "h": "Conceptual models",
+    "p": "High level, close to humans. The Entity-Relationship (ER) model is the classic example. Used for design on paper."
+   },
+   {
+    "h": "Logical / record-based models",
+    "p": "Relational (tables), hierarchical (trees), network (graphs with links), object-oriented and document. The relational model dominates because of its simple maths foundation.",
+    "analogy": "Tables are spreadsheets with rules."
+   },
+   {
+    "h": "Physical models",
+    "p": "Describe bytes on disk: file formats, B+ tree pages, record layout."
+   },
+   {
+    "h": "Schema vs instance",
+    "p": "Schema is the design (table names, column types) and rarely changes. Instance is the data at a moment, which changes constantly.",
+    "analogy": "Schema = blueprint; instance = the building as it stands today."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Schema vs instance",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Schema: Student(sid INT, name TEXT, cgpa REAL). Just the header.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "cgpa"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Instance at 9am: two rows.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "cgpa"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          8.5
+         ],
+         [
+          2,
+          "Bob",
+          7.9
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Instance at 10am: another row. Schema did not change.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "cgpa"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          8.5
+         ],
+         [
+          2,
+          "Bob",
+          7.9
+         ],
+         [
+          3,
+          "Cy",
+          9.1
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Same fact in three models",
+    "code": {
+     "lang": "text",
+     "text": "-- Relational\nStudent(1, 'Ann')\n-- Document (JSON)\n{ \"sid\": 1, \"name\": \"Ann\" }\n-- Graph\n(:Student {sid:1, name:'Ann'})"
+    },
+    "explanation": "The data is the same; the model changes how you query it."
+   }
+  ],
+  "takeaways": [
+   "Schema = structure, instance = current data",
+   "Relational model is the most widely used",
+   "ER model is for design; relational is for implementation"
+  ]
+ },
+ {
+  "id": "er-model",
+  "section": "Fundamentals",
+  "emoji": "🧩",
+  "title": "ER Model: Entities, Attributes, Relationships",
+  "summary": "Draw the real world as entities, attributes and relationships before creating tables.",
+  "concepts": [
+   {
+    "h": "Entity and entity set",
+    "p": "An entity is a distinguishable thing (one student). An entity set is the collection of all such things (all students). Drawn as a rectangle.",
+    "analogy": "Entity = one row's worth of real-world thing."
+   },
+   {
+    "h": "Attributes",
+    "p": "Properties of an entity. Types: simple vs composite (name = first+last), single-valued vs multi-valued (phones), derived (age from birthdate), and key attribute (unique identifier)."
+   },
+   {
+    "h": "Relationships and cardinality",
+    "p": "A relationship links entities (Student Enrolls Course). Cardinality ratio: 1:1, 1:N, M:N. Participation is total (every entity must take part, double line) or partial.",
+    "analogy": "Marriage is 1:1; a mother has many children is 1:N; students and courses is M:N."
+   },
+   {
+    "h": "Degree",
+    "p": "Number of entity sets in a relationship: binary (2) is common, ternary (3) exists, unary (recursive, Employee manages Employee)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Building an ER diagram step by step",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "Student",
+       "x": 110,
+       "y": 180,
+       "label": "Student",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "sid",
+       "x": 50,
+       "y": 70,
+       "label": "sid",
+       "shape": "circle"
+      },
+      {
+       "id": "sname",
+       "x": 140,
+       "y": 60,
+       "label": "name",
+       "shape": "circle"
+      },
+      {
+       "id": "Enrolls",
+       "x": 320,
+       "y": 180,
+       "label": "Enrolls",
+       "sub": [
+        "M : N"
+       ],
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "grade",
+       "x": 320,
+       "y": 70,
+       "label": "grade",
+       "shape": "circle"
+      },
+      {
+       "id": "Course",
+       "x": 530,
+       "y": 180,
+       "label": "Course",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "cid",
+       "x": 480,
+       "y": 60,
+       "label": "cid",
+       "shape": "circle"
+      },
+      {
+       "id": "title",
+       "x": 580,
+       "y": 70,
+       "label": "title",
+       "shape": "circle"
+      }
+     ],
+     "edges": [
+      {
+       "from": "Student",
+       "to": "sid"
+      },
+      {
+       "from": "Student",
+       "to": "sname"
+      },
+      {
+       "from": "Student",
+       "to": "Enrolls",
+       "label": "M"
+      },
+      {
+       "from": "Enrolls",
+       "to": "Course",
+       "label": "N"
+      },
+      {
+       "from": "Enrolls",
+       "to": "grade"
+      },
+      {
+       "from": "Course",
+       "to": "cid"
+      },
+      {
+       "from": "Course",
+       "to": "title"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Step 1: entity Student (a real-world thing we store).",
+      "states": {
+       "Student": "new",
+       "sid": "dim",
+       "sname": "dim",
+       "Enrolls": "dim",
+       "grade": "dim",
+       "Course": "dim",
+       "cid": "dim",
+       "title": "dim"
+      },
+      "edgeStates": {}
+     },
+     {
+      "note": "Step 2: attributes. sid is the key attribute (underlined in ER notation).",
+      "states": {
+       "Student": "done",
+       "sid": "new",
+       "sname": "new",
+       "Enrolls": "dim",
+       "grade": "dim",
+       "Course": "dim",
+       "cid": "dim",
+       "title": "dim"
+      },
+      "edgeStates": {
+       "Student-sid": "done",
+       "Student-sname": "done"
+      }
+     },
+     {
+      "note": "Step 3: second entity Course with its attributes.",
+      "states": {
+       "Student": "done",
+       "sid": "done",
+       "sname": "done",
+       "Enrolls": "dim",
+       "grade": "dim",
+       "Course": "new",
+       "cid": "new",
+       "title": "new"
+      },
+      "edgeStates": {
+       "Student-sid": "done",
+       "Student-sname": "done",
+       "Course-cid": "done",
+       "Course-title": "done"
+      }
+     },
+     {
+      "note": "Step 4: relationship Enrolls connects Student and Course.",
+      "states": {
+       "Student": "done",
+       "sid": "done",
+       "sname": "done",
+       "Enrolls": "new",
+       "grade": "dim",
+       "Course": "done",
+       "cid": "done",
+       "title": "done"
+      },
+      "edgeStates": {
+       "Student-sid": "done",
+       "Student-sname": "done",
+       "Student-Enrolls": "done",
+       "Enrolls-Course": "done",
+       "Course-cid": "done",
+       "Course-title": "done"
+      }
+     },
+     {
+      "note": "Step 5: grade belongs to the relationship itself, not to Student or Course alone.",
+      "states": {
+       "Student": "done",
+       "sid": "done",
+       "sname": "done",
+       "Enrolls": "done",
+       "grade": "new",
+       "Course": "done",
+       "cid": "done",
+       "title": "done"
+      },
+      "edgeStates": {
+       "Student-sid": "done",
+       "Student-sname": "done",
+       "Student-Enrolls": "done",
+       "Enrolls-Course": "done",
+       "Enrolls-grade": "done",
+       "Course-cid": "done",
+       "Course-title": "done"
+      }
+     },
+     {
+      "note": "Cardinality: one student takes many courses and one course has many students, so M:N.",
+      "states": {
+       "Student": "done",
+       "sid": "done",
+       "sname": "done",
+       "Enrolls": "done",
+       "grade": "done",
+       "Course": "done",
+       "cid": "done",
+       "title": "done"
+      },
+      "edgeStates": {
+       "Student-Enrolls": "active",
+       "Enrolls-Course": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Reading an ER diagram",
+    "code": {
+     "lang": "text",
+     "text": "Student(sid, name)  --M--<Enrolls(grade)>--N--  Course(cid, title)"
+    },
+    "dryRun": [
+     {
+      "step": "Entity sets",
+      "state": "Student, Course"
+     },
+     {
+      "step": "Key attributes",
+      "state": "sid, cid"
+     },
+     {
+      "step": "Relationship",
+      "state": "Enrolls, M:N, attribute grade"
+     },
+     {
+      "step": "Business rule",
+      "state": "A student can take many courses; a course has many students"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Entities become tables, attributes become columns",
+   "Cardinality tells you where to put foreign keys",
+   "Relationship can have its own attributes"
+  ],
+  "pitfalls": [
+   "Putting grade inside Student or Course; it depends on the pair"
+  ]
+ },
+ {
+  "id": "er-weak-generalization",
+  "section": "Fundamentals",
+  "emoji": "🪆",
+  "title": "Weak Entities & Generalization",
+  "summary": "Advanced ER ideas: entities that depend on another, and is-a hierarchies.",
+  "concepts": [
+   {
+    "h": "Weak entity",
+    "p": "A weak entity has no key of its own. It is identified by the key of an owner (strong) entity plus its own partial key (discriminator). Drawn with a double rectangle. Example: Dependent of Employee, identified by (emp_id, dep_name).",
+    "analogy": "A room number only makes sense inside a hotel."
+   },
+   {
+    "h": "Identifying relationship",
+    "p": "The relationship connecting the weak entity to its owner has total participation of the weak entity. Delete the owner and its weak entities go too."
+   },
+   {
+    "h": "Generalization and specialization",
+    "p": "Generalization: combine entity sets with common attributes into a superclass (Car + Truck -> Vehicle). Specialization is the reverse: split Employee into Engineer and Manager. Subclasses inherit attributes. The link is called is-a.",
+    "analogy": "Bottom-up merge vs top-down split."
+   },
+   {
+    "h": "Constraints on hierarchies",
+    "p": "Disjoint (a person is only one subtype) vs overlapping. Total (every superclass entity must be in a subtype) vs partial."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Employee, weak Dependent and an is-a hierarchy",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "Employee",
+       "x": 320,
+       "y": 70,
+       "label": "Employee",
+       "sub": [
+        "emp_id (key)",
+        "name"
+       ],
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "Dependent",
+       "x": 110,
+       "y": 250,
+       "label": "Dependent (weak)",
+       "sub": [
+        "dep_name (partial key)",
+        "age"
+       ],
+       "shape": "box",
+       "w": 170,
+       "h": 40
+      },
+      {
+       "id": "Engineer",
+       "x": 360,
+       "y": 260,
+       "label": "Engineer",
+       "sub": [
+        "branch"
+       ],
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "Manager",
+       "x": 540,
+       "y": 260,
+       "label": "Manager",
+       "sub": [
+        "bonus"
+       ],
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "Employee",
+       "to": "Dependent",
+       "label": "has (identifying)"
+      },
+      {
+       "from": "Employee",
+       "to": "Engineer",
+       "label": "is-a",
+       "directed": true
+      },
+      {
+       "from": "Employee",
+       "to": "Manager",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Strong entity Employee with key emp_id.",
+      "states": {
+       "Employee": "active",
+       "Dependent": "dim",
+       "Engineer": "dim",
+       "Manager": "dim"
+      }
+     },
+     {
+      "note": "Weak entity Dependent: needs emp_id plus dep_name to be unique.",
+      "states": {
+       "Employee": "done",
+       "Dependent": "new"
+      },
+      "edgeStates": {
+       "Employee-Dependent": "active"
+      }
+     },
+     {
+      "note": "Specialization: Engineer and Manager are-a Employee, inheriting its attributes.",
+      "states": {
+       "Employee": "done",
+       "Dependent": "done",
+       "Engineer": "new",
+       "Manager": "new"
+      },
+      "edgeStates": {
+       "Employee-Engineer": "active",
+       "Employee-Manager": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Weak entity table",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TABLE Dependent (\n  emp_id INT REFERENCES Employee(emp_id) ON DELETE CASCADE,\n  dep_name TEXT,\n  age INT,\n  PRIMARY KEY (emp_id, dep_name)\n);"
+    },
+    "dryRun": [
+     {
+      "step": "PK",
+      "state": "(emp_id, dep_name) = owner key + partial key"
+     },
+     {
+      "step": "Delete employee 7",
+      "state": "all dependents of 7 vanish via CASCADE"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Weak entity key = owner key + partial key",
+   "Double rectangle / double diamond in notation",
+   "is-a hierarchies: disjoint or overlapping, total or partial"
+  ]
+ },
+ {
+  "id": "er-to-relational",
+  "section": "Fundamentals",
+  "emoji": "🔁",
+  "title": "ER to Relational Mapping",
+  "summary": "Rules to turn an ER diagram into CREATE TABLE statements.",
+  "concepts": [
+   {
+    "h": "Entities",
+    "p": "Each strong entity becomes a table. Simple attributes become columns. Key attribute becomes primary key. Composite attributes are flattened; multi-valued attributes get their own table (owner key + value)."
+   },
+   {
+    "h": "Relationships by cardinality",
+    "p": "1:1 and 1:N: add a foreign key on the N side (or either side for 1:1). M:N: create a new table whose primary key is the combination of both foreign keys, plus relationship attributes.",
+    "analogy": "M:N is a 'guest list' table recording who comes with whom."
+   },
+   {
+    "h": "Weak entities and hierarchies",
+    "p": "Weak entity table includes the owner's key as foreign key and part of its PK. For is-a: one table per class with the superclass key as FK, or a single table with a type column."
+   },
+   {
+    "h": "Count the tables",
+    "p": "GATE favourite: with entities E1, E2 and M:N relationship you get 3 tables; with 1:N you get 2 (merge relationship into N side)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Mapping Student M:N Course to tables",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "ER: Student(sid,name), Course(cid,title), Enrolls(grade) is M:N.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ]
+       },
+       {
+        "name": "Course",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "M:N becomes a new table Enroll with a foreign key to each side.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann"
+         ],
+         [
+          2,
+          "Bob"
+         ]
+        ]
+       },
+       {
+        "name": "Course",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ]
+        ]
+       },
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid (FK)",
+         "cid (FK)",
+         "grade"
+        ],
+        "rows": [
+         [
+          1,
+          "C1",
+          "A"
+         ],
+         [
+          1,
+          "C2",
+          "B"
+         ],
+         [
+          2,
+          "C1",
+          "A"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new",
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Primary key of Enroll is (sid, cid). Ann appears twice, DB appears twice: that is the many-to-many.",
+      "tables": [
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid (FK)",
+         "cid (FK)",
+         "grade"
+        ],
+        "rows": [
+         [
+          1,
+          "C1",
+          "A"
+         ],
+         [
+          1,
+          "C2",
+          "B"
+         ],
+         [
+          2,
+          "C1",
+          "A"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        },
+        "cellStates": {
+         "0,0": "active",
+         "0,1": "active",
+         "1,0": "active",
+         "1,1": "active"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "1:N: Department has many Employees",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Department 1:N Employee. No new table; foreign key goes on the N side.",
+      "tables": [
+       {
+        "name": "Department",
+        "columns": [
+         "did",
+         "dname"
+        ],
+        "rows": [
+         [
+          10,
+          "CS"
+         ],
+         [
+          20,
+          "EE"
+         ]
+        ]
+       },
+       {
+        "name": "Employee",
+        "columns": [
+         "eid",
+         "name",
+         "did (FK)"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          10
+         ],
+         [
+          2,
+          "Bob",
+          10
+         ],
+         [
+          3,
+          "Cy",
+          20
+         ]
+        ],
+        "cellStates": {
+         "0,2": "active",
+         "1,2": "active",
+         "2,2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Many employees share did=10 (the 'many' side), each employee has exactly one department.",
+      "tables": [
+       {
+        "name": "Department",
+        "columns": [
+         "did",
+         "dname"
+        ],
+        "rows": [
+         [
+          10,
+          "CS"
+         ],
+         [
+          20,
+          "EE"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "Employee",
+        "columns": [
+         "eid",
+         "name",
+         "did (FK)"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          10
+         ],
+         [
+          2,
+          "Bob",
+          10
+         ],
+         [
+          3,
+          "Cy",
+          20
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "SQL for M:N mapping",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TABLE Enroll (\n  sid INT REFERENCES Student(sid),\n  cid TEXT REFERENCES Course(cid),\n  grade CHAR(1),\n  PRIMARY KEY (sid, cid)\n);"
+    },
+    "explanation": "Minimum tables for 3 entities with two M:N relationships: 5."
+   }
+  ],
+  "takeaways": [
+   "Entity -> table",
+   "1:N -> FK on N side; M:N -> new table",
+   "Multi-valued attribute -> separate table"
+  ],
+  "pitfalls": [
+   "Forgetting that M:N needs its own table"
+  ]
+ },
+ {
+  "id": "relational-keys",
+  "section": "Fundamentals",
+  "emoji": "🔑",
+  "title": "Relational Model & Keys",
+  "summary": "A relation is a table; keys decide which column sets identify a row.",
+  "concepts": [
+   {
+    "h": "Relation terms",
+    "p": "Relation = table, tuple = row, attribute = column, domain = allowed values, degree = number of columns, cardinality = number of rows. A relation is a set: no duplicate rows, row order is irrelevant."
+   },
+   {
+    "h": "Super key and candidate key",
+    "p": "A super key is any set of attributes that is unique per row. A candidate key is a minimal super key: remove any attribute and it stops being unique. A table may have several.",
+    "analogy": "Super key: a full address. Candidate key: just the shortest address that still finds the house."
+   },
+   {
+    "h": "Primary, alternate, foreign",
+    "p": "Primary key: the candidate key chosen as main id (no NULL). Alternate keys: the other candidates. Foreign key: columns that must match a primary/candidate key of another table; can be NULL and can repeat."
+   },
+   {
+    "h": "Composite key",
+    "p": "A key made of more than one attribute, like (sid, cid) in Enroll. Counting super keys: with n attributes and one single-attribute candidate key, there are 2^(n-1) super keys."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Finding keys by inspection",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Table Student. Which column sets can identify a row uniquely?",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "email",
+         "name",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "a@x.com",
+          "Ann",
+          111
+         ],
+         [
+          2,
+          "b@x.com",
+          "Bob",
+          111
+         ],
+         [
+          3,
+          "c@x.com",
+          "Ann",
+          222
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "name alone fails: Ann appears twice.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "email",
+         "name",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "a@x.com",
+          "Ann",
+          111
+         ],
+         [
+          2,
+          "b@x.com",
+          "Bob",
+          111
+         ],
+         [
+          3,
+          "c@x.com",
+          "Ann",
+          222
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "2": "error"
+        },
+        "cellStates": {
+         "0,2": "error",
+         "2,2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "phone alone fails: 111 appears twice.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "email",
+         "name",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "a@x.com",
+          "Ann",
+          111
+         ],
+         [
+          2,
+          "b@x.com",
+          "Bob",
+          111
+         ],
+         [
+          3,
+          "c@x.com",
+          "Ann",
+          222
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "error"
+        },
+        "cellStates": {
+         "0,3": "error",
+         "1,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "sid is unique, so sid is a candidate key.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "email",
+         "name",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "a@x.com",
+          "Ann",
+          111
+         ],
+         [
+          2,
+          "b@x.com",
+          "Bob",
+          111
+         ],
+         [
+          3,
+          "c@x.com",
+          "Ann",
+          222
+         ]
+        ],
+        "cellStates": {
+         "0,0": "found",
+         "1,0": "found",
+         "2,0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "email is unique too: a second candidate key.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "email",
+         "name",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "a@x.com",
+          "Ann",
+          111
+         ],
+         [
+          2,
+          "b@x.com",
+          "Bob",
+          111
+         ],
+         [
+          3,
+          "c@x.com",
+          "Ann",
+          222
+         ]
+        ],
+        "cellStates": {
+         "0,1": "found",
+         "1,1": "found",
+         "2,1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "We pick sid as PRIMARY KEY; email stays an alternate key.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "email",
+         "name",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "a@x.com",
+          "Ann",
+          111
+         ],
+         [
+          2,
+          "b@x.com",
+          "Bob",
+          111
+         ],
+         [
+          3,
+          "c@x.com",
+          "Ann",
+          222
+         ]
+        ],
+        "cellStates": {
+         "0,0": "match",
+         "1,0": "match",
+         "2,0": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Super keys = any superset of a candidate key, e.g. (sid,name), (email,phone), (sid,email,name,phone).",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "email",
+         "name",
+         "phone"
+        ],
+        "rows": [
+         [
+          1,
+          "a@x.com",
+          "Ann",
+          111
+         ],
+         [
+          2,
+          "b@x.com",
+          "Bob",
+          111
+         ],
+         [
+          3,
+          "c@x.com",
+          "Ann",
+          222
+         ]
+        ],
+        "cellStates": {
+         "0,0": "active",
+         "0,2": "active",
+         "1,0": "active",
+         "1,2": "active",
+         "2,0": "active",
+         "2,2": "active"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Keys computed by code",
+    "code": {
+     "lang": "python",
+     "text": "# attributes ['sid', 'email', 'name', 'phone']\n# candidate keys found: [('sid',), ('email',), ('name', 'phone')]\n# number of super keys: 13"
+    },
+    "dryRun": [
+     {
+      "step": "Candidate keys",
+      "state": "[('sid',), ('email',), ('name', 'phone')]"
+     },
+     {
+      "step": "Super keys",
+      "state": "13 total"
+     }
+    ],
+    "explanation": "Run by dbms_10_basics.py: brute force over every column subset."
+   }
+  ],
+  "takeaways": [
+   "Candidate key = minimal super key",
+   "Primary key = chosen candidate, never NULL",
+   "Foreign key links tables and may be NULL"
+  ],
+  "pitfalls": [
+   "Calling a super key a candidate key; candidate keys must be minimal"
+  ]
+ },
+ {
+  "id": "integrity-constraints",
+  "section": "Fundamentals",
+  "emoji": "🛡️",
+  "title": "Integrity Constraints",
+  "summary": "Rules the DBMS enforces so that bad data cannot enter.",
+  "concepts": [
+   {
+    "h": "Domain and NOT NULL",
+    "p": "Each value must come from its type: age INT, grade in ('A','B','C'). NOT NULL forbids missing values. CHECK adds custom conditions, e.g. CHECK (age >= 0)."
+   },
+   {
+    "h": "Entity integrity",
+    "p": "The primary key can never be NULL and must be unique, so every row is identifiable."
+   },
+   {
+    "h": "Referential integrity",
+    "p": "A foreign key value must either be NULL or exist in the parent table. Otherwise you get orphan rows.",
+    "analogy": "You cannot enrol in a course that does not exist."
+   },
+   {
+    "h": "Referential actions",
+    "p": "When a parent row is deleted or updated: RESTRICT/NO ACTION (block), CASCADE (propagate), SET NULL, SET DEFAULT."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Referential integrity in action",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Parent Course, child Enroll.",
+      "tables": [
+       {
+        "name": "Course",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ]
+        ]
+       },
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "C1"
+         ],
+         [
+          2,
+          "C2"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "INSERT Enroll(3,'C9') but C9 does not exist: rejected.",
+      "tables": [
+       {
+        "name": "Course",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ]
+        ]
+       },
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "C1"
+         ],
+         [
+          2,
+          "C2"
+         ],
+         [
+          3,
+          "C9"
+         ]
+        ],
+        "rowStates": {
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DELETE Course C2 with ON DELETE CASCADE removes dependent Enroll row.",
+      "tables": [
+       {
+        "name": "Course",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ],
+         [
+          "C2",
+          "OS"
+         ]
+        ],
+        "rowStates": {
+         "1": "remove"
+        }
+       },
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "C1"
+         ],
+         [
+          2,
+          "C2"
+         ]
+        ],
+        "rowStates": {
+         "1": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "After cascade, both tables are consistent.",
+      "tables": [
+       {
+        "name": "Course",
+        "columns": [
+         "cid",
+         "title"
+        ],
+        "rows": [
+         [
+          "C1",
+          "DB"
+         ]
+        ]
+       },
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "C1"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Constraints in DDL",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TABLE Enroll (\n  sid INT NOT NULL,\n  cid TEXT NOT NULL,\n  grade CHAR(1) CHECK (grade IN ('A','B','C','F')),\n  PRIMARY KEY (sid, cid),\n  FOREIGN KEY (cid) REFERENCES Course(cid)\n    ON DELETE CASCADE ON UPDATE CASCADE\n);"
+    }
+   }
+  ],
+  "takeaways": [
+   "Entity integrity: PK not NULL",
+   "Referential integrity: FK matches a parent or is NULL",
+   "CASCADE/SET NULL/RESTRICT define delete behaviour"
+  ]
+ },
+ {
+  "id": "relational-algebra",
+  "section": "Fundamentals",
+  "emoji": "➗",
+  "title": "Relational Algebra",
+  "summary": "Procedural operators on tables: select, project, union, join, division.",
+  "concepts": [
+   {
+    "h": "Basic operators",
+    "p": "Select (sigma) filters rows. Project (pi) keeps columns and removes duplicates. Union, intersection and difference need the same columns. Cartesian product pairs every row with every row. Rename (rho) renames.",
+    "analogy": "Select = pick rows with a highlighter; project = pick columns."
+   },
+   {
+    "h": "Joins",
+    "p": "Theta join = product followed by a select. Equi-join uses equality. Natural join equates same-named columns and keeps one copy. Outer joins keep unmatched rows with NULLs."
+   },
+   {
+    "h": "Division",
+    "p": "R / S gives the values in R that are paired with EVERY row of S. Typical question: students who enrolled in all courses. Formula: pi_A(R) - pi_A((pi_A(R) x S) - R).",
+    "analogy": "Find the person who attended every meeting."
+   },
+   {
+    "h": "Six fundamental operators",
+    "p": "Select, project, union, set difference, Cartesian product, rename. Everything else (join, intersection, division) can be built from them."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Select, project, union, join, division on real data",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Relation Student.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "EE"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "SELECT sigma dept='CS'(Student): keep rows that satisfy the condition.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "EE"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "2": "match"
+        },
+        "cellStates": {
+         "0,2": "found",
+         "2,2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Result of the selection.",
+      "tables": [
+       {
+        "name": "sigma dept='CS'(Student)",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "PROJECT pi dept(Student): keep columns, drop duplicate rows.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "EE"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ]
+        ],
+        "cellStates": {
+         "0,2": "active",
+         "1,2": "active",
+         "2,2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Result: duplicates removed (CS appears once).",
+      "tables": [
+       {
+        "name": "pi dept(Student)",
+        "columns": [
+         "dept"
+        ],
+        "rows": [
+         [
+          "CS"
+         ],
+         [
+          "EE"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "UNION Student and Student2 (same columns); duplicates merge.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "EE"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ]
+        ],
+        "rowStates": {
+         "2": "compare"
+        }
+       },
+       {
+        "name": "Student2",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          3,
+          "Cy",
+          "CS"
+         ],
+         [
+          4,
+          "Di",
+          "ME"
+         ]
+        ],
+        "rowStates": {
+         "0": "compare"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Union result: 4 distinct rows.",
+      "tables": [
+       {
+        "name": "Student U Student2",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "EE"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ],
+         [
+          4,
+          "Di",
+          "ME"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new",
+         "2": "new",
+         "3": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "NATURAL JOIN Student with Enroll on sid: pair rows with equal sid.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "EE"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ]
+        ]
+       },
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "C1"
+         ],
+         [
+          1,
+          "C2"
+         ],
+         [
+          2,
+          "C1"
+         ],
+         [
+          3,
+          "C1"
+         ],
+         [
+          3,
+          "C2"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Join result: one row per matching pair (5 rows).",
+      "tables": [
+       {
+        "name": "Student join Enroll",
+        "columns": [
+         "sid",
+         "name",
+         "dept",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS",
+          "C1"
+         ],
+         [
+          1,
+          "Ann",
+          "CS",
+          "C2"
+         ],
+         [
+          2,
+          "Bob",
+          "EE",
+          "C1"
+         ],
+         [
+          3,
+          "Cy",
+          "CS",
+          "C1"
+         ],
+         [
+          3,
+          "Cy",
+          "CS",
+          "C2"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match",
+         "2": "match",
+         "3": "match",
+         "4": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DIVISION Enroll / pi cid(Course): who took ALL courses? Check each student.",
+      "tables": [
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "C1"
+         ],
+         [
+          1,
+          "C2"
+         ],
+         [
+          2,
+          "C1"
+         ],
+         [
+          3,
+          "C1"
+         ],
+         [
+          3,
+          "C2"
+         ]
+        ]
+       },
+       {
+        "name": "Course cids",
+        "columns": [
+         "cid"
+        ],
+        "rows": [
+         [
+          "C1"
+         ],
+         [
+          "C2"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Ann (1) has C1 and C2: qualifies. Bob (2) lacks C2. Cy (3) has both.",
+      "tables": [
+       {
+        "name": "Enroll",
+        "columns": [
+         "sid",
+         "cid"
+        ],
+        "rows": [
+         [
+          1,
+          "C1"
+         ],
+         [
+          1,
+          "C2"
+         ],
+         [
+          2,
+          "C1"
+         ],
+         [
+          3,
+          "C1"
+         ],
+         [
+          3,
+          "C2"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found",
+         "2": "error",
+         "3": "found",
+         "4": "found"
+        }
+       },
+       {
+        "name": "Course cids",
+        "columns": [
+         "cid"
+        ],
+        "rows": [
+         [
+          "C1"
+         ],
+         [
+          "C2"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Division result: students 1 and 3.",
+      "tables": [
+       {
+        "name": "Enroll / Course",
+        "columns": [
+         "sid"
+        ],
+        "rows": [
+         [
+          1
+         ],
+         [
+          3
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Algebra to SQL",
+    "code": {
+     "lang": "sql",
+     "text": "-- sigma dept='CS' (Student)\nSELECT * FROM Student WHERE dept='CS';\n-- pi dept (Student)\nSELECT DISTINCT dept FROM Student;\n-- Division: students who took all courses\nSELECT sid FROM Enroll\nGROUP BY sid\nHAVING COUNT(DISTINCT cid) = (SELECT COUNT(*) FROM Course);"
+    },
+    "dryRun": [
+     {
+      "step": "Result of division",
+      "state": "sid in [1, 3] (Ann, Cy)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Project removes duplicates in pure algebra",
+   "Join = product + select",
+   "Division answers 'for all' questions"
+  ],
+  "pitfalls": [
+   "Union needs union-compatible relations (same arity and domains)"
+  ]
+ },
+ {
+  "id": "relational-calculus",
+  "section": "Fundamentals",
+  "emoji": "∀",
+  "title": "Relational Calculus (Brief)",
+  "summary": "A declarative alternative to algebra: describe what you want using logic.",
+  "concepts": [
+   {
+    "h": "Tuple relational calculus (TRC)",
+    "p": "Form: { t | P(t) } = all tuples t for which predicate P is true. Example: { t | t in Student AND t.dept = 'CS' }.",
+    "analogy": "Algebra is a recipe; calculus is the photo of the dish."
+   },
+   {
+    "h": "Quantifiers",
+    "p": "Exists (there is some tuple) and For all. 'Students who took some course': { s | s in Student AND EXISTS e in Enroll (e.sid = s.sid) }."
+   },
+   {
+    "h": "Domain relational calculus (DRC)",
+    "p": "Variables range over column values instead of whole tuples: { <n> | EXISTS s, d (<s,n,d> in Student AND d='CS') }. QBE is based on DRC."
+   },
+   {
+    "h": "Safety and power",
+    "p": "Safe expressions return finite results. Safe TRC, safe DRC and relational algebra have equal expressive power (Codd's theorem). SQL is mostly TRC flavoured."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "TRC as filtering",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "{ t | t in Student AND t.dept = 'CS' }: test the predicate on each tuple.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "EE"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Tuples 1 and 3 make the predicate true.",
+      "tables": [
+       {
+        "name": "Student",
+        "columns": [
+         "sid",
+         "name",
+         "dept"
+        ],
+        "rows": [
+         [
+          1,
+          "Ann",
+          "CS"
+         ],
+         [
+          2,
+          "Bob",
+          "EE"
+         ],
+         [
+          3,
+          "Cy",
+          "CS"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "mismatch",
+         "2": "match"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "TRC to SQL",
+    "code": {
+     "lang": "sql",
+     "text": "-- { s.name | s in Student AND EXISTS e in Enroll (e.sid = s.sid) }\nSELECT s.name FROM Student s\nWHERE EXISTS (SELECT 1 FROM Enroll e WHERE e.sid = s.sid);"
+    }
+   }
+  ],
+  "takeaways": [
+   "Calculus says WHAT; algebra says HOW",
+   "Safe calculus = relational algebra in power",
+   "SQL borrows from both"
+  ]
+ }
+]

@@ -1,0 +1,2803 @@
+[
+ {
+  "id": "greedy-intro",
+  "section": "Greedy & Divide-and-Conquer",
+  "emoji": "\ud83c\udf6c",
+  "title": "Greedy Algorithms: The Big Idea",
+  "summary": "Make the locally best choice at every step and never look back. Fast and simple, but only correct when the problem allows it.",
+  "concepts": [
+   {
+    "h": "What greedy means",
+    "p": "At each step pick the option that looks best right now and commit. There is no table and no backtracking, so it is usually O(n log n) (sorting) or O(n).",
+    "analogy": "Always grabbing the biggest bill when giving change."
+   },
+   {
+    "h": "When it works",
+    "p": "Two properties: the greedy-choice property (a locally best first move can be part of some optimal solution) and optimal substructure (what remains is a smaller problem of the same kind)."
+   },
+   {
+    "h": "Exchange argument",
+    "p": "Standard proof: take any optimal solution that differs from greedy at the first step, swap its first choice for the greedy one, and show it is no worse. Then repeat. This shows greedy is optimal."
+   },
+   {
+    "h": "Typical shape",
+    "p": "Sort by a key (end time, ratio, frequency), then sweep once or use a heap. Choosing the right sorting key is the whole problem."
+   },
+   {
+    "h": "Greedy vs DP",
+    "p": "DP tries all choices and keeps the best; greedy commits to one. If you can find a counter-example on a small input, switch to DP."
+   }
+  ],
+  "complexity": {
+   "time": "O(n log n) typical",
+   "space": "O(1) to O(n)"
+  },
+  "visuals": [
+   {
+    "title": "Greedy can fail: coins [4,3,1], amount 6",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "coins.sort(reverse=True)",
+      "picked = []",
+      "for c in coins:",
+      "    while amount >= c:",
+      "        amount -= c; picked.append(c)"
+     ]
+    },
+    "frames": [
+     {
+      "cells": [],
+      "note": "Greedy rule: always take the largest coin that fits. Coins 4,3,1 and amount 6.",
+      "line": 1,
+      "vars": {
+       "amount": 6
+      },
+      "lists": [
+       {
+        "name": "picked",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "cells": [
+       4,
+       3,
+       1
+      ],
+      "states": {
+       "0": "active"
+      },
+      "note": "Take coin 4. Remaining amount = 2.",
+      "line": 5,
+      "vars": {
+       "amount": 2,
+       "coins used": 1
+      },
+      "lists": [
+       {
+        "name": "picked",
+        "items": [
+         4
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "cells": [
+       4,
+       3,
+       1
+      ],
+      "states": {
+       "2": "active"
+      },
+      "note": "Take coin 1. Remaining amount = 1.",
+      "line": 5,
+      "vars": {
+       "amount": 1,
+       "coins used": 2
+      },
+      "lists": [
+       {
+        "name": "picked",
+        "items": [
+         4,
+         1
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "cells": [
+       4,
+       3,
+       1
+      ],
+      "states": {
+       "2": "active"
+      },
+      "note": "Take coin 1. Remaining amount = 0.",
+      "line": 5,
+      "vars": {
+       "amount": 0,
+       "coins used": 3
+      },
+      "lists": [
+       {
+        "name": "picked",
+        "items": [
+         4,
+         1,
+         1
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "cells": [
+       4,
+       3,
+       1
+      ],
+      "states": {},
+      "note": "Greedy used 3 coins [4, 1, 1]. But 3+3 uses only 2 coins, so greedy is NOT optimal for this coin system. Greedy needs a proof; here DP is required.",
+      "vars": {
+       "greedy": 3,
+       "optimal": 2
+      },
+      "lists": [
+       {
+        "name": "picked",
+        "items": [
+         4,
+         1,
+         1
+        ],
+        "kind": "list"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Greedy change for a canonical coin system",
+    "codes": {
+     "python": "def greedy_change(amount, coins):\n    coins = sorted(coins, reverse=True)\n    picked = []\n    for c in coins:\n        while amount >= c:\n            amount -= c\n            picked.append(c)\n    return picked\n\n# works for [25,10,5,1]: 63 -> [25,25,10,1,1,1]\n# fails for [4,3,1]: 6 -> [4,1,1] but best is [3,3]",
+     "java": "static List<Integer> greedyChange(int amount, int[] coinsDesc) {\n    List<Integer> picked = new ArrayList<>();\n    for (int c : coinsDesc)\n        while (amount >= c) { amount -= c; picked.add(c); }\n    return picked;\n}",
+     "cpp": "vector<int> greedyChange(int amount, vector<int> coinsDesc) {\n    vector<int> picked;\n    for (int c : coinsDesc)\n        while (amount >= c) { amount -= c; picked.push_back(c); }\n    return picked;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "63, coins 25,10,5,1",
+      "state": "25,25 -> 13 left; 10 -> 3 left; 1,1,1 -> 6 coins (optimal)"
+     },
+     {
+      "step": "6, coins 4,3,1",
+      "state": "4 -> 2 left; 1,1 -> 3 coins; optimal is 3+3 = 2 coins"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Greedy = best local choice, never revisited.",
+   "Correct only with the greedy-choice property; prove by exchange argument.",
+   "Test on tiny counter-examples before trusting a greedy.",
+   "Sorting key is usually the crux."
+  ],
+  "pitfalls": [
+   "Assuming \"largest first\" always works.",
+   "Greedy choice that looks right but ignores a constraint (ties, ordering)."
+  ]
+ },
+ {
+  "id": "activity-selection",
+  "section": "Greedy & Divide-and-Conquer",
+  "emoji": "\ud83d\udcc5",
+  "title": "Activity Selection / Interval Scheduling",
+  "summary": "Fit the maximum number of non-overlapping activities in one room: sort by finish time, then sweep.",
+  "concepts": [
+   {
+    "h": "Problem",
+    "p": "You have intervals [start, end). Choose as many as possible so that no two overlap."
+   },
+   {
+    "h": "Greedy rule",
+    "p": "Sort by end time. Always pick the compatible activity that finishes first. Then skip everything that starts before it ends."
+   },
+   {
+    "h": "Why not by start or length?",
+    "p": "Earliest start can pick a huge activity that blocks everything. Shortest can block two others. Only earliest finish is provably safe."
+   },
+   {
+    "h": "Proof sketch",
+    "p": "Take an optimal schedule. Its first activity ends no earlier than greedy first one, so swapping it for greedy first keeps it valid. Repeat for the rest."
+   },
+   {
+    "h": "Relatives",
+    "p": "Minimum number of rooms (sort starts and ends, or min-heap of ends), minimum arrows to burst balloons, non-overlapping intervals (remove the fewest)."
+   }
+  ],
+  "complexity": {
+   "time": "O(n log n)",
+   "space": "O(1) extra"
+  },
+  "visuals": [
+   {
+    "title": "Activity selection: sort by end time",
+    "kind": "timeline",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "acts.sort(key=lambda a: a.end)",
+      "last_end = -inf; picked = []",
+      "for a in acts:",
+      "    if a.start >= last_end:",
+      "        picked.append(a); last_end = a.end"
+     ]
+    },
+    "rows": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "Picked"
+    ],
+    "bars": [
+     {
+      "row": "A",
+      "start": 1,
+      "end": 4,
+      "label": "A",
+      "color": 0
+     },
+     {
+      "row": "B",
+      "start": 3,
+      "end": 5,
+      "label": "B",
+      "color": 0
+     },
+     {
+      "row": "C",
+      "start": 0,
+      "end": 6,
+      "label": "C",
+      "color": 0
+     },
+     {
+      "row": "D",
+      "start": 5,
+      "end": 7,
+      "label": "D",
+      "color": 0
+     },
+     {
+      "row": "E",
+      "start": 3,
+      "end": 9,
+      "label": "E",
+      "color": 0
+     },
+     {
+      "row": "F",
+      "start": 5,
+      "end": 9,
+      "label": "F",
+      "color": 0
+     },
+     {
+      "row": "G",
+      "start": 8,
+      "end": 11,
+      "label": "G",
+      "color": 0
+     },
+     {
+      "row": "H",
+      "start": 12,
+      "end": 16,
+      "label": "H",
+      "color": 0
+     },
+     {
+      "row": "Picked",
+      "start": 1,
+      "end": 4,
+      "label": "A",
+      "color": 3
+     },
+     {
+      "row": "Picked",
+      "start": 5,
+      "end": 7,
+      "label": "D",
+      "color": 3
+     },
+     {
+      "row": "Picked",
+      "start": 8,
+      "end": 11,
+      "label": "G",
+      "color": 3
+     },
+     {
+      "row": "Picked",
+      "start": 12,
+      "end": 16,
+      "label": "H",
+      "color": 3
+     }
+    ],
+    "maxTime": 17,
+    "frames": [
+     {
+      "time": 0,
+      "note": "Eight activities, one room. Sort by END time (earliest finish first). Picking the one that frees the room soonest leaves most room for the rest.",
+      "line": 1,
+      "vars": {
+       "last_end": "-inf"
+      }
+     },
+     {
+      "time": 4,
+      "note": "A (1-4) starts at 1 >= last_end, so pick it. last_end becomes 4.",
+      "line": 5,
+      "vars": {
+       "activity": "A",
+       "last_end": 4,
+       "picked": "A"
+      }
+     },
+     {
+      "time": 5,
+      "note": "B (3-5) starts at 3 < last_end 4: it overlaps the picked one. Skip it.",
+      "line": 4,
+      "vars": {
+       "activity": "B",
+       "last_end": 4,
+       "picked": "A"
+      }
+     },
+     {
+      "time": 6,
+      "note": "C (0-6) starts at 0 < last_end 4: it overlaps the picked one. Skip it.",
+      "line": 4,
+      "vars": {
+       "activity": "C",
+       "last_end": 4,
+       "picked": "A"
+      }
+     },
+     {
+      "time": 7,
+      "note": "D (5-7) starts at 5 >= last_end, so pick it. last_end becomes 7.",
+      "line": 5,
+      "vars": {
+       "activity": "D",
+       "last_end": 7,
+       "picked": "AD"
+      }
+     },
+     {
+      "time": 9,
+      "note": "E (3-9) starts at 3 < last_end 7: it overlaps the picked one. Skip it.",
+      "line": 4,
+      "vars": {
+       "activity": "E",
+       "last_end": 7,
+       "picked": "AD"
+      }
+     },
+     {
+      "time": 9,
+      "note": "F (5-9) starts at 5 < last_end 7: it overlaps the picked one. Skip it.",
+      "line": 4,
+      "vars": {
+       "activity": "F",
+       "last_end": 7,
+       "picked": "AD"
+      }
+     },
+     {
+      "time": 11,
+      "note": "G (8-11) starts at 8 >= last_end, so pick it. last_end becomes 11.",
+      "line": 5,
+      "vars": {
+       "activity": "G",
+       "last_end": 11,
+       "picked": "ADG"
+      }
+     },
+     {
+      "time": 16,
+      "note": "H (12-16) starts at 12 >= last_end, so pick it. last_end becomes 16.",
+      "line": 5,
+      "vars": {
+       "activity": "H",
+       "last_end": 16,
+       "picked": "ADGH"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Activity selection",
+    "codes": {
+     "python": "def max_activities(acts):          # acts = [(start, end), ...]\n    acts.sort(key=lambda a: a[1])\n    last_end = float(\"-inf\")\n    count = 0\n    for s, e in acts:\n        if s >= last_end:\n            count += 1\n            last_end = e\n    return count",
+     "java": "static int maxActivities(int[][] acts) {\n    java.util.Arrays.sort(acts, (a, b) -> a[1] - b[1]);\n    int lastEnd = Integer.MIN_VALUE, count = 0;\n    for (int[] a : acts)\n        if (a[0] >= lastEnd) { count++; lastEnd = a[1]; }\n    return count;\n}",
+     "cpp": "int maxActivities(vector<pair<int,int>> acts) {\n    sort(acts.begin(), acts.end(), [](auto& a, auto& b){ return a.second < b.second; });\n    int lastEnd = INT_MIN, count = 0;\n    for (auto& [s, e] : acts)\n        if (s >= lastEnd) { count++; lastEnd = e; }\n    return count;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "A(1,4)",
+      "state": "pick, last_end=4"
+     },
+     {
+      "step": "B(3,5)",
+      "state": "skip, 3<4"
+     },
+     {
+      "step": "C(0,6)",
+      "state": "skip"
+     },
+     {
+      "step": "D(5,7)",
+      "state": "pick, last_end=7"
+     },
+     {
+      "step": "E,F",
+      "state": "skip (start 3 and 5 < 7)"
+     },
+     {
+      "step": "G(8,11)",
+      "state": "pick, last_end=11"
+     },
+     {
+      "step": "H(12,16)",
+      "state": "pick -> picked ADGH"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Sort by end time, take every compatible interval.",
+   "O(n log n) from sorting; the sweep is O(n).",
+   "Prove with an exchange argument."
+  ],
+  "pitfalls": [
+   "Sorting by start time or by duration.",
+   "Using > instead of >= when touching intervals are allowed."
+  ]
+ },
+ {
+  "id": "fractional-knapsack",
+  "section": "Greedy & Divide-and-Conquer",
+  "emoji": "\u2696\ufe0f",
+  "title": "Fractional Knapsack",
+  "summary": "When items can be split, greedy by value-per-weight is optimal; contrast with 0/1 knapsack where it fails.",
+  "concepts": [
+   {
+    "h": "Difference from 0/1",
+    "p": "You may take any fraction of an item (gold dust, not gold bars). That removes the all-or-nothing trap."
+   },
+   {
+    "h": "Greedy rule",
+    "p": "Sort items by value/weight, highest first. Take whole items while they fit, then a fraction of the next item to fill the bag."
+   },
+   {
+    "h": "Why it is correct",
+    "p": "Any weight in the bag could be swapped for an equal weight of a higher-ratio item and the total value would not drop. So best-ratio-first is optimal."
+   },
+   {
+    "h": "Counter-example for 0/1",
+    "p": "Items (10kg,$60), (20kg,$100), (30kg,$120), W=50: ratio greedy picks the first two ($160) but the best 0/1 is 20+30 = $220. That is why 0/1 needs DP."
+   }
+  ],
+  "complexity": {
+   "time": "O(n log n)",
+   "space": "O(1)"
+  },
+  "visuals": [
+   {
+    "title": "Fractional knapsack, capacity 50",
+    "kind": "table",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "items.sort(key=lambda x: x.v / x.w, reverse=True)",
+      "total = 0",
+      "for w, v in items:",
+      "    if W >= w:",
+      "        W -= w; total += v",
+      "    else:",
+      "        total += v * W / w; break",
+      "return total"
+     ]
+    },
+    "frames": [
+     {
+      "tables": [
+       {
+        "name": "Capacity 50",
+        "columns": [
+         "item",
+         "weight",
+         "value",
+         "value/weight",
+         "taken",
+         "gain"
+        ],
+        "rows": [
+         [
+          "A",
+          10,
+          60,
+          6.0,
+          "",
+          ""
+         ],
+         [
+          "B",
+          20,
+          100,
+          5.0,
+          "",
+          ""
+         ],
+         [
+          "C",
+          30,
+          120,
+          4.0,
+          "",
+          ""
+         ]
+        ]
+       }
+      ],
+      "note": "Items may be split. Sort by value per kg, best first: A (6.0), B (5.0), C (4.0).",
+      "line": 1,
+      "vars": {
+       "W": 50,
+       "total": 0
+      }
+     },
+     {
+      "tables": [
+       {
+        "name": "Capacity 50",
+        "columns": [
+         "item",
+         "weight",
+         "value",
+         "value/weight",
+         "taken",
+         "gain"
+        ],
+        "rows": [
+         [
+          "A",
+          10,
+          60,
+          6.0,
+          "all",
+          60
+         ],
+         [
+          "B",
+          20,
+          100,
+          5.0,
+          "",
+          ""
+         ],
+         [
+          "C",
+          30,
+          120,
+          4.0,
+          "",
+          ""
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       }
+      ],
+      "note": "Take all of A: weight 10 fits. Capacity left 40, total 60.",
+      "line": 5,
+      "vars": {
+       "W left": 40,
+       "total": 60
+      }
+     },
+     {
+      "tables": [
+       {
+        "name": "Capacity 50",
+        "columns": [
+         "item",
+         "weight",
+         "value",
+         "value/weight",
+         "taken",
+         "gain"
+        ],
+        "rows": [
+         [
+          "A",
+          10,
+          60,
+          6.0,
+          "all",
+          60
+         ],
+         [
+          "B",
+          20,
+          100,
+          5.0,
+          "all",
+          100
+         ],
+         [
+          "C",
+          30,
+          120,
+          4.0,
+          "",
+          ""
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       }
+      ],
+      "note": "Take all of B: weight 20 fits. Capacity left 20, total 160.",
+      "line": 5,
+      "vars": {
+       "W left": 20,
+       "total": 160
+      }
+     },
+     {
+      "tables": [
+       {
+        "name": "Capacity 50",
+        "columns": [
+         "item",
+         "weight",
+         "value",
+         "value/weight",
+         "taken",
+         "gain"
+        ],
+        "rows": [
+         [
+          "A",
+          10,
+          60,
+          6.0,
+          "all",
+          60
+         ],
+         [
+          "B",
+          20,
+          100,
+          5.0,
+          "all",
+          100
+         ],
+         [
+          "C",
+          30,
+          120,
+          4.0,
+          "20/30",
+          80.0
+         ]
+        ],
+        "rowStates": {
+         "2": "match"
+        }
+       }
+      ],
+      "note": "Only 20 kg of room left, so take 20/30 of C: gain 120 x 20/30 = 80.0. Total 240.0. Bag is full.",
+      "line": 7,
+      "vars": {
+       "W left": 0,
+       "total": 240.0
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Fractional knapsack",
+    "codes": {
+     "python": "def fractional_knapsack(items, W):   # items = [(weight, value)]\n    items.sort(key=lambda x: x[1] / x[0], reverse=True)\n    total = 0.0\n    for w, v in items:\n        if W >= w:\n            W -= w\n            total += v\n        else:\n            total += v * W / w\n            break\n    return total",
+     "java": "static double fractional(int[][] items, int W) {   // {weight, value}\n    java.util.Arrays.sort(items, (a, b) -> Double.compare((double) b[1] / b[0], (double) a[1] / a[0]));\n    double total = 0;\n    for (int[] it : items) {\n        if (W >= it[0]) { W -= it[0]; total += it[1]; }\n        else { total += (double) it[1] * W / it[0]; break; }\n    }\n    return total;\n}",
+     "cpp": "double fractional(vector<pair<int,int>> items, int W) {   // {weight, value}\n    sort(items.begin(), items.end(), [](auto& a, auto& b){ return (double)a.second/a.first > (double)b.second/b.first; });\n    double total = 0;\n    for (auto& [w, v] : items) {\n        if (W >= w) { W -= w; total += v; }\n        else { total += (double)v * W / w; break; }\n    }\n    return total;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "A (10,60)",
+      "state": "take all, W=40, total=60"
+     },
+     {
+      "step": "B (20,100)",
+      "state": "take all, W=20, total=160"
+     },
+     {
+      "step": "C (30,120)",
+      "state": "take 20/30 -> +80, total=240"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Sort by value/weight descending.",
+   "Take whole items, then a fraction of the last.",
+   "Optimal for fractional, WRONG for 0/1."
+  ],
+  "pitfalls": [
+   "Using the greedy ratio on a 0/1 problem.",
+   "Integer division when computing the fraction."
+  ]
+ },
+ {
+  "id": "huffman",
+  "section": "Greedy & Divide-and-Conquer",
+  "emoji": "\ud83d\udddc\ufe0f",
+  "title": "Huffman Coding",
+  "summary": "Build the optimal prefix code for compression by repeatedly merging the two rarest symbols.",
+  "concepts": [
+   {
+    "h": "Goal",
+    "p": "Give each symbol a bit string so that the encoded message is as short as possible. Frequent symbols get short codes, rare ones get long codes."
+   },
+   {
+    "h": "Prefix-free",
+    "p": "No code is the beginning of another code, so the bit stream decodes without separators. Leaves of a binary tree give exactly such codes."
+   },
+   {
+    "h": "Greedy algorithm",
+    "p": "Put all symbols in a min-heap by frequency. Repeat: pop the two smallest, merge into a node whose weight is their sum, push it back. The last node is the root."
+   },
+   {
+    "h": "Reading codes",
+    "p": "Go from the root to a leaf: left = 0, right = 1. The weighted code length is minimised (exchange argument: the two rarest symbols can be siblings at the deepest level)."
+   },
+   {
+    "h": "Where it is used",
+    "p": "ZIP/DEFLATE, JPEG, MP3 and many other compressors use Huffman coding as a step."
+   }
+  ],
+  "complexity": {
+   "time": "O(n log n)",
+   "space": "O(n)"
+  },
+  "visuals": [
+   {
+    "title": "Huffman tree build for a:5 b:9 c:12 d:13 e:16 f:45",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "heap = [(f, ch) for ch, f in freq]; heapify(heap)",
+      "while len(heap) > 1:",
+      "    f1, a = heappop(heap)",
+      "    f2, b = heappop(heap)",
+      "    heappush(heap, (f1 + f2, Node(a, b)))",
+      "return heap[0]  # root"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      430,
+      312
+     ],
+     "nodes": [
+      {
+       "id": "a",
+       "x": 244,
+       "y": 272,
+       "label": "a:5",
+       "shape": "circle"
+      },
+      {
+       "id": "b",
+       "x": 312,
+       "y": 272,
+       "label": "b:9",
+       "shape": "circle"
+      },
+      {
+       "id": "c",
+       "x": 108,
+       "y": 214,
+       "label": "c:12",
+       "shape": "circle"
+      },
+      {
+       "id": "d",
+       "x": 176,
+       "y": 214,
+       "label": "d:13",
+       "shape": "circle"
+      },
+      {
+       "id": "e",
+       "x": 380,
+       "y": 214,
+       "label": "e:16",
+       "shape": "circle"
+      },
+      {
+       "id": "f",
+       "x": 40,
+       "y": 98,
+       "label": "f:45",
+       "shape": "circle"
+      },
+      {
+       "id": "N1",
+       "x": 278,
+       "y": 214,
+       "label": "14",
+       "shape": "circle"
+      },
+      {
+       "id": "N2",
+       "x": 142,
+       "y": 156,
+       "label": "25",
+       "shape": "circle"
+      },
+      {
+       "id": "N3",
+       "x": 329,
+       "y": 156,
+       "label": "30",
+       "shape": "circle"
+      },
+      {
+       "id": "N4",
+       "x": 235,
+       "y": 98,
+       "label": "55",
+       "shape": "circle"
+      },
+      {
+       "id": "N5",
+       "x": 137,
+       "y": 40,
+       "label": "100",
+       "shape": "circle"
+      }
+     ],
+     "edges": [
+      {
+       "from": "N1",
+       "to": "a",
+       "label": "0"
+      },
+      {
+       "from": "N1",
+       "to": "b",
+       "label": "1"
+      },
+      {
+       "from": "N2",
+       "to": "c",
+       "label": "0"
+      },
+      {
+       "from": "N2",
+       "to": "d",
+       "label": "1"
+      },
+      {
+       "from": "N3",
+       "to": "N1",
+       "label": "0"
+      },
+      {
+       "from": "N3",
+       "to": "e",
+       "label": "1"
+      },
+      {
+       "from": "N4",
+       "to": "N2",
+       "label": "0"
+      },
+      {
+       "from": "N4",
+       "to": "N3",
+       "label": "1"
+      },
+      {
+       "from": "N5",
+       "to": "f",
+       "label": "0"
+      },
+      {
+       "from": "N5",
+       "to": "N4",
+       "label": "1"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "dim",
+       "N2": "dim",
+       "N3": "dim",
+       "N4": "dim",
+       "N5": "dim"
+      },
+      "edgeStates": {},
+      "note": "Start: each symbol is a leaf with its frequency, all sitting in a min-heap. Unbuilt tree parts are dimmed.",
+      "line": 1,
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "a:5",
+         "b:9",
+         "c:12",
+         "d:13",
+         "e:16",
+         "f:45"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "remove",
+       "b": "remove",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "dim",
+       "N2": "dim",
+       "N3": "dim",
+       "N4": "dim",
+       "N5": "dim"
+      },
+      "edgeStates": {},
+      "note": "Pop the two smallest: a:5 and b:9.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "f1": 5,
+       "f2": 9
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "c:12",
+         "d:13",
+         "e:16",
+         "f:45"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "new",
+       "N2": "dim",
+       "N3": "dim",
+       "N4": "dim",
+       "N5": "dim"
+      },
+      "edgeStates": {
+       "N1-a": "active",
+       "N1-b": "active"
+      },
+      "note": "Merge them into a new node with weight 5+9 = 14 and push it back. Left edge = bit 0, right edge = bit 1.",
+      "line": 5,
+      "vars": {
+       "new weight": 14
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "c:12",
+         "d:13",
+         "14",
+         "e:16",
+         "f:45"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "remove",
+       "d": "remove",
+       "e": "done",
+       "f": "done",
+       "N1": "done",
+       "N2": "dim",
+       "N3": "dim",
+       "N4": "dim",
+       "N5": "dim"
+      },
+      "edgeStates": {},
+      "note": "Pop the two smallest: c:12 and d:13.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "f1": 12,
+       "f2": 13
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "14",
+         "e:16",
+         "f:45"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "done",
+       "N2": "new",
+       "N3": "dim",
+       "N4": "dim",
+       "N5": "dim"
+      },
+      "edgeStates": {
+       "N1-a": "active",
+       "N1-b": "active",
+       "N2-c": "active",
+       "N2-d": "active"
+      },
+      "note": "Merge them into a new node with weight 12+13 = 25 and push it back. Left edge = bit 0, right edge = bit 1.",
+      "line": 5,
+      "vars": {
+       "new weight": 25
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "14",
+         "e:16",
+         "25",
+         "f:45"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "remove",
+       "f": "done",
+       "N1": "remove",
+       "N2": "done",
+       "N3": "dim",
+       "N4": "dim",
+       "N5": "dim"
+      },
+      "edgeStates": {},
+      "note": "Pop the two smallest: 14 and e:16.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "f1": 14,
+       "f2": 16
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "25",
+         "f:45"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "done",
+       "N2": "done",
+       "N3": "new",
+       "N4": "dim",
+       "N5": "dim"
+      },
+      "edgeStates": {
+       "N1-a": "active",
+       "N1-b": "active",
+       "N2-c": "active",
+       "N2-d": "active",
+       "N3-N1": "active",
+       "N3-e": "active"
+      },
+      "note": "Merge them into a new node with weight 14+16 = 30 and push it back. Left edge = bit 0, right edge = bit 1.",
+      "line": 5,
+      "vars": {
+       "new weight": 30
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "25",
+         "30",
+         "f:45"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "done",
+       "N2": "remove",
+       "N3": "remove",
+       "N4": "dim",
+       "N5": "dim"
+      },
+      "edgeStates": {},
+      "note": "Pop the two smallest: 25 and 30.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "f1": 25,
+       "f2": 30
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "f:45"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "done",
+       "N2": "done",
+       "N3": "done",
+       "N4": "new",
+       "N5": "dim"
+      },
+      "edgeStates": {
+       "N1-a": "active",
+       "N1-b": "active",
+       "N2-c": "active",
+       "N2-d": "active",
+       "N3-N1": "active",
+       "N3-e": "active",
+       "N4-N2": "active",
+       "N4-N3": "active"
+      },
+      "note": "Merge them into a new node with weight 25+30 = 55 and push it back. Left edge = bit 0, right edge = bit 1.",
+      "line": 5,
+      "vars": {
+       "new weight": 55
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "f:45",
+         "55"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "remove",
+       "N1": "done",
+       "N2": "done",
+       "N3": "done",
+       "N4": "remove",
+       "N5": "dim"
+      },
+      "edgeStates": {},
+      "note": "Pop the two smallest: f:45 and 55.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "f1": 45,
+       "f2": 55
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "done",
+       "N2": "done",
+       "N3": "done",
+       "N4": "done",
+       "N5": "new"
+      },
+      "edgeStates": {
+       "N1-a": "active",
+       "N1-b": "active",
+       "N2-c": "active",
+       "N2-d": "active",
+       "N3-N1": "active",
+       "N3-e": "active",
+       "N4-N2": "active",
+       "N4-N3": "active",
+       "N5-f": "active",
+       "N5-N4": "active"
+      },
+      "note": "Merge them into a new node with weight 45+55 = 100 and push it back. Left edge = bit 0, right edge = bit 1.",
+      "line": 5,
+      "vars": {
+       "new weight": 100
+      },
+      "lists": [
+       {
+        "name": "Min-heap (priority queue)",
+        "items": [
+         "100"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "states": {
+       "a": "done",
+       "b": "done",
+       "c": "done",
+       "d": "done",
+       "e": "done",
+       "f": "done",
+       "N1": "done",
+       "N2": "done",
+       "N3": "done",
+       "N4": "done",
+       "N5": "done"
+      },
+      "edgeStates": {
+       "N1-a": "active",
+       "N1-b": "active",
+       "N2-c": "active",
+       "N2-d": "active",
+       "N3-N1": "active",
+       "N3-e": "active",
+       "N4-N2": "active",
+       "N4-N3": "active",
+       "N5-f": "active",
+       "N5-N4": "active"
+      },
+      "note": "Tree complete. Codes read along edges from the root: a=1100, b=1101, c=100, d=101, e=111, f=0. Frequent symbols (f) get the shortest codes.",
+      "line": 6,
+      "out": "a=1100, b=1101, c=100, d=101, e=111, f=0",
+      "lists": [
+       {
+        "name": "Heap",
+        "items": [
+         "100"
+        ],
+        "kind": "list"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Huffman codes with heapq",
+    "codes": {
+     "python": "import heapq\n\ndef huffman(freq):                     # freq = {\"a\": 5, ...}\n    heap = [(f, i, ch) for i, (ch, f) in enumerate(freq.items())]\n    heapq.heapify(heap)\n    uid = len(heap)\n    while len(heap) > 1:\n        f1, _, a = heapq.heappop(heap)\n        f2, _, b = heapq.heappop(heap)\n        heapq.heappush(heap, (f1 + f2, uid, (a, b)))\n        uid += 1\n    codes = {}\n    def walk(node, prefix):\n        if isinstance(node, tuple):\n            walk(node[0], prefix + \"0\")\n            walk(node[1], prefix + \"1\")\n        else:\n            codes[node] = prefix or \"0\"\n    walk(heap[0][2], \"\")\n    return codes",
+     "java": "static class Node { int f; char ch; Node l, r; Node(int f, char c, Node l, Node r) { this.f = f; ch = c; this.l = l; this.r = r; } }\nstatic Node build(char[] chars, int[] freq) {\n    PriorityQueue<Node> pq = new PriorityQueue<>((x, y) -> x.f - y.f);\n    for (int i = 0; i < chars.length; i++) pq.add(new Node(freq[i], chars[i], null, null));\n    while (pq.size() > 1) {\n        Node a = pq.poll(), b = pq.poll();\n        pq.add(new Node(a.f + b.f, (char) 0, a, b));\n    }\n    return pq.poll();\n}",
+     "cpp": "struct Node { int f; char ch; Node *l, *r; };\nstruct Cmp { bool operator()(Node* a, Node* b) { return a->f > b->f; } };\nNode* build(string chars, vector<int> freq) {\n    priority_queue<Node*, vector<Node*>, Cmp> pq;\n    for (int i = 0; i < (int)chars.size(); i++) pq.push(new Node{freq[i], chars[i], nullptr, nullptr});\n    while (pq.size() > 1) {\n        Node* a = pq.top(); pq.pop();\n        Node* b = pq.top(); pq.pop();\n        pq.push(new Node{a->f + b->f, 0, a, b});\n    }\n    return pq.top();\n}"
+    },
+    "dryRun": [
+     {
+      "step": "merge 1",
+      "state": "a:5 + b:9 = 14"
+     },
+     {
+      "step": "merge 2",
+      "state": "c:12 + d:13 = 25"
+     },
+     {
+      "step": "merge 3",
+      "state": "14 + e:16 = 30"
+     },
+     {
+      "step": "merge 4",
+      "state": "25 + 30 = 55"
+     },
+     {
+      "step": "merge 5",
+      "state": "f:45 + 55 = 100"
+     },
+     {
+      "step": "codes",
+      "state": "a=1100, b=1101, c=100, d=101, e=111, f=0"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Min-heap, merge two smallest, repeat n-1 times.",
+   "Result is an optimal prefix-free code.",
+   "Time O(n log n) with a heap."
+  ],
+  "pitfalls": [
+   "Forgetting tie-breaking makes code assignment differ (still optimal).",
+   "One-symbol input needs a special code of length 1."
+  ]
+ },
+ {
+  "id": "greedy-jump-gas",
+  "section": "Greedy & Divide-and-Conquer",
+  "emoji": "\ud83e\udd98",
+  "title": "Greedy Scans: Jump Game & Gas Station",
+  "summary": "One-pass greedy problems: carry a single running value (furthest reach, fuel balance) and decide as you go.",
+  "concepts": [
+   {
+    "h": "Jump game",
+    "p": "nums[i] is the max jump from i. Keep far = furthest reachable index. If you ever stand on i > far, you are stuck. If far >= last index, you win."
+   },
+   {
+    "h": "Jump game II (min jumps)",
+    "p": "BFS in disguise: keep the end of the current jump range and the farthest reach; when you hit the range end, count a jump and extend to farthest."
+   },
+   {
+    "h": "Gas station",
+    "p": "Stations in a circle, gas[i] given, cost[i] to travel on. If total gas < total cost it is impossible. Otherwise scan: when the running tank goes negative at i, no start in the failed segment works, so restart from i+1."
+   },
+   {
+    "h": "Why greedy works",
+    "p": "For jump game, reachable indexes always form a prefix, so one number summarises everything. For gas station, a failed segment can be skipped as a whole."
+   },
+   {
+    "h": "Same family",
+    "p": "Best time to buy and sell stock (track min so far), partition labels, assign cookies, maximum subarray (Kadane)."
+   }
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)"
+  },
+  "visuals": [
+   {
+    "title": "Jump game [2,3,1,1,4]: track the furthest reach",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "far = 0",
+      "for i, x in enumerate(nums):",
+      "    if i > far: return False",
+      "    far = max(far, i + x)",
+      "return True"
+     ]
+    },
+    "frames": [
+     {
+      "cells": [
+       2,
+       3,
+       1,
+       1,
+       4
+      ],
+      "states": {},
+      "note": "Each value is the maximum jump length. Track far = the furthest index reachable so far. Can we reach the last index?",
+      "line": 1,
+      "vars": {
+       "far": 0
+      }
+     },
+     {
+      "cells": [
+       2,
+       3,
+       1,
+       1,
+       4
+      ],
+      "states": {
+       "0": "active",
+       "1": "window",
+       "2": "window"
+      },
+      "pointers": {
+       "i": 0,
+       "far": 2
+      },
+      "note": "At i=0 (jump 2): far = max(old far, 0+2) = 2. Cells up to far are reachable (shaded).",
+      "line": 4,
+      "vars": {
+       "i": 0,
+       "far": 2
+      }
+     },
+     {
+      "cells": [
+       2,
+       3,
+       1,
+       1,
+       4
+      ],
+      "states": {
+       "0": "visited",
+       "1": "active",
+       "2": "window",
+       "3": "window",
+       "4": "window"
+      },
+      "pointers": {
+       "i": 1,
+       "far": 4
+      },
+      "note": "At i=1 (jump 3): far = max(old far, 1+3) = 4. Cells up to far are reachable (shaded).",
+      "line": 4,
+      "vars": {
+       "i": 1,
+       "far": 4
+      }
+     },
+     {
+      "cells": [
+       2,
+       3,
+       1,
+       1,
+       4
+      ],
+      "states": {
+       "0": "visited",
+       "1": "visited",
+       "2": "active",
+       "3": "window",
+       "4": "window"
+      },
+      "pointers": {
+       "i": 2,
+       "far": 4
+      },
+      "note": "At i=2 (jump 1): far = max(old far, 2+1) = 4. Cells up to far are reachable (shaded).",
+      "line": 4,
+      "vars": {
+       "i": 2,
+       "far": 4
+      }
+     },
+     {
+      "cells": [
+       2,
+       3,
+       1,
+       1,
+       4
+      ],
+      "states": {
+       "0": "visited",
+       "1": "visited",
+       "2": "visited",
+       "3": "active",
+       "4": "window"
+      },
+      "pointers": {
+       "i": 3,
+       "far": 4
+      },
+      "note": "At i=3 (jump 1): far = max(old far, 3+1) = 4. Cells up to far are reachable (shaded).",
+      "line": 4,
+      "vars": {
+       "i": 3,
+       "far": 4
+      }
+     },
+     {
+      "cells": [
+       2,
+       3,
+       1,
+       1,
+       4
+      ],
+      "states": {
+       "0": "visited",
+       "1": "visited",
+       "2": "visited",
+       "3": "visited",
+       "4": "active"
+      },
+      "pointers": {
+       "i": 4,
+       "far": 5
+      },
+      "note": "At i=4 (jump 4): far = max(old far, 4+4) = 8. Cells up to far are reachable (shaded).",
+      "line": 4,
+      "vars": {
+       "i": 4,
+       "far": 8
+      }
+     },
+     {
+      "cells": [
+       2,
+       3,
+       1,
+       1,
+       4
+      ],
+      "states": {
+       "4": "found"
+      },
+      "note": "far >= last index: reachable. True.",
+      "line": 5,
+      "vars": {
+       "far": 8
+      }
+     }
+    ]
+   },
+   {
+    "title": "Jump game [3,2,1,0,4]: stuck at the zero",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "far = 0",
+      "for i, x in enumerate(nums):",
+      "    if i > far: return False",
+      "    far = max(far, i + x)",
+      "return True"
+     ]
+    },
+    "frames": [
+     {
+      "cells": [
+       3,
+       2,
+       1,
+       0,
+       4
+      ],
+      "states": {
+       "0": "active",
+       "1": "window",
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "i": 0
+      },
+      "note": "At i=0 (jump 3): far = 3.",
+      "line": 4,
+      "vars": {
+       "i": 0,
+       "far": 3
+      }
+     },
+     {
+      "cells": [
+       3,
+       2,
+       1,
+       0,
+       4
+      ],
+      "states": {
+       "0": "visited",
+       "1": "active",
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "i": 1
+      },
+      "note": "At i=1 (jump 2): far = 3.",
+      "line": 4,
+      "vars": {
+       "i": 1,
+       "far": 3
+      }
+     },
+     {
+      "cells": [
+       3,
+       2,
+       1,
+       0,
+       4
+      ],
+      "states": {
+       "0": "visited",
+       "1": "visited",
+       "2": "active",
+       "3": "window"
+      },
+      "pointers": {
+       "i": 2
+      },
+      "note": "At i=2 (jump 1): far = 3.",
+      "line": 4,
+      "vars": {
+       "i": 2,
+       "far": 3
+      }
+     },
+     {
+      "cells": [
+       3,
+       2,
+       1,
+       0,
+       4
+      ],
+      "states": {
+       "0": "visited",
+       "1": "visited",
+       "2": "visited",
+       "3": "active"
+      },
+      "pointers": {
+       "i": 3
+      },
+      "note": "At i=3 (jump 0): far = 3.",
+      "line": 4,
+      "vars": {
+       "i": 3,
+       "far": 3
+      }
+     },
+     {
+      "cells": [
+       3,
+       2,
+       1,
+       0,
+       4
+      ],
+      "states": {
+       "4": "error"
+      },
+      "pointers": {
+       "i": 4
+      },
+      "note": "Index 4 is beyond far=3: we are stuck behind the 0. Return False.",
+      "line": 3,
+      "vars": {
+       "i": 4,
+       "far": 3
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Jump game and gas station",
+    "codes": {
+     "python": "def can_jump(nums):\n    far = 0\n    for i, x in enumerate(nums):\n        if i > far: return False\n        far = max(far, i + x)\n    return True\n\ndef can_complete_circuit(gas, cost):\n    if sum(gas) < sum(cost): return -1\n    tank = start = 0\n    for i in range(len(gas)):\n        tank += gas[i] - cost[i]\n        if tank < 0:\n            start = i + 1\n            tank = 0\n    return start",
+     "java": "static boolean canJump(int[] nums) {\n    int far = 0;\n    for (int i = 0; i < nums.length; i++) {\n        if (i > far) return false;\n        far = Math.max(far, i + nums[i]);\n    }\n    return true;\n}\nstatic int canCompleteCircuit(int[] gas, int[] cost) {\n    int total = 0, tank = 0, start = 0;\n    for (int i = 0; i < gas.length; i++) {\n        int d = gas[i] - cost[i];\n        total += d; tank += d;\n        if (tank < 0) { start = i + 1; tank = 0; }\n    }\n    return total < 0 ? -1 : start;\n}",
+     "cpp": "bool canJump(vector<int>& nums) {\n    int far = 0;\n    for (int i = 0; i < (int)nums.size(); i++) {\n        if (i > far) return false;\n        far = max(far, i + nums[i]);\n    }\n    return true;\n}\nint canCompleteCircuit(vector<int>& gas, vector<int>& cost) {\n    int total = 0, tank = 0, start = 0;\n    for (int i = 0; i < (int)gas.size(); i++) {\n        int d = gas[i] - cost[i];\n        total += d; tank += d;\n        if (tank < 0) { start = i + 1; tank = 0; }\n    }\n    return total < 0 ? -1 : start;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "gas=[1,2,3,4,5] cost=[3,4,5,1,2]",
+      "state": "sum gas 15 >= sum cost 15, ok"
+     },
+     {
+      "step": "i=0",
+      "state": "tank=-2 <0 -> start=1, tank=0"
+     },
+     {
+      "step": "i=1",
+      "state": "tank=-2 -> start=2"
+     },
+     {
+      "step": "i=2",
+      "state": "tank=-2 -> start=3"
+     },
+     {
+      "step": "i=3",
+      "state": "tank=3"
+     },
+     {
+      "step": "i=4",
+      "state": "tank=6 -> answer start = 3"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Greedy scans carry one running value.",
+   "Jump game: furthest reach; stuck if i > far.",
+   "Gas station: total check, then restart after a negative tank."
+  ],
+  "pitfalls": [
+   "Forgetting the total-gas check in gas station.",
+   "Updating far before checking i > far."
+  ]
+ },
+ {
+  "id": "divide-conquer",
+  "section": "Greedy & Divide-and-Conquer",
+  "emoji": "\u2702\ufe0f",
+  "title": "Divide & Conquer and the Master Theorem",
+  "summary": "Split into smaller copies of the problem, solve each, combine. The Master theorem turns the recurrence into a Big-O.",
+  "concepts": [
+   {
+    "h": "Three steps",
+    "p": "Divide the input, conquer each part recursively, combine the answers. Merge sort, quick sort, binary search, and closest pair all follow this."
+   },
+   {
+    "h": "Recurrence",
+    "p": "T(n) = a T(n/b) + f(n): a subproblems, each of size n/b, plus f(n) to split and combine. Merge sort: a=2, b=2, f=n."
+   },
+   {
+    "h": "Recurrence tree",
+    "p": "Draw the tree: level k has a^k nodes, each of size n/b^k. Add the work per level, then sum over about log_b n levels."
+   },
+   {
+    "h": "Master theorem",
+    "p": "Compare f(n) to n^(log_b a). If the leaves win: Theta(n^(log_b a)). If equal: multiply by log n. If f(n) wins (and is regular): Theta(f(n))."
+   },
+   {
+    "h": "D&C vs DP",
+    "p": "Divide and conquer subproblems are independent; DP subproblems overlap. If you see the same subproblem twice, memoise."
+   }
+  ],
+  "complexity": {
+   "time": "from the recurrence (often O(n log n))",
+   "space": "O(log n) stack plus buffers"
+  },
+  "visuals": [
+   {
+    "title": "Recurrence tree of merge sort (n=8)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      270
+     ],
+     "nodes": [
+      {
+       "id": "d0_0",
+       "x": 340,
+       "y": 36,
+       "label": "8",
+       "shape": "circle"
+      },
+      {
+       "id": "d1_0",
+       "x": 170,
+       "y": 106,
+       "label": "4",
+       "shape": "circle"
+      },
+      {
+       "id": "d2_0",
+       "x": 85,
+       "y": 176,
+       "label": "2",
+       "shape": "circle"
+      },
+      {
+       "id": "d3_0",
+       "x": 42,
+       "y": 246,
+       "label": "1",
+       "shape": "circle"
+      },
+      {
+       "id": "d3_1",
+       "x": 127,
+       "y": 246,
+       "label": "1",
+       "shape": "circle"
+      },
+      {
+       "id": "d2_1",
+       "x": 255,
+       "y": 176,
+       "label": "2",
+       "shape": "circle"
+      },
+      {
+       "id": "d3_2",
+       "x": 212,
+       "y": 246,
+       "label": "1",
+       "shape": "circle"
+      },
+      {
+       "id": "d3_3",
+       "x": 297,
+       "y": 246,
+       "label": "1",
+       "shape": "circle"
+      },
+      {
+       "id": "d1_1",
+       "x": 510,
+       "y": 106,
+       "label": "4",
+       "shape": "circle"
+      },
+      {
+       "id": "d2_2",
+       "x": 425,
+       "y": 176,
+       "label": "2",
+       "shape": "circle"
+      },
+      {
+       "id": "d3_4",
+       "x": 382,
+       "y": 246,
+       "label": "1",
+       "shape": "circle"
+      },
+      {
+       "id": "d3_5",
+       "x": 467,
+       "y": 246,
+       "label": "1",
+       "shape": "circle"
+      },
+      {
+       "id": "d2_3",
+       "x": 595,
+       "y": 176,
+       "label": "2",
+       "shape": "circle"
+      },
+      {
+       "id": "d3_6",
+       "x": 552,
+       "y": 246,
+       "label": "1",
+       "shape": "circle"
+      },
+      {
+       "id": "d3_7",
+       "x": 637,
+       "y": 246,
+       "label": "1",
+       "shape": "circle"
+      }
+     ],
+     "edges": [
+      {
+       "from": "d2_0",
+       "to": "d3_0",
+       "directed": true
+      },
+      {
+       "from": "d2_0",
+       "to": "d3_1",
+       "directed": true
+      },
+      {
+       "from": "d2_1",
+       "to": "d3_2",
+       "directed": true
+      },
+      {
+       "from": "d2_1",
+       "to": "d3_3",
+       "directed": true
+      },
+      {
+       "from": "d1_0",
+       "to": "d2_0",
+       "directed": true
+      },
+      {
+       "from": "d1_0",
+       "to": "d2_1",
+       "directed": true
+      },
+      {
+       "from": "d2_2",
+       "to": "d3_4",
+       "directed": true
+      },
+      {
+       "from": "d2_2",
+       "to": "d3_5",
+       "directed": true
+      },
+      {
+       "from": "d2_3",
+       "to": "d3_6",
+       "directed": true
+      },
+      {
+       "from": "d2_3",
+       "to": "d3_7",
+       "directed": true
+      },
+      {
+       "from": "d1_1",
+       "to": "d2_2",
+       "directed": true
+      },
+      {
+       "from": "d1_1",
+       "to": "d2_3",
+       "directed": true
+      },
+      {
+       "from": "d0_0",
+       "to": "d1_0",
+       "directed": true
+      },
+      {
+       "from": "d0_0",
+       "to": "d1_1",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "states": {
+       "d0_0": "dim",
+       "d1_0": "dim",
+       "d2_0": "dim",
+       "d3_0": "dim",
+       "d3_1": "dim",
+       "d2_1": "dim",
+       "d3_2": "dim",
+       "d3_3": "dim",
+       "d1_1": "dim",
+       "d2_2": "dim",
+       "d3_4": "dim",
+       "d3_5": "dim",
+       "d2_3": "dim",
+       "d3_6": "dim",
+       "d3_7": "dim"
+      },
+      "note": "Merge sort on n=8. T(n) = 2 T(n/2) + O(n). Each node shows the size of its subproblem.",
+      "vars": {
+       "a (subproblems)": 2,
+       "b (shrink)": 2
+      }
+     },
+     {
+      "states": {
+       "d0_0": "active",
+       "d1_0": "dim",
+       "d2_0": "dim",
+       "d3_0": "dim",
+       "d3_1": "dim",
+       "d2_1": "dim",
+       "d3_2": "dim",
+       "d3_3": "dim",
+       "d1_1": "dim",
+       "d2_2": "dim",
+       "d3_4": "dim",
+       "d3_5": "dim",
+       "d2_3": "dim",
+       "d3_6": "dim",
+       "d3_7": "dim"
+      },
+      "note": "Level 0: 1 subproblem(s) of size 8. Total merge work at this level = 1 x 8 = 8.",
+      "vars": {
+       "level": 0,
+       "nodes": 1,
+       "size": 8,
+       "work this level": 8
+      }
+     },
+     {
+      "states": {
+       "d0_0": "done",
+       "d1_0": "active",
+       "d2_0": "dim",
+       "d3_0": "dim",
+       "d3_1": "dim",
+       "d2_1": "dim",
+       "d3_2": "dim",
+       "d3_3": "dim",
+       "d1_1": "active",
+       "d2_2": "dim",
+       "d3_4": "dim",
+       "d3_5": "dim",
+       "d2_3": "dim",
+       "d3_6": "dim",
+       "d3_7": "dim"
+      },
+      "note": "Level 1: 2 subproblem(s) of size 4. Total merge work at this level = 2 x 4 = 8.",
+      "vars": {
+       "level": 1,
+       "nodes": 2,
+       "size": 4,
+       "work this level": 8
+      }
+     },
+     {
+      "states": {
+       "d0_0": "done",
+       "d1_0": "done",
+       "d2_0": "active",
+       "d3_0": "dim",
+       "d3_1": "dim",
+       "d2_1": "active",
+       "d3_2": "dim",
+       "d3_3": "dim",
+       "d1_1": "done",
+       "d2_2": "active",
+       "d3_4": "dim",
+       "d3_5": "dim",
+       "d2_3": "active",
+       "d3_6": "dim",
+       "d3_7": "dim"
+      },
+      "note": "Level 2: 4 subproblem(s) of size 2. Total merge work at this level = 4 x 2 = 8.",
+      "vars": {
+       "level": 2,
+       "nodes": 4,
+       "size": 2,
+       "work this level": 8
+      }
+     },
+     {
+      "states": {
+       "d0_0": "done",
+       "d1_0": "done",
+       "d2_0": "done",
+       "d3_0": "active",
+       "d3_1": "active",
+       "d2_1": "done",
+       "d3_2": "active",
+       "d3_3": "active",
+       "d1_1": "done",
+       "d2_2": "done",
+       "d3_4": "active",
+       "d3_5": "active",
+       "d2_3": "done",
+       "d3_6": "active",
+       "d3_7": "active"
+      },
+      "note": "Level 3: 8 subproblem(s) of size 1. Total leaves: 1 element each, O(1) work.",
+      "vars": {
+       "level": 3,
+       "nodes": 8,
+       "size": 1,
+       "work this level": 8
+      }
+     },
+     {
+      "states": {
+       "d0_0": "done",
+       "d1_0": "done",
+       "d2_0": "done",
+       "d3_0": "done",
+       "d3_1": "done",
+       "d2_1": "done",
+       "d3_2": "done",
+       "d3_3": "done",
+       "d1_1": "done",
+       "d2_2": "done",
+       "d3_4": "done",
+       "d3_5": "done",
+       "d2_3": "done",
+       "d3_6": "done",
+       "d3_7": "done"
+      },
+      "note": "There are log2(8)+1 = 4 levels and each does about n work, so T(n) = O(n log n).",
+      "vars": {
+       "levels": 4,
+       "total": "n log n"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Master theorem cases",
+    "kind": "table",
+    "frames": [
+     {
+      "tables": [
+       {
+        "name": "Master theorem for T(n) = a T(n/b) + f(n)",
+        "columns": [
+         "Case",
+         "Condition",
+         "Result",
+         "Example"
+        ],
+        "rows": [
+         [
+          "1: leaves dominate",
+          "f(n) = O(n^(log_b a - e))",
+          "T = O(n^(log_b a))",
+          "T(n)=8T(n/2)+n^2 -> n^3"
+         ],
+         [
+          "2: balanced",
+          "f(n) = O(n^(log_b a))",
+          "T = O(n^(log_b a) log n)",
+          "T(n)=2T(n/2)+n -> n log n"
+         ],
+         [
+          "3: root dominates",
+          "f(n) = Omega(n^(log_b a + e))",
+          "T = O(f(n))",
+          "T(n)=T(n/2)+n -> n"
+         ],
+         [
+          "Binary search",
+          "a=1, b=2, f=1",
+          "n^0 log n",
+          "O(log n)"
+         ],
+         [
+          "Karatsuba",
+          "a=3, b=2, f=n",
+          "n^1.58",
+          "O(n^1.585)"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       }
+      ],
+      "note": "Compare f(n) with n^(log_b a). Case 1: the many leaves cost more than the root."
+     },
+     {
+      "tables": [
+       {
+        "name": "Master theorem for T(n) = a T(n/b) + f(n)",
+        "columns": [
+         "Case",
+         "Condition",
+         "Result",
+         "Example"
+        ],
+        "rows": [
+         [
+          "1: leaves dominate",
+          "f(n) = O(n^(log_b a - e))",
+          "T = O(n^(log_b a))",
+          "T(n)=8T(n/2)+n^2 -> n^3"
+         ],
+         [
+          "2: balanced",
+          "f(n) = O(n^(log_b a))",
+          "T = O(n^(log_b a) log n)",
+          "T(n)=2T(n/2)+n -> n log n"
+         ],
+         [
+          "3: root dominates",
+          "f(n) = Omega(n^(log_b a + e))",
+          "T = O(f(n))",
+          "T(n)=T(n/2)+n -> n"
+         ],
+         [
+          "Binary search",
+          "a=1, b=2, f=1",
+          "n^0 log n",
+          "O(log n)"
+         ],
+         [
+          "Karatsuba",
+          "a=3, b=2, f=n",
+          "n^1.58",
+          "O(n^1.585)"
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       }
+      ],
+      "note": "Case 2: every level costs about the same, and there are log n levels."
+     },
+     {
+      "tables": [
+       {
+        "name": "Master theorem for T(n) = a T(n/b) + f(n)",
+        "columns": [
+         "Case",
+         "Condition",
+         "Result",
+         "Example"
+        ],
+        "rows": [
+         [
+          "1: leaves dominate",
+          "f(n) = O(n^(log_b a - e))",
+          "T = O(n^(log_b a))",
+          "T(n)=8T(n/2)+n^2 -> n^3"
+         ],
+         [
+          "2: balanced",
+          "f(n) = O(n^(log_b a))",
+          "T = O(n^(log_b a) log n)",
+          "T(n)=2T(n/2)+n -> n log n"
+         ],
+         [
+          "3: root dominates",
+          "f(n) = Omega(n^(log_b a + e))",
+          "T = O(f(n))",
+          "T(n)=T(n/2)+n -> n"
+         ],
+         [
+          "Binary search",
+          "a=1, b=2, f=1",
+          "n^0 log n",
+          "O(log n)"
+         ],
+         [
+          "Karatsuba",
+          "a=3, b=2, f=n",
+          "n^1.58",
+          "O(n^1.585)"
+         ]
+        ],
+        "rowStates": {
+         "2": "match"
+        }
+       }
+      ],
+      "note": "Case 3: the top-level combine step dominates everything below."
+     },
+     {
+      "tables": [
+       {
+        "name": "Master theorem for T(n) = a T(n/b) + f(n)",
+        "columns": [
+         "Case",
+         "Condition",
+         "Result",
+         "Example"
+        ],
+        "rows": [
+         [
+          "1: leaves dominate",
+          "f(n) = O(n^(log_b a - e))",
+          "T = O(n^(log_b a))",
+          "T(n)=8T(n/2)+n^2 -> n^3"
+         ],
+         [
+          "2: balanced",
+          "f(n) = O(n^(log_b a))",
+          "T = O(n^(log_b a) log n)",
+          "T(n)=2T(n/2)+n -> n log n"
+         ],
+         [
+          "3: root dominates",
+          "f(n) = Omega(n^(log_b a + e))",
+          "T = O(f(n))",
+          "T(n)=T(n/2)+n -> n"
+         ],
+         [
+          "Binary search",
+          "a=1, b=2, f=1",
+          "n^0 log n",
+          "O(log n)"
+         ],
+         [
+          "Karatsuba",
+          "a=3, b=2, f=n",
+          "n^1.58",
+          "O(n^1.585)"
+         ]
+        ],
+        "rowStates": {
+         "3": "match"
+        }
+       }
+      ],
+      "note": "Binary search: 1 subproblem of half size, constant work: log n."
+     },
+     {
+      "tables": [
+       {
+        "name": "Master theorem for T(n) = a T(n/b) + f(n)",
+        "columns": [
+         "Case",
+         "Condition",
+         "Result",
+         "Example"
+        ],
+        "rows": [
+         [
+          "1: leaves dominate",
+          "f(n) = O(n^(log_b a - e))",
+          "T = O(n^(log_b a))",
+          "T(n)=8T(n/2)+n^2 -> n^3"
+         ],
+         [
+          "2: balanced",
+          "f(n) = O(n^(log_b a))",
+          "T = O(n^(log_b a) log n)",
+          "T(n)=2T(n/2)+n -> n log n"
+         ],
+         [
+          "3: root dominates",
+          "f(n) = Omega(n^(log_b a + e))",
+          "T = O(f(n))",
+          "T(n)=T(n/2)+n -> n"
+         ],
+         [
+          "Binary search",
+          "a=1, b=2, f=1",
+          "n^0 log n",
+          "O(log n)"
+         ],
+         [
+          "Karatsuba",
+          "a=3, b=2, f=n",
+          "n^1.58",
+          "O(n^1.585)"
+         ]
+        ],
+        "rowStates": {
+         "4": "match"
+        }
+       }
+      ],
+      "note": "Karatsuba multiplication: 3 half-size products instead of 4."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Merge sort and its recurrence",
+    "codes": {
+     "python": "def merge_sort(a):                 # T(n) = 2T(n/2) + O(n)\n    if len(a) <= 1:\n        return a\n    mid = len(a) // 2\n    left = merge_sort(a[:mid])\n    right = merge_sort(a[mid:])\n    out, i, j = [], 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i]); i += 1\n        else:\n            out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]",
+     "java": "static int[] mergeSort(int[] a) {\n    if (a.length <= 1) return a;\n    int mid = a.length / 2;\n    int[] l = mergeSort(java.util.Arrays.copyOfRange(a, 0, mid));\n    int[] r = mergeSort(java.util.Arrays.copyOfRange(a, mid, a.length));\n    int[] out = new int[a.length];\n    int i = 0, j = 0, k = 0;\n    while (i < l.length && j < r.length) out[k++] = l[i] <= r[j] ? l[i++] : r[j++];\n    while (i < l.length) out[k++] = l[i++];\n    while (j < r.length) out[k++] = r[j++];\n    return out;\n}",
+     "cpp": "vector<int> mergeSort(vector<int> a) {\n    if (a.size() <= 1) return a;\n    int mid = a.size() / 2;\n    vector<int> l = mergeSort(vector<int>(a.begin(), a.begin() + mid));\n    vector<int> r = mergeSort(vector<int>(a.begin() + mid, a.end()));\n    vector<int> out;\n    merge(l.begin(), l.end(), r.begin(), r.end(), back_inserter(out));\n    return out;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "merge sort",
+      "state": "a=2, b=2, f=n: n^(log2 2) = n equals f(n) -> case 2 -> O(n log n)"
+     },
+     {
+      "step": "binary search",
+      "state": "a=1, b=2, f=1: n^0 = 1 equals f -> O(log n)"
+     },
+     {
+      "step": "T(n)=4T(n/2)+n",
+      "state": "n^2 beats n -> case 1 -> O(n^2)"
+     },
+     {
+      "step": "T(n)=2T(n/2)+n^2",
+      "state": "f=n^2 beats n -> case 3 -> O(n^2)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "D&C: divide, conquer, combine.",
+   "Master theorem: compare f(n) with n^(log_b a).",
+   "Recurrence tree: work per level x number of levels.",
+   "Independent subproblems -> D&C, overlapping -> DP."
+  ],
+  "pitfalls": [
+   "Applying the Master theorem when subproblems have unequal sizes.",
+   "Forgetting copying cost (slicing) in the combine step."
+  ]
+ },
+ {
+  "id": "fast-exponentiation",
+  "section": "Greedy & Divide-and-Conquer",
+  "emoji": "\u26a1",
+  "title": "Fast Exponentiation (and Closest Pair)",
+  "summary": "Compute x^n in O(log n) multiplications by halving the exponent. A tiny but classic divide and conquer.",
+  "concepts": [
+   {
+    "h": "The idea",
+    "p": "x^n = (x^(n/2))^2 if n is even, and x * x^(n-1) if n is odd. Each step halves n, so there are only about log2 n steps."
+   },
+   {
+    "h": "Iterative bit version",
+    "p": "Look at the exponent in binary. Keep squaring the base; whenever the current bit is 1, multiply the base into the result."
+   },
+   {
+    "h": "Modular version",
+    "p": "Take % mod after every multiplication so numbers stay small. This is how RSA and hashing compute huge powers."
+   },
+   {
+    "h": "Same trick elsewhere",
+    "p": "Matrix exponentiation computes Fibonacci(n) in O(log n); Python pow(x, n, mod) uses it."
+   },
+   {
+    "h": "Closest pair of points",
+    "p": "Another D&C: sort by x, split in half, solve each half to get best distance d, then check only points within d of the middle line, sorted by y, each against about 7 neighbours. Total O(n log n) instead of O(n^2)."
+   }
+  ],
+  "complexity": {
+   "time": "O(log n)",
+   "space": "O(1)"
+  },
+  "visuals": [
+   {
+    "title": "Fast exponentiation 3^13 by squaring (bits shown low to high)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "result = 1",
+      "while exp > 0:",
+      "    if exp & 1:",
+      "        result = result * base",
+      "    base = base * base",
+      "    exp >>= 1",
+      "return result"
+     ]
+    },
+    "frames": [
+     {
+      "cells": [
+       "1",
+       "1",
+       "0",
+       "1"
+      ],
+      "states": {},
+      "note": "3^13: 13 in binary is 1101. We square the base each step and multiply into result when the lowest bit is 1. Only 4 steps instead of 13 multiplications.",
+      "line": 1,
+      "vars": {
+       "base": 3,
+       "exp": 13,
+       "result": 1
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "bit": 0
+      },
+      "note": "Bit 0 of the exponent is 1 (exp=13): result = result x base = 3.",
+      "line": 4,
+      "vars": {
+       "base": 3,
+       "exp": 13,
+       "result": 3
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "0": "done"
+      },
+      "pointers": {
+       "bit": 1
+      },
+      "note": "Square the base: base = 9. Shift the exponent right: exp = 6.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "base": 9,
+       "exp": 6,
+       "result": 3
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "bit": 1
+      },
+      "note": "Bit 1 of the exponent is 0 (exp=6): do not multiply.",
+      "line": 3,
+      "vars": {
+       "base": 9,
+       "exp": 6,
+       "result": 3
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "1": "done"
+      },
+      "pointers": {
+       "bit": 2
+      },
+      "note": "Square the base: base = 81. Shift the exponent right: exp = 3.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "base": 81,
+       "exp": 3,
+       "result": 3
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "2": "active"
+      },
+      "pointers": {
+       "bit": 2
+      },
+      "note": "Bit 2 of the exponent is 1 (exp=3): result = result x base = 243.",
+      "line": 4,
+      "vars": {
+       "base": 81,
+       "exp": 3,
+       "result": 243
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "2": "done"
+      },
+      "pointers": {
+       "bit": 3
+      },
+      "note": "Square the base: base = 6561. Shift the exponent right: exp = 1.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "base": 6561,
+       "exp": 1,
+       "result": 243
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "3": "active"
+      },
+      "pointers": {
+       "bit": 3
+      },
+      "note": "Bit 3 of the exponent is 1 (exp=1): result = result x base = 1594323.",
+      "line": 4,
+      "vars": {
+       "base": 6561,
+       "exp": 1,
+       "result": 1594323
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "3": "done"
+      },
+      "pointers": {
+       "bit": 4
+      },
+      "note": "Square the base: base = 43046721. Shift the exponent right: exp = 0.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "base": 43046721,
+       "exp": 0,
+       "result": 1594323
+      }
+     },
+     {
+      "cells": [
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found",
+       "3": "found"
+      },
+      "note": "3^13 = 1594323. Check: 1594323.",
+      "line": 7,
+      "vars": {
+       "result": 1594323
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Power and modular power",
+    "problem": "Compute 3^13.",
+    "codes": {
+     "python": "def power(x, n, mod=None):\n    result = 1\n    while n > 0:\n        if n & 1:\n            result = result * x if mod is None else result * x % mod\n        x = x * x if mod is None else x * x % mod\n        n >>= 1\n    return result\n\nprint(power(3, 13))          # 1594323\nprint(power(3, 13, 1000))    # 323",
+     "java": "static long power(long x, long n, long mod) {\n    long result = 1;\n    x %= mod;\n    while (n > 0) {\n        if ((n & 1) == 1) result = result * x % mod;\n        x = x * x % mod;\n        n >>= 1;\n    }\n    return result;\n}",
+     "cpp": "long long power(long long x, long long n, long long mod) {\n    long long result = 1;\n    x %= mod;\n    while (n > 0) {\n        if (n & 1) result = result * x % mod;\n        x = x * x % mod;\n        n >>= 1;\n    }\n    return result;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "bit0 =1",
+      "state": "result=3, base=9"
+     },
+     {
+      "step": "bit1 =0",
+      "state": "result=3, base=81"
+     },
+     {
+      "step": "bit2 =1",
+      "state": "result=243, base=6561"
+     },
+     {
+      "step": "bit3 =1",
+      "state": "result=1594323"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Halve the exponent each step: O(log n) multiplications.",
+   "Multiply into result when the bit is 1, always square the base.",
+   "Apply % mod at every multiplication."
+  ],
+  "pitfalls": [
+   "Overflow when not reducing mod after each multiply (use long).",
+   "Negative exponents need an inverse first."
+  ]
+ }
+]

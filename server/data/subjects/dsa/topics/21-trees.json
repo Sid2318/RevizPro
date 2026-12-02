@@ -1,0 +1,4956 @@
+[
+ {
+  "id": "binary-tree",
+  "section": "Trees",
+  "emoji": "🌳",
+  "title": "Binary Tree & Traversals",
+  "summary": "Trees store hierarchy. Inorder, preorder, postorder and level-order are the four ways to visit every node.",
+  "concepts": [
+   {
+    "h": "Nodes, parents and children",
+    "p": "A binary tree node has a value and up to two children: left and right. The top node is the root, nodes with no children are leaves. Height is the number of edges on the longest root-to-leaf path.",
+    "analogy": "A family tree where everyone has at most two children."
+   },
+   {
+    "h": "Depth-first traversals",
+    "p": "Inorder (L,N,R), preorder (N,L,R) and postorder (L,R,N) go all the way down before backing up. They are recursion: the call stack remembers where to return. Preorder copies a tree, inorder gives sorted order for a BST, postorder is for deleting or computing from the bottom up."
+   },
+   {
+    "h": "Level-order traversal",
+    "p": "A queue visits nodes level by level (breadth-first). Dequeue a node, record it, enqueue its children."
+   },
+   {
+    "h": "Cost",
+    "p": "Every traversal touches each node once: O(n) time. Recursive DFS uses O(h) stack space where h is the height (O(log n) balanced, O(n) skewed). BFS uses O(w) space where w is the widest level."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Inorder traversal (Left, Node, Right)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def inorder(node):",
+      "    if node is None: return",
+      "    inorder(node.left)",
+      "    visit(node)",
+      "    inorder(node.right)"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 320,
+       "y": 45,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "x": 160,
+       "y": 140,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "x": 480,
+       "y": 140,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "x": 80,
+       "y": 235,
+       "label": "D"
+      },
+      {
+       "id": "E",
+       "x": 240,
+       "y": 235,
+       "label": "E"
+      },
+      {
+       "id": "F",
+       "x": 560,
+       "y": 235,
+       "label": "F"
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "from": "A",
+       "to": "C"
+      },
+      {
+       "from": "B",
+       "to": "D"
+      },
+      {
+       "from": "B",
+       "to": "E"
+      },
+      {
+       "from": "C",
+       "to": "F"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Call inorder(A) on the root.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "A"
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current"
+      }
+     },
+     {
+      "note": "Call inorder(B) from A.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "B"
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "current"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "Call inorder(D) from B.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "D"
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "active",
+       "D": "current"
+      },
+      "edgeStates": {
+       "B-D": "active"
+      }
+     },
+     {
+      "note": "Visit D: append it to the output.",
+      "line": 4,
+      "vars": {
+       "node": "D"
+      },
+      "out": "D",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "D": "current",
+       "A": "active",
+       "B": "active"
+      }
+     },
+     {
+      "note": "D is finished. Return to B.",
+      "line": 5,
+      "vars": {
+       "node": "B"
+      },
+      "out": "D",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "D": "visited",
+       "A": "active",
+       "B": "current"
+      }
+     },
+     {
+      "note": "Visit B: append it to the output.",
+      "line": 4,
+      "vars": {
+       "node": "B"
+      },
+      "out": "D B",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "current",
+       "D": "visited",
+       "A": "active"
+      }
+     },
+     {
+      "note": "Call inorder(E) from B.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "E"
+      },
+      "out": "D B",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "E"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "active",
+       "D": "visited",
+       "A": "active",
+       "E": "current"
+      },
+      "edgeStates": {
+       "B-E": "active"
+      }
+     },
+     {
+      "note": "Visit E: append it to the output.",
+      "line": 4,
+      "vars": {
+       "node": "E"
+      },
+      "out": "D B E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "E"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "active",
+       "D": "visited",
+       "E": "current",
+       "A": "active"
+      }
+     },
+     {
+      "note": "E is finished. Return to B.",
+      "line": 5,
+      "vars": {
+       "node": "B"
+      },
+      "out": "D B E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "current",
+       "D": "visited",
+       "E": "visited",
+       "A": "active"
+      }
+     },
+     {
+      "note": "B is finished. Return to A.",
+      "line": 5,
+      "vars": {
+       "node": "A"
+      },
+      "out": "D B E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "visited",
+       "D": "visited",
+       "E": "visited",
+       "A": "current"
+      }
+     },
+     {
+      "note": "Visit A: append it to the output.",
+      "line": 4,
+      "vars": {
+       "node": "A"
+      },
+      "out": "D B E A",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E",
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current",
+       "B": "visited",
+       "D": "visited",
+       "E": "visited"
+      }
+     },
+     {
+      "note": "Call inorder(C) from A.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "C"
+      },
+      "out": "D B E A",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E",
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "D": "visited",
+       "E": "visited",
+       "C": "current"
+      },
+      "edgeStates": {
+       "A-C": "active"
+      }
+     },
+     {
+      "note": "Visit C: append it to the output.",
+      "line": 4,
+      "vars": {
+       "node": "C"
+      },
+      "out": "D B E A C",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E",
+         "A",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "C": "current",
+       "D": "visited",
+       "E": "visited"
+      }
+     },
+     {
+      "note": "Call inorder(F) from C.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "F"
+      },
+      "out": "D B E A C",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E",
+         "A",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "C": "active",
+       "D": "visited",
+       "E": "visited",
+       "F": "current"
+      },
+      "edgeStates": {
+       "C-F": "active"
+      }
+     },
+     {
+      "note": "Visit F: append it to the output.",
+      "line": 4,
+      "vars": {
+       "node": "F"
+      },
+      "out": "D B E A C F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E",
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "C": "active",
+       "D": "visited",
+       "E": "visited",
+       "F": "current"
+      }
+     },
+     {
+      "note": "F is finished. Return to C.",
+      "line": 5,
+      "vars": {
+       "node": "C"
+      },
+      "out": "D B E A C F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E",
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "C": "current",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      }
+     },
+     {
+      "note": "C is finished. Return to A.",
+      "line": 5,
+      "vars": {
+       "node": "A"
+      },
+      "out": "D B E A C F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E",
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      }
+     },
+     {
+      "note": "Root finished. Traversal complete.",
+      "line": 5,
+      "vars": {
+       "node": "-"
+      },
+      "out": "D B E A C F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "B",
+         "E",
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Preorder traversal (Node, Left, Right)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def preorder(node):",
+      "    if node is None: return",
+      "    visit(node)",
+      "    preorder(node.left)",
+      "    preorder(node.right)"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 320,
+       "y": 45,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "x": 160,
+       "y": 140,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "x": 480,
+       "y": 140,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "x": 80,
+       "y": 235,
+       "label": "D"
+      },
+      {
+       "id": "E",
+       "x": 240,
+       "y": 235,
+       "label": "E"
+      },
+      {
+       "id": "F",
+       "x": 560,
+       "y": 235,
+       "label": "F"
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "from": "A",
+       "to": "C"
+      },
+      {
+       "from": "B",
+       "to": "D"
+      },
+      {
+       "from": "B",
+       "to": "E"
+      },
+      {
+       "from": "C",
+       "to": "F"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Call preorder(A) on the root.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "A"
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current"
+      }
+     },
+     {
+      "note": "Visit A: append it to the output.",
+      "line": 3,
+      "vars": {
+       "node": "A"
+      },
+      "out": "A",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current"
+      }
+     },
+     {
+      "note": "Call preorder(B) from A.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "B"
+      },
+      "out": "A",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "current"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "Visit B: append it to the output.",
+      "line": 3,
+      "vars": {
+       "node": "B"
+      },
+      "out": "A B",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "current"
+      }
+     },
+     {
+      "note": "Call preorder(D) from B.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "D"
+      },
+      "out": "A B",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "active",
+       "D": "current"
+      },
+      "edgeStates": {
+       "B-D": "active"
+      }
+     },
+     {
+      "note": "Visit D: append it to the output.",
+      "line": 3,
+      "vars": {
+       "node": "D"
+      },
+      "out": "A B D",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "active",
+       "D": "current"
+      }
+     },
+     {
+      "note": "D is finished. Return to B.",
+      "line": 5,
+      "vars": {
+       "node": "B"
+      },
+      "out": "A B D",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "current",
+       "D": "visited"
+      }
+     },
+     {
+      "note": "Call preorder(E) from B.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "E"
+      },
+      "out": "A B D",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "E"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "active",
+       "D": "visited",
+       "E": "current"
+      },
+      "edgeStates": {
+       "B-E": "active"
+      }
+     },
+     {
+      "note": "Visit E: append it to the output.",
+      "line": 3,
+      "vars": {
+       "node": "E"
+      },
+      "out": "A B D E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "E"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "active",
+       "D": "visited",
+       "E": "current"
+      }
+     },
+     {
+      "note": "E is finished. Return to B.",
+      "line": 5,
+      "vars": {
+       "node": "B"
+      },
+      "out": "A B D E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "current",
+       "D": "visited",
+       "E": "visited"
+      }
+     },
+     {
+      "note": "B is finished. Return to A.",
+      "line": 5,
+      "vars": {
+       "node": "A"
+      },
+      "out": "A B D E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current",
+       "B": "visited",
+       "D": "visited",
+       "E": "visited"
+      }
+     },
+     {
+      "note": "Call preorder(C) from A.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "C"
+      },
+      "out": "A B D E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "D": "visited",
+       "E": "visited",
+       "C": "current"
+      },
+      "edgeStates": {
+       "A-C": "active"
+      }
+     },
+     {
+      "note": "Visit C: append it to the output.",
+      "line": 3,
+      "vars": {
+       "node": "C"
+      },
+      "out": "A B D E C",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "C": "current",
+       "D": "visited",
+       "E": "visited"
+      }
+     },
+     {
+      "note": "Call preorder(F) from C.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "F"
+      },
+      "out": "A B D E C",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "C": "active",
+       "D": "visited",
+       "E": "visited",
+       "F": "current"
+      },
+      "edgeStates": {
+       "C-F": "active"
+      }
+     },
+     {
+      "note": "Visit F: append it to the output.",
+      "line": 3,
+      "vars": {
+       "node": "F"
+      },
+      "out": "A B D E C F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E",
+         "C",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "C": "active",
+       "D": "visited",
+       "E": "visited",
+       "F": "current"
+      }
+     },
+     {
+      "note": "F is finished. Return to C.",
+      "line": 5,
+      "vars": {
+       "node": "C"
+      },
+      "out": "A B D E C F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E",
+         "C",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "visited",
+       "C": "current",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      }
+     },
+     {
+      "note": "C is finished. Return to A.",
+      "line": 5,
+      "vars": {
+       "node": "A"
+      },
+      "out": "A B D E C F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E",
+         "C",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      }
+     },
+     {
+      "note": "Root finished. Traversal complete.",
+      "line": 5,
+      "vars": {
+       "node": "-"
+      },
+      "out": "A B D E C F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "D",
+         "E",
+         "C",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Postorder traversal (Left, Right, Node)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def postorder(node):",
+      "    if node is None: return",
+      "    postorder(node.left)",
+      "    postorder(node.right)",
+      "    visit(node)"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 320,
+       "y": 45,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "x": 160,
+       "y": 140,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "x": 480,
+       "y": 140,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "x": 80,
+       "y": 235,
+       "label": "D"
+      },
+      {
+       "id": "E",
+       "x": 240,
+       "y": 235,
+       "label": "E"
+      },
+      {
+       "id": "F",
+       "x": 560,
+       "y": 235,
+       "label": "F"
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "from": "A",
+       "to": "C"
+      },
+      {
+       "from": "B",
+       "to": "D"
+      },
+      {
+       "from": "B",
+       "to": "E"
+      },
+      {
+       "from": "C",
+       "to": "F"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Call postorder(A) on the root.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "A"
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current"
+      }
+     },
+     {
+      "note": "Call postorder(B) from A.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "B"
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "current"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "Call postorder(D) from B.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "D"
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active",
+       "B": "active",
+       "D": "current"
+      },
+      "edgeStates": {
+       "B-D": "active"
+      }
+     },
+     {
+      "note": "Visit D: append it to the output.",
+      "line": 5,
+      "vars": {
+       "node": "D"
+      },
+      "out": "D",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "D"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "D": "current",
+       "A": "active",
+       "B": "active"
+      }
+     },
+     {
+      "note": "D is finished. Return to B.",
+      "line": 5,
+      "vars": {
+       "node": "B"
+      },
+      "out": "D",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "D": "visited",
+       "A": "active",
+       "B": "current"
+      }
+     },
+     {
+      "note": "Call postorder(E) from B.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "E"
+      },
+      "out": "D",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "E"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "D": "visited",
+       "A": "active",
+       "B": "active",
+       "E": "current"
+      },
+      "edgeStates": {
+       "B-E": "active"
+      }
+     },
+     {
+      "note": "Visit E: append it to the output.",
+      "line": 5,
+      "vars": {
+       "node": "E"
+      },
+      "out": "D E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B",
+         "E"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "D": "visited",
+       "E": "current",
+       "A": "active",
+       "B": "active"
+      }
+     },
+     {
+      "note": "E is finished. Return to B.",
+      "line": 5,
+      "vars": {
+       "node": "B"
+      },
+      "out": "D E",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "D": "visited",
+       "E": "visited",
+       "A": "active",
+       "B": "current"
+      }
+     },
+     {
+      "note": "Visit B: append it to the output.",
+      "line": 5,
+      "vars": {
+       "node": "B"
+      },
+      "out": "D E B",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "current",
+       "D": "visited",
+       "E": "visited",
+       "A": "active"
+      }
+     },
+     {
+      "note": "B is finished. Return to A.",
+      "line": 5,
+      "vars": {
+       "node": "A"
+      },
+      "out": "D E B",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "visited",
+       "D": "visited",
+       "E": "visited",
+       "A": "current"
+      }
+     },
+     {
+      "note": "Call postorder(C) from A.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "C"
+      },
+      "out": "D E B",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "visited",
+       "D": "visited",
+       "E": "visited",
+       "A": "active",
+       "C": "current"
+      },
+      "edgeStates": {
+       "A-C": "active"
+      }
+     },
+     {
+      "note": "Call postorder(F) from C.",
+      "line": [
+       1,
+       2
+      ],
+      "vars": {
+       "node": "F"
+      },
+      "out": "D E B",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "visited",
+       "D": "visited",
+       "E": "visited",
+       "A": "active",
+       "C": "active",
+       "F": "current"
+      },
+      "edgeStates": {
+       "C-F": "active"
+      }
+     },
+     {
+      "note": "Visit F: append it to the output.",
+      "line": 5,
+      "vars": {
+       "node": "F"
+      },
+      "out": "D E B F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C",
+         "F"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "current",
+       "A": "active",
+       "C": "active"
+      }
+     },
+     {
+      "note": "F is finished. Return to C.",
+      "line": 5,
+      "vars": {
+       "node": "C"
+      },
+      "out": "D E B F",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited",
+       "A": "active",
+       "C": "current"
+      }
+     },
+     {
+      "note": "Visit C: append it to the output.",
+      "line": 5,
+      "vars": {
+       "node": "C"
+      },
+      "out": "D E B F C",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A",
+         "C"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B",
+         "F",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "visited",
+       "C": "current",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited",
+       "A": "active"
+      }
+     },
+     {
+      "note": "C is finished. Return to A.",
+      "line": 5,
+      "vars": {
+       "node": "A"
+      },
+      "out": "D E B F C",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B",
+         "F",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited",
+       "A": "current"
+      }
+     },
+     {
+      "note": "Visit A: append it to the output.",
+      "line": 5,
+      "vars": {
+       "node": "A"
+      },
+      "out": "D E B F C A",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "A"
+        ],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B",
+         "F",
+         "C",
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      }
+     },
+     {
+      "note": "Root finished. Traversal complete.",
+      "line": 5,
+      "vars": {
+       "node": "-"
+      },
+      "out": "D E B F C A",
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [],
+        "kind": "stack"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "D",
+         "E",
+         "B",
+         "F",
+         "C",
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Level-order (BFS) traversal with a queue",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def level_order(root):",
+      "    q = deque([root]); out = []",
+      "    while q:",
+      "        node = q.popleft()",
+      "        out.append(node.val)",
+      "        if node.left: q.append(node.left)",
+      "        if node.right: q.append(node.right)",
+      "    return out"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 320,
+       "y": 45,
+       "label": "A"
+      },
+      {
+       "id": "B",
+       "x": 160,
+       "y": 140,
+       "label": "B"
+      },
+      {
+       "id": "C",
+       "x": 480,
+       "y": 140,
+       "label": "C"
+      },
+      {
+       "id": "D",
+       "x": 80,
+       "y": 235,
+       "label": "D"
+      },
+      {
+       "id": "E",
+       "x": 240,
+       "y": 235,
+       "label": "E"
+      },
+      {
+       "id": "F",
+       "x": 560,
+       "y": 235,
+       "label": "F"
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "from": "A",
+       "to": "C"
+      },
+      {
+       "from": "B",
+       "to": "D"
+      },
+      {
+       "from": "B",
+       "to": "E"
+      },
+      {
+       "from": "C",
+       "to": "F"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Put the root in the queue. The queue makes us finish one level before the next.",
+      "line": 2,
+      "vars": {
+       "node": "-"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "A"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "active"
+      }
+     },
+     {
+      "note": "Dequeue A and process it.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": "A"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current"
+      }
+     },
+     {
+      "note": "Add A to the output.",
+      "line": 5,
+      "vars": {
+       "node": "A"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current"
+      }
+     },
+     {
+      "note": "Enqueue child B.",
+      "line": 6,
+      "vars": {
+       "node": "A"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "B"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current",
+       "B": "active"
+      }
+     },
+     {
+      "note": "Enqueue child C.",
+      "line": 7,
+      "vars": {
+       "node": "A"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "B",
+         "C"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "current",
+       "B": "active",
+       "C": "active"
+      }
+     },
+     {
+      "note": "Dequeue B and process it.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": "B"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "C"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "C": "active",
+       "B": "current"
+      }
+     },
+     {
+      "note": "Add B to the output.",
+      "line": 5,
+      "vars": {
+       "node": "B"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "C"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "current",
+       "C": "active"
+      }
+     },
+     {
+      "note": "Enqueue child D.",
+      "line": 6,
+      "vars": {
+       "node": "B"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "C",
+         "D"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "current",
+       "C": "active",
+       "D": "active"
+      }
+     },
+     {
+      "note": "Enqueue child E.",
+      "line": 7,
+      "vars": {
+       "node": "B"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "C",
+         "D",
+         "E"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "current",
+       "C": "active",
+       "D": "active",
+       "E": "active"
+      }
+     },
+     {
+      "note": "Dequeue C and process it.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": "C"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "D",
+         "E"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "D": "active",
+       "E": "active",
+       "C": "current"
+      }
+     },
+     {
+      "note": "Add C to the output.",
+      "line": 5,
+      "vars": {
+       "node": "C"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "D",
+         "E"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "current",
+       "D": "active",
+       "E": "active"
+      }
+     },
+     {
+      "note": "Enqueue child F.",
+      "line": 7,
+      "vars": {
+       "node": "C"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "D",
+         "E",
+         "F"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "current",
+       "D": "active",
+       "E": "active",
+       "F": "active"
+      }
+     },
+     {
+      "note": "Dequeue D and process it.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": "D"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "E",
+         "F"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "E": "active",
+       "F": "active",
+       "D": "current"
+      }
+     },
+     {
+      "note": "Add D to the output.",
+      "line": 5,
+      "vars": {
+       "node": "D"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "E",
+         "F"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "current",
+       "E": "active",
+       "F": "active"
+      }
+     },
+     {
+      "note": "Dequeue E and process it.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": "E"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "F"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "F": "active",
+       "E": "current"
+      }
+     },
+     {
+      "note": "Add E to the output.",
+      "line": 5,
+      "vars": {
+       "node": "E"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [
+         "F"
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "current",
+       "F": "active"
+      }
+     },
+     {
+      "note": "Dequeue F and process it.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": "F"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "current"
+      }
+     },
+     {
+      "note": "Add F to the output.",
+      "line": 5,
+      "vars": {
+       "node": "F"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "current"
+      }
+     },
+     {
+      "note": "Queue empty. Output is level by level: A | B C | D E F.",
+      "line": 8,
+      "vars": {
+       "node": "-"
+      },
+      "lists": [
+       {
+        "name": "Queue",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Output",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F"
+        ],
+        "kind": "list"
+       }
+      ],
+      "states": {
+       "A": "visited",
+       "B": "visited",
+       "C": "visited",
+       "D": "visited",
+       "E": "visited",
+       "F": "visited"
+      },
+      "out": "A B C D E F"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "All four traversals of the example tree",
+    "codes": {
+     "python": "def inorder(n):\n    return inorder(n.left) + [n.val] + inorder(n.right) if n else []\ndef preorder(n):\n    return [n.val] + preorder(n.left) + preorder(n.right) if n else []\ndef postorder(n):\n    return postorder(n.left) + postorder(n.right) + [n.val] if n else []\ndef level_order(root):\n    q, out = deque([root]), []\n    while q:\n        n = q.popleft(); out.append(n.val)\n        for c in (n.left, n.right):\n            if c: q.append(c)\n    return out",
+     "java": "static void inorder(TreeNode n, List<Integer> out) {\n    if (n == null) return;\n    inorder(n.left, out);\n    out.add(n.val);\n    inorder(n.right, out);\n}\nstatic List<Integer> levelOrder(TreeNode root) {\n    List<Integer> out = new ArrayList<>();\n    Queue<TreeNode> q = new ArrayDeque<>();\n    if (root != null) q.add(root);\n    while (!q.isEmpty()) {\n        TreeNode n = q.poll(); out.add(n.val);\n        if (n.left != null) q.add(n.left);\n        if (n.right != null) q.add(n.right);\n    }\n    return out;\n}",
+     "cpp": "void inorder(TreeNode* n, vector<int>& out) {\n    if (!n) return;\n    inorder(n->left, out);\n    out.push_back(n->val);\n    inorder(n->right, out);\n}\nvector<int> levelOrder(TreeNode* root) {\n    vector<int> out; queue<TreeNode*> q;\n    if (root) q.push(root);\n    while (!q.empty()) {\n        TreeNode* n = q.front(); q.pop(); out.push_back(n->val);\n        if (n->left) q.push(n->left);\n        if (n->right) q.push(n->right);\n    }\n    return out;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "Tree",
+      "state": "A(B(D,E), C(-,F))"
+     },
+     {
+      "step": "Inorder",
+      "state": "D B E A C F"
+     },
+     {
+      "step": "Preorder",
+      "state": "A B D E C F"
+     },
+     {
+      "step": "Postorder",
+      "state": "D E B F C A"
+     },
+     {
+      "step": "Level-order",
+      "state": "A B C D E F"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Inorder L-N-R, preorder N-L-R, postorder L-R-N.",
+   "Level-order uses a queue; the DFS orders use a stack (recursion).",
+   "All traversals are O(n) time.",
+   "Recursion depth equals tree height."
+  ],
+  "complexity": {
+   "time": "O(n) traversal",
+   "space": "O(h) for DFS, O(w) for BFS",
+   "notes": "h = height, w = max width of a level"
+  },
+  "pitfalls": [
+   "Forgetting the base case for None.",
+   "Confusing preorder and postorder."
+  ]
+ },
+ {
+  "id": "bst",
+  "section": "Trees",
+  "emoji": "🔎",
+  "title": "Binary Search Tree",
+  "summary": "A tree that keeps smaller values left and bigger values right, so search, insert and delete take O(height).",
+  "concepts": [
+   {
+    "h": "The BST rule",
+    "p": "For every node, all values in the left subtree are smaller and all values in the right subtree are bigger. This makes search like binary search on a tree."
+   },
+   {
+    "h": "Search and insert",
+    "p": "Compare with the current node and go left or right. Insert ends at the first empty spot. Cost is O(h): O(log n) for a balanced tree, O(n) if the tree is a stick."
+   },
+   {
+    "h": "Delete: three cases",
+    "p": "Leaf: just remove it. One child: connect the parent to that child. Two children: copy the inorder successor (smallest value in the right subtree) into the node, then delete the successor from the right subtree."
+   },
+   {
+    "h": "Inorder gives sorted order",
+    "p": "An inorder walk of a BST prints values in increasing order. This is also the easiest way to check a tree is a valid BST."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "BST search for 7",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def search(node, key):",
+      "    while node:",
+      "        if key == node.val: return node",
+      "        node = node.left if key < node.val else node.right",
+      "    return None"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "8",
+       "x": 320,
+       "y": 40,
+       "label": "8"
+      },
+      {
+       "id": "3",
+       "x": 160,
+       "y": 125,
+       "label": "3"
+      },
+      {
+       "id": "10",
+       "x": 480,
+       "y": 125,
+       "label": "10"
+      },
+      {
+       "id": "1",
+       "x": 80,
+       "y": 210,
+       "label": "1"
+      },
+      {
+       "id": "6",
+       "x": 240,
+       "y": 210,
+       "label": "6"
+      },
+      {
+       "id": "14",
+       "x": 560,
+       "y": 210,
+       "label": "14"
+      },
+      {
+       "id": "4",
+       "x": 200,
+       "y": 295,
+       "label": "4"
+      },
+      {
+       "id": "7",
+       "x": 280,
+       "y": 295,
+       "label": "7"
+      },
+      {
+       "id": "13",
+       "x": 520,
+       "y": 295,
+       "label": "13"
+      }
+     ],
+     "edges": [
+      {
+       "from": "8",
+       "to": "3"
+      },
+      {
+       "from": "8",
+       "to": "10"
+      },
+      {
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "from": "3",
+       "to": "6"
+      },
+      {
+       "from": "10",
+       "to": "14"
+      },
+      {
+       "from": "6",
+       "to": "4"
+      },
+      {
+       "from": "6",
+       "to": "7"
+      },
+      {
+       "from": "14",
+       "to": "13"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Search for 7. At each node, smaller keys are on the left and bigger keys on the right, so we can ignore half the tree.",
+      "line": 1,
+      "vars": {
+       "key": 7
+      },
+      "states": {}
+     },
+     {
+      "note": "Compare 7 with 8: 7 is smaller, so go left.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": 8,
+       "key": 7
+      },
+      "states": {
+       "8": "current"
+      }
+     },
+     {
+      "note": "Compare 7 with 3: 7 is bigger, so go right.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": 3,
+       "key": 7
+      },
+      "states": {
+       "8": "visited",
+       "3": "current"
+      },
+      "edgeStates": {
+       "8-3": "active"
+      }
+     },
+     {
+      "note": "Compare 7 with 6: 7 is bigger, so go right.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "node": 6,
+       "key": 7
+      },
+      "states": {
+       "8": "visited",
+       "3": "visited",
+       "6": "current"
+      },
+      "edgeStates": {
+       "3-6": "active"
+      }
+     },
+     {
+      "note": "7 == 7: found after 4 comparisons.",
+      "line": 3,
+      "vars": {
+       "node": 7,
+       "key": 7
+      },
+      "out": "found",
+      "states": {
+       "8": "visited",
+       "3": "visited",
+       "6": "visited",
+       "7": "found"
+      },
+      "edgeStates": {
+       "6-7": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "BST insert 5",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def insert(node, key):",
+      "    if node is None: return Node(key)",
+      "    if key < node.val: node.left = insert(node.left, key)",
+      "    elif key > node.val: node.right = insert(node.right, key)",
+      "    return node"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "8",
+       "x": 320,
+       "y": 35,
+       "label": "8"
+      },
+      {
+       "id": "3",
+       "x": 160,
+       "y": 105,
+       "label": "3"
+      },
+      {
+       "id": "10",
+       "x": 480,
+       "y": 105,
+       "label": "10"
+      },
+      {
+       "id": "1",
+       "x": 80,
+       "y": 175,
+       "label": "1"
+      },
+      {
+       "id": "6",
+       "x": 240,
+       "y": 175,
+       "label": "6"
+      },
+      {
+       "id": "14",
+       "x": 560,
+       "y": 175,
+       "label": "14"
+      },
+      {
+       "id": "4",
+       "x": 200,
+       "y": 245,
+       "label": "4"
+      },
+      {
+       "id": "7",
+       "x": 280,
+       "y": 245,
+       "label": "7"
+      },
+      {
+       "id": "13",
+       "x": 520,
+       "y": 245,
+       "label": "13"
+      },
+      {
+       "id": "5",
+       "x": 220,
+       "y": 315,
+       "label": "5"
+      }
+     ],
+     "edges": [
+      {
+       "from": "8",
+       "to": "3"
+      },
+      {
+       "from": "8",
+       "to": "10"
+      },
+      {
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "from": "3",
+       "to": "6"
+      },
+      {
+       "from": "10",
+       "to": "14"
+      },
+      {
+       "from": "6",
+       "to": "4"
+      },
+      {
+       "from": "6",
+       "to": "7"
+      },
+      {
+       "from": "14",
+       "to": "13"
+      },
+      {
+       "from": "4",
+       "to": "5"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Insert 5. Follow the same path as a search. The new node goes where the search falls off the tree.",
+      "line": 1,
+      "vars": {
+       "key": 5
+      },
+      "states": {
+       "5": "dim"
+      },
+      "edgeStates": {
+       "4-5": "dim"
+      }
+     },
+     {
+      "note": "5 < 8: go left.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 5,
+       "node": 8
+      },
+      "states": {
+       "5": "dim",
+       "8": "current"
+      },
+      "edgeStates": {
+       "4-5": "dim"
+      }
+     },
+     {
+      "note": "5 > 3: go right.",
+      "line": 4,
+      "vars": {
+       "key": 5,
+       "node": 3
+      },
+      "states": {
+       "5": "dim",
+       "8": "visited",
+       "3": "current"
+      },
+      "edgeStates": {
+       "4-5": "dim",
+       "8-3": "active"
+      }
+     },
+     {
+      "note": "5 < 6: go left.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 5,
+       "node": 6
+      },
+      "states": {
+       "5": "dim",
+       "8": "visited",
+       "3": "visited",
+       "6": "current"
+      },
+      "edgeStates": {
+       "4-5": "dim",
+       "3-6": "active"
+      }
+     },
+     {
+      "note": "5 > 4: go right.",
+      "line": 4,
+      "vars": {
+       "key": 5,
+       "node": 4
+      },
+      "states": {
+       "5": "dim",
+       "8": "visited",
+       "3": "visited",
+       "6": "visited",
+       "4": "current"
+      },
+      "edgeStates": {
+       "4-5": "dim",
+       "6-4": "active"
+      }
+     },
+     {
+      "note": "4 has no right child (None). Recursion returns a new Node(5) at this spot.",
+      "line": 2,
+      "vars": {
+       "key": 5,
+       "node": "None"
+      },
+      "states": {
+       "4": "current",
+       "5": "new"
+      },
+      "edgeStates": {
+       "4-5": "new"
+      }
+     },
+     {
+      "note": "Inserted. The BST property still holds: 5 is greater than 4, smaller than 6, 8, and bigger than 3.",
+      "line": 5,
+      "out": "inorder: 1 3 4 5 6 7 8 10 13 14",
+      "states": {
+       "5": "done"
+      }
+     }
+    ]
+   },
+   {
+    "title": "BST delete: leaf, one child, two children",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def delete(node, key):",
+      "    if not node: return None",
+      "    if key < node.val: node.left = delete(node.left, key)",
+      "    elif key > node.val: node.right = delete(node.right, key)",
+      "    else:",
+      "        if not node.left: return node.right",
+      "        if not node.right: return node.left",
+      "        succ = node.right",
+      "        while succ.left: succ = succ.left",
+      "        node.val = succ.val",
+      "        node.right = delete(node.right, succ.val)",
+      "    return node"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "8",
+       "x": 320,
+       "y": 40,
+       "label": "8"
+      },
+      {
+       "id": "3",
+       "x": 160,
+       "y": 125,
+       "label": "3"
+      },
+      {
+       "id": "10",
+       "x": 480,
+       "y": 125,
+       "label": "10"
+      },
+      {
+       "id": "1",
+       "x": 80,
+       "y": 210,
+       "label": "1"
+      },
+      {
+       "id": "6",
+       "x": 240,
+       "y": 210,
+       "label": "6"
+      },
+      {
+       "id": "14",
+       "x": 560,
+       "y": 210,
+       "label": "14"
+      },
+      {
+       "id": "4",
+       "x": 200,
+       "y": 295,
+       "label": "4"
+      },
+      {
+       "id": "7",
+       "x": 280,
+       "y": 295,
+       "label": "7"
+      },
+      {
+       "id": "13",
+       "x": 520,
+       "y": 295,
+       "label": "13"
+      }
+     ],
+     "edges": [
+      {
+       "from": "8",
+       "to": "3"
+      },
+      {
+       "from": "8",
+       "to": "10"
+      },
+      {
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "from": "3",
+       "to": "6"
+      },
+      {
+       "from": "10",
+       "to": "14"
+      },
+      {
+       "from": "6",
+       "to": "4"
+      },
+      {
+       "from": "6",
+       "to": "7"
+      },
+      {
+       "from": "14",
+       "to": "13"
+      },
+      {
+       "from": "10",
+       "to": "13",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Three delete cases: (1) leaf, (2) one child, (3) two children. We will delete 7, then 14, then 3.",
+      "line": 1,
+      "states": {},
+      "edgeStates": {
+       "10-13": "dim"
+      }
+     },
+     {
+      "note": "Case 1, delete 7. Search: 8 -> 3 -> 6 -> 7.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 7
+      },
+      "states": {
+       "8": "visited",
+       "3": "visited",
+       "6": "visited",
+       "7": "current"
+      },
+      "edgeStates": {
+       "10-13": "dim",
+       "8-3": "active",
+       "3-6": "active",
+       "6-7": "active"
+      }
+     },
+     {
+      "note": "7 is a leaf (no children). Just remove it: return None to the parent.",
+      "line": [
+       6,
+       7
+      ],
+      "vars": {
+       "key": 7
+      },
+      "states": {
+       "7": "remove"
+      },
+      "edgeStates": {
+       "10-13": "dim",
+       "6-7": "remove"
+      }
+     },
+     {
+      "note": "Leaf removed. Easiest case.",
+      "line": 12,
+      "states": {
+       "7": "dim"
+      },
+      "edgeStates": {
+       "10-13": "dim",
+       "6-7": "dim"
+      }
+     },
+     {
+      "note": "Case 2, delete 14. Search: 8 -> 10 -> 14.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 14
+      },
+      "states": {
+       "7": "dim",
+       "8": "visited",
+       "10": "visited",
+       "14": "current"
+      },
+      "edgeStates": {
+       "10-13": "dim",
+       "6-7": "dim",
+       "8-10": "active",
+       "10-14": "active"
+      }
+     },
+     {
+      "note": "14 has only a left child (13). Replace 14 by its child: the parent 10 now points straight to 13.",
+      "line": [
+       6,
+       7
+      ],
+      "vars": {
+       "key": 14
+      },
+      "states": {
+       "7": "dim",
+       "14": "remove",
+       "13": "new"
+      },
+      "edgeStates": {
+       "10-13": "new",
+       "6-7": "dim",
+       "10-14": "remove"
+      }
+     },
+     {
+      "note": "14 is gone, 13 took its place. Case 2 is \"skip over the node\".",
+      "line": 12,
+      "states": {
+       "14": "dim",
+       "7": "dim",
+       "13": "done"
+      },
+      "edgeStates": {
+       "10-13": "done",
+       "10-14": "dim",
+       "14-13": "dim",
+       "6-7": "dim"
+      }
+     },
+     {
+      "note": "Case 3, delete 3 (two children: 1 and 6). Search: 8 -> 3.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 3
+      },
+      "states": {
+       "14": "dim",
+       "7": "dim",
+       "8": "visited",
+       "3": "current"
+      },
+      "edgeStates": {
+       "10-13": "done",
+       "10-14": "dim",
+       "14-13": "dim",
+       "6-7": "dim",
+       "8-3": "active"
+      }
+     },
+     {
+      "note": "Both children exist, so we cannot just skip 3. Find the inorder successor: the smallest node in the right subtree. Go right to 6.",
+      "line": [
+       8
+      ],
+      "states": {
+       "14": "dim",
+       "7": "dim",
+       "3": "current",
+       "6": "compare"
+      },
+      "edgeStates": {
+       "10-13": "done",
+       "10-14": "dim",
+       "14-13": "dim",
+       "6-7": "dim",
+       "3-6": "active"
+      }
+     },
+     {
+      "note": "Keep going left while possible: 6 -> 4. 4 has no left child, so the successor is 4.",
+      "line": 9,
+      "states": {
+       "14": "dim",
+       "7": "dim",
+       "3": "current",
+       "6": "visited",
+       "4": "found"
+      },
+      "edgeStates": {
+       "10-13": "done",
+       "10-14": "dim",
+       "14-13": "dim",
+       "6-7": "dim",
+       "3-6": "active",
+       "6-4": "active"
+      }
+     },
+     {
+      "note": "Copy the successor value into the node: the node that held 3 now holds 4.",
+      "line": 10,
+      "states": {
+       "14": "dim",
+       "7": "dim",
+       "3": "new",
+       "4": "found"
+      },
+      "labels": {
+       "3": "now 4"
+      },
+      "edgeStates": {
+       "10-13": "done",
+       "10-14": "dim",
+       "14-13": "dim",
+       "6-7": "dim"
+      }
+     },
+     {
+      "note": "Delete the old successor 4 from the right subtree. It is a leaf, so this is case 1.",
+      "line": 11,
+      "states": {
+       "14": "dim",
+       "7": "dim",
+       "3": "new",
+       "4": "remove"
+      },
+      "labels": {
+       "3": "now 4"
+      },
+      "edgeStates": {
+       "10-13": "done",
+       "10-14": "dim",
+       "14-13": "dim",
+       "6-7": "dim",
+       "6-4": "remove"
+      }
+     },
+     {
+      "note": "Done. Inorder is still sorted: 1 4 6 8 10 13.",
+      "line": 12,
+      "out": "inorder: 1 4 6 8 10 13",
+      "states": {
+       "14": "dim",
+       "4": "dim",
+       "7": "dim",
+       "3": "done"
+      },
+      "labels": {
+       "3": "now 4"
+      },
+      "edgeStates": {
+       "10-13": "done",
+       "10-14": "dim",
+       "14-13": "dim",
+       "6-4": "dim",
+       "6-7": "dim"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "BST insert, search and delete",
+    "codes": {
+     "python": "def insert(node, key):\n    if not node: return Node(key)\n    if key < node.val: node.left = insert(node.left, key)\n    elif key > node.val: node.right = insert(node.right, key)\n    return node\n\ndef search(node, key):\n    while node and node.val != key:\n        node = node.left if key < node.val else node.right\n    return node\n\ndef delete(node, key):\n    if not node: return None\n    if key < node.val: node.left = delete(node.left, key)\n    elif key > node.val: node.right = delete(node.right, key)\n    else:\n        if not node.left: return node.right\n        if not node.right: return node.left\n        s = node.right\n        while s.left: s = s.left\n        node.val = s.val\n        node.right = delete(node.right, s.val)\n    return node",
+     "java": "static TreeNode insert(TreeNode n, int key) {\n    if (n == null) return new TreeNode(key);\n    if (key < n.val) n.left = insert(n.left, key);\n    else if (key > n.val) n.right = insert(n.right, key);\n    return n;\n}\nstatic TreeNode delete(TreeNode n, int key) {\n    if (n == null) return null;\n    if (key < n.val) n.left = delete(n.left, key);\n    else if (key > n.val) n.right = delete(n.right, key);\n    else {\n        if (n.left == null) return n.right;\n        if (n.right == null) return n.left;\n        TreeNode s = n.right;\n        while (s.left != null) s = s.left;\n        n.val = s.val;\n        n.right = delete(n.right, s.val);\n    }\n    return n;\n}",
+     "cpp": "TreeNode* insert(TreeNode* n, int key) {\n    if (!n) return new TreeNode(key);\n    if (key < n->val) n->left = insert(n->left, key);\n    else if (key > n->val) n->right = insert(n->right, key);\n    return n;\n}\nTreeNode* del(TreeNode* n, int key) {\n    if (!n) return nullptr;\n    if (key < n->val) n->left = del(n->left, key);\n    else if (key > n->val) n->right = del(n->right, key);\n    else {\n        if (!n->left) return n->right;\n        if (!n->right) return n->left;\n        TreeNode* s = n->right;\n        while (s->left) s = s->left;\n        n->val = s->val;\n        n->right = del(n->right, s->val);\n    }\n    return n;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "Insert 8,3,10,1,6,14,4,7,13",
+      "state": "builds the tree in the diagram"
+     },
+     {
+      "step": "delete 7",
+      "state": "leaf -> removed"
+     },
+     {
+      "step": "delete 14",
+      "state": "one child -> 13 moves up"
+     },
+     {
+      "step": "delete 3",
+      "state": "two children -> successor 4 copied up, old 4 removed"
+     },
+     {
+      "step": "inorder",
+      "state": "1 4 6 8 10 13"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Left < node < right at every node.",
+   "Search/insert/delete are O(h).",
+   "Delete with two children: use the inorder successor.",
+   "Inorder traversal is sorted."
+  ],
+  "complexity": {
+   "time": "O(log n) average, O(n) worst",
+   "space": "O(h) recursion",
+   "notes": "Inserting sorted data makes a skewed tree: use AVL or red-black trees to stay balanced."
+  },
+  "pitfalls": [
+   "Inserting sorted keys into a plain BST gives O(n) operations.",
+   "Forgetting to reconnect the parent after deleting."
+  ]
+ },
+ {
+  "id": "tree-problems",
+  "section": "Trees",
+  "emoji": "🧩",
+  "title": "Tree Problems: Height, Diameter, LCA, Validate BST",
+  "summary": "Four classic recursive patterns: combine answers from left and right subtrees.",
+  "concepts": [
+   {
+    "h": "Height",
+    "p": "height(node) = 1 + max(height(left), height(right)), with height(None) = 0. One postorder pass, O(n)."
+   },
+   {
+    "h": "Diameter",
+    "p": "The diameter is the longest path between any two nodes. At each node the longest path through it is leftHeight + rightHeight. While computing heights, track the maximum of that sum. The best path may not touch the root."
+   },
+   {
+    "h": "Lowest common ancestor",
+    "p": "Recurse into both subtrees. If a node is p or q, return it. If both sides return something, the current node is the LCA. If only one side does, pass that result up. In a BST you can instead walk down: go left if both are smaller, right if both are bigger, else stop."
+   },
+   {
+    "h": "Validate a BST",
+    "p": "Checking only parent vs child is wrong: a deep node may break the rule of an ancestor. Pass an allowed range (lo, hi) down; each node must satisfy lo < val < hi, and the range narrows as you go."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Height and diameter in one postorder pass",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def diameter(root):",
+      "    best = 0",
+      "    def height(node):",
+      "        nonlocal best",
+      "        if not node: return 0",
+      "        lh = height(node.left)",
+      "        rh = height(node.right)",
+      "        best = max(best, lh + rh)",
+      "        return 1 + max(lh, rh)",
+      "    height(root)",
+      "    return best"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "1",
+       "x": 320,
+       "y": 45,
+       "label": "1"
+      },
+      {
+       "id": "2",
+       "x": 160,
+       "y": 130,
+       "label": "2"
+      },
+      {
+       "id": "3",
+       "x": 480,
+       "y": 130,
+       "label": "3"
+      },
+      {
+       "id": "4",
+       "x": 80,
+       "y": 215,
+       "label": "4"
+      },
+      {
+       "id": "5",
+       "x": 240,
+       "y": 215,
+       "label": "5"
+      },
+      {
+       "id": "6",
+       "x": 40,
+       "y": 300,
+       "label": "6"
+      },
+      {
+       "id": "7",
+       "x": 280,
+       "y": 300,
+       "label": "7"
+      }
+     ],
+     "edges": [
+      {
+       "from": "1",
+       "to": "2"
+      },
+      {
+       "from": "1",
+       "to": "3"
+      },
+      {
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "from": "2",
+       "to": "5"
+      },
+      {
+       "from": "4",
+       "to": "6"
+      },
+      {
+       "from": "5",
+       "to": "7"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "height(1) called. First compute the heights of both children.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "vars": {
+       "best": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "current"
+      },
+      "labels": {}
+     },
+     {
+      "note": "height(2) called. First compute the heights of both children.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "vars": {
+       "best": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "current"
+      },
+      "labels": {}
+     },
+     {
+      "note": "height(4) called. First compute the heights of both children.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "vars": {
+       "best": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "4"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "4": "current"
+      },
+      "labels": {}
+     },
+     {
+      "note": "height(6) called. First compute the heights of both children.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "vars": {
+       "best": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "4",
+         "6"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "4": "active",
+       "6": "current"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Node 6: left height 0, right height 0. Longest path through it = 0+0 = 0; best = 0. Its own height = 1.",
+      "line": [
+       8,
+       9
+      ],
+      "vars": {
+       "best": 0,
+       "lh": 0,
+       "rh": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "4",
+         "6"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "4": "active",
+       "6": "current"
+      },
+      "labels": {
+       "6": "h=1"
+      }
+     },
+     {
+      "note": "Node 4: left height 1, right height 0. Longest path through it = 1+0 = 1; best = 1. Its own height = 2.",
+      "line": [
+       8,
+       9
+      ],
+      "vars": {
+       "best": 1,
+       "lh": 1,
+       "rh": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "4"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "6": "done",
+       "1": "active",
+       "2": "active",
+       "4": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2"
+      }
+     },
+     {
+      "note": "height(5) called. First compute the heights of both children.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "vars": {
+       "best": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "5"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "4": "done",
+       "6": "done",
+       "1": "active",
+       "2": "active",
+       "5": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2"
+      }
+     },
+     {
+      "note": "height(7) called. First compute the heights of both children.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "vars": {
+       "best": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "5",
+         "7"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "4": "done",
+       "6": "done",
+       "1": "active",
+       "2": "active",
+       "5": "active",
+       "7": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2"
+      }
+     },
+     {
+      "note": "Node 7: left height 0, right height 0. Longest path through it = 0+0 = 0; best = 1. Its own height = 1.",
+      "line": [
+       8,
+       9
+      ],
+      "vars": {
+       "best": 1,
+       "lh": 0,
+       "rh": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "5",
+         "7"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "4": "done",
+       "6": "done",
+       "1": "active",
+       "2": "active",
+       "5": "active",
+       "7": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2",
+       "7": "h=1"
+      }
+     },
+     {
+      "note": "Node 5: left height 0, right height 1. Longest path through it = 0+1 = 1; best = 1. Its own height = 2.",
+      "line": [
+       8,
+       9
+      ],
+      "vars": {
+       "best": 1,
+       "lh": 0,
+       "rh": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "5"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "7": "done",
+       "4": "done",
+       "6": "done",
+       "1": "active",
+       "2": "active",
+       "5": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2",
+       "7": "h=1",
+       "5": "h=2"
+      }
+     },
+     {
+      "note": "Node 2: left height 2, right height 2. Longest path through it = 2+2 = 4; best = 4. Its own height = 3.",
+      "line": [
+       8,
+       9
+      ],
+      "vars": {
+       "best": 4,
+       "lh": 2,
+       "rh": 2
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "7": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done",
+       "1": "active",
+       "2": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2",
+       "7": "h=1",
+       "5": "h=2",
+       "2": "h=3"
+      }
+     },
+     {
+      "note": "height(3) called. First compute the heights of both children.",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "vars": {
+       "best": 4
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "3"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "2": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done",
+       "7": "done",
+       "1": "active",
+       "3": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2",
+       "7": "h=1",
+       "5": "h=2",
+       "2": "h=3"
+      }
+     },
+     {
+      "note": "Node 3: left height 0, right height 0. Longest path through it = 0+0 = 0; best = 4. Its own height = 1.",
+      "line": [
+       8,
+       9
+      ],
+      "vars": {
+       "best": 4,
+       "lh": 0,
+       "rh": 0
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "3"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "2": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done",
+       "7": "done",
+       "1": "active",
+       "3": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2",
+       "7": "h=1",
+       "5": "h=2",
+       "2": "h=3",
+       "3": "h=1"
+      }
+     },
+     {
+      "note": "Node 1: left height 3, right height 1. Longest path through it = 3+1 = 4; best = 4. Its own height = 4.",
+      "line": [
+       8,
+       9
+      ],
+      "vars": {
+       "best": 4,
+       "lh": 3,
+       "rh": 1
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done",
+       "7": "done",
+       "1": "current"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2",
+       "7": "h=1",
+       "5": "h=2",
+       "2": "h=3",
+       "3": "h=1",
+       "1": "h=4"
+      }
+     },
+     {
+      "note": "Diameter = 4 edges: 6 - 4 - 2 - 5 - 7. It does not pass through the root here, which is why we check every node.",
+      "line": 11,
+      "vars": {
+       "best": 4
+      },
+      "out": "4",
+      "states": {
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done",
+       "6": "done",
+       "7": "done"
+      },
+      "labels": {
+       "6": "h=1",
+       "4": "h=2",
+       "7": "h=1",
+       "5": "h=2",
+       "2": "h=3",
+       "3": "h=1",
+       "1": "h=4"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Lowest common ancestor of 6 and 7",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def lca(node, p, q):",
+      "    if not node or node is p or node is q: return node",
+      "    left = lca(node.left, p, q)",
+      "    right = lca(node.right, p, q)",
+      "    if left and right: return node",
+      "    return left or right"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "1",
+       "x": 320,
+       "y": 45,
+       "label": "1"
+      },
+      {
+       "id": "2",
+       "x": 160,
+       "y": 130,
+       "label": "2"
+      },
+      {
+       "id": "3",
+       "x": 480,
+       "y": 130,
+       "label": "3"
+      },
+      {
+       "id": "4",
+       "x": 80,
+       "y": 215,
+       "label": "4"
+      },
+      {
+       "id": "5",
+       "x": 240,
+       "y": 215,
+       "label": "5"
+      },
+      {
+       "id": "6",
+       "x": 40,
+       "y": 300,
+       "label": "6"
+      },
+      {
+       "id": "7",
+       "x": 280,
+       "y": 300,
+       "label": "7"
+      }
+     ],
+     "edges": [
+      {
+       "from": "1",
+       "to": "2"
+      },
+      {
+       "from": "1",
+       "to": "3"
+      },
+      {
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "from": "2",
+       "to": "5"
+      },
+      {
+       "from": "4",
+       "to": "6"
+      },
+      {
+       "from": "5",
+       "to": "7"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Visit 1. Search both subtrees for p=6 and q=7.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Visit 2. Search both subtrees for p=6 and q=7.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Visit 4. Search both subtrees for p=6 and q=7.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "4"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "4": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {}
+     },
+     {
+      "note": "Node 6 is one of the targets: return it immediately.",
+      "line": 2,
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "4",
+         "6"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "4": "active",
+       "6": "current",
+       "7": "match"
+      },
+      "labels": {
+       "6": "ret 6"
+      }
+     },
+     {
+      "note": "Node 4: left=6, right=None. Only one side found something, pass up 6.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "4"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "4": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6"
+      }
+     },
+     {
+      "note": "Visit 5. Search both subtrees for p=6 and q=7.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "5"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "5": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6"
+      }
+     },
+     {
+      "note": "Node 7 is one of the targets: return it immediately.",
+      "line": 2,
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "5",
+         "7"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "5": "active",
+       "7": "current",
+       "6": "match"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6",
+       "7": "ret 7"
+      }
+     },
+     {
+      "note": "Node 5: left=None, right=7. Only one side found something, pass up 7.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2",
+         "5"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "active",
+       "5": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6",
+       "7": "ret 7",
+       "5": "ret 7"
+      }
+     },
+     {
+      "note": "Node 2: left=6, right=7. Both sides returned a target (6 and 7), so 2 is the lowest common ancestor.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "2"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "2": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6",
+       "7": "ret 7",
+       "5": "ret 7",
+       "2": "ret 2"
+      }
+     },
+     {
+      "note": "Visit 3. Search both subtrees for p=6 and q=7.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "3"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "3": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6",
+       "7": "ret 7",
+       "5": "ret 7",
+       "2": "ret 2"
+      }
+     },
+     {
+      "note": "Node 3: left=None, right=None. Neither side found a target, return None.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1",
+         "3"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active",
+       "3": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6",
+       "7": "ret 7",
+       "5": "ret 7",
+       "2": "ret 2",
+       "3": "ret None"
+      }
+     },
+     {
+      "note": "Node 1: left=2, right=None. Only one side found something, pass up 2.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "p": 6,
+       "q": 7
+      },
+      "lists": [
+       {
+        "name": "Call stack",
+        "items": [
+         "1"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "current",
+       "6": "match",
+       "7": "match"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6",
+       "7": "ret 7",
+       "5": "ret 7",
+       "2": "ret 2",
+       "3": "ret None",
+       "1": "ret 2"
+      }
+     },
+     {
+      "note": "LCA of 6 and 7 is 2.",
+      "line": 6,
+      "out": "2",
+      "states": {
+       "1": "visited",
+       "2": "found",
+       "3": "visited",
+       "4": "visited",
+       "5": "visited",
+       "6": "visited",
+       "7": "visited"
+      },
+      "labels": {
+       "6": "ret 6",
+       "4": "ret 6",
+       "7": "ret 7",
+       "5": "ret 7",
+       "2": "ret 2",
+       "3": "ret None",
+       "1": "ret 2"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Height, diameter, LCA",
+    "codes": {
+     "python": "def diameter(root):\n    best = 0\n    def h(n):\n        nonlocal best\n        if not n: return 0\n        l, r = h(n.left), h(n.right)\n        best = max(best, l + r)\n        return 1 + max(l, r)\n    h(root)\n    return best\n\ndef lca(n, p, q):\n    if not n or n is p or n is q: return n\n    l, r = lca(n.left, p, q), lca(n.right, p, q)\n    return n if l and r else (l or r)",
+     "java": "static int best;\nstatic int h(TreeNode n) {\n    if (n == null) return 0;\n    int l = h(n.left), r = h(n.right);\n    best = Math.max(best, l + r);\n    return 1 + Math.max(l, r);\n}\nstatic TreeNode lca(TreeNode n, TreeNode p, TreeNode q) {\n    if (n == null || n == p || n == q) return n;\n    TreeNode l = lca(n.left, p, q), r = lca(n.right, p, q);\n    return (l != null && r != null) ? n : (l != null ? l : r);\n}",
+     "cpp": "int best = 0;\nint h(TreeNode* n) {\n    if (!n) return 0;\n    int l = h(n->left), r = h(n->right);\n    best = max(best, l + r);\n    return 1 + max(l, r);\n}\nTreeNode* lca(TreeNode* n, TreeNode* p, TreeNode* q) {\n    if (!n || n == p || n == q) return n;\n    TreeNode *l = lca(n->left, p, q), *r = lca(n->right, p, q);\n    return (l && r) ? n : (l ? l : r);\n}"
+    },
+    "dryRun": [
+     {
+      "step": "h(6)",
+      "state": "1"
+     },
+     {
+      "step": "h(4)",
+      "state": "l=1, r=0, best=1, returns 2"
+     },
+     {
+      "step": "h(7)",
+      "state": "1"
+     },
+     {
+      "step": "h(5)",
+      "state": "l=0, r=1, best=1, returns 2"
+     },
+     {
+      "step": "h(2)",
+      "state": "l=2, r=2, best=4, returns 3"
+     },
+     {
+      "step": "h(3)",
+      "state": "1"
+     },
+     {
+      "step": "h(1)",
+      "state": "l=3, r=1, best stays 4, returns 4"
+     }
+    ]
+   },
+   {
+    "title": "Validate BST (range check) on [5, 3, 8, 2, 6]",
+    "codes": {
+     "python": "def is_bst(n, lo=float('-inf'), hi=float('inf')):\n    if not n: return True\n    if not (lo < n.val < hi): return False\n    return is_bst(n.left, lo, n.val) and is_bst(n.right, n.val, hi)",
+     "java": "static boolean isBst(TreeNode n, long lo, long hi) {\n    if (n == null) return true;\n    if (n.val <= lo || n.val >= hi) return false;\n    return isBst(n.left, lo, n.val) && isBst(n.right, n.val, hi);\n}",
+     "cpp": "bool isBst(TreeNode* n, long long lo, long long hi) {\n    if (!n) return true;\n    if (n->val <= lo || n->val >= hi) return false;\n    return isBst(n->left, lo, n->val) && isBst(n->right, n->val, hi);\n}"
+    },
+    "dryRun": [
+     {
+      "step": "check 5 in (-inf, inf)",
+      "state": "ok"
+     },
+     {
+      "step": "check 3 in (-inf, 5)",
+      "state": "ok"
+     },
+     {
+      "step": "check 2 in (-inf, 3)",
+      "state": "ok"
+     },
+     {
+      "step": "check 6 in (3, 5)",
+      "state": "FAIL: 6 is not between 3 and 5"
+     },
+     {
+      "step": "result",
+      "state": "False"
+     }
+    ],
+    "explanation": "Node 6 is the right child of 3, which looks fine locally, but 6 > 5 and it sits in the left subtree of 5, so the tree is not a BST."
+   }
+  ],
+  "takeaways": [
+   "Most tree problems: recurse, combine left and right results.",
+   "Diameter = max(leftHeight + rightHeight) over all nodes.",
+   "LCA: both sides found something means this node is the answer.",
+   "Validate a BST with ranges, not just parent-child checks."
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(h)",
+   "notes": "All four visit each node once."
+  },
+  "pitfalls": [
+   "Counting nodes instead of edges for height/diameter (decide one convention).",
+   "Validating only local parent/child order."
+  ]
+ }
+]

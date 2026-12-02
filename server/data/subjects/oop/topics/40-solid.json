@@ -1,0 +1,1086 @@
+[
+ {
+  "id": "srp",
+  "section": "SOLID & Principles",
+  "emoji": "1️⃣",
+  "title": "S: Single Responsibility",
+  "summary": "A class should have one, and only one, reason to change.",
+  "concepts": [
+   {
+    "h": "Statement",
+    "p": "Each class does one job. \"Reason to change\" means one stakeholder or concern (business rules vs persistence vs formatting).",
+    "analogy": "A chef cooks; a cashier takes money. Not the same person for both."
+   },
+   {
+    "h": "Smell",
+    "p": "A class with \"And\" in its name or methods that touch unrelated things: calculate salary, save to DB, and print a report."
+   },
+   {
+    "h": "Refactor",
+    "p": "Split into small classes and let a coordinator use them. Each is easier to test and change."
+   },
+   {
+    "h": "Balance",
+    "p": "Do not split so far that you get dozens of one-method classes. Split along real axes of change."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Employee does everything -> split",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      320
+     ],
+     "nodes": [
+      {
+       "id": "E",
+       "x": 320,
+       "y": 50,
+       "label": "Employee",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "calcPay()",
+        "saveToDb()",
+        "printReport()"
+       ]
+      },
+      {
+       "id": "P",
+       "x": 110,
+       "y": 240,
+       "label": "PayCalculator",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "calcPay()"
+       ]
+      },
+      {
+       "id": "R",
+       "x": 320,
+       "y": 240,
+       "label": "EmployeeRepo",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "save()"
+       ]
+      },
+      {
+       "id": "F",
+       "x": 530,
+       "y": 240,
+       "label": "ReportPrinter",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "print()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "E",
+       "to": "P",
+       "directed": true,
+       "label": "uses",
+       "dashed": true
+      },
+      {
+       "from": "E",
+       "to": "R",
+       "directed": true,
+       "label": "uses",
+       "dashed": true
+      },
+      {
+       "from": "E",
+       "to": "F",
+       "directed": true,
+       "label": "uses",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Bad: one class mixes pay rules, persistence and reporting.",
+      "states": {
+       "E": "error"
+      }
+     },
+     {
+      "note": "Three reasons to change: finance, DBA, UI team.",
+      "states": {
+       "E": "error"
+      }
+     },
+     {
+      "note": "Extract the pay logic.",
+      "states": {
+       "P": "new"
+      },
+      "edgeStates": {
+       "E-P": "active"
+      }
+     },
+     {
+      "note": "Extract persistence.",
+      "states": {
+       "R": "new"
+      },
+      "edgeStates": {
+       "E-R": "active"
+      }
+     },
+     {
+      "note": "Extract reporting. Employee is now plain data.",
+      "states": {
+       "F": "new",
+       "E": "found"
+      },
+      "edgeStates": {
+       "E-F": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "SRP refactor",
+    "code": {
+     "lang": "java",
+     "text": "// Bad\nclass Employee {\n    double calcPay() {...}\n    void saveToDb() {...}\n    String report() {...}\n}\n// Good\nclass Employee { String name; double rate; }\nclass PayCalculator { double pay(Employee e) {...} }\nclass EmployeeRepo { void save(Employee e) {...} }\nclass ReportPrinter { String print(Employee e) {...} }"
+    }
+   }
+  ],
+  "takeaways": [
+   "One class, one reason to change.",
+   "Split by axes of change.",
+   "Small classes are easier to test."
+  ],
+  "pitfalls": [
+   "Over-splitting into trivial classes."
+  ]
+ },
+ {
+  "id": "ocp",
+  "section": "SOLID & Principles",
+  "emoji": "2️⃣",
+  "title": "O: Open/Closed",
+  "summary": "Open for extension, closed for modification: add features by adding code, not editing old code.",
+  "concepts": [
+   {
+    "h": "Statement",
+    "p": "You should be able to add new behaviour without changing tested existing classes.",
+    "analogy": "A power strip: add devices without rewiring the house."
+   },
+   {
+    "h": "Smell",
+    "p": "A growing if/else or switch on type (if shape == CIRCLE ... else if SQUARE ...). Every new type edits the same method."
+   },
+   {
+    "h": "Refactor",
+    "p": "Introduce an abstraction (interface) and one class per variant. Callers use polymorphism."
+   },
+   {
+    "h": "Tools",
+    "p": "Strategy, Decorator, Template Method and plug-in architectures follow OCP."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Switch on type -> polymorphism",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      320
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 130,
+       "y": 60,
+       "label": "AreaCalc",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "if circle ...",
+        "else if square ..."
+       ]
+      },
+      {
+       "id": "I",
+       "x": 400,
+       "y": 60,
+       "label": "<<interface>> Shape",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ area()"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 260,
+       "y": 250,
+       "label": "Circle",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ area()"
+       ]
+      },
+      {
+       "id": "Q",
+       "x": 440,
+       "y": 250,
+       "label": "Square",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ area()"
+       ]
+      },
+      {
+       "id": "T",
+       "x": 600,
+       "y": 150,
+       "label": "Triangle (new)",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ area()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      },
+      {
+       "from": "Q",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      },
+      {
+       "from": "T",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      },
+      {
+       "from": "A",
+       "to": "I",
+       "directed": true,
+       "label": "uses"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Bad: AreaCalc must be edited for every new shape.",
+      "states": {
+       "A": "error"
+      }
+     },
+     {
+      "note": "Introduce the Shape abstraction.",
+      "states": {
+       "I": "new"
+      },
+      "edgeStates": {
+       "A-I": "active"
+      }
+     },
+     {
+      "note": "Move each branch into its own class.",
+      "states": {
+       "C": "new",
+       "Q": "new"
+      },
+      "edgeStates": {
+       "C-I": "active",
+       "Q-I": "active"
+      }
+     },
+     {
+      "note": "Adding Triangle edits nothing existing.",
+      "states": {
+       "T": "new"
+      },
+      "edgeStates": {
+       "T-I": "active"
+      }
+     },
+     {
+      "note": "AreaCalc just loops over Shapes: closed for modification.",
+      "states": {
+       "A": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "OCP with Shape",
+    "codes": {
+     "java": "// Bad\ndouble area(Object s) {\n    if (s instanceof Circle c) return Math.PI * c.r * c.r;\n    else if (s instanceof Square q) return q.s * q.s;\n    throw new IllegalArgumentException();\n}\n// Good\ninterface Shape { double area(); }\nclass Circle implements Shape { public double area() { return Math.PI * r * r; } }\ndouble total(List<Shape> l) { return l.stream().mapToDouble(Shape::area).sum(); }",
+     "python": "class Shape:\n    def area(self): raise NotImplementedError\nclass Circle(Shape):\n    def area(self): return 3.14 * self.r ** 2"
+    }
+   }
+  ],
+  "takeaways": [
+   "Add by extending, not editing.",
+   "Replace type switches with polymorphism.",
+   "Needs the right abstraction up front."
+  ],
+  "pitfalls": [
+   "Abstracting before any variation exists (see YAGNI)."
+  ]
+ },
+ {
+  "id": "lsp",
+  "section": "SOLID & Principles",
+  "emoji": "3️⃣",
+  "title": "L: Liskov Substitution",
+  "summary": "Subtypes must be usable wherever the parent type is expected, without surprises.",
+  "concepts": [
+   {
+    "h": "Statement",
+    "p": "If S is a subtype of T, objects of T can be replaced with S without breaking correctness.",
+    "analogy": "If it looks like a duck and quacks, but needs batteries, you have the wrong abstraction."
+   },
+   {
+    "h": "Classic violation",
+    "p": "Square extends Rectangle: setWidth(5) also changes height, so code expecting independent width and height breaks. Or Penguin extends Bird with fly() that throws."
+   },
+   {
+    "h": "Rules",
+    "p": "Do not strengthen preconditions, do not weaken postconditions, keep invariants, do not throw new unexpected exceptions."
+   },
+   {
+    "h": "Fix",
+    "p": "Re-model: extract a common abstraction (Shape) or split interfaces (Flyer vs Bird). Prefer composition when is-a is shaky."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Penguin that cannot fly",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "B",
+       "x": 160,
+       "y": 50,
+       "label": "Bird",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "+ fly()"
+       ]
+      },
+      {
+       "id": "Pg",
+       "x": 160,
+       "y": 250,
+       "label": "Penguin",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ fly() throws!"
+       ]
+      },
+      {
+       "id": "B2",
+       "x": 470,
+       "y": 50,
+       "label": "Bird",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "+ eat()"
+       ]
+      },
+      {
+       "id": "F",
+       "x": 560,
+       "y": 150,
+       "label": "<<interface>> Flyer",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ fly()"
+       ]
+      },
+      {
+       "id": "Sp",
+       "x": 400,
+       "y": 250,
+       "label": "Sparrow",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "Pg2",
+       "x": 560,
+       "y": 300,
+       "label": "Penguin",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "Pg",
+       "to": "B",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "Sp",
+       "to": "B2",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "Pg2",
+       "to": "B2",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "Sp",
+       "to": "F",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Bad: Penguin extends Bird, but fly() throws.",
+      "states": {
+       "Pg": "error",
+       "B": "active"
+      },
+      "edgeStates": {
+       "Pg-B": "error"
+      }
+     },
+     {
+      "note": "Code like birds.forEach(Bird::fly) now crashes: not substitutable.",
+      "states": {
+       "Pg": "error"
+      }
+     },
+     {
+      "note": "Fix: Bird has only what all birds do.",
+      "states": {
+       "B2": "new"
+      }
+     },
+     {
+      "note": "Flyer is a separate capability.",
+      "states": {
+       "F": "new"
+      }
+     },
+     {
+      "note": "Sparrow is Bird + Flyer; Penguin is only Bird. Safe everywhere.",
+      "states": {
+       "Sp": "found",
+       "Pg2": "found"
+      },
+      "edgeStates": {
+       "Sp-B2": "active",
+       "Sp-F": "active",
+       "Pg2-B2": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "LSP violation and fix",
+    "code": {
+     "lang": "java",
+     "text": "// Violation\nclass Rectangle { void setW(int w){this.w=w;} void setH(int h){this.h=h;} }\nclass Square extends Rectangle {\n    void setW(int w){this.w=w; this.h=w;}  // surprises callers\n}\nvoid grow(Rectangle r){ r.setW(5); r.setH(2); assert r.area()==10; } // fails for Square\n\n// Fix: share an abstraction, not a mutable parent\ninterface Shape { int area(); }\nrecord Rect(int w, int h) implements Shape { public int area(){return w*h;} }\nrecord Sq(int s) implements Shape { public int area(){return s*s;} }"
+    }
+   }
+  ],
+  "takeaways": [
+   "Subtypes must honour the parent's contract.",
+   "Throwing UnsupportedOperationException is a smell.",
+   "Re-model instead of forcing is-a."
+  ],
+  "pitfalls": [
+   "Judging is-a by real-world words instead of behaviour."
+  ]
+ },
+ {
+  "id": "isp",
+  "section": "SOLID & Principles",
+  "emoji": "4️⃣",
+  "title": "I: Interface Segregation",
+  "summary": "Clients should not be forced to depend on methods they do not use.",
+  "concepts": [
+   {
+    "h": "Statement",
+    "p": "Prefer several small, focused interfaces over one fat interface.",
+    "analogy": "A remote with 80 buttons when you need 3."
+   },
+   {
+    "h": "Smell",
+    "p": "Implementers with empty or throwing methods because the interface asks for too much (Robot implements Worker.eat())."
+   },
+   {
+    "h": "Refactor",
+    "p": "Split Worker into Workable and Eatable. Classes implement just what they support."
+   },
+   {
+    "h": "Benefit",
+    "p": "Less coupling, easier mocking, no accidental breakage when an unrelated method changes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Fat interface split",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "W",
+       "x": 320,
+       "y": 50,
+       "label": "<<interface>> Worker",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ work()",
+        "+ eat()"
+       ]
+      },
+      {
+       "id": "H",
+       "x": 140,
+       "y": 220,
+       "label": "Human",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "work, eat"
+       ]
+      },
+      {
+       "id": "R",
+       "x": 500,
+       "y": 220,
+       "label": "Robot",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "work, eat?!"
+       ]
+      },
+      {
+       "id": "Wk",
+       "x": 100,
+       "y": 60,
+       "label": "Workable",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ work()"
+       ]
+      },
+      {
+       "id": "Et",
+       "x": 560,
+       "y": 60,
+       "label": "Eatable",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ eat()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "H",
+       "to": "W",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "R",
+       "to": "W",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Bad: Worker has both work() and eat().",
+      "states": {
+       "W": "error"
+      }
+     },
+     {
+      "note": "Robot must implement eat() though it cannot eat.",
+      "states": {
+       "R": "error"
+      },
+      "edgeStates": {
+       "R-W": "error"
+      }
+     },
+     {
+      "note": "Split into Workable and Eatable.",
+      "states": {
+       "Wk": "new",
+       "Et": "new",
+       "W": "remove"
+      }
+     },
+     {
+      "note": "Human implements both; Robot only Workable.",
+      "states": {
+       "H": "found",
+       "R": "found"
+      },
+      "edgeStates": {
+       "H-W": "dim",
+       "R-W": "dim"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "ISP refactor",
+    "code": {
+     "lang": "java",
+     "text": "// Bad\ninterface Worker { void work(); void eat(); }\nclass Robot implements Worker {\n    public void work() {...}\n    public void eat() { throw new UnsupportedOperationException(); }\n}\n// Good\ninterface Workable { void work(); }\ninterface Eatable { void eat(); }\nclass Robot implements Workable { public void work() {...} }\nclass Human implements Workable, Eatable { ... }"
+    }
+   }
+  ],
+  "takeaways": [
+   "Small, role-based interfaces.",
+   "No empty/throwing implementations.",
+   "Clients see only what they need."
+  ],
+  "pitfalls": [
+   "Splitting into one-method interfaces for everything."
+  ]
+ },
+ {
+  "id": "dip",
+  "section": "SOLID & Principles",
+  "emoji": "5️⃣",
+  "title": "D: Dependency Inversion",
+  "summary": "Depend on abstractions, not concretions; high-level policy should not depend on low-level detail.",
+  "concepts": [
+   {
+    "h": "Statement",
+    "p": "High-level modules and low-level modules both depend on an abstraction. The abstraction is owned by the high-level side.",
+    "analogy": "A lamp depends on the wall socket standard, not on a particular power plant."
+   },
+   {
+    "h": "Smell",
+    "p": "new MySqlDatabase() inside business logic. Hard to test and swap."
+   },
+   {
+    "h": "Refactor",
+    "p": "Define an interface (Database). Business class receives it through constructor (dependency injection)."
+   },
+   {
+    "h": "DIP vs DI",
+    "p": "DIP is the principle; Dependency Injection is a technique to supply the dependency. Frameworks (Spring) do the wiring."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Invert the arrow",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      330
+     ],
+     "nodes": [
+      {
+       "id": "H",
+       "x": 130,
+       "y": 60,
+       "label": "OrderService",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "new MySqlDb()"
+       ]
+      },
+      {
+       "id": "L",
+       "x": 130,
+       "y": 250,
+       "label": "MySqlDb",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "I",
+       "x": 420,
+       "y": 60,
+       "label": "<<interface>> Db",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ save()"
+       ]
+      },
+      {
+       "id": "L2",
+       "x": 420,
+       "y": 250,
+       "label": "MySqlDb",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "M",
+       "x": 600,
+       "y": 160,
+       "label": "FakeDb (test)",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "H",
+       "to": "L",
+       "directed": true,
+       "label": "depends on"
+      },
+      {
+       "from": "H",
+       "to": "I",
+       "directed": true,
+       "label": "depends on"
+      },
+      {
+       "from": "L2",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      },
+      {
+       "from": "M",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Bad: high-level OrderService depends on the concrete MySqlDb.",
+      "states": {
+       "H": "error",
+       "L": "error"
+      },
+      "edgeStates": {
+       "H-L": "error"
+      }
+     },
+     {
+      "note": "Introduce the Db interface.",
+      "states": {
+       "I": "new"
+      }
+     },
+     {
+      "note": "OrderService now depends only on Db.",
+      "states": {
+       "H": "found"
+      },
+      "edgeStates": {
+       "H-I": "active",
+       "H-L": "dim"
+      }
+     },
+     {
+      "note": "MySqlDb implements Db: the arrow is inverted.",
+      "states": {
+       "L2": "found"
+      },
+      "edgeStates": {
+       "L2-I": "active"
+      }
+     },
+     {
+      "note": "Tests inject a FakeDb with no code change.",
+      "states": {
+       "M": "new"
+      },
+      "edgeStates": {
+       "M-I": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Dependency injection",
+    "codes": {
+     "java": "// Bad\nclass OrderService {\n    private MySqlDb db = new MySqlDb();\n}\n// Good\ninterface Db { void save(Order o); }\nclass OrderService {\n    private final Db db;\n    OrderService(Db db) { this.db = db; }   // injected\n}\nnew OrderService(new MySqlDb());\nnew OrderService(o -> {});   // test fake",
+     "python": "class OrderService:\n    def __init__(self, db): self.db = db"
+    }
+   }
+  ],
+  "takeaways": [
+   "Depend on interfaces.",
+   "Inject dependencies via constructor.",
+   "Enables testing and swapping."
+  ],
+  "pitfalls": [
+   "Interfaces for everything, even stable classes with one implementation."
+  ]
+ },
+ {
+  "id": "dry-kiss-yagni",
+  "section": "SOLID & Principles",
+  "emoji": "✂️",
+  "title": "DRY, KISS, YAGNI",
+  "summary": "Three habits that keep code small, simple and honest.",
+  "concepts": [
+   {
+    "h": "DRY: Don't Repeat Yourself",
+    "p": "Every piece of knowledge should live in one place. Duplicate logic means you must fix bugs in many places. Extract a method or class.",
+    "analogy": "One recipe card, not ten copies."
+   },
+   {
+    "h": "KISS: Keep It Simple",
+    "p": "Prefer the simplest design that works. Clever code is hard to read and debug. Do not use a pattern where an if will do."
+   },
+   {
+    "h": "YAGNI: You Aren't Gonna Need It",
+    "p": "Build only what today's requirements need. Speculative features and abstractions cost time and rarely match the future."
+   },
+   {
+    "h": "Tension",
+    "p": "DRY can go too far: two similar-looking things that change for different reasons should not share code (wrong abstraction is costlier than duplication)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Principle quick scan",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Each principle fights a different smell.",
+      "tables": [
+       {
+        "name": "Principles",
+        "columns": [
+         "Principle",
+         "Smell it fixes",
+         "Action"
+        ],
+        "rows": [
+         [
+          "DRY",
+          "copy-pasted code",
+          "extract method/class"
+         ],
+         [
+          "KISS",
+          "over-engineering",
+          "simplify, delete"
+         ],
+         [
+          "YAGNI",
+          "unused features",
+          "build later when needed"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "DRY: one source of truth.",
+      "tables": [
+       {
+        "name": "Principles",
+        "columns": [
+         "Principle",
+         "Smell it fixes",
+         "Action"
+        ],
+        "rows": [
+         [
+          "DRY",
+          "copy-pasted code",
+          "extract method/class"
+         ],
+         [
+          "KISS",
+          "over-engineering",
+          "simplify, delete"
+         ],
+         [
+          "YAGNI",
+          "unused features",
+          "build later when needed"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "KISS: simplest thing that works.",
+      "tables": [
+       {
+        "name": "Principles",
+        "columns": [
+         "Principle",
+         "Smell it fixes",
+         "Action"
+        ],
+        "rows": [
+         [
+          "DRY",
+          "copy-pasted code",
+          "extract method/class"
+         ],
+         [
+          "KISS",
+          "over-engineering",
+          "simplify, delete"
+         ],
+         [
+          "YAGNI",
+          "unused features",
+          "build later when needed"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "YAGNI: do not build for imaginary futures.",
+      "tables": [
+       {
+        "name": "Principles",
+        "columns": [
+         "Principle",
+         "Smell it fixes",
+         "Action"
+        ],
+        "rows": [
+         [
+          "DRY",
+          "copy-pasted code",
+          "extract method/class"
+         ],
+         [
+          "KISS",
+          "over-engineering",
+          "simplify, delete"
+         ],
+         [
+          "YAGNI",
+          "unused features",
+          "build later when needed"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "DRY refactor",
+    "code": {
+     "lang": "java",
+     "text": "// Repeated\ndouble a = price * 1.2;   // tax in 5 places\ndouble b = cost  * 1.2;\n// DRY\nstatic final double TAX = 1.2;\nstatic double withTax(double x) { return x * TAX; }"
+    }
+   }
+  ],
+  "takeaways": [
+   "DRY = single source of truth.",
+   "KISS = simplest working design.",
+   "YAGNI = no speculative features."
+  ],
+  "pitfalls": [
+   "Merging code that only looks alike."
+  ]
+ }
+]

@@ -1,0 +1,6280 @@
+[
+ {
+  "id": "linked-list",
+  "section": "Linear Structures",
+  "emoji": "🔗",
+  "title": "Linked List",
+  "summary": "Nodes chained by pointers: cheap inserts and deletes, slow search. Reverse, cycle check and merge are classic interview patterns.",
+  "concepts": [
+   {
+    "h": "Nodes and pointers",
+    "p": "A linked list is a chain of nodes. Each node holds a value and a pointer to the next node. You only keep the head pointer. There is no index, so reaching the k-th item means walking k steps.",
+    "analogy": "A treasure hunt: each clue tells you where the next clue is."
+   },
+   {
+    "h": "Insert, delete, traverse",
+    "p": "Insert at head is O(1): new.next = head, head = new. Insert or delete after a known node is O(1) by rewiring one or two pointers. Finding a value is O(n) because you must walk. Deleting a node needs the node BEFORE it."
+   },
+   {
+    "h": "Reverse with three pointers",
+    "p": "To reverse in place, walk with prev, curr and nxt. Save nxt, point curr back to prev, then slide all three forward. One pass, O(n) time, O(1) space."
+   },
+   {
+    "h": "Fast and slow pointers",
+    "p": "If one pointer moves 1 step and another moves 2 steps, they meet only when the list has a cycle. The same trick finds the middle: when fast reaches the end, slow is at the middle."
+   },
+   {
+    "h": "Merge two sorted lists",
+    "p": "Keep a pointer in each list and always take the smaller node. A dummy head node makes the code simple. This is also the merge step of merge sort."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Reverse 1->2->3->4->5 with prev / curr / nxt",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def reverse(head):",
+      "    prev = None",
+      "    curr = head",
+      "    while curr:",
+      "        nxt = curr.next",
+      "        curr.next = prev",
+      "        prev = curr",
+      "        curr = nxt",
+      "    return prev"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "1",
+       "x": 70,
+       "y": 170,
+       "label": "1"
+      },
+      {
+       "id": "2",
+       "x": 195,
+       "y": 170,
+       "label": "2"
+      },
+      {
+       "id": "3",
+       "x": 320,
+       "y": 170,
+       "label": "3"
+      },
+      {
+       "id": "4",
+       "x": 445,
+       "y": 170,
+       "label": "4"
+      },
+      {
+       "id": "5",
+       "x": 570,
+       "y": 170,
+       "label": "5"
+      }
+     ],
+     "edges": [
+      {
+       "from": "1",
+       "to": "2"
+      },
+      {
+       "from": "2",
+       "to": "3"
+      },
+      {
+       "from": "3",
+       "to": "4"
+      },
+      {
+       "from": "4",
+       "to": "5"
+      },
+      {
+       "from": "2",
+       "to": "1",
+       "dashed": true
+      },
+      {
+       "from": "3",
+       "to": "2",
+       "dashed": true
+      },
+      {
+       "from": "4",
+       "to": "3",
+       "dashed": true
+      },
+      {
+       "from": "5",
+       "to": "4",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start. prev is None (nothing reversed yet). curr points to the head, node 1. Solid arrows are the original next pointers; faint dashed arrows are the reversed ones (not used yet).",
+      "line": 2,
+      "vars": {
+       "prev": "None",
+       "curr": "1",
+       "nxt": "None"
+      },
+      "states": {
+       "1": "current"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "curr"
+      }
+     },
+     {
+      "note": "curr = head.",
+      "line": 3,
+      "vars": {
+       "prev": "None",
+       "curr": "1",
+       "nxt": "None"
+      },
+      "states": {
+       "1": "current"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "curr"
+      }
+     },
+     {
+      "note": "curr is not None, so there is still a node to process.",
+      "line": 4,
+      "vars": {
+       "prev": "None",
+       "curr": "1",
+       "nxt": "None"
+      },
+      "states": {
+       "1": "current"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "curr"
+      }
+     },
+     {
+      "note": "Save curr.next in nxt first. Otherwise we lose the rest of the list when we change the pointer.",
+      "line": 5,
+      "vars": {
+       "prev": "None",
+       "curr": "1",
+       "nxt": "2"
+      },
+      "states": {
+       "1": "current",
+       "2": "active"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "curr",
+       "2": "nxt"
+      }
+     },
+     {
+      "note": "curr.next = prev (None). The old head now becomes the tail of the reversed list.",
+      "line": 6,
+      "vars": {
+       "prev": "None",
+       "curr": "1",
+       "nxt": "2"
+      },
+      "states": {
+       "1": "current",
+       "2": "active"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "curr",
+       "2": "nxt"
+      }
+     },
+     {
+      "note": "prev = curr. The reversed part now starts at this node.",
+      "line": 7,
+      "vars": {
+       "prev": "1",
+       "curr": "1",
+       "nxt": "2"
+      },
+      "states": {
+       "1": "done",
+       "2": "active"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "prev,curr",
+       "2": "nxt"
+      }
+     },
+     {
+      "note": "curr = nxt. Move forward along the original list.",
+      "line": 8,
+      "vars": {
+       "prev": "1",
+       "curr": "2",
+       "nxt": "None"
+      },
+      "states": {
+       "2": "current",
+       "1": "done"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "prev",
+       "2": "curr"
+      }
+     },
+     {
+      "note": "curr is not None, so there is still a node to process.",
+      "line": 4,
+      "vars": {
+       "prev": "1",
+       "curr": "2",
+       "nxt": "None"
+      },
+      "states": {
+       "2": "current",
+       "1": "done"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "prev",
+       "2": "curr"
+      }
+     },
+     {
+      "note": "Save curr.next in nxt first. Otherwise we lose the rest of the list when we change the pointer.",
+      "line": 5,
+      "vars": {
+       "prev": "1",
+       "curr": "2",
+       "nxt": "3"
+      },
+      "states": {
+       "2": "current",
+       "1": "done",
+       "3": "active"
+      },
+      "edgeStates": {
+       "2-1": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "prev",
+       "2": "curr",
+       "3": "nxt"
+      }
+     },
+     {
+      "note": "curr.next = prev. The link between prev and curr now points backwards.",
+      "line": 6,
+      "vars": {
+       "prev": "1",
+       "curr": "2",
+       "nxt": "3"
+      },
+      "states": {
+       "2": "current",
+       "1": "done",
+       "3": "active"
+      },
+      "edgeStates": {
+       "2-1": "active",
+       "1-2": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "1": "prev",
+       "2": "curr",
+       "3": "nxt"
+      }
+     },
+     {
+      "note": "prev = curr. The reversed part now starts at this node.",
+      "line": 7,
+      "vars": {
+       "prev": "2",
+       "curr": "2",
+       "nxt": "3"
+      },
+      "states": {
+       "2": "done",
+       "3": "active"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "2": "prev,curr",
+       "3": "nxt"
+      }
+     },
+     {
+      "note": "curr = nxt. Move forward along the original list.",
+      "line": 8,
+      "vars": {
+       "prev": "2",
+       "curr": "3",
+       "nxt": "None"
+      },
+      "states": {
+       "3": "current",
+       "2": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "2": "prev",
+       "3": "curr"
+      }
+     },
+     {
+      "note": "curr is not None, so there is still a node to process.",
+      "line": 4,
+      "vars": {
+       "prev": "2",
+       "curr": "3",
+       "nxt": "None"
+      },
+      "states": {
+       "3": "current",
+       "2": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "2": "prev",
+       "3": "curr"
+      }
+     },
+     {
+      "note": "Save curr.next in nxt first. Otherwise we lose the rest of the list when we change the pointer.",
+      "line": 5,
+      "vars": {
+       "prev": "2",
+       "curr": "3",
+       "nxt": "4"
+      },
+      "states": {
+       "3": "current",
+       "2": "done",
+       "4": "active"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "2": "prev",
+       "3": "curr",
+       "4": "nxt"
+      }
+     },
+     {
+      "note": "curr.next = prev. The link between prev and curr now points backwards.",
+      "line": 6,
+      "vars": {
+       "prev": "2",
+       "curr": "3",
+       "nxt": "4"
+      },
+      "states": {
+       "3": "current",
+       "2": "done",
+       "4": "active"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "active",
+       "2-3": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "2": "prev",
+       "3": "curr",
+       "4": "nxt"
+      }
+     },
+     {
+      "note": "prev = curr. The reversed part now starts at this node.",
+      "line": 7,
+      "vars": {
+       "prev": "3",
+       "curr": "3",
+       "nxt": "4"
+      },
+      "states": {
+       "3": "done",
+       "4": "active"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "3": "prev,curr",
+       "4": "nxt"
+      }
+     },
+     {
+      "note": "curr = nxt. Move forward along the original list.",
+      "line": 8,
+      "vars": {
+       "prev": "3",
+       "curr": "4",
+       "nxt": "None"
+      },
+      "states": {
+       "4": "current",
+       "3": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "3": "prev",
+       "4": "curr"
+      }
+     },
+     {
+      "note": "curr is not None, so there is still a node to process.",
+      "line": 4,
+      "vars": {
+       "prev": "3",
+       "curr": "4",
+       "nxt": "None"
+      },
+      "states": {
+       "4": "current",
+       "3": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "3": "prev",
+       "4": "curr"
+      }
+     },
+     {
+      "note": "Save curr.next in nxt first. Otherwise we lose the rest of the list when we change the pointer.",
+      "line": 5,
+      "vars": {
+       "prev": "3",
+       "curr": "4",
+       "nxt": "5"
+      },
+      "states": {
+       "4": "current",
+       "3": "done",
+       "5": "active"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "3": "prev",
+       "4": "curr",
+       "5": "nxt"
+      }
+     },
+     {
+      "note": "curr.next = prev. The link between prev and curr now points backwards.",
+      "line": 6,
+      "vars": {
+       "prev": "3",
+       "curr": "4",
+       "nxt": "5"
+      },
+      "states": {
+       "4": "current",
+       "3": "done",
+       "5": "active"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "active",
+       "3-4": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "3": "prev",
+       "4": "curr",
+       "5": "nxt"
+      }
+     },
+     {
+      "note": "prev = curr. The reversed part now starts at this node.",
+      "line": 7,
+      "vars": {
+       "prev": "4",
+       "curr": "4",
+       "nxt": "5"
+      },
+      "states": {
+       "4": "done",
+       "5": "active"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "done",
+       "3-4": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "4": "prev,curr",
+       "5": "nxt"
+      }
+     },
+     {
+      "note": "curr = nxt. Move forward along the original list.",
+      "line": 8,
+      "vars": {
+       "prev": "4",
+       "curr": "5",
+       "nxt": "None"
+      },
+      "states": {
+       "5": "current",
+       "4": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "done",
+       "3-4": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "4": "prev",
+       "5": "curr"
+      }
+     },
+     {
+      "note": "curr is not None, so there is still a node to process.",
+      "line": 4,
+      "vars": {
+       "prev": "4",
+       "curr": "5",
+       "nxt": "None"
+      },
+      "states": {
+       "5": "current",
+       "4": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "done",
+       "3-4": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "4": "prev",
+       "5": "curr"
+      }
+     },
+     {
+      "note": "Save curr.next in nxt first. Otherwise we lose the rest of the list when we change the pointer.",
+      "line": 5,
+      "vars": {
+       "prev": "4",
+       "curr": "5",
+       "nxt": "None"
+      },
+      "states": {
+       "5": "current",
+       "4": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "done",
+       "3-4": "dim",
+       "5-4": "dim"
+      },
+      "labels": {
+       "4": "prev",
+       "5": "curr"
+      }
+     },
+     {
+      "note": "curr.next = prev. The link between prev and curr now points backwards.",
+      "line": 6,
+      "vars": {
+       "prev": "4",
+       "curr": "5",
+       "nxt": "None"
+      },
+      "states": {
+       "5": "current",
+       "4": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "done",
+       "3-4": "dim",
+       "5-4": "active",
+       "4-5": "dim"
+      },
+      "labels": {
+       "4": "prev",
+       "5": "curr"
+      }
+     },
+     {
+      "note": "prev = curr. The reversed part now starts at this node.",
+      "line": 7,
+      "vars": {
+       "prev": "5",
+       "curr": "5",
+       "nxt": "None"
+      },
+      "states": {
+       "5": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "done",
+       "3-4": "dim",
+       "5-4": "done",
+       "4-5": "dim"
+      },
+      "labels": {
+       "5": "prev,curr"
+      }
+     },
+     {
+      "note": "curr = nxt. Move forward along the original list.",
+      "line": 8,
+      "vars": {
+       "prev": "5",
+       "curr": "None",
+       "nxt": "None"
+      },
+      "states": {
+       "5": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "done",
+       "3-4": "dim",
+       "5-4": "done",
+       "4-5": "dim"
+      },
+      "labels": {
+       "5": "prev"
+      }
+     },
+     {
+      "note": "curr is None, loop ends. prev (node 5) is the new head: 5 -> 4 -> 3 -> 2 -> 1.",
+      "line": 9,
+      "vars": {
+       "prev": "5",
+       "curr": "None",
+       "nxt": "None"
+      },
+      "states": {
+       "5": "done"
+      },
+      "edgeStates": {
+       "2-1": "done",
+       "1-2": "dim",
+       "3-2": "done",
+       "2-3": "dim",
+       "4-3": "done",
+       "3-4": "dim",
+       "5-4": "done",
+       "4-5": "dim"
+      },
+      "labels": {
+       "5": "prev"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Floyd cycle detection (tortoise and hare)",
+    "kind": "diagram",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def has_cycle(head):",
+      "    slow = fast = head",
+      "    while fast and fast.next:",
+      "        slow = slow.next",
+      "        fast = fast.next.next",
+      "        if slow is fast:",
+      "            return True",
+      "    return False"
+     ]
+    },
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "1",
+       "x": 60,
+       "y": 250,
+       "label": "1"
+      },
+      {
+       "id": "2",
+       "x": 160,
+       "y": 250,
+       "label": "2"
+      },
+      {
+       "id": "3",
+       "x": 260,
+       "y": 250,
+       "label": "3"
+      },
+      {
+       "id": "4",
+       "x": 360,
+       "y": 120,
+       "label": "4"
+      },
+      {
+       "id": "5",
+       "x": 500,
+       "y": 120,
+       "label": "5"
+      },
+      {
+       "id": "6",
+       "x": 500,
+       "y": 270,
+       "label": "6"
+      }
+     ],
+     "edges": [
+      {
+       "from": "1",
+       "to": "2"
+      },
+      {
+       "from": "2",
+       "to": "3"
+      },
+      {
+       "from": "3",
+       "to": "4"
+      },
+      {
+       "from": "4",
+       "to": "5"
+      },
+      {
+       "from": "5",
+       "to": "6"
+      },
+      {
+       "from": "6",
+       "to": "3"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Both pointers start at the head. The list has a loop: 6 points back to 3.",
+      "line": 2,
+      "vars": {
+       "slow": "1",
+       "fast": "1"
+      },
+      "states": {
+       "1": "found"
+      },
+      "labels": {
+       "1": "slow,fast"
+      }
+     },
+     {
+      "note": "slow moves 1 step.",
+      "line": 4,
+      "vars": {
+       "slow": "2",
+       "fast": "1"
+      },
+      "states": {
+       "2": "active",
+       "1": "compare"
+      },
+      "labels": {
+       "2": "slow",
+       "1": "fast"
+      }
+     },
+     {
+      "note": "fast moves 2 steps. After round 1: slow=2, fast=3.",
+      "line": 5,
+      "vars": {
+       "slow": "2",
+       "fast": "3"
+      },
+      "states": {
+       "2": "active",
+       "3": "compare"
+      },
+      "labels": {
+       "2": "slow",
+       "3": "fast"
+      }
+     },
+     {
+      "note": "Different nodes, keep going. The gap between them shrinks by 1 each round, so they must meet.",
+      "line": 6,
+      "vars": {
+       "slow": "2",
+       "fast": "3"
+      },
+      "states": {
+       "2": "active",
+       "3": "compare"
+      },
+      "labels": {
+       "2": "slow",
+       "3": "fast"
+      }
+     },
+     {
+      "note": "slow moves 1 step.",
+      "line": 4,
+      "vars": {
+       "slow": "3",
+       "fast": "3"
+      },
+      "states": {
+       "3": "found"
+      },
+      "labels": {
+       "3": "slow,fast"
+      }
+     },
+     {
+      "note": "fast moves 2 steps. After round 2: slow=3, fast=5.",
+      "line": 5,
+      "vars": {
+       "slow": "3",
+       "fast": "5"
+      },
+      "states": {
+       "3": "active",
+       "5": "compare"
+      },
+      "labels": {
+       "3": "slow",
+       "5": "fast"
+      }
+     },
+     {
+      "note": "Different nodes, keep going. The gap between them shrinks by 1 each round, so they must meet.",
+      "line": 6,
+      "vars": {
+       "slow": "3",
+       "fast": "5"
+      },
+      "states": {
+       "3": "active",
+       "5": "compare"
+      },
+      "labels": {
+       "3": "slow",
+       "5": "fast"
+      }
+     },
+     {
+      "note": "slow moves 1 step.",
+      "line": 4,
+      "vars": {
+       "slow": "4",
+       "fast": "5"
+      },
+      "states": {
+       "4": "active",
+       "5": "compare"
+      },
+      "labels": {
+       "4": "slow",
+       "5": "fast"
+      }
+     },
+     {
+      "note": "fast moves 2 steps. After round 3: slow=4, fast=3.",
+      "line": 5,
+      "vars": {
+       "slow": "4",
+       "fast": "3"
+      },
+      "states": {
+       "4": "active",
+       "3": "compare"
+      },
+      "labels": {
+       "4": "slow",
+       "3": "fast"
+      }
+     },
+     {
+      "note": "Different nodes, keep going. The gap between them shrinks by 1 each round, so they must meet.",
+      "line": 6,
+      "vars": {
+       "slow": "4",
+       "fast": "3"
+      },
+      "states": {
+       "4": "active",
+       "3": "compare"
+      },
+      "labels": {
+       "4": "slow",
+       "3": "fast"
+      }
+     },
+     {
+      "note": "slow moves 1 step.",
+      "line": 4,
+      "vars": {
+       "slow": "5",
+       "fast": "3"
+      },
+      "states": {
+       "5": "active",
+       "3": "compare"
+      },
+      "labels": {
+       "5": "slow",
+       "3": "fast"
+      }
+     },
+     {
+      "note": "fast moves 2 steps. After round 4: slow=5, fast=5.",
+      "line": 5,
+      "vars": {
+       "slow": "5",
+       "fast": "5"
+      },
+      "states": {
+       "5": "found"
+      },
+      "labels": {
+       "5": "slow,fast"
+      }
+     },
+     {
+      "note": "slow is fast: they met inside the loop, so a cycle exists.",
+      "line": [
+       6,
+       7
+      ],
+      "vars": {
+       "slow": "5",
+       "fast": "5"
+      },
+      "out": "True",
+      "states": {
+       "5": "found"
+      },
+      "labels": {
+       "5": "slow,fast"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Insert, delete and traverse",
+    "codes": {
+     "python": "class Node:\n    def __init__(self, val, nxt=None):\n        self.val, self.next = val, nxt\n\ndef insert_head(head, val):\n    return Node(val, head)\n\ndef delete(head, val):\n    dummy = Node(0, head)\n    cur = dummy\n    while cur.next and cur.next.val != val:\n        cur = cur.next\n    if cur.next:\n        cur.next = cur.next.next\n    return dummy.next\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out",
+     "java": "class Node { int val; Node next; Node(int v, Node n){ val=v; next=n; } }\n\nstatic Node insertHead(Node head, int val) { return new Node(val, head); }\n\nstatic Node delete(Node head, int val) {\n    Node dummy = new Node(0, head), cur = dummy;\n    while (cur.next != null && cur.next.val != val) cur = cur.next;\n    if (cur.next != null) cur.next = cur.next.next;\n    return dummy.next;\n}",
+     "cpp": "struct Node { int val; Node* next; Node(int v, Node* n=nullptr): val(v), next(n) {} };\n\nNode* insertHead(Node* head, int val) { return new Node(val, head); }\n\nNode* del(Node* head, int val) {\n    Node dummy(0, head);\n    Node* cur = &dummy;\n    while (cur->next && cur->next->val != val) cur = cur->next;\n    if (cur->next) { Node* t = cur->next; cur->next = t->next; delete t; }\n    return dummy.next;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "list = 1->2->3",
+      "state": "delete(2)"
+     },
+     {
+      "step": "cur=dummy",
+      "state": "dummy.next.val=1 != 2, move"
+     },
+     {
+      "step": "cur=1",
+      "state": "cur.next.val=2 == 2, stop"
+     },
+     {
+      "step": "cur.next = cur.next.next",
+      "state": "1->3 (node 2 is unlinked)"
+     }
+    ]
+   },
+   {
+    "title": "Reverse a list",
+    "codes": {
+     "python": "def reverse(head):\n    prev, curr = None, head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev, curr = curr, nxt\n    return prev",
+     "java": "static Node reverse(Node head) {\n    Node prev = null, curr = head;\n    while (curr != null) {\n        Node nxt = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = nxt;\n    }\n    return prev;\n}",
+     "cpp": "Node* reverse(Node* head) {\n    Node *prev = nullptr, *curr = head;\n    while (curr) {\n        Node* nxt = curr->next;\n        curr->next = prev;\n        prev = curr;\n        curr = nxt;\n    }\n    return prev;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "start",
+      "state": "prev=None curr=1"
+     },
+     {
+      "step": "iter 1",
+      "state": "1.next=None, prev=1, curr=2"
+     },
+     {
+      "step": "iter 2",
+      "state": "2.next=1, prev=2, curr=3"
+     },
+     {
+      "step": "iter 3",
+      "state": "3.next=2, prev=3, curr=4"
+     },
+     {
+      "step": "iter 4",
+      "state": "4.next=3, prev=4, curr=5"
+     },
+     {
+      "step": "iter 5",
+      "state": "5.next=4, prev=5, curr=None -> return 5"
+     }
+    ]
+   },
+   {
+    "title": "Merge two sorted lists: [1,4,7] and [2,3,9]",
+    "codes": {
+     "python": "def merge(a, b):\n    dummy = tail = Node(0)\n    while a and b:\n        if a.val <= b.val:\n            tail.next, a = a, a.next\n        else:\n            tail.next, b = b, b.next\n        tail = tail.next\n    tail.next = a or b\n    return dummy.next",
+     "java": "static Node merge(Node a, Node b) {\n    Node dummy = new Node(0, null), tail = dummy;\n    while (a != null && b != null) {\n        if (a.val <= b.val) { tail.next = a; a = a.next; }\n        else { tail.next = b; b = b.next; }\n        tail = tail.next;\n    }\n    tail.next = (a != null) ? a : b;\n    return dummy.next;\n}",
+     "cpp": "Node* merge(Node* a, Node* b) {\n    Node dummy(0); Node* tail = &dummy;\n    while (a && b) {\n        if (a->val <= b->val) { tail->next = a; a = a->next; }\n        else { tail->next = b; b = b->next; }\n        tail = tail->next;\n    }\n    tail->next = a ? a : b;\n    return dummy.next;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "compare 1 vs 2",
+      "state": "take 1 from list 1 -> merged [1]"
+     },
+     {
+      "step": "compare 4 vs 2",
+      "state": "take 2 from list 2 -> merged [1, 2]"
+     },
+     {
+      "step": "compare 4 vs 3",
+      "state": "take 3 from list 2 -> merged [1, 2, 3]"
+     },
+     {
+      "step": "compare 4 vs 9",
+      "state": "take 4 from list 1 -> merged [1, 2, 3, 4]"
+     },
+     {
+      "step": "compare 7 vs 9",
+      "state": "take 7 from list 1 -> merged [1, 2, 3, 4, 7]"
+     },
+     {
+      "step": "one list is empty",
+      "state": "attach the rest [9] -> merged [1, 2, 3, 4, 7, 9]"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Keep the head; losing it loses the list.",
+   "Insert/delete is O(1) once you hold the right node; search is O(n).",
+   "Always save next before you overwrite a pointer.",
+   "Fast/slow pointers solve cycle detection and middle-finding in O(1) space."
+  ],
+  "complexity": {
+   "time": "access O(n), insert/delete at known node O(1), search O(n)",
+   "space": "O(1) extra for reverse/cycle",
+   "notes": "Doubly linked lists add a prev pointer for O(1) delete of a known node."
+  },
+  "pitfalls": [
+   "Forgetting to handle an empty list or a single node.",
+   "Deleting the head without a dummy node.",
+   "Moving fast.next.next without checking fast and fast.next for None."
+  ]
+ },
+ {
+  "id": "stack",
+  "section": "Linear Structures",
+  "emoji": "🥞",
+  "title": "Stack",
+  "summary": "Last-in first-out. Powers undo, recursion, bracket matching and the monotonic stack trick.",
+  "concepts": [
+   {
+    "h": "LIFO",
+    "p": "A stack follows Last In, First Out. push adds on top, pop removes the top, peek reads it. All three are O(1).",
+    "analogy": "A stack of plates: you take the one you put on last."
+   },
+   {
+    "h": "Where stacks hide",
+    "p": "Function calls (the call stack), undo/redo, browser back button, expression evaluation and DFS all use a stack."
+   },
+   {
+    "h": "Balanced brackets",
+    "p": "Push every opener. For a closer, the top of the stack must be its matching opener. At the end the stack must be empty."
+   },
+   {
+    "h": "Monotonic stack",
+    "p": "Keep the stack in sorted order (for example decreasing). When a new element breaks the order, pop. Each popped element has just found its next greater (or smaller) element. Every index is pushed and popped once, so O(n)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Valid parentheses: {[()]}",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def valid(s):",
+      "    stack = []",
+      "    pair = {')': '(', ']': '[', '}': '{'}",
+      "    for ch in s:",
+      "        if ch in '([{':",
+      "            stack.append(ch)",
+      "        else:",
+      "            if not stack or stack.pop() != pair[ch]:",
+      "                return False",
+      "    return not stack"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start with an empty stack. Openers are pushed; a closer must match the top of the stack.",
+      "line": 2,
+      "vars": {
+       "i": "-"
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [],
+        "kind": "stack"
+       }
+      ],
+      "cells": [
+       "{",
+       "[",
+       "(",
+       ")",
+       "]",
+       "}"
+      ],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "\"{\" is an opener, push it.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 0,
+       "ch": "{"
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [
+         "{"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "\"[\" is an opener, push it.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 1,
+       "ch": "["
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [
+         "{",
+         "["
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "\"(\" is an opener, push it.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 2,
+       "ch": "("
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [
+         "{",
+         "[",
+         "("
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "2": "active"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "\")\" is a closer. Pop \"(\": it matches.",
+      "line": [
+       8
+      ],
+      "vars": {
+       "i": 3,
+       "ch": ")",
+       "popped": "("
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [
+         "{",
+         "["
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "3": "match"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "\"]\" is a closer. Pop \"[\": it matches.",
+      "line": [
+       8
+      ],
+      "vars": {
+       "i": 4,
+       "ch": "]",
+       "popped": "["
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [
+         "{"
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "4": "match"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "\"}\" is a closer. Pop \"{\": it matches.",
+      "line": [
+       8
+      ],
+      "vars": {
+       "i": 5,
+       "ch": "}",
+       "popped": "{"
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "5": "match"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "String finished and the stack is empty: every opener was closed. Valid.",
+      "line": 10,
+      "out": "True",
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done",
+       "5": "done"
+      },
+      "pointers": {}
+     }
+    ]
+   },
+   {
+    "title": "Invalid parentheses: ([)]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def valid(s):",
+      "    stack = []",
+      "    pair = {')': '(', ']': '[', '}': '{'}",
+      "    for ch in s:",
+      "        if ch in '([{':",
+      "            stack.append(ch)",
+      "        else:",
+      "            if not stack or stack.pop() != pair[ch]:",
+      "                return False",
+      "    return not stack"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start with an empty stack. Openers are pushed; a closer must match the top of the stack.",
+      "line": 2,
+      "vars": {
+       "i": "-"
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [],
+        "kind": "stack"
+       }
+      ],
+      "cells": [
+       "(",
+       "[",
+       ")",
+       "]"
+      ],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "\"(\" is an opener, push it.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 0,
+       "ch": "("
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [
+         "("
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "\"[\" is an opener, push it.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 1,
+       "ch": "["
+      },
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [
+         "(",
+         "["
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "\")\" needs \"(\" but the top was \"[\". Mismatch, invalid.",
+      "line": [
+       8,
+       9
+      ],
+      "vars": {
+       "i": 2,
+       "ch": ")",
+       "popped": "["
+      },
+      "out": "False",
+      "lists": [
+       {
+        "name": "Stack",
+        "items": [
+         "("
+        ],
+        "kind": "stack"
+       }
+      ],
+      "states": {
+       "2": "error"
+      },
+      "pointers": {
+       "i": 2
+      }
+     }
+    ]
+   },
+   {
+    "title": "Monotonic stack: next greater element of [4,5,2,10,8]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def next_greater(a):",
+      "    res = [-1] * len(a)",
+      "    st = []              # indices, values decreasing",
+      "    for i, x in enumerate(a):",
+      "        while st and a[st[-1]] < x:",
+      "            res[st.pop()] = x",
+      "        st.append(i)",
+      "    return res"
+     ]
+    },
+    "frames": [
+     {
+      "note": "res starts as all -1 (no greater element found yet). The stack will hold indices whose answer is still unknown.",
+      "line": [
+       2,
+       3
+      ],
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "res",
+        "cells": [
+         -1,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Look at a[0] = 4.",
+      "line": 4,
+      "vars": {
+       "i": 0,
+       "x": 4
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "0": "active"
+        },
+        "pointers": {
+         "i": 0
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         -1,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Push index 0. The stack stays decreasing from bottom to top.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "x": 4
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         0
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "0": "active"
+        },
+        "pointers": {
+         "i": 0
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         -1,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Look at a[1] = 5.",
+      "line": 4,
+      "vars": {
+       "i": 1,
+       "x": 5
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         0
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "1": "active"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         -1,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "a[0] = 4 is smaller than 5, so 5 is the next greater element of index 0. Pop it.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 1,
+       "x": 5,
+       "popped": 0
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "1": "active",
+         "0": "found"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {
+         "0": "found"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Push index 1. The stack stays decreasing from bottom to top.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "x": 5
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         1
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "1": "active"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Look at a[2] = 2.",
+      "line": 4,
+      "vars": {
+       "i": 2,
+       "x": 2
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         1
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "2": "active"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Push index 2. The stack stays decreasing from bottom to top.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "x": 2
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "2": "active"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Look at a[3] = 10.",
+      "line": 4,
+      "vars": {
+       "i": 3,
+       "x": 10
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "3": "active"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         -1,
+         -1,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "a[2] = 2 is smaller than 10, so 10 is the next greater element of index 2. Pop it.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 3,
+       "x": 10,
+       "popped": 2
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         1
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "3": "active",
+         "2": "found"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         -1,
+         10,
+         -1,
+         -1
+        ],
+        "states": {
+         "2": "found"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "a[1] = 5 is smaller than 10, so 10 is the next greater element of index 1. Pop it.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 3,
+       "x": 10,
+       "popped": 1
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "3": "active",
+         "1": "found"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         10,
+         10,
+         -1,
+         -1
+        ],
+        "states": {
+         "1": "found"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Push index 3. The stack stays decreasing from bottom to top.",
+      "line": 7,
+      "vars": {
+       "i": 3,
+       "x": 10
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         3
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "3": "active"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         10,
+         10,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Look at a[4] = 8.",
+      "line": 4,
+      "vars": {
+       "i": 4,
+       "x": 8
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         3
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "4": "active"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         10,
+         10,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Push index 4. The stack stays decreasing from bottom to top.",
+      "line": 7,
+      "vars": {
+       "i": 4,
+       "x": 8
+      },
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         3,
+         4
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "4": "active"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         10,
+         10,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Indices left on the stack never found a bigger element, so their answer stays -1.",
+      "line": 8,
+      "out": "[5, 10, 10, -1, -1]",
+      "lists": [
+       {
+        "name": "Stack (indices)",
+        "items": [
+         3,
+         4
+        ],
+        "kind": "stack"
+       }
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         4,
+         5,
+         2,
+         10,
+         8
+        ],
+        "states": {
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done",
+         "4": "done"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "res",
+        "cells": [
+         5,
+         10,
+         10,
+         -1,
+         -1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Valid parentheses",
+    "codes": {
+     "python": "def valid(s):\n    stack = []\n    pair = {')': '(', ']': '[', '}': '{'}\n    for ch in s:\n        if ch in '([{':\n            stack.append(ch)\n        elif not stack or stack.pop() != pair[ch]:\n            return False\n    return not stack",
+     "java": "static boolean valid(String s) {\n    Deque<Character> st = new ArrayDeque<>();\n    for (char ch : s.toCharArray()) {\n        if (ch == '(' || ch == '[' || ch == '{') st.push(ch);\n        else {\n            if (st.isEmpty()) return false;\n            char t = st.pop();\n            if ((ch == ')' && t != '(') || (ch == ']' && t != '[') || (ch == '}' && t != '{')) return false;\n        }\n    }\n    return st.isEmpty();\n}",
+     "cpp": "bool valid(const string& s) {\n    stack<char> st;\n    for (char ch : s) {\n        if (ch == '(' || ch == '[' || ch == '{') st.push(ch);\n        else {\n            if (st.empty()) return false;\n            char t = st.top(); st.pop();\n            if ((ch == ')' && t != '(') || (ch == ']' && t != '[') || (ch == '}' && t != '{')) return false;\n        }\n    }\n    return st.empty();\n}"
+    },
+    "dryRun": [
+     {
+      "step": "\"([)]\" i=0 \"(\"",
+      "state": "push -> [\"(\"]"
+     },
+     {
+      "step": "i=1 \"[\"",
+      "state": "push -> [\"(\", \"[\"]"
+     },
+     {
+      "step": "i=2 \")\"",
+      "state": "pop \"[\" but need \"(\" -> mismatch"
+     },
+     {
+      "step": "result",
+      "state": "False"
+     }
+    ]
+   },
+   {
+    "title": "Next greater element",
+    "codes": {
+     "python": "def next_greater(a):\n    res, st = [-1] * len(a), []\n    for i, x in enumerate(a):\n        while st and a[st[-1]] < x:\n            res[st.pop()] = x\n        st.append(i)\n    return res",
+     "java": "static int[] nextGreater(int[] a) {\n    int[] res = new int[a.length];\n    Arrays.fill(res, -1);\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i < a.length; i++) {\n        while (!st.isEmpty() && a[st.peek()] < a[i]) res[st.pop()] = a[i];\n        st.push(i);\n    }\n    return res;\n}",
+     "cpp": "vector<int> nextGreater(const vector<int>& a) {\n    vector<int> res(a.size(), -1);\n    stack<int> st;\n    for (int i = 0; i < (int)a.size(); i++) {\n        while (!st.empty() && a[st.top()] < a[i]) { res[st.top()] = a[i]; st.pop(); }\n        st.push(i);\n    }\n    return res;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "i=0 x=4",
+      "state": "push 0 -> stack [0]"
+     },
+     {
+      "step": "i=1 x=5",
+      "state": "a[0]=4<5 -> res[0]=5; push 1 -> [1]"
+     },
+     {
+      "step": "i=2 x=2",
+      "state": "push 2 -> [1,2]"
+     },
+     {
+      "step": "i=3 x=10",
+      "state": "pop 2 (res=10), pop 1 (res=10); push 3 -> [3]"
+     },
+     {
+      "step": "i=4 x=8",
+      "state": "push 4 -> [3,4]"
+     },
+     {
+      "step": "result",
+      "state": "[5, 10, 10, -1, -1]"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "push, pop and peek are all O(1).",
+   "Bracket matching: openers go in, closers must match the top.",
+   "Monotonic stack finds next greater/smaller in O(n) total.",
+   "Recursion is an implicit stack; DFS can use an explicit one."
+  ],
+  "complexity": {
+   "time": "push/pop/peek O(1)",
+   "space": "O(n)",
+   "notes": "Monotonic stack: each element is pushed and popped at most once."
+  },
+  "pitfalls": [
+   "Popping from an empty stack.",
+   "Forgetting to check that the stack is empty at the end."
+  ]
+ },
+ {
+  "id": "queue-deque",
+  "section": "Linear Structures",
+  "emoji": "🚶",
+  "title": "Queue & Deque",
+  "summary": "First-in first-out lines, circular buffers and the deque trick for sliding window maximum.",
+  "concepts": [
+   {
+    "h": "FIFO",
+    "p": "A queue is First In, First Out. enqueue at the back, dequeue from the front, both O(1) with a linked list or circular buffer. BFS and task scheduling use it.",
+    "analogy": "A ticket line: first person in line is served first."
+   },
+   {
+    "h": "Circular queue",
+    "p": "In an array, dequeuing leaves free slots at the front. Instead of shifting, let head and tail wrap around with % capacity. Keep a size counter so full and empty are easy to tell apart."
+   },
+   {
+    "h": "Deque",
+    "p": "A double-ended queue lets you add and remove at both ends in O(1). Python deque, Java ArrayDeque and C++ std::deque are built for this."
+   },
+   {
+    "h": "Sliding window maximum",
+    "p": "Store candidate indices in a deque in decreasing value order. Drop smaller values from the back when a bigger one arrives, drop the front when it leaves the window. The front is the answer: O(n) overall."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Circular queue (capacity 5) with wrap-around",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def enqueue(x):",
+      "    if size == cap: return \"full\"",
+      "    buf[tail] = x",
+      "    tail = (tail + 1) % cap",
+      "    size += 1",
+      "def dequeue():",
+      "    if size == 0: return \"empty\"",
+      "    x = buf[head]",
+      "    head = (head + 1) % cap",
+      "    size -= 1",
+      "    return x"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Empty circular queue with capacity 5. head is where we dequeue, tail is where the next item goes. Both start at 0.",
+      "line": 1,
+      "vars": {
+       "head": 0,
+       "tail": 0,
+       "size": 0
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {},
+      "pointers": {
+       "head": 0,
+       "tail": 0
+      }
+     },
+     {
+      "note": "enqueue(10): store at buf[tail] = buf[0].",
+      "line": 3,
+      "vars": {
+       "head": 0,
+       "tail": 0,
+       "size": 0
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "0": "new"
+      },
+      "pointers": {
+       "head": 0,
+       "tail": 0
+      }
+     },
+     {
+      "note": "tail = (tail + 1) % cap = 1. size = 1.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "head": 0,
+       "tail": 1,
+       "size": 1
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         10
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {},
+      "pointers": {
+       "head": 0,
+       "tail": 1
+      }
+     },
+     {
+      "note": "enqueue(20): store at buf[tail] = buf[1].",
+      "line": 3,
+      "vars": {
+       "head": 0,
+       "tail": 1,
+       "size": 1
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         10
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       20,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "1": "new"
+      },
+      "pointers": {
+       "head": 0,
+       "tail": 1
+      }
+     },
+     {
+      "note": "tail = (tail + 1) % cap = 2. size = 2.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "head": 0,
+       "tail": 2,
+       "size": 2
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         10,
+         20
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       20,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {},
+      "pointers": {
+       "head": 0,
+       "tail": 2
+      }
+     },
+     {
+      "note": "enqueue(30): store at buf[tail] = buf[2].",
+      "line": 3,
+      "vars": {
+       "head": 0,
+       "tail": 2,
+       "size": 2
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         10,
+         20
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       20,
+       30,
+       "-",
+       "-"
+      ],
+      "states": {
+       "2": "new"
+      },
+      "pointers": {
+       "head": 0,
+       "tail": 2
+      }
+     },
+     {
+      "note": "tail = (tail + 1) % cap = 3. size = 3.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "head": 0,
+       "tail": 3,
+       "size": 3
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         10,
+         20,
+         30
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       20,
+       30,
+       "-",
+       "-"
+      ],
+      "states": {},
+      "pointers": {
+       "head": 0,
+       "tail": 3
+      }
+     },
+     {
+      "note": "enqueue(40): store at buf[tail] = buf[3].",
+      "line": 3,
+      "vars": {
+       "head": 0,
+       "tail": 3,
+       "size": 3
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         10,
+         20,
+         30
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       20,
+       30,
+       40,
+       "-"
+      ],
+      "states": {
+       "3": "new"
+      },
+      "pointers": {
+       "head": 0,
+       "tail": 3
+      }
+     },
+     {
+      "note": "tail = (tail + 1) % cap = 4. size = 4.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "head": 0,
+       "tail": 4,
+       "size": 4
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         10,
+         20,
+         30,
+         40
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       20,
+       30,
+       40,
+       "-"
+      ],
+      "states": {},
+      "pointers": {
+       "head": 0,
+       "tail": 4
+      }
+     },
+     {
+      "note": "dequeue: read buf[head] = 10 at index 0.",
+      "line": 8,
+      "vars": {
+       "head": 0,
+       "tail": 4,
+       "size": 4
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         10,
+         20,
+         30,
+         40
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       10,
+       20,
+       30,
+       40,
+       "-"
+      ],
+      "states": {
+       "0": "remove"
+      },
+      "pointers": {
+       "head": 0,
+       "tail": 4
+      }
+     },
+     {
+      "note": "head = (head + 1) % cap = 1. Returned 10. The slot is free for reuse.",
+      "line": [
+       9,
+       10,
+       11
+      ],
+      "vars": {
+       "head": 1,
+       "tail": 4,
+       "size": 3
+      },
+      "out": "10",
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         20,
+         30,
+         40
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       "-",
+       20,
+       30,
+       40,
+       "-"
+      ],
+      "states": {},
+      "pointers": {
+       "head": 1,
+       "tail": 4
+      }
+     },
+     {
+      "note": "dequeue: read buf[head] = 20 at index 1.",
+      "line": 8,
+      "vars": {
+       "head": 1,
+       "tail": 4,
+       "size": 3
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         20,
+         30,
+         40
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       "-",
+       20,
+       30,
+       40,
+       "-"
+      ],
+      "states": {
+       "1": "remove"
+      },
+      "pointers": {
+       "head": 1,
+       "tail": 4
+      }
+     },
+     {
+      "note": "head = (head + 1) % cap = 2. Returned 20. The slot is free for reuse.",
+      "line": [
+       9,
+       10,
+       11
+      ],
+      "vars": {
+       "head": 2,
+       "tail": 4,
+       "size": 2
+      },
+      "out": "20",
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         30,
+         40
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       "-",
+       "-",
+       30,
+       40,
+       "-"
+      ],
+      "states": {},
+      "pointers": {
+       "head": 2,
+       "tail": 4
+      }
+     },
+     {
+      "note": "enqueue(50): store at buf[tail] = buf[4].",
+      "line": 3,
+      "vars": {
+       "head": 2,
+       "tail": 4,
+       "size": 2
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         30,
+         40
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       "-",
+       "-",
+       30,
+       40,
+       50
+      ],
+      "states": {
+       "4": "new"
+      },
+      "pointers": {
+       "head": 2,
+       "tail": 4
+      }
+     },
+     {
+      "note": "tail = (tail + 1) % cap = 0. size = 3. tail wrapped around to 0!",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "head": 2,
+       "tail": 0,
+       "size": 3
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         30,
+         40,
+         50
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       "-",
+       "-",
+       30,
+       40,
+       50
+      ],
+      "states": {},
+      "pointers": {
+       "head": 2,
+       "tail": 0
+      }
+     },
+     {
+      "note": "enqueue(60): store at buf[tail] = buf[0].",
+      "line": 3,
+      "vars": {
+       "head": 2,
+       "tail": 0,
+       "size": 3
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         30,
+         40,
+         50
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       60,
+       "-",
+       30,
+       40,
+       50
+      ],
+      "states": {
+       "0": "new"
+      },
+      "pointers": {
+       "head": 2,
+       "tail": 0
+      }
+     },
+     {
+      "note": "tail = (tail + 1) % cap = 1. size = 4.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "head": 2,
+       "tail": 1,
+       "size": 4
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         30,
+         40,
+         50,
+         60
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       60,
+       "-",
+       30,
+       40,
+       50
+      ],
+      "states": {},
+      "pointers": {
+       "head": 2,
+       "tail": 1
+      }
+     },
+     {
+      "note": "enqueue(70): store at buf[tail] = buf[1].",
+      "line": 3,
+      "vars": {
+       "head": 2,
+       "tail": 1,
+       "size": 4
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         30,
+         40,
+         50,
+         60
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       60,
+       70,
+       30,
+       40,
+       50
+      ],
+      "states": {
+       "1": "new"
+      },
+      "pointers": {
+       "head": 2,
+       "tail": 1
+      }
+     },
+     {
+      "note": "tail = (tail + 1) % cap = 2. size = 5.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "head": 2,
+       "tail": 2,
+       "size": 5
+      },
+      "lists": [
+       {
+        "name": "Queue (front to back)",
+        "items": [
+         30,
+         40,
+         50,
+         60,
+         70
+        ],
+        "kind": "queue"
+       }
+      ],
+      "cells": [
+       60,
+       70,
+       30,
+       40,
+       50
+      ],
+      "states": {},
+      "pointers": {
+       "head": 2,
+       "tail": 2
+      }
+     }
+    ]
+   },
+   {
+    "title": "Sliding window maximum, k=3",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def max_window(a, k):",
+      "    dq = deque()   # indices, values decreasing",
+      "    res = []",
+      "    for i, x in enumerate(a):",
+      "        while dq and a[dq[-1]] <= x:",
+      "            dq.pop()",
+      "        dq.append(i)",
+      "        if dq[0] <= i - k:",
+      "            dq.popleft()",
+      "        if i >= k - 1:",
+      "            res.append(a[dq[0]])",
+      "    return res"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Window size k=3. The deque holds indices whose values decrease from front to back, so the front is always the window maximum.",
+      "line": [
+       2,
+       3
+      ],
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "Push index 0 (value 1) at the back.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "dq": [
+        1
+       ],
+       "res": []
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         0
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "0": "found"
+      },
+      "pointers": {
+       "i": 0
+      }
+     },
+     {
+      "note": "a[0] = 1 <= 3: it can never be a maximum while 3 is in the window. Pop it from the back.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 1,
+       "dq": [],
+       "res": []
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "0": "remove",
+       "1": "window"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Push index 1 (value 3) at the back.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "dq": [
+        3
+       ],
+       "res": []
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         1
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "0": "window",
+       "1": "found"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Push index 2 (value -1) at the back.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "dq": [
+        3,
+        -1
+       ],
+       "res": []
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "0": "window",
+       "1": "found",
+       "2": "window"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Window is full. The maximum is a[1] = 3. Add to the result.",
+      "line": [
+       10,
+       11
+      ],
+      "vars": {
+       "i": 2,
+       "dq": [
+        3,
+        -1
+       ],
+       "res": [
+        3
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "0": "window",
+       "1": "found",
+       "2": "window"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Push index 3 (value -3) at the back.",
+      "line": 7,
+      "vars": {
+       "i": 3,
+       "dq": [
+        3,
+        -1,
+        -3
+       ],
+       "res": [
+        3
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "1": "found",
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "Window is full. The maximum is a[1] = 3. Add to the result.",
+      "line": [
+       10,
+       11
+      ],
+      "vars": {
+       "i": 3,
+       "dq": [
+        3,
+        -1,
+        -3
+       ],
+       "res": [
+        3,
+        3
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "1": "found",
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "a[3] = -3 <= 5: it can never be a maximum while 5 is in the window. Pop it from the back.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 4,
+       "dq": [
+        3,
+        -1
+       ],
+       "res": [
+        3,
+        3
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "2": "window",
+       "3": "remove",
+       "4": "window",
+       "1": "found"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "a[2] = -1 <= 5: it can never be a maximum while 5 is in the window. Pop it from the back.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 4,
+       "dq": [
+        3
+       ],
+       "res": [
+        3,
+        3
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         1
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "2": "remove",
+       "3": "window",
+       "4": "window",
+       "1": "found"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "a[1] = 3 <= 5: it can never be a maximum while 5 is in the window. Pop it from the back.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 4,
+       "dq": [],
+       "res": [
+        3,
+        3
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "2": "window",
+       "3": "window",
+       "4": "window",
+       "1": "remove"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "Push index 4 (value 5) at the back.",
+      "line": 7,
+      "vars": {
+       "i": 4,
+       "dq": [
+        5
+       ],
+       "res": [
+        3,
+        3
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         4
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "2": "window",
+       "3": "window",
+       "4": "found"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "Window is full. The maximum is a[4] = 5. Add to the result.",
+      "line": [
+       10,
+       11
+      ],
+      "vars": {
+       "i": 4,
+       "dq": [
+        5
+       ],
+       "res": [
+        3,
+        3,
+        5
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         4
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "2": "window",
+       "3": "window",
+       "4": "found"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "Push index 5 (value 3) at the back.",
+      "line": 7,
+      "vars": {
+       "i": 5,
+       "dq": [
+        5,
+        3
+       ],
+       "res": [
+        3,
+        3,
+        5
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         4,
+         5
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "3": "window",
+       "4": "found",
+       "5": "window"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "Window is full. The maximum is a[4] = 5. Add to the result.",
+      "line": [
+       10,
+       11
+      ],
+      "vars": {
+       "i": 5,
+       "dq": [
+        5,
+        3
+       ],
+       "res": [
+        3,
+        3,
+        5,
+        5
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         4,
+         5
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "3": "window",
+       "4": "found",
+       "5": "window"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "a[5] = 3 <= 6: it can never be a maximum while 6 is in the window. Pop it from the back.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 6,
+       "dq": [
+        5
+       ],
+       "res": [
+        3,
+        3,
+        5,
+        5
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         4
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "4": "found",
+       "5": "remove",
+       "6": "window"
+      },
+      "pointers": {
+       "i": 6
+      }
+     },
+     {
+      "note": "a[4] = 5 <= 6: it can never be a maximum while 6 is in the window. Pop it from the back.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 6,
+       "dq": [],
+       "res": [
+        3,
+        3,
+        5,
+        5
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "4": "remove",
+       "5": "window",
+       "6": "window"
+      },
+      "pointers": {
+       "i": 6
+      }
+     },
+     {
+      "note": "Push index 6 (value 6) at the back.",
+      "line": 7,
+      "vars": {
+       "i": 6,
+       "dq": [
+        6
+       ],
+       "res": [
+        3,
+        3,
+        5,
+        5
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         6
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "4": "window",
+       "5": "window",
+       "6": "found"
+      },
+      "pointers": {
+       "i": 6
+      }
+     },
+     {
+      "note": "Window is full. The maximum is a[6] = 6. Add to the result.",
+      "line": [
+       10,
+       11
+      ],
+      "vars": {
+       "i": 6,
+       "dq": [
+        6
+       ],
+       "res": [
+        3,
+        3,
+        5,
+        5,
+        6
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         6
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "4": "window",
+       "5": "window",
+       "6": "found"
+      },
+      "pointers": {
+       "i": 6
+      }
+     },
+     {
+      "note": "a[6] = 6 <= 7: it can never be a maximum while 7 is in the window. Pop it from the back.",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 7,
+       "dq": [],
+       "res": [
+        3,
+        3,
+        5,
+        5,
+        6
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "5": "window",
+       "6": "remove",
+       "7": "window"
+      },
+      "pointers": {
+       "i": 7
+      }
+     },
+     {
+      "note": "Push index 7 (value 7) at the back.",
+      "line": 7,
+      "vars": {
+       "i": 7,
+       "dq": [
+        7
+       ],
+       "res": [
+        3,
+        3,
+        5,
+        5,
+        6
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         7
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5,
+         6
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "5": "window",
+       "6": "window",
+       "7": "found"
+      },
+      "pointers": {
+       "i": 7
+      }
+     },
+     {
+      "note": "Window is full. The maximum is a[7] = 7. Add to the result.",
+      "line": [
+       10,
+       11
+      ],
+      "vars": {
+       "i": 7,
+       "dq": [
+        7
+       ],
+       "res": [
+        3,
+        3,
+        5,
+        5,
+        6,
+        7
+       ]
+      },
+      "lists": [
+       {
+        "name": "Deque of indices (front = max)",
+        "items": [
+         7
+        ],
+        "kind": "queue"
+       },
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5,
+         6,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {
+       "5": "window",
+       "6": "window",
+       "7": "found"
+      },
+      "pointers": {
+       "i": 7
+      }
+     },
+     {
+      "note": "Done. Each index entered and left the deque once, so the whole run is O(n).",
+      "line": 12,
+      "out": "[3, 3, 5, 5, 6, 7]",
+      "lists": [
+       {
+        "name": "Result",
+        "items": [
+         3,
+         3,
+         5,
+         5,
+         6,
+         7
+        ],
+        "kind": "list"
+       }
+      ],
+      "cells": [
+       1,
+       3,
+       -1,
+       -3,
+       5,
+       3,
+       6,
+       7
+      ],
+      "states": {},
+      "pointers": {}
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Sliding window maximum",
+    "problem": "Return the maximum of every window of size k.",
+    "codes": {
+     "python": "from collections import deque\ndef max_window(a, k):\n    dq, res = deque(), []\n    for i, x in enumerate(a):\n        while dq and a[dq[-1]] <= x:\n            dq.pop()\n        dq.append(i)\n        if dq[0] <= i - k:\n            dq.popleft()\n        if i >= k - 1:\n            res.append(a[dq[0]])\n    return res",
+     "java": "static int[] maxWindow(int[] a, int k) {\n    Deque<Integer> dq = new ArrayDeque<>();\n    int[] res = new int[a.length - k + 1];\n    for (int i = 0; i < a.length; i++) {\n        while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.pollLast();\n        dq.addLast(i);\n        if (dq.peekFirst() <= i - k) dq.pollFirst();\n        if (i >= k - 1) res[i - k + 1] = a[dq.peekFirst()];\n    }\n    return res;\n}",
+     "cpp": "vector<int> maxWindow(const vector<int>& a, int k) {\n    deque<int> dq; vector<int> res;\n    for (int i = 0; i < (int)a.size(); i++) {\n        while (!dq.empty() && a[dq.back()] <= a[i]) dq.pop_back();\n        dq.push_back(i);\n        if (dq.front() <= i - k) dq.pop_front();\n        if (i >= k - 1) res.push_back(a[dq.front()]);\n    }\n    return res;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "i=0 x=1",
+      "state": "dq=[1]"
+     },
+     {
+      "step": "i=1 x=3",
+      "state": "pop 1, dq=[3]"
+     },
+     {
+      "step": "i=2 x=-1",
+      "state": "dq=[3,-1] -> window max 3"
+     },
+     {
+      "step": "i=3 x=-3",
+      "state": "dq=[3,-1,-3] -> max 3"
+     },
+     {
+      "step": "i=4 x=5",
+      "state": "front left window; pop all smaller; dq=[5] -> max 5"
+     },
+     {
+      "step": "i=5 x=3",
+      "state": "dq=[5,3] -> max 5"
+     },
+     {
+      "step": "i=6 x=6",
+      "state": "dq=[6] -> max 6"
+     },
+     {
+      "step": "i=7 x=7",
+      "state": "dq=[7] -> max 7"
+     },
+     {
+      "step": "result",
+      "state": "[3, 3, 5, 5, 6, 7]"
+     }
+    ]
+   },
+   {
+    "title": "Circular queue",
+    "codes": {
+     "python": "class CircularQueue:\n    def __init__(self, cap):\n        self.buf, self.cap = [None] * cap, cap\n        self.head = self.tail = self.size = 0\n    def enqueue(self, x):\n        if self.size == self.cap: return False\n        self.buf[self.tail] = x\n        self.tail = (self.tail + 1) % self.cap\n        self.size += 1\n        return True\n    def dequeue(self):\n        if self.size == 0: return None\n        x = self.buf[self.head]\n        self.head = (self.head + 1) % self.cap\n        self.size -= 1\n        return x"
+    },
+    "explanation": "Java and C++ versions are the same with an int[] / vector<int> buffer; or just use ArrayDeque / std::queue."
+   }
+  ],
+  "takeaways": [
+   "Queue = FIFO, everything O(1).",
+   "Circular buffers reuse space with % capacity.",
+   "A deque works at both ends.",
+   "Monotonic deque gives sliding window max in O(n)."
+  ],
+  "complexity": {
+   "time": "enqueue/dequeue O(1)",
+   "space": "O(n)",
+   "notes": "Sliding window maximum with a deque: O(n) time, O(k) space."
+  },
+  "pitfalls": [
+   "Using list.pop(0) in Python for a queue (it is O(n)); use deque.",
+   "Mixing up full and empty when head == tail; keep a size counter."
+  ]
+ },
+ {
+  "id": "hashing",
+  "section": "Linear Structures",
+  "emoji": "#️⃣",
+  "title": "Hashing",
+  "summary": "Hash tables give average O(1) insert, lookup and delete by turning a key into an array index.",
+  "concepts": [
+   {
+    "h": "Hash function",
+    "p": "A hash function turns a key into a bucket index, for example key % table_size. A good one spreads keys evenly and is fast. Equal keys must always give the same hash.",
+    "analogy": "A library index card that tells you which shelf a book lives on."
+   },
+   {
+    "h": "Collisions",
+    "p": "Two keys can land in the same bucket. Chaining keeps a list per bucket. Open addressing keeps one key per slot and probes other slots (linear, quadratic or double hashing) when the slot is taken."
+   },
+   {
+    "h": "Load factor and resizing",
+    "p": "Load factor = items / buckets. When it grows too large, lookups slow down. Real tables double their size and rehash all keys, which keeps the average cost O(1)."
+   },
+   {
+    "h": "Hash map patterns",
+    "p": "Frequency counting, two-sum, grouping anagrams, and finding duplicates all trade O(n) extra memory for O(1) lookups, turning O(n^2) loops into O(n)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Separate chaining with 7 buckets",
+    "kind": "table",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def put(table, key):",
+      "    b = key % 7",
+      "    chain = table[b]",
+      "    if key not in chain:",
+      "        chain.append(key)"
+     ]
+    },
+    "frames": [
+     {
+      "note": "7 buckets, hash(key) = key % 7. Each bucket holds a chain (list) of keys.",
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "(empty)"
+         ],
+         [
+          2,
+          "(empty)"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "put(15): 15 % 7 = 1. Go to bucket 1.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "key": 15,
+       "bucket": 1
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "(empty)"
+         ],
+         [
+          2,
+          "(empty)"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Append 15 to the chain of bucket 1. The bucket was empty, no collision.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "key": 15,
+       "bucket": 1
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15"
+         ],
+         [
+          2,
+          "(empty)"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "put(22): 22 % 7 = 1. Go to bucket 1.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "key": 22,
+       "bucket": 1
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15"
+         ],
+         [
+          2,
+          "(empty)"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Append 22 to the chain of bucket 1. Collision: the bucket already had keys, so the chain grows.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "key": 22,
+       "bucket": 1
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22"
+         ],
+         [
+          2,
+          "(empty)"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "1": "mismatch"
+        }
+       }
+      ]
+     },
+     {
+      "note": "put(9): 9 % 7 = 2. Go to bucket 2.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "key": 9,
+       "bucket": 2
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22"
+         ],
+         [
+          2,
+          "(empty)"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Append 9 to the chain of bucket 2. The bucket was empty, no collision.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "key": 9,
+       "bucket": 2
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22"
+         ],
+         [
+          2,
+          "9"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "put(36): 36 % 7 = 1. Go to bucket 1.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "key": 36,
+       "bucket": 1
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22"
+         ],
+         [
+          2,
+          "9"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Append 36 to the chain of bucket 1. Collision: the bucket already had keys, so the chain grows.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "key": 36,
+       "bucket": 1
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22 -> 36"
+         ],
+         [
+          2,
+          "9"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "1": "mismatch"
+        }
+       }
+      ]
+     },
+     {
+      "note": "put(5): 5 % 7 = 5. Go to bucket 5.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "key": 5,
+       "bucket": 5
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22 -> 36"
+         ],
+         [
+          2,
+          "9"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "(empty)"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "5": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Append 5 to the chain of bucket 5. The bucket was empty, no collision.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "key": 5,
+       "bucket": 5
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22 -> 36"
+         ],
+         [
+          2,
+          "9"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "5"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "5": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "put(12): 12 % 7 = 5. Go to bucket 5.",
+      "line": [
+       2,
+       3
+      ],
+      "vars": {
+       "key": 12,
+       "bucket": 5
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22 -> 36"
+         ],
+         [
+          2,
+          "9"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "5"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "5": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Append 12 to the chain of bucket 5. Collision: the bucket already had keys, so the chain grows.",
+      "line": [
+       4,
+       5
+      ],
+      "vars": {
+       "key": 12,
+       "bucket": 5
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22 -> 36"
+         ],
+         [
+          2,
+          "9"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "5 -> 12"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "5": "mismatch"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Lookup of 36: compute 36 % 7 = 1, then scan only that chain: 15, 22, 36 found after 3 checks.",
+      "vars": {
+       "key": 36
+      },
+      "tables": [
+       {
+        "name": "Hash table",
+        "columns": [
+         "bucket",
+         "chain"
+        ],
+        "rows": [
+         [
+          0,
+          "(empty)"
+         ],
+         [
+          1,
+          "15 -> 22 -> 36"
+         ],
+         [
+          2,
+          "9"
+         ],
+         [
+          3,
+          "(empty)"
+         ],
+         [
+          4,
+          "(empty)"
+         ],
+         [
+          5,
+          "5 -> 12"
+         ],
+         [
+          6,
+          "(empty)"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Open addressing with linear probing",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def put(table, key):",
+      "    i = key % 7",
+      "    while table[i] is not None:",
+      "        i = (i + 1) % 7",
+      "    table[i] = key"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Open addressing: one key per slot. If the slot is taken, probe the next slot (linear probing).",
+      "line": 1,
+      "cells": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "put(15): start at slot 15 % 7 = 1.",
+      "line": 2,
+      "vars": {
+       "key": 15,
+       "i": 1
+      },
+      "cells": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Slot 1 is free. Store 15 there.",
+      "line": 5,
+      "vars": {
+       "key": 15,
+       "i": 1
+      },
+      "cells": [
+       "-",
+       15,
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "1": "new"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "put(22): start at slot 22 % 7 = 1.",
+      "line": 2,
+      "vars": {
+       "key": 22,
+       "i": 1
+      },
+      "cells": [
+       "-",
+       15,
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Slot 1 holds 15: collision. Try the next slot.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 22,
+       "i": 1
+      },
+      "cells": [
+       "-",
+       15,
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "1": "mismatch"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Probe slot 2.",
+      "line": 3,
+      "vars": {
+       "key": 22,
+       "i": 2
+      },
+      "cells": [
+       "-",
+       15,
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "2": "compare"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Slot 2 is free. Store 22 there.",
+      "line": 5,
+      "vars": {
+       "key": 22,
+       "i": 2
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "2": "new"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "put(9): start at slot 9 % 7 = 2.",
+      "line": 2,
+      "vars": {
+       "key": 9,
+       "i": 2
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "2": "active"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Slot 2 holds 22: collision. Try the next slot.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 9,
+       "i": 2
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "2": "mismatch"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Probe slot 3.",
+      "line": 3,
+      "vars": {
+       "key": 9,
+       "i": 3
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "3": "compare"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "Slot 3 is free. Store 9 there.",
+      "line": 5,
+      "vars": {
+       "key": 9,
+       "i": 3
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "3": "new"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "put(36): start at slot 36 % 7 = 1.",
+      "line": 2,
+      "vars": {
+       "key": 36,
+       "i": 1
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Slot 1 holds 15: collision. Try the next slot.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 36,
+       "i": 1
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "1": "mismatch"
+      },
+      "pointers": {
+       "i": 1
+      }
+     },
+     {
+      "note": "Probe slot 2.",
+      "line": 3,
+      "vars": {
+       "key": 36,
+       "i": 2
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "2": "compare"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Slot 2 holds 22: collision. Try the next slot.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 36,
+       "i": 2
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "2": "mismatch"
+      },
+      "pointers": {
+       "i": 2
+      }
+     },
+     {
+      "note": "Probe slot 3.",
+      "line": 3,
+      "vars": {
+       "key": 36,
+       "i": 3
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "3": "compare"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "Slot 3 holds 9: collision. Try the next slot.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 36,
+       "i": 3
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "3": "mismatch"
+      },
+      "pointers": {
+       "i": 3
+      }
+     },
+     {
+      "note": "Probe slot 4.",
+      "line": 3,
+      "vars": {
+       "key": 36,
+       "i": 4
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       "-",
+       "-",
+       "-"
+      ],
+      "states": {
+       "4": "compare"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "Slot 4 is free. Store 36 there.",
+      "line": 5,
+      "vars": {
+       "key": 36,
+       "i": 4
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       36,
+       "-",
+       "-"
+      ],
+      "states": {
+       "4": "new"
+      },
+      "pointers": {
+       "i": 4
+      }
+     },
+     {
+      "note": "put(5): start at slot 5 % 7 = 5.",
+      "line": 2,
+      "vars": {
+       "key": 5,
+       "i": 5
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       36,
+       "-",
+       "-"
+      ],
+      "states": {
+       "5": "active"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "Slot 5 is free. Store 5 there.",
+      "line": 5,
+      "vars": {
+       "key": 5,
+       "i": 5
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       36,
+       5,
+       "-"
+      ],
+      "states": {
+       "5": "new"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "put(12): start at slot 12 % 7 = 5.",
+      "line": 2,
+      "vars": {
+       "key": 12,
+       "i": 5
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       36,
+       5,
+       "-"
+      ],
+      "states": {
+       "5": "active"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "Slot 5 holds 5: collision. Try the next slot.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "key": 12,
+       "i": 5
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       36,
+       5,
+       "-"
+      ],
+      "states": {
+       "5": "mismatch"
+      },
+      "pointers": {
+       "i": 5
+      }
+     },
+     {
+      "note": "Probe slot 6.",
+      "line": 3,
+      "vars": {
+       "key": 12,
+       "i": 6
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       36,
+       5,
+       "-"
+      ],
+      "states": {
+       "6": "compare"
+      },
+      "pointers": {
+       "i": 6
+      }
+     },
+     {
+      "note": "Slot 6 is free. Store 12 there.",
+      "line": 5,
+      "vars": {
+       "key": 12,
+       "i": 6
+      },
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       36,
+       5,
+       12
+      ],
+      "states": {
+       "6": "new"
+      },
+      "pointers": {
+       "i": 6
+      }
+     },
+     {
+      "note": "Keys that collide cluster together, so probes get longer as the table fills. Keep the load factor below about 0.7 and resize.",
+      "cells": [
+       "-",
+       15,
+       22,
+       9,
+       36,
+       5,
+       12
+      ],
+      "states": {},
+      "pointers": {}
+     }
+    ]
+   },
+   {
+    "title": "Two-sum with a hash map: [2, 11, 5, 7, 3], target 9",
+    "kind": "table",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def two_sum(nums, target):",
+      "    seen = {}                 # value -> index",
+      "    for i, x in enumerate(nums):",
+      "        need = target - x",
+      "        if need in seen:",
+      "            return [seen[need], i]",
+      "        seen[x] = i"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Find two numbers that add to 9. The map remembers every value we passed and its index.",
+      "line": 2,
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ]
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          "(empty)",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "x = 2, so we need 9 - 2 = 7.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 0,
+       "x": 2,
+       "need": 7
+      },
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ],
+        "cellStates": {
+         "0,0": "active"
+        }
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          "(empty)",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "7 not seen yet. Store 2 -> 0 and move on.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "x": 2,
+       "need": 7
+      },
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ],
+        "cellStates": {
+         "0,0": "done"
+        }
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          2,
+          0
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "x = 11, so we need 9 - 11 = -2.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 1,
+       "x": 11,
+       "need": -2
+      },
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ],
+        "cellStates": {
+         "0,1": "active"
+        }
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          2,
+          0
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "-2 not seen yet. Store 11 -> 1 and move on.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "x": 11,
+       "need": -2
+      },
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ],
+        "cellStates": {
+         "0,1": "done"
+        }
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          2,
+          0
+         ],
+         [
+          11,
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "x = 5, so we need 9 - 5 = 4.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 2,
+       "x": 5,
+       "need": 4
+      },
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ],
+        "cellStates": {
+         "0,2": "active"
+        }
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          2,
+          0
+         ],
+         [
+          11,
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "4 not seen yet. Store 5 -> 2 and move on.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "x": 5,
+       "need": 4
+      },
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ],
+        "cellStates": {
+         "0,2": "done"
+        }
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          2,
+          0
+         ],
+         [
+          11,
+          1
+         ],
+         [
+          5,
+          2
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "x = 7, so we need 9 - 7 = 2.",
+      "line": [
+       3,
+       4
+      ],
+      "vars": {
+       "i": 3,
+       "x": 7,
+       "need": 2
+      },
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ],
+        "cellStates": {
+         "0,3": "active"
+        }
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          2,
+          0
+         ],
+         [
+          11,
+          1
+         ],
+         [
+          5,
+          2
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "2 is in the map at index 0. Answer: indices [0, 3].",
+      "line": [
+       5,
+       6
+      ],
+      "vars": {
+       "i": 3,
+       "x": 7,
+       "need": 2
+      },
+      "out": "[0, 3]",
+      "tables": [
+       {
+        "name": "nums",
+        "columns": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "rows": [
+         [
+          2,
+          11,
+          5,
+          7,
+          3
+         ]
+        ],
+        "cellStates": {
+         "0,3": "found"
+        }
+       },
+       {
+        "name": "seen (hash map)",
+        "columns": [
+         "value",
+         "index"
+        ],
+        "rows": [
+         [
+          2,
+          0
+         ],
+         [
+          11,
+          1
+         ],
+         [
+          5,
+          2
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Two-sum",
+    "problem": "Return indices of two numbers that add to target.",
+    "codes": {
+     "python": "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i",
+     "java": "static int[] twoSum(int[] nums, int target) {\n    Map<Integer, Integer> seen = new HashMap<>();\n    for (int i = 0; i < nums.length; i++) {\n        Integer j = seen.get(target - nums[i]);\n        if (j != null) return new int[]{j, i};\n        seen.put(nums[i], i);\n    }\n    return null;\n}",
+     "cpp": "vector<int> twoSum(const vector<int>& nums, int target) {\n    unordered_map<int,int> seen;\n    for (int i = 0; i < (int)nums.size(); i++) {\n        auto it = seen.find(target - nums[i]);\n        if (it != seen.end()) return {it->second, i};\n        seen[nums[i]] = i;\n    }\n    return {};\n}"
+    },
+    "dryRun": [
+     {
+      "step": "i=0 x=2",
+      "state": "need 7, not in map; map={2:0}"
+     },
+     {
+      "step": "i=1 x=11",
+      "state": "need -2; map={2:0, 11:1}"
+     },
+     {
+      "step": "i=2 x=5",
+      "state": "need 4; map adds 5:2"
+     },
+     {
+      "step": "i=3 x=7",
+      "state": "need 2 -> found at 0 -> [0, 3]"
+     }
+    ]
+   },
+   {
+    "title": "Frequency counting",
+    "codes": {
+     "python": "def freq(words):\n    count = {}\n    for w in words:\n        count[w] = count.get(w, 0) + 1\n    return count",
+     "java": "static Map<String,Integer> freq(String[] words) {\n    Map<String,Integer> count = new HashMap<>();\n    for (String w : words) count.merge(w, 1, Integer::sum);\n    return count;\n}",
+     "cpp": "unordered_map<string,int> freq(const vector<string>& words) {\n    unordered_map<string,int> count;\n    for (auto& w : words) count[w]++;\n    return count;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "[\"a\",\"b\",\"a\"]",
+      "state": "a:1"
+     },
+     {
+      "step": "\"b\"",
+      "state": "a:1, b:1"
+     },
+     {
+      "step": "\"a\"",
+      "state": "a:2, b:1"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "hash(key) % size picks the bucket.",
+   "Collisions are normal: chaining or probing resolves them.",
+   "Keep load factor low and resize to stay O(1).",
+   "A hash map turns many O(n^2) searches into O(n)."
+  ],
+  "complexity": {
+   "time": "average O(1) insert/search/delete; worst O(n)",
+   "space": "O(n)",
+   "notes": "Worst case happens when many keys collide (bad hash or very high load)."
+  },
+  "pitfalls": [
+   "Using mutable objects as keys.",
+   "Assuming hash maps keep insertion order in every language.",
+   "Forgetting that iteration order of a set/map may be arbitrary."
+  ]
+ }
+]

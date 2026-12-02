@@ -1,0 +1,1093 @@
+[
+ {
+  "id": "what-is-os",
+  "section": "Basics",
+  "emoji": "🖥️",
+  "title": "What is an Operating System?",
+  "summary": "The OS is the software that manages hardware and gives programs a safe, simple way to use it.",
+  "concepts": [
+   {
+    "h": "Goals of an OS",
+    "p": "An OS shares the CPU, memory and devices between programs (resource management), hides ugly hardware details (abstraction), and keeps programs from harming each other (protection). Good OSes also aim for efficiency and convenience.",
+    "analogy": "Like a hotel manager: guests (programs) get rooms (memory), shared facilities (CPU, disk) are scheduled, and nobody can walk into another room."
+   },
+   {
+    "h": "Kernel",
+    "p": "The kernel is the core part of the OS that always stays in memory. It handles process scheduling, memory, files, devices and system calls. Everything else (shell, GUI, utilities) is built on top of it.",
+    "analogy": "The kernel is the engine room; the shell is the steering wheel."
+   },
+   {
+    "h": "User mode vs kernel mode",
+    "p": "The CPU has a mode bit. In user mode, programs cannot run privileged instructions (touch devices, change page tables, halt the CPU). In kernel mode (supervisor), everything is allowed. A program enters kernel mode only through a system call, interrupt or trap.",
+    "analogy": "A bank: customers stay in the lobby, only staff go to the vault."
+   },
+   {
+    "h": "Types of OS",
+    "p": "Batch (jobs run one after another), multiprogramming (several jobs in memory to keep CPU busy), time-sharing (fast switching so users feel they own the machine), real-time (deadlines matter: hard and soft), distributed and embedded OSes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Layers: where the OS sits",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "app",
+       "x": 320,
+       "y": 40,
+       "label": "User applications",
+       "shape": "box",
+       "w": 220,
+       "h": 40
+      },
+      {
+       "id": "lib",
+       "x": 320,
+       "y": 110,
+       "label": "Libraries / Shell",
+       "shape": "box",
+       "w": 220,
+       "h": 40
+      },
+      {
+       "id": "k",
+       "x": 320,
+       "y": 180,
+       "label": "Kernel (kernel mode)",
+       "shape": "box",
+       "w": 220,
+       "h": 40
+      },
+      {
+       "id": "hw",
+       "x": 320,
+       "y": 250,
+       "label": "Hardware: CPU, RAM, Disk, NIC",
+       "shape": "box",
+       "w": 260,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "app",
+       "to": "lib",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "lib",
+       "to": "k",
+       "directed": true,
+       "dashed": false,
+       "label": "system calls"
+      },
+      {
+       "from": "k",
+       "to": "hw",
+       "directed": true,
+       "dashed": false,
+       "label": "drivers"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Top layer: your programs run in user mode with limited power.",
+      "states": {
+       "app": "active"
+      }
+     },
+     {
+      "note": "Libraries (like libc) wrap common work and prepare system calls.",
+      "states": {
+       "lib": "active"
+      }
+     },
+     {
+      "note": "System call is the only legal door into the kernel. The CPU switches to kernel mode.",
+      "states": {
+       "k": "found"
+      },
+      "edgeStates": {
+       "lib-k": "active"
+      }
+     },
+     {
+      "note": "The kernel talks to hardware using device drivers, then returns to user mode.",
+      "states": {
+       "hw": "current"
+      },
+      "edgeStates": {
+       "k-hw": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Mode bit switching",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      600,
+      240
+     ],
+     "nodes": [
+      {
+       "id": "u",
+       "x": 120,
+       "y": 120,
+       "label": "User mode\n(mode bit = 1)",
+       "shape": "box",
+       "w": 160,
+       "h": 60
+      },
+      {
+       "id": "k",
+       "x": 480,
+       "y": 120,
+       "label": "Kernel mode\n(mode bit = 0)",
+       "shape": "box",
+       "w": 160,
+       "h": 60
+      }
+     ],
+     "edges": [
+      {
+       "from": "u",
+       "to": "k",
+       "directed": true,
+       "dashed": false,
+       "label": "syscall / interrupt / trap"
+      },
+      {
+       "from": "k",
+       "to": "u",
+       "directed": true,
+       "dashed": true,
+       "label": "return from kernel (iret)"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Program is running normally in user mode.",
+      "states": {
+       "u": "active"
+      }
+     },
+     {
+      "note": "A system call, interrupt or exception sets mode bit = 0 and jumps to a kernel handler.",
+      "states": {
+       "k": "found"
+      },
+      "edgeStates": {
+       "u-k": "active"
+      }
+     },
+     {
+      "note": "When the kernel finishes it executes a return instruction that sets mode bit back to user.",
+      "states": {
+       "u": "active"
+      },
+      "edgeStates": {
+       "k-u": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Which instructions are privileged?",
+    "dryRun": [
+     {
+      "step": "Instruction",
+      "state": "Privileged?"
+     },
+     {
+      "step": "Read a variable from RAM",
+      "state": "No (user mode OK)"
+     },
+     {
+      "step": "Add two registers",
+      "state": "No"
+     },
+     {
+      "step": "Disable interrupts (cli)",
+      "state": "Yes (kernel only)"
+     },
+     {
+      "step": "Write to I/O port",
+      "state": "Yes"
+     },
+     {
+      "step": "Load page table base register",
+      "state": "Yes"
+     },
+     {
+      "step": "Set timer",
+      "state": "Yes"
+     }
+    ],
+    "explanation": "Any instruction that could break protection or other programs is privileged. Running it in user mode raises a trap and the OS usually kills the program."
+   }
+  ],
+  "takeaways": [
+   "OS = resource manager + abstraction + protection.",
+   "Kernel always resident; it runs in kernel mode.",
+   "Mode bit separates user and kernel; system calls are the safe door."
+  ],
+  "pitfalls": [
+   "Shell and GUI are not the kernel; they are user programs.",
+   "An OS is not the same as the kernel plus every bundled app."
+  ]
+ },
+ {
+  "id": "system-calls",
+  "section": "Basics",
+  "emoji": "📞",
+  "title": "System Calls",
+  "summary": "The controlled doorway through which a user program asks the kernel to do privileged work.",
+  "concepts": [
+   {
+    "h": "What is a system call?",
+    "p": "A system call is a request from a program to the kernel, for example open, read, write, fork, exec, exit. User code cannot touch the disk directly, so it asks the kernel politely.",
+    "analogy": "Ordering at a restaurant: you cannot cook, you ask the waiter, the kitchen (kernel) does it."
+   },
+   {
+    "h": "How it works (the trap)",
+    "p": "The library function puts the syscall number in a register (e.g. eax) and arguments in other registers, then runs a trap instruction (int 0x80 / syscall). The CPU switches to kernel mode and jumps to the syscall handler, which looks up the number in the syscall table, does the work, puts the result in a register and returns to user mode."
+   },
+   {
+    "h": "Types of system calls",
+    "p": "Process control (fork, exec, exit, wait), file management (open, read, write, close), device management (ioctl), information (getpid, time), communication (pipe, socket, shmget)."
+   },
+   {
+    "h": "Passing parameters",
+    "p": "Three ways: in registers (fastest, limited count), in a block of memory with its address in a register (Linux for many args), or pushed on the stack. Kernel copies and checks them before use."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "write(fd, buf, n) from user to kernel",
+    "kind": "sequence",
+    "actors": [
+     "User App",
+     "libc",
+     "Kernel",
+     "Disk"
+    ],
+    "messages": [
+     {
+      "from": "User App",
+      "to": "libc",
+      "label": "write(1, buf, 5)",
+      "dashed": false
+     },
+     {
+      "from": "libc",
+      "to": "Kernel",
+      "label": "TRAP: eax=4 (write)",
+      "dashed": false
+     },
+     {
+      "from": "Kernel",
+      "to": "Disk",
+      "label": "driver: send data",
+      "dashed": false
+     },
+     {
+      "from": "Disk",
+      "to": "Kernel",
+      "label": "done (interrupt)",
+      "dashed": true
+     },
+     {
+      "from": "Kernel",
+      "to": "libc",
+      "label": "return 5 ; mode=user",
+      "dashed": true
+     },
+     {
+      "from": "libc",
+      "to": "User App",
+      "label": "returns 5",
+      "dashed": true
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Program calls write() which is a normal function in the C library."
+     },
+     {
+      "step": 1,
+      "note": "libc loads syscall number and arguments into registers.",
+      "states": {
+       "User App": "user mode"
+      }
+     },
+     {
+      "step": 2,
+      "note": "TRAP instruction: CPU switches to kernel mode and jumps to the kernel handler.",
+      "states": {
+       "Kernel": "kernel mode"
+      }
+     },
+     {
+      "step": 3,
+      "note": "Kernel validates the arguments, then asks the device driver to do the I/O.",
+      "states": {
+       "Kernel": "kernel mode"
+      }
+     },
+     {
+      "step": 4,
+      "note": "Device finishes and signals an interrupt.",
+      "states": {
+       "Kernel": "kernel mode"
+      }
+     },
+     {
+      "step": 5,
+      "note": "Kernel puts the return value in a register and executes return-from-trap: back to user mode.",
+      "states": {
+       "Kernel": "back to user"
+      }
+     },
+     {
+      "step": 6,
+      "note": "libc hands the value back to the caller. The program continues.",
+      "states": {
+       "User App": "user mode"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Calling a syscall in C and via strace",
+    "code": {
+     "lang": "c",
+     "text": "#include <unistd.h>\nint main() {\n    write(1, \"hello\\n\", 6);   // syscall number 1 on x86-64\n    return 0;\n}\n/* strace ./a.out shows:  write(1, \"hello\\n\", 6) = 6 */"
+    },
+    "dryRun": [
+     {
+      "step": "1 call",
+      "state": "write(1,\"hello\\n\",6)"
+     },
+     {
+      "step": "2 trap",
+      "state": "rax=1, rdi=1, rsi=buf, rdx=6, run 'syscall'"
+     },
+     {
+      "step": "3 kernel",
+      "state": "sys_write checks fd 1, copies 6 bytes to terminal driver"
+     },
+     {
+      "step": "4 return",
+      "state": "rax=6 and CPU back in user mode"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "System calls are the only legal way to get kernel services.",
+   "A trap switches mode and jumps through the syscall table.",
+   "API (printf) is not the same as syscall (write)."
+  ],
+  "pitfalls": [
+   "A system call is more expensive than a normal function call (mode switch).",
+   "printf may buffer and not call write immediately."
+  ]
+ },
+ {
+  "id": "os-structures",
+  "section": "Basics",
+  "emoji": "🏗️",
+  "title": "OS Structures",
+  "summary": "How the pieces of an OS are organised: monolithic, layered, microkernel, hybrid.",
+  "concepts": [
+   {
+    "h": "Monolithic kernel",
+    "p": "All OS services (file system, drivers, memory, scheduling) run in one big program in kernel space. Calls between parts are plain function calls, so it is fast, but a bug in a driver can crash the whole system. Examples: Linux, classic UNIX.",
+    "analogy": "One big open-plan office: fast talking, but a fire spreads everywhere."
+   },
+   {
+    "h": "Layered",
+    "p": "OS is split into layers; layer N only uses layer N-1. Easy to debug and verify, but hard to define layers and each call passes through many layers (slower).",
+    "analogy": "A stack of pancakes."
+   },
+   {
+    "h": "Microkernel",
+    "p": "Only the bare minimum (IPC, basic scheduling, memory) is in the kernel. File systems, drivers and networking run as user-space servers. More secure and stable, but message passing costs performance. Examples: Mach, MINIX, QNX.",
+    "analogy": "A small head office delegating to independent shops."
+   },
+   {
+    "h": "Hybrid",
+    "p": "Mix of both: microkernel-like design with many services kept in kernel for speed. Examples: Windows NT, macOS (XNU)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Monolithic vs Microkernel",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      260
+     ],
+     "nodes": [
+      {
+       "id": "a1",
+       "x": 120,
+       "y": 40,
+       "label": "App",
+       "shape": "box",
+       "w": 80,
+       "h": 40
+      },
+      {
+       "id": "a2",
+       "x": 220,
+       "y": 40,
+       "label": "App",
+       "shape": "box",
+       "w": 80,
+       "h": 40
+      },
+      {
+       "id": "big",
+       "x": 170,
+       "y": 140,
+       "label": "Kernel space",
+       "shape": "box",
+       "w": 230,
+       "h": 110,
+       "sub": [
+        "FS + drivers + memory",
+        "+ scheduler + net"
+       ]
+      },
+      {
+       "id": "b1",
+       "x": 450,
+       "y": 40,
+       "label": "App",
+       "shape": "box",
+       "w": 70,
+       "h": 40
+      },
+      {
+       "id": "b2",
+       "x": 540,
+       "y": 40,
+       "label": "FS server",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "b3",
+       "x": 540,
+       "y": 100,
+       "label": "Driver",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "mk",
+       "x": 480,
+       "y": 190,
+       "label": "Microkernel",
+       "shape": "box",
+       "w": 170,
+       "h": 50,
+       "sub": [
+        "IPC, sched, memory"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "a1",
+       "to": "big",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "a2",
+       "to": "big",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "b1",
+       "to": "mk",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "b2",
+       "to": "mk",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "b3",
+       "to": "mk",
+       "directed": false,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Left: monolithic. One big kernel contains everything. Fast function calls, but one bug can crash all."
+     },
+     {
+      "note": "Right: microkernel. Servers run in user space and talk through the tiny kernel with messages.",
+      "states": {
+       "mk": "found",
+       "b2": "active",
+       "b3": "active"
+      }
+     },
+     {
+      "note": "Trade-off: monolithic is faster, microkernel is safer and easier to extend.",
+      "states": {
+       "big": "current",
+       "mk": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Layered approach (Layer N uses layer N-1)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      350
+     ],
+     "nodes": [
+      {
+       "id": "l5",
+       "x": 320,
+       "y": 35,
+       "label": "5: User programs",
+       "shape": "box",
+       "w": 240,
+       "h": 40
+      },
+      {
+       "id": "l4",
+       "x": 320,
+       "y": 90,
+       "label": "4: Buffering for I/O",
+       "shape": "box",
+       "w": 240,
+       "h": 40
+      },
+      {
+       "id": "l3",
+       "x": 320,
+       "y": 145,
+       "label": "3: Operator console",
+       "shape": "box",
+       "w": 240,
+       "h": 40
+      },
+      {
+       "id": "l2",
+       "x": 320,
+       "y": 200,
+       "label": "2: Memory management",
+       "shape": "box",
+       "w": 240,
+       "h": 40
+      },
+      {
+       "id": "l1",
+       "x": 320,
+       "y": 255,
+       "label": "1: CPU scheduling",
+       "shape": "box",
+       "w": 240,
+       "h": 40
+      },
+      {
+       "id": "l0",
+       "x": 320,
+       "y": 310,
+       "label": "0: Hardware",
+       "shape": "box",
+       "w": 240,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "l5",
+       "to": "l4",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "l4",
+       "to": "l3",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "l3",
+       "to": "l2",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "l2",
+       "to": "l1",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "l1",
+       "to": "l0",
+       "directed": true,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Each layer is built on the one below and hides details from the one above.",
+      "states": {
+       "l5": "active"
+      }
+     },
+     {
+      "note": "A request from the top passes down through every layer: simple to verify, but slower.",
+      "states": {
+       "l5": "visited",
+       "l4": "visited",
+       "l3": "visited",
+       "l2": "visited",
+       "l1": "visited",
+       "l0": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Compare structures",
+    "dryRun": [
+     {
+      "step": "Monolithic",
+      "state": "Fast, big, less safe (Linux)"
+     },
+     {
+      "step": "Layered",
+      "state": "Clean, slow, hard to design (THE OS)"
+     },
+     {
+      "step": "Microkernel",
+      "state": "Small, safe, IPC overhead (MINIX, QNX)"
+     },
+     {
+      "step": "Hybrid",
+      "state": "Compromise (Windows NT, macOS XNU)"
+     }
+    ],
+    "explanation": "Linux is monolithic but supports loadable kernel modules, which gives some flexibility."
+   }
+  ],
+  "takeaways": [
+   "Monolithic: speed. Microkernel: reliability and modularity.",
+   "Hybrid kernels mix both.",
+   "Loadable modules let a monolithic kernel grow at run time."
+  ],
+  "pitfalls": [
+   "Linux is not a microkernel."
+  ]
+ },
+ {
+  "id": "interrupts-context-switch",
+  "section": "Basics",
+  "emoji": "⚡",
+  "title": "Interrupts & Context Switch",
+  "summary": "How hardware gets the CPU's attention and how the OS switches from one process to another.",
+  "concepts": [
+   {
+    "h": "Interrupt",
+    "p": "An interrupt is a signal that makes the CPU stop what it is doing and run an interrupt handler (ISR). Hardware interrupts come from devices (keyboard, disk, timer). Software interrupts (traps) come from instructions or errors (divide by zero, syscall, page fault).",
+    "analogy": "Someone knocks at your door while you read: you bookmark the page, answer, then resume."
+   },
+   {
+    "h": "Interrupt handling steps",
+    "p": "CPU finishes the current instruction, saves PC and flags, looks up the handler address in the interrupt vector table, switches to kernel mode, runs the ISR, then restores state and resumes. Interrupts can be masked (disabled) briefly."
+   },
+   {
+    "h": "Context switch",
+    "p": "Switching the CPU from process A to B: save A's registers, program counter and so on into A's PCB, then load B's saved values from B's PCB. It is pure overhead; no useful work happens during it. Cost depends on hardware and number of registers, and also flushes caches/TLB.",
+    "analogy": "Putting a bookmark in one book and opening another at its bookmark."
+   },
+   {
+    "h": "When does it happen?",
+    "p": "Timer interrupt (time slice over), process blocks for I/O, higher priority process becomes ready, process exits or yields."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Timer interrupt causes a context switch A -> B",
+    "kind": "sequence",
+    "actors": [
+     "Process A",
+     "CPU/Timer",
+     "Kernel",
+     "Process B"
+    ],
+    "messages": [
+     {
+      "from": "CPU/Timer",
+      "to": "Process A",
+      "label": "timer interrupt!",
+      "dashed": false
+     },
+     {
+      "from": "Process A",
+      "to": "Kernel",
+      "label": "save PC, flags; go kernel mode",
+      "dashed": false
+     },
+     {
+      "from": "Kernel",
+      "to": "Kernel",
+      "label": "save regs -> PCB(A); pick B",
+      "dashed": false
+     },
+     {
+      "from": "Kernel",
+      "to": "Kernel",
+      "label": "load regs <- PCB(B)",
+      "dashed": false
+     },
+     {
+      "from": "Kernel",
+      "to": "Process B",
+      "label": "return from interrupt",
+      "dashed": false
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "A is running on the CPU.",
+      "states": {
+       "Process A": "running"
+      }
+     },
+     {
+      "step": 1,
+      "note": "Time quantum expires: timer hardware raises an interrupt.",
+      "states": {
+       "Process A": "running"
+      }
+     },
+     {
+      "step": 2,
+      "note": "Hardware saves A's PC and flags, switches to kernel mode, jumps to the ISR.",
+      "states": {
+       "Process A": "ready"
+      }
+     },
+     {
+      "step": 3,
+      "note": "Scheduler code saves all A's registers into A's PCB (state becomes Ready) and chooses B.",
+      "states": {
+       "Process B": "loading"
+      }
+     },
+     {
+      "step": 4,
+      "note": "Kernel loads B's saved registers and page table from PCB(B).",
+      "states": {
+       "Process B": "loading"
+      }
+     },
+     {
+      "step": 5,
+      "note": "Return from interrupt: B continues exactly where it stopped. B is now Running.",
+      "states": {
+       "Process B": "running"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Context switch pseudo-code",
+    "code": {
+     "lang": "c",
+     "text": "void schedule() {            // called from timer ISR\n    save_registers(&current->pcb);\n    current->state = READY;\n    enqueue(&ready_queue, current);\n    next = dequeue(&ready_queue);\n    next->state = RUNNING;\n    load_registers(&next->pcb);   // CPU now runs 'next'\n    current = next;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "1",
+      "state": "A running, PC=100, R1=5"
+     },
+     {
+      "step": "2 interrupt",
+      "state": "PCB(A) = {PC:100, R1:5}, state=Ready"
+     },
+     {
+      "step": "3 pick B",
+      "state": "PCB(B) = {PC:40, R1:9}"
+     },
+     {
+      "step": "4 load",
+      "state": "CPU: PC=40, R1=9"
+     },
+     {
+      "step": "5 resume",
+      "state": "B runs; A waits in ready queue"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Interrupt = asynchronous signal; trap = synchronous (caused by instruction).",
+   "Context switch saves/restores state via the PCB and is pure overhead.",
+   "Short time quantum = more switches = more overhead."
+  ],
+  "pitfalls": [
+   "Context switch is not the same as mode switch: a syscall switches mode but not necessarily process."
+  ]
+ },
+ {
+  "id": "booting",
+  "section": "Basics",
+  "emoji": "🔌",
+  "title": "Booting Process",
+  "summary": "From pressing the power button to a running OS.",
+  "concepts": [
+   {
+    "h": "Power-on and firmware",
+    "p": "When power arrives, the CPU starts at a fixed address in ROM where firmware (BIOS or UEFI) lives. Firmware runs POST (Power-On Self Test) to check RAM, keyboard and devices."
+   },
+   {
+    "h": "Bootloader",
+    "p": "Firmware finds a boot device and loads the first stage bootloader (MBR: the first 512-byte sector, or an EFI partition in UEFI). The bootloader (GRUB, Windows Boot Manager) can show a menu and loads the kernel image into RAM.",
+    "analogy": "A relay race: each stage is small and only loads the next bigger one (bootstrapping)."
+   },
+   {
+    "h": "Kernel start",
+    "p": "The kernel initialises memory management, device drivers, mounts the root file system, then starts the first user process: init / systemd (PID 1).",
+    "analogy": "PID 1 is the ancestor of all other processes."
+   },
+   {
+    "h": "User space",
+    "p": "init starts services (network, login, GUI). Finally you get a login prompt or desktop."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Boot sequence",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      240
+     ],
+     "nodes": [
+      {
+       "id": "p",
+       "x": 70,
+       "y": 60,
+       "label": "Power on",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "f",
+       "x": 210,
+       "y": 60,
+       "label": "BIOS / UEFI\nPOST",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "b",
+       "x": 360,
+       "y": 60,
+       "label": "Bootloader\n(GRUB)",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "k",
+       "x": 510,
+       "y": 60,
+       "label": "Kernel loads",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "i",
+       "x": 360,
+       "y": 170,
+       "label": "init / systemd\n(PID 1)",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "s",
+       "x": 510,
+       "y": 170,
+       "label": "Services,\nlogin / GUI",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "p",
+       "to": "f",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "f",
+       "to": "b",
+       "directed": true,
+       "dashed": false,
+       "label": "find boot device"
+      },
+      {
+       "from": "b",
+       "to": "k",
+       "directed": true,
+       "dashed": false,
+       "label": "load kernel"
+      },
+      {
+       "from": "k",
+       "to": "i",
+       "directed": true,
+       "dashed": false,
+       "label": "start first process"
+      },
+      {
+       "from": "i",
+       "to": "s",
+       "directed": true,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Power on: CPU jumps to a fixed ROM address (reset vector).",
+      "states": {
+       "p": "active"
+      }
+     },
+     {
+      "note": "Firmware runs POST and detects hardware.",
+      "states": {
+       "p": "done",
+       "f": "active"
+      }
+     },
+     {
+      "note": "Firmware loads the bootloader from MBR/EFI partition.",
+      "states": {
+       "f": "done",
+       "b": "active"
+      },
+      "edgeStates": {
+       "f-b": "active"
+      }
+     },
+     {
+      "note": "Bootloader loads the kernel and passes control to it.",
+      "states": {
+       "b": "done",
+       "k": "active"
+      },
+      "edgeStates": {
+       "b-k": "active"
+      }
+     },
+     {
+      "note": "Kernel sets up memory and drivers, mounts root, starts PID 1.",
+      "states": {
+       "k": "done",
+       "i": "active"
+      }
+     },
+     {
+      "note": "init starts services; the system is ready to use.",
+      "states": {
+       "i": "done",
+       "s": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Boot stages table",
+    "dryRun": [
+     {
+      "step": "1 BIOS/UEFI",
+      "state": "POST, select boot device"
+     },
+     {
+      "step": "2 MBR / EFI",
+      "state": "first-stage loader (446 bytes of code in MBR)"
+     },
+     {
+      "step": "3 GRUB",
+      "state": "menu, load kernel + initramfs"
+     },
+     {
+      "step": "4 Kernel",
+      "state": "init hardware, mount /"
+     },
+     {
+      "step": "5 systemd",
+      "state": "start services, login"
+     }
+    ],
+    "explanation": "MBR is 512 bytes: 446 bytes code + 64 bytes partition table + 2 bytes signature 0x55AA."
+   }
+  ],
+  "takeaways": [
+   "Boot is a chain: firmware -> bootloader -> kernel -> init.",
+   "Each stage is bigger and smarter than the previous (bootstrapping).",
+   "PID 1 starts all user space."
+  ],
+  "pitfalls": [
+   "BIOS is not the OS; it only starts the boot chain."
+  ]
+ }
+]

@@ -1,0 +1,2536 @@
+[
+ {
+  "id": "race-condition",
+  "section": "Synchronization",
+  "emoji": "🏁",
+  "title": "Race Condition",
+  "summary": "When the result depends on the timing of threads touching shared data.",
+  "concepts": [
+   {
+    "h": "What is a race?",
+    "p": "A race condition happens when two or more threads access shared data at the same time, at least one writes, and the final result depends on who runs first. Bugs appear rarely and are hard to reproduce.",
+    "analogy": "Two people editing the same bank balance sheet at once: each reads 100, adds 10, writes 110; one deposit disappears."
+   },
+   {
+    "h": "counter++ is not atomic",
+    "p": "counter++ compiles to three machine steps: load into a register, add 1, store back. A context switch between the steps lets another thread read the old value, so updates are lost."
+   },
+   {
+    "h": "Fix",
+    "p": "Make the update atomic by putting it in a critical section protected by a lock, or use an atomic hardware instruction (e.g. atomic_fetch_add). Then only one thread at a time can run the load-add-store sequence."
+   },
+   {
+    "h": "Where races hide",
+    "p": "Shared global variables, shared heap objects, files, check-then-act code such as 'if (file not exists) create', and lazy initialisation."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Bad interleaving: lost update",
+    "kind": "code",
+    "code": {
+     "lang": "c",
+     "lines": [
+      "// shared: counter = 0   (both threads run counter++)",
+      "T1: R1 = counter        // load",
+      "T1: R1 = R1 + 1        // add",
+      "T1: counter = R1        // store",
+      "T2: R2 = counter        // load",
+      "T2: R2 = R2 + 1        // add",
+      "T2: counter = R2        // store"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start: counter = 0, two threads will each do counter++.",
+      "vars": {
+       "counter": 0,
+       "R1": "-",
+       "R2": "-"
+      }
+     },
+     {
+      "note": "T1 loads counter (0) into R1.",
+      "line": 2,
+      "vars": {
+       "counter": 0,
+       "R1": 0,
+       "R2": "-"
+      }
+     },
+     {
+      "note": "T2 loads counter (0) into R2.",
+      "line": 5,
+      "vars": {
+       "counter": 0,
+       "R1": 0,
+       "R2": 0
+      }
+     },
+     {
+      "note": "T1 adds 1: R1 = 1.",
+      "line": 3,
+      "vars": {
+       "counter": 0,
+       "R1": 1,
+       "R2": 0
+      }
+     },
+     {
+      "note": "T1 stores R1 (1) into counter.",
+      "line": 4,
+      "vars": {
+       "counter": 1,
+       "R1": 1,
+       "R2": 0
+      }
+     },
+     {
+      "note": "T2 adds 1: R2 = 1.",
+      "line": 6,
+      "vars": {
+       "counter": 1,
+       "R1": 1,
+       "R2": 1
+      }
+     },
+     {
+      "note": "T2 stores R2 (1) into counter. Final counter = 1, but two increments were done: one update was LOST.",
+      "line": 7,
+      "vars": {
+       "counter": 1,
+       "R1": 1,
+       "R2": 1
+      }
+     }
+    ]
+   },
+   {
+    "title": "Good interleaving: T1 finishes before T2",
+    "kind": "code",
+    "code": {
+     "lang": "c",
+     "lines": [
+      "// shared: counter = 0   (both threads run counter++)",
+      "T1: R1 = counter        // load",
+      "T1: R1 = R1 + 1        // add",
+      "T1: counter = R1        // store",
+      "T2: R2 = counter        // load",
+      "T2: R2 = R2 + 1        // add",
+      "T2: counter = R2        // store"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start: counter = 0, two threads will each do counter++.",
+      "vars": {
+       "counter": 0,
+       "R1": "-",
+       "R2": "-"
+      }
+     },
+     {
+      "note": "T1 loads counter (0) into R1.",
+      "line": 2,
+      "vars": {
+       "counter": 0,
+       "R1": 0,
+       "R2": "-"
+      }
+     },
+     {
+      "note": "T1 adds 1: R1 = 1.",
+      "line": 3,
+      "vars": {
+       "counter": 0,
+       "R1": 1,
+       "R2": "-"
+      }
+     },
+     {
+      "note": "T1 stores R1 (1) into counter.",
+      "line": 4,
+      "vars": {
+       "counter": 1,
+       "R1": 1,
+       "R2": "-"
+      }
+     },
+     {
+      "note": "T2 loads counter (1) into R2.",
+      "line": 5,
+      "vars": {
+       "counter": 1,
+       "R1": 1,
+       "R2": 1
+      }
+     },
+     {
+      "note": "T2 adds 1: R2 = 2.",
+      "line": 6,
+      "vars": {
+       "counter": 1,
+       "R1": 1,
+       "R2": 2
+      }
+     },
+     {
+      "note": "T2 stores R2 (2) into counter.",
+      "line": 7,
+      "vars": {
+       "counter": 2,
+       "R1": 1,
+       "R2": 2
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Protect the counter",
+    "code": {
+     "lang": "c",
+     "text": "pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;\nvoid* inc(void* a) {\n    for (int i = 0; i < 100000; i++) {\n        pthread_mutex_lock(&m);\n        counter++;              // critical section\n        pthread_mutex_unlock(&m);\n    }\n}"
+    },
+    "dryRun": [
+     {
+      "step": "T1 load",
+      "state": "R1 = 0"
+     },
+     {
+      "step": "T2 load",
+      "state": "R2 = 0 (stale!)"
+     },
+     {
+      "step": "T1 store",
+      "state": "counter = 1"
+     },
+     {
+      "step": "T2 store",
+      "state": "counter = 1 (should be 2)"
+     },
+     {
+      "step": "with mutex",
+      "state": "T2 blocks until T1 unlocks: counter = 2"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Race = shared data + concurrent access + at least one write.",
+   "counter++ is load, add, store: not atomic.",
+   "Fix with mutual exclusion or atomic operations."
+  ],
+  "pitfalls": [
+   "Testing may pass many times and still be wrong."
+  ]
+ },
+ {
+  "id": "critical-section",
+  "section": "Synchronization",
+  "emoji": "🚧",
+  "title": "Critical Section Problem",
+  "summary": "Designing a protocol so only one process at a time touches shared data.",
+  "concepts": [
+   {
+    "h": "Critical section",
+    "p": "The critical section (CS) is the part of code that accesses shared resources. Every process has the structure: entry section, critical section, exit section, remainder section, repeated forever.",
+    "analogy": "A single-person toilet with a lock on the door."
+   },
+   {
+    "h": "Requirement 1: Mutual exclusion",
+    "p": "If one process is in its critical section, no other can be in theirs."
+   },
+   {
+    "h": "Requirement 2: Progress",
+    "p": "If no one is in the CS and some processes want in, only those wanting in take part in deciding who goes next, and the decision cannot be postponed forever. A process in its remainder section must not block others."
+   },
+   {
+    "h": "Requirement 3: Bounded waiting",
+    "p": "After a process asks to enter, there is a limit on how many times others may enter before it does. This prevents starvation. (No assumption about relative CPU speeds is allowed.)"
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Structure of a process",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      520,
+      240
+     ],
+     "nodes": [
+      {
+       "id": "entry",
+       "x": 120,
+       "y": 60,
+       "label": "Entry section\n(ask permission)",
+       "shape": "box",
+       "w": 170,
+       "h": 50
+      },
+      {
+       "id": "cs",
+       "x": 120,
+       "y": 170,
+       "label": "Critical section\n(shared data)",
+       "shape": "box",
+       "w": 170,
+       "h": 50
+      },
+      {
+       "id": "exit",
+       "x": 400,
+       "y": 170,
+       "label": "Exit section\n(release)",
+       "shape": "box",
+       "w": 170,
+       "h": 50
+      },
+      {
+       "id": "rem",
+       "x": 400,
+       "y": 60,
+       "label": "Remainder section",
+       "shape": "box",
+       "w": 170,
+       "h": 50
+      }
+     ],
+     "edges": [
+      {
+       "from": "entry",
+       "to": "cs",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "cs",
+       "to": "exit",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "exit",
+       "to": "rem",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "rem",
+       "to": "entry",
+       "directed": true,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Process starts in the remainder section doing private work.",
+      "states": {
+       "rem": "active"
+      }
+     },
+     {
+      "note": "It wants shared data: runs the entry section (lock). It may have to wait here.",
+      "states": {
+       "entry": "active"
+      },
+      "edgeStates": {
+       "rem-entry": "active"
+      }
+     },
+     {
+      "note": "Permission granted: only this process is in the critical section.",
+      "states": {
+       "cs": "found"
+      },
+      "edgeStates": {
+       "entry-cs": "active"
+      }
+     },
+     {
+      "note": "Exit section unlocks so another waiting process may enter.",
+      "states": {
+       "exit": "active"
+      },
+      "edgeStates": {
+       "cs-exit": "active"
+      }
+     },
+     {
+      "note": "Back to remainder section; the loop continues.",
+      "states": {
+       "rem": "active"
+      },
+      "edgeStates": {
+       "exit-rem": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Check the three requirements",
+    "dryRun": [
+     {
+      "step": "Mutual exclusion",
+      "state": "never 2 in CS"
+     },
+     {
+      "step": "Progress",
+      "state": "no needless blocking; decision not postponed forever"
+     },
+     {
+      "step": "Bounded waiting",
+      "state": "limit on overtaking"
+     },
+     {
+      "step": "Solution: 'disable interrupts'",
+      "state": "works on a single core only; unsafe for users"
+     },
+     {
+      "step": "Solution: strict alternation turn=i",
+      "state": "violates PROGRESS (a process in remainder blocks the other)"
+     }
+    ],
+    "explanation": "Strict alternation is a classic wrong answer: if P0 is slow in its remainder section, P1 cannot enter twice in a row."
+   }
+  ],
+  "takeaways": [
+   "Three requirements: mutual exclusion, progress, bounded waiting.",
+   "Structure: entry, CS, exit, remainder.",
+   "A correct solution must satisfy all three."
+  ],
+  "pitfalls": [
+   "Mutual exclusion alone is not a full solution."
+  ]
+ },
+ {
+  "id": "peterson",
+  "section": "Synchronization",
+  "emoji": "🤝",
+  "title": "Peterson's Solution",
+  "summary": "A classic software-only solution for two processes, using flag[] and turn.",
+  "concepts": [
+   {
+    "h": "The idea",
+    "p": "Two shared variables: boolean flag[2] (flag[i] = process i wants to enter) and int turn (whose turn it is to wait). To enter, a process raises its flag and then politely gives the turn to the other.",
+    "analogy": "Two people at a narrow door: each says 'after you!'. The one who said it last waits."
+   },
+   {
+    "h": "Why it works",
+    "p": "If both want in, both set their flags but turn can hold only one value, and the process that set turn last is the one that waits. So exactly one enters. A process leaving drops its flag, so the other gets in: progress and bounded waiting hold (at most one turn of overtaking)."
+   },
+   {
+    "h": "Limits",
+    "p": "Works for exactly two processes. On modern CPUs, compilers and CPUs reorder memory operations, so it can fail without memory barriers. In practice we use hardware atomic instructions or OS locks."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Peterson trace: both want the critical section",
+    "kind": "code",
+    "code": {
+     "lang": "c",
+     "lines": [
+      "flag[i] = true;          // I want in",
+      "turn = j;                // you go first",
+      "while (flag[j] && turn == j) ;  // wait",
+      "/* CRITICAL SECTION */",
+      "flag[i] = false;         // done"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Both processes are about to run (i=0, j=1 and i=1, j=0). flag = [F,F].",
+      "vars": {
+       "flag[0]": false,
+       "flag[1]": false,
+       "turn": 0,
+       "P0 at": 1,
+       "P1 at": 1
+      }
+     },
+     {
+      "note": "P0 sets flag[0] = true.",
+      "line": 1,
+      "vars": {
+       "flag[0]": true,
+       "flag[1]": false,
+       "turn": 0,
+       "P0 at": 2,
+       "P1 at": 1
+      }
+     },
+     {
+      "note": "P1 sets flag[1] = true.",
+      "line": 1,
+      "vars": {
+       "flag[0]": true,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 2,
+       "P1 at": 2
+      }
+     },
+     {
+      "note": "P0 sets turn = 1 (politely gives the turn to P1).",
+      "line": 2,
+      "vars": {
+       "flag[0]": true,
+       "flag[1]": true,
+       "turn": 1,
+       "P0 at": 3,
+       "P1 at": 2
+      }
+     },
+     {
+      "note": "P1 sets turn = 0 (politely gives the turn to P0).",
+      "line": 2,
+      "vars": {
+       "flag[0]": true,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 3,
+       "P1 at": 3
+      }
+     },
+     {
+      "note": "P0 checks: flag[1]=true, turn=0: condition FALSE, P0 enters.",
+      "line": 3,
+      "vars": {
+       "flag[0]": true,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 4,
+       "P1 at": 3
+      }
+     },
+     {
+      "note": "P1 checks: flag[0]=true and turn=0: condition TRUE, so P1 spins.",
+      "line": 3,
+      "vars": {
+       "flag[0]": true,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 4,
+       "P1 at": 3
+      }
+     },
+     {
+      "note": "P0 is inside the critical section.",
+      "line": 4,
+      "vars": {
+       "flag[0]": true,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 5,
+       "P1 at": 3
+      }
+     },
+     {
+      "note": "P1 checks: flag[0]=true and turn=0: condition TRUE, so P1 spins.",
+      "line": 3,
+      "vars": {
+       "flag[0]": true,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 5,
+       "P1 at": 3
+      }
+     },
+     {
+      "note": "P0 leaves: flag[0] = false.",
+      "line": 5,
+      "vars": {
+       "flag[0]": false,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 6,
+       "P1 at": 3
+      }
+     },
+     {
+      "note": "P1 checks: flag[0]=false, turn=0: condition FALSE, P1 enters.",
+      "line": 3,
+      "vars": {
+       "flag[0]": false,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 6,
+       "P1 at": 4
+      }
+     },
+     {
+      "note": "P1 is inside the critical section.",
+      "line": 4,
+      "vars": {
+       "flag[0]": false,
+       "flag[1]": true,
+       "turn": 0,
+       "P0 at": 6,
+       "P1 at": 5
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Peterson for process i",
+    "code": {
+     "lang": "c",
+     "text": "// shared: bool flag[2] = {false,false}; int turn;\ndo {\n    flag[i] = true;\n    turn = j;\n    while (flag[j] && turn == j) ;   // busy wait\n    /* critical section */\n    flag[i] = false;\n    /* remainder section */\n} while (1);"
+    },
+    "dryRun": [
+     {
+      "step": "flag[i]=true; turn=j",
+      "state": "I want in; you go first"
+     },
+     {
+      "step": "flag[j]=false",
+      "state": "other not interested: I enter at once"
+     },
+     {
+      "step": "flag[j]=true, turn=j",
+      "state": "other wants in and has priority: I spin"
+     },
+     {
+      "step": "flag[j]=true, turn=i",
+      "state": "other set turn last: I enter"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Peterson uses flag[2] and turn.",
+   "The last writer of turn waits.",
+   "Satisfies all three requirements for 2 processes (without reordering)."
+  ],
+  "pitfalls": [
+   "Setting turn BEFORE the flag breaks the algorithm.",
+   "It uses busy waiting."
+  ]
+ },
+ {
+  "id": "mutex-spinlock",
+  "section": "Synchronization",
+  "emoji": "🔒",
+  "title": "Mutex Locks & Spinlocks",
+  "summary": "Locks built on atomic hardware instructions.",
+  "concepts": [
+   {
+    "h": "Hardware support",
+    "p": "Software tricks are fragile, so CPUs provide atomic instructions: test-and-set and compare-and-swap (CAS). Atomic means the read and write happen as one indivisible step, even with several cores."
+   },
+   {
+    "h": "Spinlock",
+    "p": "A spinlock keeps looping (busy waiting) until the lock is free: while (test_and_set(&lock)) ;. It wastes CPU while waiting, but needs no context switch, so it is good for very short critical sections on multicore machines (used inside the kernel).",
+    "analogy": "Standing at the door tapping your foot."
+   },
+   {
+    "h": "Mutex",
+    "p": "A mutex (mutual exclusion lock) has lock() and unlock(). If the lock is taken, the thread is put to sleep (blocked) and woken when the lock is released, so no CPU is wasted. Only the owner should unlock it.",
+    "analogy": "Taking a ticket and sitting down until your number is called."
+   },
+   {
+    "h": "Which to use?",
+    "p": "Short wait (less than two context switches): spin. Long wait: sleep. Single CPU: never spin, since the lock holder cannot run while you spin."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Mutex with two threads",
+    "kind": "sequence",
+    "actors": [
+     "Thread A",
+     "Mutex",
+     "Thread B"
+    ],
+    "messages": [
+     {
+      "from": "Thread A",
+      "to": "Mutex",
+      "label": "lock()",
+      "dashed": false
+     },
+     {
+      "from": "Mutex",
+      "to": "Thread A",
+      "label": "acquired",
+      "dashed": true
+     },
+     {
+      "from": "Thread B",
+      "to": "Mutex",
+      "label": "lock()",
+      "dashed": false
+     },
+     {
+      "from": "Mutex",
+      "to": "Thread B",
+      "label": "BLOCKED (sleep)",
+      "dashed": true
+     },
+     {
+      "from": "Thread A",
+      "to": "Mutex",
+      "label": "unlock()",
+      "dashed": false
+     },
+     {
+      "from": "Mutex",
+      "to": "Thread B",
+      "label": "wake up + acquired",
+      "dashed": true
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Mutex is free. Two threads want it."
+     },
+     {
+      "step": 1,
+      "note": "A calls lock(): the mutex is free so ...",
+      "states": {
+       "Mutex": "free"
+      }
+     },
+     {
+      "step": 2,
+      "note": "A owns it and enters the critical section.",
+      "states": {
+       "Mutex": "owner A"
+      }
+     },
+     {
+      "step": 3,
+      "note": "B calls lock() while A holds it.",
+      "states": {
+       "Mutex": "owner A"
+      }
+     },
+     {
+      "step": 4,
+      "note": "B is put to sleep. No CPU used.",
+      "states": {
+       "Thread B": "sleeping"
+      }
+     },
+     {
+      "step": 5,
+      "note": "A finishes and calls unlock().",
+      "states": {
+       "Mutex": "free"
+      }
+     },
+     {
+      "step": 6,
+      "note": "Mutex wakes B and gives it the lock.",
+      "states": {
+       "Mutex": "owner B",
+       "Thread B": "running"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Spinlock vs Mutex",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Compare the two lock types.",
+      "tables": [
+       {
+        "name": "Locks",
+        "columns": [
+         "",
+         "Spinlock",
+         "Mutex"
+        ],
+        "rows": [
+         [
+          "Waiting",
+          "busy loop",
+          "sleeps (blocked)"
+         ],
+         [
+          "CPU use while waiting",
+          "100%",
+          "0%"
+         ],
+         [
+          "Context switch",
+          "none",
+          "yes (costly)"
+         ],
+         [
+          "Best for",
+          "very short CS, multicore",
+          "longer CS"
+         ],
+         [
+          "Used in",
+          "kernel, drivers",
+          "user programs"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Rule: spin only when the wait is shorter than a context switch.",
+      "tables": [
+       {
+        "name": "Locks",
+        "columns": [
+         "",
+         "Spinlock",
+         "Mutex"
+        ],
+        "rows": [
+         [
+          "Waiting",
+          "busy loop",
+          "sleeps (blocked)"
+         ],
+         [
+          "CPU use while waiting",
+          "100%",
+          "0%"
+         ],
+         [
+          "Context switch",
+          "none",
+          "yes (costly)"
+         ],
+         [
+          "Best for",
+          "very short CS, multicore",
+          "longer CS"
+         ],
+         [
+          "Used in",
+          "kernel, drivers",
+          "user programs"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Test-and-set spinlock",
+    "code": {
+     "lang": "c",
+     "text": "bool test_and_set(bool *t) {   // executed ATOMICALLY\n    bool old = *t; *t = true; return old;\n}\nbool lock = false;\nvoid enter() { while (test_and_set(&lock)) ; }  // spin\nvoid leave() { lock = false; }"
+    },
+    "dryRun": [
+     {
+      "step": "lock=false; A enters()",
+      "state": "returns false -> loop ends; lock=true"
+     },
+     {
+      "step": "B enters()",
+      "state": "returns true -> keeps spinning"
+     },
+     {
+      "step": "A leave()",
+      "state": "lock=false"
+     },
+     {
+      "step": "B retries",
+      "state": "returns false -> B in; lock=true"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Atomic instructions (TAS, CAS) are the base of locks.",
+   "Spinlock busy-waits; mutex sleeps.",
+   "Spin only for very short critical sections."
+  ],
+  "pitfalls": [
+   "Never hold a spinlock while sleeping or doing I/O.",
+   "Plain TAS spinlock gives no bounded waiting."
+  ]
+ },
+ {
+  "id": "semaphores",
+  "section": "Synchronization",
+  "emoji": "🚦",
+  "title": "Semaphores",
+  "summary": "A counter with atomic wait (P) and signal (V) used for mutual exclusion and ordering.",
+  "concepts": [
+   {
+    "h": "Definition",
+    "p": "A semaphore is an integer variable accessed only by two atomic operations: wait(S) (also P, down) and signal(S) (V, up). wait decrements and blocks the caller if the result is negative; signal increments and wakes one waiting process if any.",
+    "analogy": "A bucket of tokens: take one to proceed; if empty, wait; put one back when done."
+   },
+   {
+    "h": "Binary vs counting",
+    "p": "Binary semaphore (0 or 1) works like a mutex lock. Counting semaphore (any value) controls access to a pool of N identical resources. Initialise to N."
+   },
+   {
+    "h": "Uses",
+    "p": "Mutual exclusion: init 1, wait before CS, signal after. Ordering: init 0; process B does wait(S), process A does signal(S) after its work, so B runs after A."
+   },
+   {
+    "h": "Negative value meaning",
+    "p": "In the blocking implementation S can go negative: |S| is the number of blocked processes. Implementation must make wait and signal atomic."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Counting semaphore trace, S = 2, four processes",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Counting semaphore S = 2: two identical resources (e.g. 2 printers). Four processes want one.",
+      "tables": [
+       {
+        "name": "Semaphore S (initial 2)",
+        "columns": [
+         "Item",
+         "Now"
+        ],
+        "rows": [
+         [
+          "S (value)",
+          2
+         ],
+         [
+          "Blocked queue",
+          "(empty)"
+         ],
+         [
+          "P1",
+          "-"
+         ],
+         [
+          "P2",
+          "-"
+         ],
+         [
+          "P3",
+          "-"
+         ],
+         [
+          "P4",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "P1 calls wait(S): S becomes 1 (not negative) so P1 enters.",
+      "tables": [
+       {
+        "name": "Semaphore S (initial 2)",
+        "columns": [
+         "Item",
+         "Now"
+        ],
+        "rows": [
+         [
+          "S (value)",
+          1
+         ],
+         [
+          "Blocked queue",
+          "(empty)"
+         ],
+         [
+          "P1",
+          "in CS"
+         ],
+         [
+          "P2",
+          "-"
+         ],
+         [
+          "P3",
+          "-"
+         ],
+         [
+          "P4",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P2 calls wait(S): S becomes 0 (not negative) so P2 enters.",
+      "tables": [
+       {
+        "name": "Semaphore S (initial 2)",
+        "columns": [
+         "Item",
+         "Now"
+        ],
+        "rows": [
+         [
+          "S (value)",
+          0
+         ],
+         [
+          "Blocked queue",
+          "(empty)"
+         ],
+         [
+          "P1",
+          "in CS"
+         ],
+         [
+          "P2",
+          "in CS"
+         ],
+         [
+          "P3",
+          "-"
+         ],
+         [
+          "P4",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P3 calls wait(S): S becomes -1 (negative) so P3 blocks. |S| = number waiting.",
+      "tables": [
+       {
+        "name": "Semaphore S (initial 2)",
+        "columns": [
+         "Item",
+         "Now"
+        ],
+        "rows": [
+         [
+          "S (value)",
+          -1
+         ],
+         [
+          "Blocked queue",
+          "P3"
+         ],
+         [
+          "P1",
+          "in CS"
+         ],
+         [
+          "P2",
+          "in CS"
+         ],
+         [
+          "P3",
+          "BLOCKED"
+         ],
+         [
+          "P4",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P4 calls wait(S): S becomes -2 (negative) so P4 blocks. |S| = number waiting.",
+      "tables": [
+       {
+        "name": "Semaphore S (initial 2)",
+        "columns": [
+         "Item",
+         "Now"
+        ],
+        "rows": [
+         [
+          "S (value)",
+          -2
+         ],
+         [
+          "Blocked queue",
+          "P3, P4"
+         ],
+         [
+          "P1",
+          "in CS"
+         ],
+         [
+          "P2",
+          "in CS"
+         ],
+         [
+          "P3",
+          "BLOCKED"
+         ],
+         [
+          "P4",
+          "BLOCKED"
+         ]
+        ],
+        "rowStates": {
+         "5": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P1 calls signal(S): S becomes -1 (<= 0) so one blocked process, P3, is woken.",
+      "tables": [
+       {
+        "name": "Semaphore S (initial 2)",
+        "columns": [
+         "Item",
+         "Now"
+        ],
+        "rows": [
+         [
+          "S (value)",
+          -1
+         ],
+         [
+          "Blocked queue",
+          "P4"
+         ],
+         [
+          "P1",
+          "done"
+         ],
+         [
+          "P2",
+          "in CS"
+         ],
+         [
+          "P3",
+          "in CS (woken)"
+         ],
+         [
+          "P4",
+          "BLOCKED"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "P2 calls signal(S): S becomes 0 (<= 0) so one blocked process, P4, is woken.",
+      "tables": [
+       {
+        "name": "Semaphore S (initial 2)",
+        "columns": [
+         "Item",
+         "Now"
+        ],
+        "rows": [
+         [
+          "S (value)",
+          0
+         ],
+         [
+          "Blocked queue",
+          "(empty)"
+         ],
+         [
+          "P1",
+          "done"
+         ],
+         [
+          "P2",
+          "done"
+         ],
+         [
+          "P3",
+          "in CS (woken)"
+         ],
+         [
+          "P4",
+          "in CS (woken)"
+         ]
+        ],
+        "rowStates": {
+         "5": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Order two statements with a semaphore",
+    "code": {
+     "lang": "c",
+     "text": "semaphore S = 0;\n// Process A:            // Process B:\nprint(\"first\");         wait(S);\nsignal(S);              print(\"second\");"
+    },
+    "dryRun": [
+     {
+      "step": "S = 0",
+      "state": "B calls wait: S=-1, B blocks"
+     },
+     {
+      "step": "A prints first",
+      "state": "output: first"
+     },
+     {
+      "step": "A signal",
+      "state": "S=0, B woken"
+     },
+     {
+      "step": "B prints second",
+      "state": "output: second"
+     },
+     {
+      "step": "Result",
+      "state": "always 'first' then 'second'"
+     }
+    ]
+   },
+   {
+    "title": "GATE style: semaphore value",
+    "problem": "S initialised to 10. 6 P (wait) and 4 V (signal) operations complete. What is S?",
+    "dryRun": [
+     {
+      "step": "Start",
+      "state": "S = 10"
+     },
+     {
+      "step": "6 waits",
+      "state": "S = 4"
+     },
+     {
+      "step": "4 signals",
+      "state": "S = 8"
+     },
+     {
+      "step": "Answer",
+      "state": "8"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "wait = decrement and maybe block; signal = increment and maybe wake.",
+   "Binary for mutex; counting for pools; init 0 for ordering.",
+   "Wrong order of waits can deadlock."
+  ],
+  "pitfalls": [
+   "Forgetting signal leaves others blocked forever.",
+   "Swapping wait(mutex) and wait(empty) in producer-consumer deadlocks."
+  ]
+ },
+ {
+  "id": "producer-consumer",
+  "section": "Synchronization",
+  "emoji": "🏭",
+  "title": "Producer-Consumer (Bounded Buffer)",
+  "summary": "Producers add items to a fixed-size buffer, consumers remove them; needs three semaphores.",
+  "concepts": [
+   {
+    "h": "The problem",
+    "p": "Producers put items in a buffer of N slots; consumers take them out. A producer must wait when the buffer is full; a consumer must wait when it is empty; and only one process may change the buffer indexes at a time.",
+    "analogy": "A sushi conveyor belt with limited plates."
+   },
+   {
+    "h": "The solution",
+    "p": "Three semaphores: empty = N (free slots), full = 0 (filled slots), mutex = 1 (protects buffer). Producer: wait(empty), wait(mutex), insert, signal(mutex), signal(full). Consumer: wait(full), wait(mutex), remove, signal(mutex), signal(empty)."
+   },
+   {
+    "h": "Order matters",
+    "p": "If a producer does wait(mutex) before wait(empty) and the buffer is full, it holds the mutex while sleeping, the consumer cannot get the mutex, and both are deadlocked."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Bounded buffer (N=4) trace",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Bounded buffer of 4 slots. empty=4 (free slots), full=0 (items), mutex=1. in = next write slot, out = next read slot.",
+      "cells": [
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "vars": {
+       "empty": 4,
+       "full": 0,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 0,
+       "out": 0
+      }
+     },
+     {
+      "note": "Producer: wait(empty), wait(mutex), buf[0] = 1, signal(mutex), signal(full).",
+      "cells": [
+       1,
+       "-",
+       "-",
+       "-"
+      ],
+      "vars": {
+       "empty": 3,
+       "full": 1,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 1,
+       "out": 0
+      },
+      "states": {
+       "0": "new"
+      }
+     },
+     {
+      "note": "Producer: wait(empty), wait(mutex), buf[1] = 2, signal(mutex), signal(full).",
+      "cells": [
+       1,
+       2,
+       "-",
+       "-"
+      ],
+      "vars": {
+       "empty": 2,
+       "full": 2,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 2,
+       "out": 0
+      },
+      "states": {
+       "1": "new"
+      }
+     },
+     {
+      "note": "Producer: wait(empty), wait(mutex), buf[2] = 3, signal(mutex), signal(full).",
+      "cells": [
+       1,
+       2,
+       3,
+       "-"
+      ],
+      "vars": {
+       "empty": 1,
+       "full": 3,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 3,
+       "out": 0
+      },
+      "states": {
+       "2": "new"
+      }
+     },
+     {
+      "note": "Producer: wait(empty), wait(mutex), buf[3] = 4, signal(mutex), signal(full).",
+      "cells": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "vars": {
+       "empty": 0,
+       "full": 4,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 0,
+       "out": 0
+      },
+      "states": {
+       "3": "new"
+      }
+     },
+     {
+      "note": "Producer: wait(empty) with empty=0: the buffer is full, so the producer BLOCKS.",
+      "cells": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "vars": {
+       "empty": 0,
+       "full": 4,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 0,
+       "out": 0
+      },
+      "states": {
+       "0": "error"
+      }
+     },
+     {
+      "note": "Consumer: wait(full), wait(mutex), takes 1 from buf[0], signal(mutex), signal(empty).",
+      "cells": [
+       "-",
+       2,
+       3,
+       4
+      ],
+      "vars": {
+       "empty": 1,
+       "full": 3,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 0,
+       "out": 1
+      },
+      "states": {
+       "0": "remove"
+      }
+     },
+     {
+      "note": "The signal(empty) wakes the blocked producer; it can now insert its item.",
+      "cells": [
+       "-",
+       2,
+       3,
+       4
+      ],
+      "vars": {
+       "empty": 1,
+       "full": 3,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 0,
+       "out": 1
+      }
+     },
+     {
+      "note": "Producer: wait(empty), wait(mutex), buf[0] = 5, signal(mutex), signal(full).",
+      "cells": [
+       5,
+       2,
+       3,
+       4
+      ],
+      "vars": {
+       "empty": 0,
+       "full": 4,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 1,
+       "out": 1
+      },
+      "states": {
+       "0": "new"
+      }
+     },
+     {
+      "note": "Consumer: wait(full), wait(mutex), takes 2 from buf[1], signal(mutex), signal(empty).",
+      "cells": [
+       5,
+       "-",
+       3,
+       4
+      ],
+      "vars": {
+       "empty": 1,
+       "full": 3,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 1,
+       "out": 2
+      },
+      "states": {
+       "1": "remove"
+      }
+     },
+     {
+      "note": "Producer: wait(empty), wait(mutex), buf[1] = 6, signal(mutex), signal(full).",
+      "cells": [
+       5,
+       6,
+       3,
+       4
+      ],
+      "vars": {
+       "empty": 0,
+       "full": 4,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 2,
+       "out": 2
+      },
+      "states": {
+       "1": "new"
+      }
+     },
+     {
+      "note": "Consumer: wait(full), wait(mutex), takes 3 from buf[2], signal(mutex), signal(empty).",
+      "cells": [
+       5,
+       6,
+       "-",
+       4
+      ],
+      "vars": {
+       "empty": 1,
+       "full": 3,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 2,
+       "out": 3
+      },
+      "states": {
+       "2": "remove"
+      }
+     },
+     {
+      "note": "Consumer: wait(full), wait(mutex), takes 4 from buf[3], signal(mutex), signal(empty).",
+      "cells": [
+       5,
+       6,
+       "-",
+       "-"
+      ],
+      "vars": {
+       "empty": 2,
+       "full": 2,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 2,
+       "out": 0
+      },
+      "states": {
+       "3": "remove"
+      }
+     },
+     {
+      "note": "Consumer: wait(full), wait(mutex), takes 5 from buf[0], signal(mutex), signal(empty).",
+      "cells": [
+       "-",
+       6,
+       "-",
+       "-"
+      ],
+      "vars": {
+       "empty": 3,
+       "full": 1,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 2,
+       "out": 1
+      },
+      "states": {
+       "0": "remove"
+      }
+     },
+     {
+      "note": "Consumer: wait(full), wait(mutex), takes 6 from buf[1], signal(mutex), signal(empty).",
+      "cells": [
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      "vars": {
+       "empty": 4,
+       "full": 0,
+       "mutex": 1
+      },
+      "pointers": {
+       "in": 2,
+       "out": 2
+      },
+      "states": {
+       "1": "remove"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Code reference (read with the trace)",
+    "kind": "code",
+    "code": {
+     "lang": "c",
+     "lines": [
+      "// semaphores: mutex=1, empty=N, full=0",
+      "Producer:  wait(empty); wait(mutex);",
+      "           buffer[in] = item; in = (in+1) % N;",
+      "           signal(mutex); signal(full);",
+      "Consumer:  wait(full); wait(mutex);",
+      "           item = buffer[out]; out = (out+1) % N;",
+      "           signal(mutex); signal(empty);"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Producer waits for a free slot, then takes the lock.",
+      "line": 2,
+      "vars": {
+       "empty": "N",
+       "full": 0
+      }
+     },
+     {
+      "note": "Insert the item at index in, advance in circularly.",
+      "line": 3
+     },
+     {
+      "note": "Release the lock and announce one more full slot.",
+      "line": 4
+     },
+     {
+      "note": "Consumer waits for an item, then takes the lock.",
+      "line": 5
+     },
+     {
+      "note": "Remove the item at out; advance out circularly.",
+      "line": 6
+     },
+     {
+      "note": "Release lock; announce one more free slot.",
+      "line": 7
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Producer-consumer pseudo code",
+    "code": {
+     "lang": "c",
+     "text": "semaphore mutex = 1, empty = N, full = 0;\nvoid producer() { while (1) { item = make();\n    wait(empty); wait(mutex);\n    put(item);\n    signal(mutex); signal(full); } }\nvoid consumer() { while (1) {\n    wait(full); wait(mutex);\n    item = get();\n    signal(mutex); signal(empty); use(item); } }"
+    },
+    "dryRun": [
+     {
+      "step": "empty+full",
+      "state": "always equals N when no one is inside"
+     },
+     {
+      "step": "buffer full",
+      "state": "empty=0: producer blocks"
+     },
+     {
+      "step": "buffer empty",
+      "state": "full=0: consumer blocks"
+     },
+     {
+      "step": "mutex",
+      "state": "protects in/out indexes"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "empty counts free slots, full counts items, mutex guards the buffer.",
+   "Always wait on the counting semaphore BEFORE the mutex.",
+   "empty + full = N."
+  ],
+  "pitfalls": [
+   "Wrong order of wait operations causes deadlock."
+  ]
+ },
+ {
+  "id": "readers-writers",
+  "section": "Synchronization",
+  "emoji": "📖",
+  "title": "Readers-Writers Problem",
+  "summary": "Many readers may share data, but writers need exclusive access.",
+  "concepts": [
+   {
+    "h": "The problem",
+    "p": "A shared database is read and written by many threads. Readers do not change data, so any number can read simultaneously. A writer must be alone: no readers and no other writers.",
+    "analogy": "A library reference book: many can read, but only one person can rewrite a page, and nobody reads while it is being rewritten."
+   },
+   {
+    "h": "First readers-writers (reader preference)",
+    "p": "Uses semaphores mutex (protects readcount) and wrt (exclusive lock), and an integer readcount. First reader locks wrt, last reader unlocks it. Readers never wait because a writer is waiting, so writers can starve."
+   },
+   {
+    "h": "Second variant (writer preference)",
+    "p": "If a writer is waiting, new readers must wait. This avoids writer starvation but can starve readers. Fair solutions use a queue so neither starves (e.g. read-write locks in pthreads or Java)."
+   },
+   {
+    "h": "Real world",
+    "p": "Database locks, file locks and read-write locks (pthread_rwlock_t) implement this pattern."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Reader-preference trace",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Shared database. Many readers may read together, but a writer needs exclusive access.",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          0
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "-"
+         ],
+         [
+          "wrt semaphore",
+          "free"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "R1 enters. readcount = 1. First reader locks out writers (wait(wrt)).",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          1
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "-"
+         ],
+         [
+          "wrt semaphore",
+          "locked"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "R2 enters. readcount = 2. Others readers join freely.",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          2
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "-"
+         ],
+         [
+          "wrt semaphore",
+          "locked"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "W1 wants to write but readers are active: waits on wrt.",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          2
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "W1"
+         ],
+         [
+          "wrt semaphore",
+          "locked"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "R3 enters. readcount = 3. Others readers join freely.",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          3
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "W1"
+         ],
+         [
+          "wrt semaphore",
+          "locked"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "R1 leaves. readcount = 2.",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          2
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "W1"
+         ],
+         [
+          "wrt semaphore",
+          "locked"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "R2 leaves. readcount = 1.",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          1
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "W1"
+         ],
+         [
+          "wrt semaphore",
+          "locked"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "R3 leaves. readcount = 0. Last reader does signal(wrt): writers may enter.",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          0
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "W1"
+         ],
+         [
+          "wrt semaphore",
+          "free"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "W1 gets wrt and starts writing alone. (With many readers it could have starved.)",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          0
+         ],
+         [
+          "Writer active",
+          "yes"
+         ],
+         [
+          "Waiting",
+          "-"
+         ],
+         [
+          "wrt semaphore",
+          "locked"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "W1 finishes: wrt released.",
+      "tables": [
+       {
+        "name": "Readers-Writers (reader preference)",
+        "columns": [
+         "State",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Active readers",
+          0
+         ],
+         [
+          "Writer active",
+          "no"
+         ],
+         [
+          "Waiting",
+          "-"
+         ],
+         [
+          "wrt semaphore",
+          "free"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Reader and writer code",
+    "code": {
+     "lang": "c",
+     "text": "semaphore mutex = 1, wrt = 1; int readcount = 0;\nvoid reader() {\n    wait(mutex); readcount++;\n    if (readcount == 1) wait(wrt);   // first reader locks writers out\n    signal(mutex);\n    /* read */\n    wait(mutex); readcount--;\n    if (readcount == 0) signal(wrt); // last reader lets writers in\n    signal(mutex);\n}\nvoid writer() { wait(wrt); /* write */ signal(wrt); }"
+    },
+    "dryRun": [
+     {
+      "step": "R1 arrives",
+      "state": "readcount=1, wrt locked"
+     },
+     {
+      "step": "R2 arrives",
+      "state": "readcount=2"
+     },
+     {
+      "step": "W waits",
+      "state": "blocked on wrt"
+     },
+     {
+      "step": "R1, R2 leave",
+      "state": "readcount=0 -> signal(wrt) -> W runs"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Readers share, writers exclude.",
+   "wrt semaphore + readcount (guarded by mutex).",
+   "Reader preference can starve writers."
+  ],
+  "pitfalls": [
+   "Forgetting mutex around readcount causes a race on readcount itself."
+  ]
+ },
+ {
+  "id": "dining-philosophers",
+  "section": "Synchronization",
+  "emoji": "🍝",
+  "title": "Dining Philosophers",
+  "summary": "Five philosophers, five chopsticks: the classic deadlock and starvation puzzle.",
+  "concepts": [
+   {
+    "h": "The setup",
+    "p": "Five philosophers sit at a round table with a chopstick between each pair. To eat, a philosopher needs both the left and right chopstick. Think, pick up left, pick up right, eat, put both down, repeat.",
+    "analogy": "Five people sharing five forks and needing two each."
+   },
+   {
+    "h": "Naive solution deadlocks",
+    "p": "Each philosopher picks up the left chopstick with wait(c[i]) and then the right. If all five pick their left chopstick at the same time, everyone holds one and waits forever for the other: circular wait, deadlock."
+   },
+   {
+    "h": "Fixes",
+    "p": "(1) Allow at most 4 philosophers at the table. (2) Pick up both chopsticks only if both are free (inside a critical section). (3) Asymmetric: odd philosophers pick left first, even pick right first. (4) Use a monitor with states THINKING, HUNGRY, EATING."
+   },
+   {
+    "h": "What it teaches",
+    "p": "It models processes competing for several shared resources: deadlock (circular wait) and starvation (a philosopher whose neighbours always eat)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Deadlock when everyone takes the left chopstick",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      600,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "P0",
+       "x": 300,
+       "y": 40,
+       "label": "Ph0",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P1",
+       "x": 424,
+       "y": 130,
+       "label": "Ph1",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P2",
+       "x": 376,
+       "y": 275,
+       "label": "Ph2",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P3",
+       "x": 224,
+       "y": 275,
+       "label": "Ph3",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "P4",
+       "x": 176,
+       "y": 130,
+       "label": "Ph4",
+       "shape": "circle",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "C0",
+       "x": 341,
+       "y": 113,
+       "label": "c0",
+       "shape": "box",
+       "w": 34,
+       "h": 26
+      },
+      {
+       "id": "C1",
+       "x": 367,
+       "y": 192,
+       "label": "c1",
+       "shape": "box",
+       "w": 34,
+       "h": 26
+      },
+      {
+       "id": "C2",
+       "x": 300,
+       "y": 240,
+       "label": "c2",
+       "shape": "box",
+       "w": 34,
+       "h": 26
+      },
+      {
+       "id": "C3",
+       "x": 233,
+       "y": 192,
+       "label": "c3",
+       "shape": "box",
+       "w": 34,
+       "h": 26
+      },
+      {
+       "id": "C4",
+       "x": 259,
+       "y": 113,
+       "label": "c4",
+       "shape": "box",
+       "w": 34,
+       "h": 26
+      }
+     ],
+     "edges": [
+      {
+       "from": "P0",
+       "to": "C0",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P1",
+       "to": "C1",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P2",
+       "to": "C2",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P3",
+       "to": "C3",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P4",
+       "to": "C4",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P0",
+       "to": "C4",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P1",
+       "to": "C0",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P2",
+       "to": "C1",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P3",
+       "to": "C2",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "P4",
+       "to": "C3",
+       "directed": false,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Five philosophers (circles) and five chopsticks (small boxes) alternate around the table. Philosopher i uses chopsticks c(i-1) and c(i).",
+      "states": {}
+     },
+     {
+      "note": "All philosophers get hungry and each picks up one chopstick (the one on the left).",
+      "states": {
+       "P0": "active",
+       "P1": "active",
+       "P2": "active",
+       "P3": "active",
+       "P4": "active",
+       "C0": "visited",
+       "C1": "visited",
+       "C2": "visited",
+       "C3": "visited",
+       "C4": "visited"
+      }
+     },
+     {
+      "note": "Now each holds one chopstick and wants the other, which his neighbour holds. Nobody can proceed: DEADLOCK.",
+      "states": {
+       "P0": "error",
+       "P1": "error",
+       "P2": "error",
+       "P3": "error",
+       "P4": "error",
+       "C0": "error",
+       "C1": "error",
+       "C2": "error",
+       "C3": "error",
+       "C4": "error"
+      }
+     },
+     {
+      "note": "Fix: allow only 4 at the table. Ph4 waits outside, so Ph3 can take both c2... and c3 and eat.",
+      "states": {
+       "P4": "dim",
+       "P0": "active",
+       "P1": "active",
+       "P2": "active",
+       "P3": "found",
+       "C2": "found",
+       "C3": "found"
+      }
+     },
+     {
+      "note": "When Ph3 finishes it releases both chopsticks, and the others can continue. No circular wait is possible.",
+      "states": {
+       "P3": "done",
+       "P4": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Deadlock-free pseudo code (at most 4 seated)",
+    "code": {
+     "lang": "c",
+     "text": "semaphore chopstick[5] = {1,1,1,1,1};\nsemaphore room = 4;          // at most 4 may try\nvoid philosopher(int i) {\n    while (1) {\n        think();\n        wait(room);\n        wait(chopstick[i]);\n        wait(chopstick[(i+1) % 5]);\n        eat();\n        signal(chopstick[(i+1) % 5]);\n        signal(chopstick[i]);\n        signal(room);\n    }\n}"
+    },
+    "dryRun": [
+     {
+      "step": "room=4",
+      "state": "4 philosophers may hold a left chopstick"
+     },
+     {
+      "step": "5th philosopher",
+      "state": "blocks on room"
+     },
+     {
+      "step": "Pigeonhole",
+      "state": "among 4 philosophers and 5 chopsticks one can always get 2"
+     },
+     {
+      "step": "Result",
+      "state": "no deadlock"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Naive left-then-right causes circular wait deadlock.",
+   "Fixes: limit to N-1, take both atomically, or asymmetric order.",
+   "It models multi-resource competition."
+  ],
+  "pitfalls": [
+   "Solving deadlock may still leave starvation."
+  ]
+ },
+ {
+  "id": "monitors",
+  "section": "Synchronization",
+  "emoji": "🖥️",
+  "title": "Monitors & Condition Variables",
+  "summary": "A language-level construct that bundles shared data, mutual exclusion and waiting.",
+  "concepts": [
+   {
+    "h": "Why monitors?",
+    "p": "Semaphores are powerful but easy to misuse (swap wait/signal, forget one) and the bugs are hard to find. A monitor is an abstract data type: shared data plus the procedures that use it. Only one thread can be active inside the monitor at any time, enforced automatically by the compiler/runtime.",
+    "analogy": "A room with a single door and a guard: one person inside at a time."
+   },
+   {
+    "h": "Condition variables",
+    "p": "Inside a monitor a thread may need to wait for a condition (buffer not empty). x.wait() releases the monitor lock and sleeps. x.signal() wakes one thread sleeping on x; if no one is waiting, the signal does nothing (no memory, unlike semaphores)."
+   },
+   {
+    "h": "Signal semantics",
+    "p": "Hoare: signaller gives the monitor to the woken thread at once. Mesa (Java, pthreads): signaller continues, woken thread competes again later, so always re-check the condition with while, not if."
+   },
+   {
+    "h": "In real code",
+    "p": "Java: synchronized + wait()/notify(). pthreads: mutex + pthread_cond_wait()/pthread_cond_signal()."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Monitor-based bounded buffer",
+    "kind": "code",
+    "code": {
+     "lang": "c",
+     "lines": [
+      "monitor BoundedBuffer {",
+      "  int count = 0; condition notFull, notEmpty;",
+      "  void put(x) {",
+      "    while (count == N) wait(notFull);",
+      "    buffer.add(x); count++;",
+      "    signal(notEmpty);",
+      "  }",
+      "  int get() {",
+      "    while (count == 0) wait(notEmpty);",
+      "    x = buffer.remove(); count--;",
+      "    signal(notFull); return x;",
+      "  }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Monitor with N=2 slots: only one thread may be inside the monitor at a time (automatic mutual exclusion).",
+      "line": 2,
+      "vars": {
+       "count": 0
+      }
+     },
+     {
+      "note": "Producer calls put(1): enters the monitor.",
+      "line": 3,
+      "vars": {
+       "count": 0,
+       "inside": "Producer"
+      }
+     },
+     {
+      "note": "count (0) != N so no waiting.",
+      "line": 4,
+      "vars": {
+       "count": 0,
+       "inside": "Producer"
+      }
+     },
+     {
+      "note": "Item added, count = 1.",
+      "line": 5,
+      "vars": {
+       "count": 1,
+       "inside": "Producer"
+      }
+     },
+     {
+      "note": "signal(notEmpty): nobody waiting, so the signal is lost (unlike a semaphore). Leaves monitor.",
+      "line": 6,
+      "vars": {
+       "count": 1,
+       "inside": "-"
+      }
+     },
+     {
+      "note": "Consumer calls get(): enters the monitor.",
+      "line": 8,
+      "vars": {
+       "count": 1,
+       "inside": "Consumer"
+      }
+     },
+     {
+      "note": "Item removed; count = 0.",
+      "line": 10,
+      "vars": {
+       "count": 1,
+       "inside": "Consumer"
+      }
+     },
+     {
+      "note": "signal(notFull): nobody waiting.",
+      "line": 11,
+      "vars": {
+       "count": 0,
+       "inside": "Consumer"
+      }
+     },
+     {
+      "note": "Consumer calls get() again.",
+      "line": 8,
+      "vars": {
+       "count": 0,
+       "inside": "Consumer"
+      }
+     },
+     {
+      "note": "count == 0, so wait(notEmpty): consumer sleeps on the condition and RELEASES the monitor lock.",
+      "line": 9,
+      "vars": {
+       "count": 0,
+       "inside": "-",
+       "sleeping on notEmpty": "Consumer"
+      }
+     },
+     {
+      "note": "Producer calls put(2): can enter because the consumer released the lock.",
+      "line": 3,
+      "vars": {
+       "count": 0,
+       "inside": "Producer",
+       "sleeping on notEmpty": "Consumer"
+      }
+     },
+     {
+      "note": "Item added, count = 1.",
+      "line": 5,
+      "vars": {
+       "count": 1,
+       "inside": "Producer",
+       "sleeping on notEmpty": "Consumer"
+      }
+     },
+     {
+      "note": "signal(notEmpty) wakes the consumer; it re-checks count in the while loop.",
+      "line": 6,
+      "vars": {
+       "count": 1,
+       "inside": "Producer -> Consumer",
+       "sleeping on notEmpty": "-"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "pthreads condition variable pattern",
+    "code": {
+     "lang": "c",
+     "text": "pthread_mutex_lock(&m);\nwhile (count == 0)                 // WHILE, not if\n    pthread_cond_wait(&notEmpty, &m); // unlock m, sleep, relock on wake\nitem = remove();\ncount--;\npthread_cond_signal(&notFull);\npthread_mutex_unlock(&m);"
+    },
+    "dryRun": [
+     {
+      "step": "count==0",
+      "state": "wait: lock released, thread sleeps"
+     },
+     {
+      "step": "producer adds + signal",
+      "state": "consumer wakes, reacquires lock"
+     },
+     {
+      "step": "re-check while",
+      "state": "if another consumer took the item, sleep again"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Monitor = data + procedures + automatic mutual exclusion.",
+   "wait() releases the lock; signal() wakes a waiter and is lost if none.",
+   "Use while loops around wait (Mesa semantics)."
+  ],
+  "pitfalls": [
+   "Using if instead of while can cause wrong behaviour after spurious or stolen wakeups."
+  ]
+ }
+]

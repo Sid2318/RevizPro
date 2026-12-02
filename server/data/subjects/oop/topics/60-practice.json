@@ -1,0 +1,1606 @@
+[
+ {
+  "id": "parking-lot",
+  "section": "Practice Designs",
+  "emoji": "🅿️",
+  "title": "Parking Lot",
+  "summary": "Design a multi-floor lot that issues tickets, finds spots and takes payment.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "Multiple floors, spots of types (compact, large, bike), entry/exit gates, ticket on entry, fee by time, payment on exit."
+   },
+   {
+    "h": "Classes",
+    "p": "ParkingLot (Singleton), Floor, Spot (abstract) with subtypes, Vehicle (abstract) with subtypes, Ticket, FeeStrategy, Payment."
+   },
+   {
+    "h": "Patterns",
+    "p": "Singleton for the lot, Strategy for fee calculation (hourly, flat), Factory for spots/vehicles."
+   },
+   {
+    "h": "Flow",
+    "p": "Vehicle arrives -> lot finds a free spot matching its type -> Ticket created -> on exit compute fee via strategy -> free the spot."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Parking Lot class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "L",
+       "x": 320,
+       "y": 40,
+       "label": "ParkingLot",
+       "shape": "box",
+       "w": 210,
+       "h": 40,
+       "sub": [
+        "- floors",
+        "+ park(v): Ticket",
+        "+ exit(t): fee"
+       ]
+      },
+      {
+       "id": "F",
+       "x": 100,
+       "y": 170,
+       "label": "Floor",
+       "shape": "box",
+       "w": 180,
+       "h": 40,
+       "sub": [
+        "- spots",
+        "+ findSpot(type)"
+       ]
+      },
+      {
+       "id": "Sp",
+       "x": 100,
+       "y": 300,
+       "label": "Spot",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- id, type",
+        "- free"
+       ]
+      },
+      {
+       "id": "V",
+       "x": 320,
+       "y": 300,
+       "label": "Vehicle",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "- plate, type"
+       ]
+      },
+      {
+       "id": "T",
+       "x": 540,
+       "y": 170,
+       "label": "Ticket",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- spot, entry time"
+       ]
+      },
+      {
+       "id": "Fs",
+       "x": 540,
+       "y": 300,
+       "label": "<<interface>> FeeStrategy",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ fee(minutes)"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "L",
+       "to": "F",
+       "directed": true,
+       "label": "1..*"
+      },
+      {
+       "from": "F",
+       "to": "Sp",
+       "directed": true,
+       "label": "1..*"
+      },
+      {
+       "from": "L",
+       "to": "T",
+       "directed": true,
+       "label": "issues"
+      },
+      {
+       "from": "T",
+       "to": "Sp",
+       "directed": true
+      },
+      {
+       "from": "T",
+       "to": "V",
+       "directed": true
+      },
+      {
+       "from": "L",
+       "to": "Fs",
+       "directed": true,
+       "label": "uses",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Core aggregate: ParkingLot owns Floors.",
+      "states": {
+       "L": "active",
+       "F": "active"
+      },
+      "edgeStates": {
+       "L-F": "active"
+      }
+     },
+     {
+      "note": "Each Floor owns Spots.",
+      "states": {
+       "Sp": "new"
+      },
+      "edgeStates": {
+       "F-Sp": "active"
+      }
+     },
+     {
+      "note": "Vehicles park in compatible Spots.",
+      "states": {
+       "V": "new"
+      }
+     },
+     {
+      "note": "A Ticket links Vehicle, Spot and entry time.",
+      "states": {
+       "T": "new"
+      },
+      "edgeStates": {
+       "L-T": "active",
+       "T-Sp": "active",
+       "T-V": "active"
+      }
+     },
+     {
+      "note": "FeeStrategy computes the price on exit.",
+      "states": {
+       "Fs": "new"
+      },
+      "edgeStates": {
+       "L-Fs": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Parking Lot skeleton",
+    "code": {
+     "lang": "java",
+     "text": "enum VehicleType { BIKE, CAR, TRUCK }\nabstract class Vehicle { String plate; VehicleType type; }\nclass Spot { int id; VehicleType type; boolean free = true; }\nclass Floor {\n    List<Spot> spots;\n    Optional<Spot> findSpot(VehicleType t) {\n        return spots.stream().filter(s -> s.free && s.type == t).findFirst();\n    }\n}\ninterface FeeStrategy { double fee(long minutes); }\nclass HourlyFee implements FeeStrategy { public double fee(long m) { return Math.ceil(m / 60.0) * 2; } }\nclass Ticket { Spot spot; Vehicle v; long entry = System.currentTimeMillis(); }\nclass ParkingLot {\n    private static final ParkingLot I = new ParkingLot();\n    List<Floor> floors; FeeStrategy fee = new HourlyFee();\n    Ticket park(Vehicle v) { /* find spot, mark taken, return ticket */ return null; }\n    double exit(Ticket t) { t.spot.free = true; return fee.fee(30); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Sketch UML before code."
+  ]
+ },
+ {
+  "id": "library-management",
+  "section": "Practice Designs",
+  "emoji": "📚",
+  "title": "Library Management",
+  "summary": "Design books, members, lending and fines.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "Catalogue of books with many copies, members, search by title/author, borrow and return, due dates and fines, reservations."
+   },
+   {
+    "h": "Classes",
+    "p": "Library, Book (title, author), BookItem (a physical copy with barcode and status), Member, Loan, Fine, Catalog."
+   },
+   {
+    "h": "Key idea",
+    "p": "Separate Book (abstract title) from BookItem (physical copy). A Member has many Loans; a Loan links one Member and one BookItem."
+   },
+   {
+    "h": "Patterns",
+    "p": "Observer for reservation notifications, Strategy for fines, Factory for member types."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Library Management class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "Li",
+       "x": 320,
+       "y": 40,
+       "label": "Library",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ search(q)",
+        "+ checkout(m, item)"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 100,
+       "y": 170,
+       "label": "Book",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "- title, author"
+       ]
+      },
+      {
+       "id": "Bi",
+       "x": 100,
+       "y": 300,
+       "label": "BookItem",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- barcode",
+        "- status"
+       ]
+      },
+      {
+       "id": "M",
+       "x": 540,
+       "y": 170,
+       "label": "Member",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "- name",
+        "- loans"
+       ]
+      },
+      {
+       "id": "Lo",
+       "x": 540,
+       "y": 300,
+       "label": "Loan",
+       "shape": "box",
+       "w": 180,
+       "h": 40,
+       "sub": [
+        "- due date",
+        "+ returnItem()"
+       ]
+      },
+      {
+       "id": "Fi",
+       "x": 320,
+       "y": 300,
+       "label": "Fine",
+       "shape": "box",
+       "w": 120,
+       "h": 40,
+       "sub": [
+        "- amount"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "Li",
+       "to": "B",
+       "directed": true,
+       "label": "catalog"
+      },
+      {
+       "from": "B",
+       "to": "Bi",
+       "directed": true,
+       "label": "1..*"
+      },
+      {
+       "from": "Li",
+       "to": "M",
+       "directed": true,
+       "label": "members"
+      },
+      {
+       "from": "M",
+       "to": "Lo",
+       "directed": true,
+       "label": "0..*"
+      },
+      {
+       "from": "Lo",
+       "to": "Bi",
+       "directed": true
+      },
+      {
+       "from": "Lo",
+       "to": "Fi",
+       "directed": true,
+       "label": "may incur",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Library manages Books and Members.",
+      "states": {
+       "Li": "active",
+       "B": "active",
+       "M": "active"
+      },
+      "edgeStates": {
+       "Li-B": "active",
+       "Li-M": "active"
+      }
+     },
+     {
+      "note": "A Book has many physical copies: BookItem.",
+      "states": {
+       "Bi": "new"
+      },
+      "edgeStates": {
+       "B-Bi": "active"
+      }
+     },
+     {
+      "note": "Borrowing creates a Loan between a Member and a BookItem.",
+      "states": {
+       "Lo": "new"
+      },
+      "edgeStates": {
+       "M-Lo": "active",
+       "Lo-Bi": "active"
+      }
+     },
+     {
+      "note": "Late return creates a Fine.",
+      "states": {
+       "Fi": "new"
+      },
+      "edgeStates": {
+       "Lo-Fi": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Library Management skeleton",
+    "code": {
+     "lang": "java",
+     "text": "enum Status { AVAILABLE, LOANED, RESERVED }\nclass Book { String title, author; List<BookItem> copies; }\nclass BookItem { String barcode; Status status = Status.AVAILABLE; Book book; }\nclass Member { String name; List<Loan> loans = new ArrayList<>(); }\nclass Loan {\n    Member m; BookItem item; LocalDate due;\n    Loan(Member m, BookItem i) { this.m = m; item = i; due = LocalDate.now().plusDays(14); i.status = Status.LOANED; }\n    long returnItem() { item.status = Status.AVAILABLE; return Math.max(0, ChronoUnit.DAYS.between(due, LocalDate.now())) * 1; }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Sketch UML before code."
+  ]
+ },
+ {
+  "id": "elevator",
+  "section": "Practice Designs",
+  "emoji": "🛗",
+  "title": "Elevator System",
+  "summary": "Design elevators that serve requests efficiently using a state machine and scheduling.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "Several elevators and floors, hall calls (up/down) and cabin calls (floor), doors, capacity, a scheduler that picks which elevator answers a call."
+   },
+   {
+    "h": "Classes",
+    "p": "ElevatorSystem, Elevator, Request, Direction (enum), State (Idle, MovingUp, MovingDown, DoorsOpen), Scheduler interface."
+   },
+   {
+    "h": "Patterns",
+    "p": "State for the elevator behaviour, Strategy for scheduling (nearest car, SCAN), Command for requests, Observer for display panels."
+   },
+   {
+    "h": "Algorithm",
+    "p": "SCAN: keep going in the current direction serving requests on the way, then reverse. Keep a sorted set of up-stops and down-stops."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Elevator System class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "S",
+       "x": 320,
+       "y": 40,
+       "label": "ElevatorSystem",
+       "shape": "box",
+       "w": 210,
+       "h": 40,
+       "sub": [
+        "+ request(floor, dir)"
+       ]
+      },
+      {
+       "id": "E",
+       "x": 120,
+       "y": 170,
+       "label": "Elevator",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- floor",
+        "- direction",
+        "- stops",
+        "+ step()"
+       ]
+      },
+      {
+       "id": "Sc",
+       "x": 520,
+       "y": 170,
+       "label": "<<interface>> Scheduler",
+       "shape": "box",
+       "w": 210,
+       "h": 40,
+       "sub": [
+        "+ pick(elevators, req)"
+       ]
+      },
+      {
+       "id": "St",
+       "x": 120,
+       "y": 320,
+       "label": "<<interface>> ElevatorState",
+       "shape": "box",
+       "w": 190,
+       "h": 40
+      },
+      {
+       "id": "R",
+       "x": 520,
+       "y": 320,
+       "label": "Request",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- floor, direction"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "S",
+       "to": "E",
+       "directed": true,
+       "label": "1..*"
+      },
+      {
+       "from": "S",
+       "to": "Sc",
+       "directed": true,
+       "label": "uses",
+       "dashed": true
+      },
+      {
+       "from": "E",
+       "to": "St",
+       "directed": true,
+       "label": "state"
+      },
+      {
+       "from": "S",
+       "to": "R",
+       "directed": true,
+       "label": "receives",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "ElevatorSystem coordinates all cars.",
+      "states": {
+       "S": "active",
+       "E": "active"
+      },
+      "edgeStates": {
+       "S-E": "active"
+      }
+     },
+     {
+      "note": "A Request arrives from a floor button.",
+      "states": {
+       "R": "new"
+      },
+      "edgeStates": {
+       "S-R": "active"
+      }
+     },
+     {
+      "note": "Scheduler picks the best Elevator (Strategy).",
+      "states": {
+       "Sc": "new"
+      },
+      "edgeStates": {
+       "S-Sc": "active"
+      }
+     },
+     {
+      "note": "Elevator changes behaviour through its State (idle, moving, doors open).",
+      "states": {
+       "St": "new"
+      },
+      "edgeStates": {
+       "E-St": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Elevator System skeleton",
+    "code": {
+     "lang": "java",
+     "text": "enum Direction { UP, DOWN, IDLE }\nclass Request { int floor; Direction dir; }\ninterface Scheduler { Elevator pick(List<Elevator> es, Request r); }\nclass NearestScheduler implements Scheduler {\n    public Elevator pick(List<Elevator> es, Request r) {\n        return Collections.min(es, Comparator.comparingInt(e -> Math.abs(e.floor - r.floor)));\n    }\n}\nclass Elevator {\n    int floor; Direction dir = Direction.IDLE;\n    TreeSet<Integer> stops = new TreeSet<>();\n    void addStop(int f) { stops.add(f); }\n    void step() { /* move one floor toward next stop, open doors on arrival */ }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Sketch UML before code."
+  ]
+ },
+ {
+  "id": "tic-tac-toe",
+  "section": "Practice Designs",
+  "emoji": "❌",
+  "title": "Tic-Tac-Toe",
+  "summary": "Design a game with Board, Players and win detection.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "3x3 board, two players alternate, detect win (row/col/diagonal) or draw. Make it extendable to NxN and AI players."
+   },
+   {
+    "h": "Classes",
+    "p": "Game (controller), Board (grid, place, isFull, hasWinner), Player (interface or abstract, HumanPlayer, BotPlayer), Mark (enum), Move."
+   },
+   {
+    "h": "Design choices",
+    "p": "Board knows nothing about players, only marks. Game owns the turn loop. Player strategy decides the move (Strategy pattern)."
+   },
+   {
+    "h": "Win check",
+    "p": "After each move check only the row, column and diagonals touched. For NxN keep counters per row/col: O(1) per move."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Tic-Tac-Toe class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "G",
+       "x": 320,
+       "y": 40,
+       "label": "Game",
+       "shape": "box",
+       "w": 180,
+       "h": 40,
+       "sub": [
+        "- current",
+        "+ play()"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 120,
+       "y": 190,
+       "label": "Board",
+       "shape": "box",
+       "w": 180,
+       "h": 40,
+       "sub": [
+        "- grid",
+        "+ place(r,c,m)",
+        "+ hasWinner()"
+       ]
+      },
+      {
+       "id": "P",
+       "x": 520,
+       "y": 190,
+       "label": "<<abstract>> Player",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- mark",
+        "+ nextMove(board)"
+       ]
+      },
+      {
+       "id": "H",
+       "x": 420,
+       "y": 330,
+       "label": "HumanPlayer",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "Bo",
+       "x": 620,
+       "y": 330,
+       "label": "BotPlayer",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "G",
+       "to": "B",
+       "directed": true,
+       "label": "has-a"
+      },
+      {
+       "from": "G",
+       "to": "P",
+       "directed": true,
+       "label": "2"
+      },
+      {
+       "from": "H",
+       "to": "P",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Bo",
+       "to": "P",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Game owns a Board and two Players.",
+      "states": {
+       "G": "active",
+       "B": "active",
+       "P": "active"
+      },
+      "edgeStates": {
+       "G-B": "active",
+       "G-P": "active"
+      }
+     },
+     {
+      "note": "Board stores marks and checks win.",
+      "states": {
+       "B": "found"
+      }
+     },
+     {
+      "note": "Player decides moves; Human and Bot differ (Strategy).",
+      "states": {
+       "H": "new",
+       "Bo": "new"
+      },
+      "edgeStates": {
+       "H-P": "active",
+       "Bo-P": "active"
+      }
+     },
+     {
+      "note": "Game loop: ask current player for a move, apply to board, check win, swap.",
+      "states": {
+       "G": "swap"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Board.place trace",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Board {",
+      "    char[][] g = new char[3][3];",
+      "    boolean place(int r, int c, char m) {",
+      "        if (g[r][c] != 0) return false;",
+      "        g[r][c] = m; return true;",
+      "    }",
+      "}",
+      "Board b = new Board();",
+      "b.place(1, 1, 'X');",
+      "b.place(1, 1, 'O');",
+      "b.place(0, 0, 'O');"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Empty 3x3 board.",
+      "line": 8,
+      "vars": {
+       "cells used": 0
+      }
+     },
+     {
+      "note": "X plays centre.",
+      "line": 9,
+      "vars": {
+       "r": 1,
+       "c": 1,
+       "m": "X"
+      }
+     },
+     {
+      "note": "Cell is empty.",
+      "line": 4,
+      "vars": {
+       "g[1][1]": 0
+      }
+     },
+     {
+      "note": "Mark stored, returns true.",
+      "line": 5,
+      "vars": {
+       "g[1][1]": "X"
+      },
+      "out": "placed X"
+     },
+     {
+      "note": "O tries the same cell.",
+      "line": 10,
+      "vars": {
+       "m": "O"
+      },
+      "out": "placed X"
+     },
+     {
+      "note": "Cell taken: returns false and the turn is not consumed.",
+      "line": 4,
+      "vars": {
+       "g[1][1]": "X"
+      },
+      "out": "placed X\nrejected (false)"
+     },
+     {
+      "note": "A valid move succeeds.",
+      "line": 11,
+      "vars": {
+       "m": "O"
+      },
+      "out": "placed X\nrejected (false)\nplaced O"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Tic-Tac-Toe skeleton",
+    "code": {
+     "lang": "java",
+     "text": "enum Mark { X, O }\nclass Board {\n    private final Mark[][] g = new Mark[3][3];\n    boolean place(int r, int c, Mark m) {\n        if (g[r][c] != null) return false;\n        g[r][c] = m; return true;\n    }\n    boolean hasWinner(Mark m) { /* check rows, cols, diagonals */ return false; }\n}\nabstract class Player {\n    final Mark mark; Player(Mark m) { mark = m; }\n    abstract int[] nextMove(Board b);\n}\nclass Game {\n    Board board = new Board(); Player[] ps; int turn;\n    void play() {\n        while (true) {\n            Player p = ps[turn % 2];\n            int[] mv = p.nextMove(board);\n            if (board.place(mv[0], mv[1], p.mark)) {\n                if (board.hasWinner(p.mark)) break;\n                turn++;\n            }\n        }\n    }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Sketch UML before code."
+  ]
+ },
+ {
+  "id": "atm",
+  "section": "Practice Designs",
+  "emoji": "🏧",
+  "title": "ATM",
+  "summary": "Design an ATM with card, PIN, accounts and cash dispensing using a state machine.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "Insert card, enter PIN, check balance, withdraw, deposit, eject card. Handle wrong PIN, insufficient funds, and cash availability."
+   },
+   {
+    "h": "Classes",
+    "p": "ATM, Card, Account (Savings, Current), Bank (service), CashDispenser, Transaction (Withdraw, Deposit), ATMState."
+   },
+   {
+    "h": "Patterns",
+    "p": "State for the ATM flow (Idle, HasCard, Authenticated), Chain of Responsibility for dispensing notes (100, 50, 20), Command for transactions."
+   },
+   {
+    "h": "Rules",
+    "p": "Only the Account changes balances (encapsulation). The ATM talks to the Bank through an interface (DIP), so the bank can be faked in tests."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "ATM class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 320,
+       "y": 40,
+       "label": "ATM",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- state",
+        "+ insertCard()",
+        "+ enterPin()",
+        "+ withdraw()"
+       ]
+      },
+      {
+       "id": "S",
+       "x": 100,
+       "y": 190,
+       "label": "<<interface>> ATMState",
+       "shape": "box",
+       "w": 190,
+       "h": 40
+      },
+      {
+       "id": "Bk",
+       "x": 540,
+       "y": 190,
+       "label": "<<interface>> BankService",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "+ verify(card, pin)",
+        "+ debit(acct, amt)"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 100,
+       "y": 330,
+       "label": "Card",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "- number"
+       ]
+      },
+      {
+       "id": "Ac",
+       "x": 540,
+       "y": 330,
+       "label": "Account",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "- balance"
+       ]
+      },
+      {
+       "id": "D",
+       "x": 320,
+       "y": 330,
+       "label": "CashDispenser",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "+ dispense(amt)"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "S",
+       "directed": true,
+       "label": "state"
+      },
+      {
+       "from": "A",
+       "to": "Bk",
+       "directed": true,
+       "label": "uses",
+       "dashed": true
+      },
+      {
+       "from": "A",
+       "to": "D",
+       "directed": true,
+       "label": "has-a"
+      },
+      {
+       "from": "A",
+       "to": "C",
+       "directed": true,
+       "label": "reads",
+       "dashed": true
+      },
+      {
+       "from": "Bk",
+       "to": "Ac",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "ATM is the controller.",
+      "states": {
+       "A": "active"
+      }
+     },
+     {
+      "note": "It delegates behaviour to its current State.",
+      "states": {
+       "S": "new"
+      },
+      "edgeStates": {
+       "A-S": "active"
+      }
+     },
+     {
+      "note": "It reaches accounts only through BankService.",
+      "states": {
+       "Bk": "new",
+       "Ac": "new"
+      },
+      "edgeStates": {
+       "A-Bk": "active",
+       "Bk-Ac": "active"
+      }
+     },
+     {
+      "note": "CashDispenser hands out notes.",
+      "states": {
+       "D": "new"
+      },
+      "edgeStates": {
+       "A-D": "active"
+      }
+     },
+     {
+      "note": "Card identifies the customer.",
+      "states": {
+       "C": "new"
+      },
+      "edgeStates": {
+       "A-C": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "ATM state flow",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Atm {",
+      "    State state = State.IDLE;",
+      "    int balance = 100;",
+      "    void insertCard() { if (state == State.IDLE) state = State.CARD_IN; }",
+      "    void enterPin(int p) { if (state == State.CARD_IN && p == 1234) state = State.AUTH; }",
+      "    void withdraw(int a) {",
+      "        if (state == State.AUTH && a <= balance) balance -= a;",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Machine waits for a card.",
+      "line": 2,
+      "vars": {
+       "state": "IDLE",
+       "balance": 100
+      }
+     },
+     {
+      "note": "withdraw() before login does nothing: the state guards it.",
+      "line": 6,
+      "vars": {
+       "state": "IDLE"
+      },
+      "out": "ignored: not authenticated"
+     },
+     {
+      "note": "Card inserted: IDLE -> CARD_IN.",
+      "line": 4,
+      "vars": {
+       "state": "CARD_IN"
+      },
+      "out": "ignored: not authenticated"
+     },
+     {
+      "note": "Correct PIN: CARD_IN -> AUTH.",
+      "line": 5,
+      "vars": {
+       "state": "AUTH",
+       "p": 1234
+      },
+      "out": "ignored: not authenticated"
+     },
+     {
+      "note": "withdraw(30): authenticated and enough balance.",
+      "line": 7,
+      "vars": {
+       "a": 30,
+       "balance": 100
+      },
+      "out": "ignored: not authenticated"
+     },
+     {
+      "note": "Balance reduced; cash dispensed.",
+      "line": 7,
+      "vars": {
+       "balance": 70
+      },
+      "out": "ignored: not authenticated\ndispensed 30"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "ATM skeleton",
+    "code": {
+     "lang": "java",
+     "text": "enum State { IDLE, CARD_IN, AUTH }\ninterface BankService {\n    boolean verify(String card, int pin);\n    boolean debit(String acct, int amt);\n}\nclass CashDispenser {\n    int[] notes = {100, 50, 20};\n    void dispense(int amt) { for (int n : notes) { int k = amt / n; amt %= n; /* release k notes */ } }\n}\nclass Atm {\n    State state = State.IDLE; BankService bank; CashDispenser disp;\n    void insertCard(String c) { if (state == State.IDLE) state = State.CARD_IN; }\n    void enterPin(int p) { if (state == State.CARD_IN && bank.verify(\"card\", p)) state = State.AUTH; }\n    void withdraw(int a) { if (state == State.AUTH && bank.debit(\"acct\", a)) disp.dispense(a); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Sketch UML before code."
+  ]
+ },
+ {
+  "id": "interview-qa-1",
+  "section": "OOP Interview Questions",
+  "emoji": "🎤",
+  "title": "Interview Q&A 1: Fundamentals",
+  "summary": "Short, crisp answers to commonly asked OOP questions.",
+  "concepts": [
+   {
+    "h": "1. What are the four pillars of OOP?",
+    "p": "Encapsulation (hide data), Abstraction (hide complexity), Inheritance (reuse via is-a), Polymorphism (many forms behind one interface)."
+   },
+   {
+    "h": "2. Class vs object?",
+    "p": "A class is a blueprint; an object is an instance with its own state in memory."
+   },
+   {
+    "h": "3. Abstract class vs interface?",
+    "p": "Abstract class: shared state and partial code, single inheritance. Interface: contract, many allowed, no instance state."
+   },
+   {
+    "h": "4. Overloading vs overriding?",
+    "p": "Overloading: same name, different parameters, resolved at compile time. Overriding: subclass replaces a method, resolved at run time."
+   },
+   {
+    "h": "5. What is a constructor? Can it be inherited or virtual?",
+    "p": "It initialises an object. Constructors are not inherited, not overridable; a child calls the parent one via super(...)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Interview Q&A 1: Fundamentals (quick table)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Question vs one-line answer.",
+      "tables": [
+       {
+        "name": "Q&A",
+        "columns": [
+         "Question",
+         "Short answer"
+        ],
+        "rows": [
+         [
+          "1. What are the four pillars of OOP?",
+          "Encapsulation (hide data), Abstraction (hide complexity), Inheritance "
+         ],
+         [
+          "2. Class vs object?",
+          "A class is a blueprint; an object is an instance with its own state in"
+         ],
+         [
+          "3. Abstract class vs interface?",
+          "Abstract class: shared state and partial code, single inheritance. Int"
+         ],
+         [
+          "4. Overloading vs overriding?",
+          "Overloading: same name, different parameters, resolved at compile time"
+         ],
+         [
+          "5. What is a constructor? Can it be inherited or virtual?",
+          "It initialises an object. Constructors are not inherited, not overrida"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Say the short answer first, then add one example.",
+      "tables": [
+       {
+        "name": "Q&A",
+        "columns": [
+         "Question",
+         "Short answer"
+        ],
+        "rows": [
+         [
+          "1. What are the four pillars of OOP?",
+          "Encapsulation (hide data), Abstraction (hide complexity), Inheritance "
+         ],
+         [
+          "2. Class vs object?",
+          "A class is a blueprint; an object is an instance with its own state in"
+         ],
+         [
+          "3. Abstract class vs interface?",
+          "Abstract class: shared state and partial code, single inheritance. Int"
+         ],
+         [
+          "4. Overloading vs overriding?",
+          "Overloading: same name, different parameters, resolved at compile time"
+         ],
+         [
+          "5. What is a constructor? Can it be inherited or virtual?",
+          "It initialises an object. Constructors are not inherited, not overrida"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "How to answer",
+    "explanation": "Answer in three parts: definition, why it matters, a tiny example. Example for question 1: \"1. What are the four pillars of OOP?\" -> Encapsulation (hide data), Abstraction (hide complexity), Inheritance (reuse via is-a), Polymorphism (many forms behind one interface)."
+   }
+  ],
+  "takeaways": [
+   "Lead with a definition.",
+   "Give one concrete example.",
+   "Mention trade-offs."
+  ]
+ },
+ {
+  "id": "interview-qa-2",
+  "section": "OOP Interview Questions",
+  "emoji": "🎤",
+  "title": "Interview Q&A 2: Language Details",
+  "summary": "Short, crisp answers to commonly asked OOP questions.",
+  "concepts": [
+   {
+    "h": "6. Is Java pass-by-value or pass-by-reference?",
+    "p": "Always pass-by-value; for objects the value is a copy of the reference."
+   },
+   {
+    "h": "7. == vs equals()?",
+    "p": "== compares references/primitives; equals compares logical content when overridden."
+   },
+   {
+    "h": "8. Why override hashCode with equals?",
+    "p": "Hash collections use hashCode first; equal objects must have equal hashes or lookups fail."
+   },
+   {
+    "h": "9. Shallow vs deep copy?",
+    "p": "Shallow shares inner objects; deep duplicates the whole graph."
+   },
+   {
+    "h": "10. What does static mean?",
+    "p": "Belongs to the class, one shared copy, no this; used for constants and utilities."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Interview Q&A 2: Language Details (quick table)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Question vs one-line answer.",
+      "tables": [
+       {
+        "name": "Q&A",
+        "columns": [
+         "Question",
+         "Short answer"
+        ],
+        "rows": [
+         [
+          "6. Is Java pass-by-value or pass-by-reference?",
+          "Always pass-by-value; for objects the value is a copy of the reference"
+         ],
+         [
+          "7. == vs equals()?",
+          "== compares references/primitives; equals compares logical content whe"
+         ],
+         [
+          "8. Why override hashCode with equals?",
+          "Hash collections use hashCode first; equal objects must have equal has"
+         ],
+         [
+          "9. Shallow vs deep copy?",
+          "Shallow shares inner objects; deep duplicates the whole graph."
+         ],
+         [
+          "10. What does static mean?",
+          "Belongs to the class, one shared copy, no this; used for constants and"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Say the short answer first, then add one example.",
+      "tables": [
+       {
+        "name": "Q&A",
+        "columns": [
+         "Question",
+         "Short answer"
+        ],
+        "rows": [
+         [
+          "6. Is Java pass-by-value or pass-by-reference?",
+          "Always pass-by-value; for objects the value is a copy of the reference"
+         ],
+         [
+          "7. == vs equals()?",
+          "== compares references/primitives; equals compares logical content whe"
+         ],
+         [
+          "8. Why override hashCode with equals?",
+          "Hash collections use hashCode first; equal objects must have equal has"
+         ],
+         [
+          "9. Shallow vs deep copy?",
+          "Shallow shares inner objects; deep duplicates the whole graph."
+         ],
+         [
+          "10. What does static mean?",
+          "Belongs to the class, one shared copy, no this; used for constants and"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "How to answer",
+    "explanation": "Answer in three parts: definition, why it matters, a tiny example. Example for question 1: \"6. Is Java pass-by-value or pass-by-reference?\" -> Always pass-by-value; for objects the value is a copy of the reference."
+   }
+  ],
+  "takeaways": [
+   "Lead with a definition.",
+   "Give one concrete example.",
+   "Mention trade-offs."
+  ]
+ },
+ {
+  "id": "interview-qa-3",
+  "section": "OOP Interview Questions",
+  "emoji": "🎤",
+  "title": "Interview Q&A 3: Design Thinking",
+  "summary": "Short, crisp answers to commonly asked OOP questions.",
+  "concepts": [
+   {
+    "h": "11. Composition vs inheritance?",
+    "p": "Composition (has-a) is more flexible and less coupled; inherit only for true is-a."
+   },
+   {
+    "h": "12. What is coupling and cohesion?",
+    "p": "Coupling: dependence between classes (want low). Cohesion: how related a class's members are (want high)."
+   },
+   {
+    "h": "13. What is SOLID?",
+    "p": "SRP, Open/Closed, Liskov, Interface Segregation, Dependency Inversion: five rules for maintainable design."
+   },
+   {
+    "h": "14. What is dependency injection?",
+    "p": "Supply a class's dependencies from outside (constructor) instead of creating them inside."
+   },
+   {
+    "h": "15. What is the Law of Demeter?",
+    "p": "Talk only to direct collaborators; avoid a.getB().getC().do()."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Interview Q&A 3: Design Thinking (quick table)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Question vs one-line answer.",
+      "tables": [
+       {
+        "name": "Q&A",
+        "columns": [
+         "Question",
+         "Short answer"
+        ],
+        "rows": [
+         [
+          "11. Composition vs inheritance?",
+          "Composition (has-a) is more flexible and less coupled; inherit only fo"
+         ],
+         [
+          "12. What is coupling and cohesion?",
+          "Coupling: dependence between classes (want low). Cohesion: how related"
+         ],
+         [
+          "13. What is SOLID?",
+          "SRP, Open/Closed, Liskov, Interface Segregation, Dependency Inversion:"
+         ],
+         [
+          "14. What is dependency injection?",
+          "Supply a class's dependencies from outside (constructor) instead of cr"
+         ],
+         [
+          "15. What is the Law of Demeter?",
+          "Talk only to direct collaborators; avoid a.getB().getC().do()."
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Say the short answer first, then add one example.",
+      "tables": [
+       {
+        "name": "Q&A",
+        "columns": [
+         "Question",
+         "Short answer"
+        ],
+        "rows": [
+         [
+          "11. Composition vs inheritance?",
+          "Composition (has-a) is more flexible and less coupled; inherit only fo"
+         ],
+         [
+          "12. What is coupling and cohesion?",
+          "Coupling: dependence between classes (want low). Cohesion: how related"
+         ],
+         [
+          "13. What is SOLID?",
+          "SRP, Open/Closed, Liskov, Interface Segregation, Dependency Inversion:"
+         ],
+         [
+          "14. What is dependency injection?",
+          "Supply a class's dependencies from outside (constructor) instead of cr"
+         ],
+         [
+          "15. What is the Law of Demeter?",
+          "Talk only to direct collaborators; avoid a.getB().getC().do()."
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "How to answer",
+    "explanation": "Answer in three parts: definition, why it matters, a tiny example. Example for question 1: \"11. Composition vs inheritance?\" -> Composition (has-a) is more flexible and less coupled; inherit only for true is-a."
+   }
+  ],
+  "takeaways": [
+   "Lead with a definition.",
+   "Give one concrete example.",
+   "Mention trade-offs."
+  ]
+ },
+ {
+  "id": "interview-qa-4",
+  "section": "OOP Interview Questions",
+  "emoji": "🎤",
+  "title": "Interview Q&A 4: Patterns and Runtime",
+  "summary": "Short, crisp answers to commonly asked OOP questions.",
+  "concepts": [
+   {
+    "h": "16. Name 3 patterns you used and why.",
+    "p": "Strategy (swap algorithms), Observer (event notification), Factory (decouple creation)."
+   },
+   {
+    "h": "17. How to make a thread-safe Singleton?",
+    "p": "Enum singleton, holder idiom, or double-checked locking with volatile."
+   },
+   {
+    "h": "18. Strategy vs State?",
+    "p": "Both delegate to an interface. Strategy: client picks algorithm. State: object switches its own state; behaviour follows state."
+   },
+   {
+    "h": "19. Decorator vs Proxy?",
+    "p": "Decorator adds responsibilities; Proxy controls access to the same subject."
+   },
+   {
+    "h": "20. What is the diamond problem?",
+    "p": "Ambiguity from inheriting one member via two paths; C++ uses virtual inheritance, Java forbids multiple class inheritance and makes you resolve default methods."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Interview Q&A 4: Patterns and Runtime (quick table)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Question vs one-line answer.",
+      "tables": [
+       {
+        "name": "Q&A",
+        "columns": [
+         "Question",
+         "Short answer"
+        ],
+        "rows": [
+         [
+          "16. Name 3 patterns you used and why.",
+          "Strategy (swap algorithms), Observer (event notification), Factory (de"
+         ],
+         [
+          "17. How to make a thread-safe Singleton?",
+          "Enum singleton, holder idiom, or double-checked locking with volatile."
+         ],
+         [
+          "18. Strategy vs State?",
+          "Both delegate to an interface. Strategy: client picks algorithm. State"
+         ],
+         [
+          "19. Decorator vs Proxy?",
+          "Decorator adds responsibilities; Proxy controls access to the same sub"
+         ],
+         [
+          "20. What is the diamond problem?",
+          "Ambiguity from inheriting one member via two paths; C++ uses virtual i"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Say the short answer first, then add one example.",
+      "tables": [
+       {
+        "name": "Q&A",
+        "columns": [
+         "Question",
+         "Short answer"
+        ],
+        "rows": [
+         [
+          "16. Name 3 patterns you used and why.",
+          "Strategy (swap algorithms), Observer (event notification), Factory (de"
+         ],
+         [
+          "17. How to make a thread-safe Singleton?",
+          "Enum singleton, holder idiom, or double-checked locking with volatile."
+         ],
+         [
+          "18. Strategy vs State?",
+          "Both delegate to an interface. Strategy: client picks algorithm. State"
+         ],
+         [
+          "19. Decorator vs Proxy?",
+          "Decorator adds responsibilities; Proxy controls access to the same sub"
+         ],
+         [
+          "20. What is the diamond problem?",
+          "Ambiguity from inheriting one member via two paths; C++ uses virtual i"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "How to answer",
+    "explanation": "Answer in three parts: definition, why it matters, a tiny example. Example for question 1: \"16. Name 3 patterns you used and why.\" -> Strategy (swap algorithms), Observer (event notification), Factory (decouple creation)."
+   }
+  ],
+  "takeaways": [
+   "Lead with a definition.",
+   "Give one concrete example.",
+   "Mention trade-offs."
+  ]
+ }
+]

@@ -1,0 +1,3051 @@
+[
+ {
+  "id": "patterns-intro",
+  "section": "Design Patterns",
+  "emoji": "🧰",
+  "title": "Design Patterns Intro",
+  "summary": "Named, reusable solutions to recurring design problems (Gang of Four).",
+  "concepts": [
+   {
+    "h": "What they are",
+    "p": "A pattern is a proven template for organising classes to solve a common problem. It is a vocabulary, not copy-paste code.",
+    "analogy": "A recipe style: \"braise\" tells every cook what to do."
+   },
+   {
+    "h": "Three families",
+    "p": "Creational: how objects are made. Structural: how objects are composed into bigger structures. Behavioral: how objects communicate and share responsibility."
+   },
+   {
+    "h": "How to use",
+    "p": "Learn the problem first, then the pattern. Patterns apply SOLID: most rely on interfaces, composition and polymorphism."
+   },
+   {
+    "h": "Risk",
+    "p": "Forcing patterns where simple code works gives over-engineering. Apply when you feel the pain they remove."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "The 3 families",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Pattern families and members.",
+      "tables": [
+       {
+        "name": "GoF patterns",
+        "columns": [
+         "Family",
+         "Question it answers",
+         "Patterns in this course"
+        ],
+        "rows": [
+         [
+          "Creational",
+          "How do I create objects flexibly?",
+          "Singleton, Factory Method, Abstract Factory, Builder, Prototype"
+         ],
+         [
+          "Structural",
+          "How do I assemble objects?",
+          "Adapter, Decorator, Facade, Proxy, Composite"
+         ],
+         [
+          "Behavioral",
+          "How do objects collaborate?",
+          "Observer, Strategy, Command, State, Template Method, Iterator"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Creational: object creation.",
+      "tables": [
+       {
+        "name": "GoF patterns",
+        "columns": [
+         "Family",
+         "Question it answers",
+         "Patterns in this course"
+        ],
+        "rows": [
+         [
+          "Creational",
+          "How do I create objects flexibly?",
+          "Singleton, Factory Method, Abstract Factory, Builder, Prototype"
+         ],
+         [
+          "Structural",
+          "How do I assemble objects?",
+          "Adapter, Decorator, Facade, Proxy, Composite"
+         ],
+         [
+          "Behavioral",
+          "How do objects collaborate?",
+          "Observer, Strategy, Command, State, Template Method, Iterator"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Structural: composition of classes and objects.",
+      "tables": [
+       {
+        "name": "GoF patterns",
+        "columns": [
+         "Family",
+         "Question it answers",
+         "Patterns in this course"
+        ],
+        "rows": [
+         [
+          "Creational",
+          "How do I create objects flexibly?",
+          "Singleton, Factory Method, Abstract Factory, Builder, Prototype"
+         ],
+         [
+          "Structural",
+          "How do I assemble objects?",
+          "Adapter, Decorator, Facade, Proxy, Composite"
+         ],
+         [
+          "Behavioral",
+          "How do objects collaborate?",
+          "Observer, Strategy, Command, State, Template Method, Iterator"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Behavioral: algorithms and responsibilities.",
+      "tables": [
+       {
+        "name": "GoF patterns",
+        "columns": [
+         "Family",
+         "Question it answers",
+         "Patterns in this course"
+        ],
+        "rows": [
+         [
+          "Creational",
+          "How do I create objects flexibly?",
+          "Singleton, Factory Method, Abstract Factory, Builder, Prototype"
+         ],
+         [
+          "Structural",
+          "How do I assemble objects?",
+          "Adapter, Decorator, Facade, Proxy, Composite"
+         ],
+         [
+          "Behavioral",
+          "How do objects collaborate?",
+          "Observer, Strategy, Command, State, Template Method, Iterator"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Pattern template",
+    "code": {
+     "lang": "java",
+     "text": "// Example of recognising a pattern by its shape\ninterface Payment { void pay(int amt); }   // Strategy shape\nclass Cart { Payment p; void checkout(int a) { p.pay(a); } }"
+    },
+    "explanation": "Every pattern card in this course answers: Intent, Structure (UML), When to use, Watch out. Learn to recognise the problem first."
+   }
+  ],
+  "takeaways": [
+   "Patterns are vocabulary for design.",
+   "Three families: creational, structural, behavioral.",
+   "Do not force them."
+  ]
+ },
+ {
+  "id": "singleton",
+  "section": "Patterns: Creational",
+  "emoji": "1️⃣",
+  "title": "Singleton",
+  "summary": "Exactly one instance, with a global access point.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Guarantee one instance of a class and provide one place to get it. Use a private constructor and a static accessor.",
+    "analogy": "The president of a country: one at a time."
+   },
+   {
+    "h": "Thread-safe variants",
+    "p": "Eager: static final instance created at class load (simple, safe). Synchronized getInstance (safe, slow). Double-checked locking with volatile (fast). Holder idiom: static inner class loaded lazily and safely. Enum singleton: simplest, also safe against reflection and serialization."
+   },
+   {
+    "h": "When to use",
+    "p": "Truly single shared resource: configuration, logger, connection pool. Often a DI-managed single instance is better."
+   },
+   {
+    "h": "Watch out",
+    "p": "It is global state: hard to test, hides dependencies, can violate SRP. Without volatile, double-checked locking is broken."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Double-checked locking trace",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Singleton {",
+      "    private static volatile Singleton inst;",
+      "    private Singleton() { }",
+      "    static Singleton get() {",
+      "        if (inst == null) {",
+      "            synchronized (Singleton.class) {",
+      "                if (inst == null) inst = new Singleton();",
+      "            }",
+      "        }",
+      "        return inst;",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "T1 calls get().",
+      "line": 4,
+      "vars": {
+       "inst": "null",
+       "thread": "T1"
+      }
+     },
+     {
+      "note": "First check (no lock): null, so go on.",
+      "line": 5,
+      "vars": {
+       "inst": "null"
+      }
+     },
+     {
+      "note": "T1 takes the lock. T2 arriving now must wait.",
+      "line": 6,
+      "vars": {
+       "lock": "T1"
+      }
+     },
+     {
+      "note": "Second check inside the lock, then create the instance.",
+      "line": 7,
+      "vars": {
+       "inst": "->S#1"
+      }
+     },
+     {
+      "note": "T1 returns; lock released.",
+      "line": 10,
+      "vars": {
+       "inst": "->S#1"
+      }
+     },
+     {
+      "note": "T2 calls get() later.",
+      "line": 4,
+      "vars": {
+       "thread": "T2"
+      }
+     },
+     {
+      "note": "First check is false: skip the lock entirely (fast path).",
+      "line": 5,
+      "vars": {
+       "inst": "->S#1"
+      }
+     },
+     {
+      "note": "T2 gets the same instance.",
+      "line": 10,
+      "vars": {
+       "inst": "->S#1"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Singleton UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "S",
+       "x": 320,
+       "y": 100,
+       "label": "Singleton",
+       "shape": "box",
+       "w": 240,
+       "h": 40,
+       "sub": [
+        "- static inst",
+        "- Singleton()",
+        "+ static get()"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 120,
+       "y": 280,
+       "label": "Client A",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "C2",
+       "x": 520,
+       "y": 280,
+       "label": "Client B",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "S",
+       "directed": true,
+       "label": "get()",
+       "dashed": true
+      },
+      {
+       "from": "C2",
+       "to": "S",
+       "directed": true,
+       "label": "get()",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Constructor is private: nobody else can call new.",
+      "states": {
+       "S": "active"
+      }
+     },
+     {
+      "note": "Client A asks for the instance.",
+      "states": {
+       "C": "current",
+       "S": "found"
+      },
+      "edgeStates": {
+       "C-S": "active"
+      }
+     },
+     {
+      "note": "Client B gets the very same object.",
+      "states": {
+       "C2": "current",
+       "S": "found"
+      },
+      "edgeStates": {
+       "C2-S": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Singleton variants",
+    "codes": {
+     "java": "// Enum (best)\nenum Config { INSTANCE; int port = 8080; }\n\n// Holder idiom (lazy + thread-safe)\nclass Logger {\n    private Logger() {}\n    private static class Holder { static final Logger I = new Logger(); }\n    static Logger get() { return Holder.I; }\n}",
+     "cpp": "class Logger {\n    Logger() {}\npublic:\n    static Logger& get() { static Logger inst; return inst; }  // thread-safe in C++11\n    Logger(const Logger&) = delete;\n};",
+     "python": "class Singleton:\n    _inst = None\n    def __new__(cls):\n        if cls._inst is None:\n            cls._inst = super().__new__(cls)\n        return cls._inst"
+    }
+   }
+  ],
+  "takeaways": [
+   "One instance, private constructor, static accessor.",
+   "Prefer enum or holder idiom in Java.",
+   "Beware global state."
+  ],
+  "pitfalls": [
+   "Double-checked locking without volatile."
+  ]
+ },
+ {
+  "id": "factory-method",
+  "section": "Patterns: Creational",
+  "emoji": "🏭",
+  "title": "Factory Method",
+  "summary": "Let subclasses decide which concrete product to create.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Define a method for creating an object but let subclasses choose the class to instantiate. Callers use the product interface only.",
+    "analogy": "A pizza shop franchise: each shop makes the local style from the same menu."
+   },
+   {
+    "h": "Structure",
+    "p": "Creator declares factoryMethod() returning Product; ConcreteCreators override it to return ConcreteProducts."
+   },
+   {
+    "h": "When to use",
+    "p": "You do not know exact types beforehand, or want subclasses/plugins to decide. Replaces scattered new + if/else."
+   },
+   {
+    "h": "Watch out",
+    "p": "More classes. A simple static factory may be enough."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Factory Method UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "Cr",
+       "x": 160,
+       "y": 50,
+       "label": "Creator",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ create(): Product",
+        "+ operate()"
+       ]
+      },
+      {
+       "id": "CC",
+       "x": 160,
+       "y": 250,
+       "label": "DogCreator",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "+ create()"
+       ]
+      },
+      {
+       "id": "P",
+       "x": 480,
+       "y": 50,
+       "label": "<<interface>> Animal",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ speak()"
+       ]
+      },
+      {
+       "id": "CP",
+       "x": 480,
+       "y": 250,
+       "label": "Dog",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ speak()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "CC",
+       "to": "Cr",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "CP",
+       "to": "P",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      },
+      {
+       "from": "Cr",
+       "to": "P",
+       "directed": true,
+       "label": "creates",
+       "dashed": true
+      },
+      {
+       "from": "CC",
+       "to": "CP",
+       "directed": true,
+       "label": "new",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Creator works with the Animal interface only.",
+      "states": {
+       "Cr": "active",
+       "P": "active"
+      },
+      "edgeStates": {
+       "Cr-P": "active"
+      }
+     },
+     {
+      "note": "Dog implements Animal.",
+      "states": {
+       "CP": "new"
+      },
+      "edgeStates": {
+       "CP-P": "active"
+      }
+     },
+     {
+      "note": "DogCreator overrides create() to return a Dog.",
+      "states": {
+       "CC": "new"
+      },
+      "edgeStates": {
+       "CC-Cr": "active"
+      }
+     },
+     {
+      "note": "operate() calls create() and uses the Animal without knowing it is a Dog.",
+      "states": {
+       "Cr": "found",
+       "CC": "found",
+       "CP": "found"
+      },
+      "edgeStates": {
+       "CC-CP": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Factory Method code",
+    "codes": {
+     "java": "interface Animal { String speak(); }\nclass Dog implements Animal { public String speak() { return \"Woof\"; } }\nclass Cat implements Animal { public String speak() { return \"Meow\"; } }\nabstract class Creator {\n    abstract Animal create();            // factory method\n    void operate() { System.out.println(create().speak()); }\n}\nclass DogCreator extends Creator { Animal create() { return new Dog(); } }\nnew DogCreator().operate();   // Woof",
+     "python": "class Creator:\n    def create(self): raise NotImplementedError\n    def operate(self): print(self.create().speak())\nclass DogCreator(Creator):\n    def create(self): return Dog()"
+    }
+   }
+  ],
+  "takeaways": [
+   "Let subclasses decide which concrete product to create.",
+   "Use when: You do not know exact types beforehand, or want subclasses/plugins to decide."
+  ],
+  "pitfalls": [
+   "More classes. A simple static factory may be enough."
+  ]
+ },
+ {
+  "id": "abstract-factory",
+  "section": "Patterns: Creational",
+  "emoji": "🏗️",
+  "title": "Abstract Factory",
+  "summary": "Create families of related objects without naming their concrete classes.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "An interface with several creation methods (createButton, createCheckbox). Each concrete factory builds a consistent family (Dark, Light).",
+    "analogy": "Furniture shop collections: Modern set or Victorian set, never mixed."
+   },
+   {
+    "h": "Structure",
+    "p": "AbstractFactory declares create methods; ConcreteFactories implement them; clients receive a factory and use only abstract products."
+   },
+   {
+    "h": "When to use",
+    "p": "Products must be used together, and you want to swap the whole family (themes, OS widgets, DB drivers)."
+   },
+   {
+    "h": "Watch out",
+    "p": "Adding a new product type changes every factory."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Abstract Factory UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      660,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "AF",
+       "x": 320,
+       "y": 40,
+       "label": "<<interface>> GuiFactory",
+       "shape": "box",
+       "w": 230,
+       "h": 40,
+       "sub": [
+        "+ button()",
+        "+ checkbox()"
+       ]
+      },
+      {
+       "id": "DF",
+       "x": 130,
+       "y": 180,
+       "label": "DarkFactory",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "LF",
+       "x": 510,
+       "y": 180,
+       "label": "LightFactory",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "DB",
+       "x": 130,
+       "y": 300,
+       "label": "DarkButton",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "LB",
+       "x": 510,
+       "y": 300,
+       "label": "LightButton",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 320,
+       "y": 300,
+       "label": "<<interface>> Button",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "DF",
+       "to": "AF",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "LF",
+       "to": "AF",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "DF",
+       "to": "DB",
+       "directed": true,
+       "label": "creates",
+       "dashed": true
+      },
+      {
+       "from": "LF",
+       "to": "LB",
+       "directed": true,
+       "label": "creates",
+       "dashed": true
+      },
+      {
+       "from": "DB",
+       "to": "B",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "LB",
+       "to": "B",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "GuiFactory defines a family of creators.",
+      "states": {
+       "AF": "active"
+      }
+     },
+     {
+      "note": "DarkFactory builds only Dark products.",
+      "states": {
+       "DF": "found",
+       "DB": "new"
+      },
+      "edgeStates": {
+       "DF-AF": "active",
+       "DF-DB": "active"
+      }
+     },
+     {
+      "note": "LightFactory builds only Light products.",
+      "states": {
+       "LF": "found",
+       "LB": "new"
+      },
+      "edgeStates": {
+       "LF-AF": "active",
+       "LF-LB": "active"
+      }
+     },
+     {
+      "note": "Both products satisfy the Button interface: client code is theme-agnostic.",
+      "states": {
+       "B": "done",
+       "DB": "done",
+       "LB": "done"
+      },
+      "edgeStates": {
+       "DB-B": "active",
+       "LB-B": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Abstract Factory code",
+    "code": {
+     "lang": "java",
+     "text": "interface GuiFactory { Button button(); Checkbox checkbox(); }\nclass DarkFactory implements GuiFactory {\n    public Button button() { return new DarkButton(); }\n    public Checkbox checkbox() { return new DarkCheckbox(); }\n}\nclass App {\n    App(GuiFactory f) { Button b = f.button(); b.render(); }\n}\nnew App(new DarkFactory());"
+    }
+   }
+  ],
+  "takeaways": [
+   "Create families of related objects without naming their concrete classes.",
+   "Use when: Products must be used together, and you want to swap the whole family (themes, OS widgets, DB drivers)."
+  ],
+  "pitfalls": [
+   "Adding a new product type changes every factory."
+  ]
+ },
+ {
+  "id": "builder",
+  "section": "Patterns: Creational",
+  "emoji": "🧱",
+  "title": "Builder",
+  "summary": "Build a complex object step by step with readable code.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Separate construction from representation. Chain setter-like calls, then build(). Avoids telescoping constructors with many parameters.",
+    "analogy": "Ordering a custom burger: add each ingredient, then get it."
+   },
+   {
+    "h": "Structure",
+    "p": "Builder holds temporary fields and fluent methods returning this; build() validates and returns the immutable product."
+   },
+   {
+    "h": "When to use",
+    "p": "Many optional parameters, immutable objects, or construction in steps (HTTP requests, SQL queries, configs)."
+   },
+   {
+    "h": "Watch out",
+    "p": "Extra code. Lombok or records may help. Validate in build()."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Builder UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "Cl",
+       "x": 100,
+       "y": 60,
+       "label": "Client",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 330,
+       "y": 60,
+       "label": "Pizza.Builder",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ size(s)",
+        "+ cheese()",
+        "+ build()"
+       ]
+      },
+      {
+       "id": "P",
+       "x": 330,
+       "y": 250,
+       "label": "Pizza",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- size",
+        "- cheese",
+        "- pepperoni"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "Cl",
+       "to": "B",
+       "directed": true,
+       "label": "chains"
+      },
+      {
+       "from": "B",
+       "to": "P",
+       "directed": true,
+       "label": "creates",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Client wants a Pizza with several options.",
+      "states": {
+       "Cl": "active"
+      }
+     },
+     {
+      "note": "builder.size(12) stores one option and returns the builder.",
+      "states": {
+       "B": "active"
+      },
+      "edgeStates": {
+       "Cl-B": "active"
+      }
+     },
+     {
+      "note": ".cheese().pepperoni() add more options.",
+      "states": {
+       "B": "current"
+      },
+      "edgeStates": {
+       "Cl-B": "active"
+      }
+     },
+     {
+      "note": ".build() validates and constructs the finished, immutable Pizza.",
+      "states": {
+       "P": "new",
+       "B": "found"
+      },
+      "edgeStates": {
+       "B-P": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Builder code",
+    "codes": {
+     "java": "class Pizza {\n    private final int size; private final boolean cheese, pepperoni;\n    private Pizza(Builder b) { size = b.size; cheese = b.cheese; pepperoni = b.pepperoni; }\n    static class Builder {\n        private int size = 10; private boolean cheese, pepperoni;\n        Builder size(int s) { size = s; return this; }\n        Builder cheese() { cheese = true; return this; }\n        Builder pepperoni() { pepperoni = true; return this; }\n        Pizza build() { return new Pizza(this); }\n    }\n}\nPizza p = new Pizza.Builder().size(12).cheese().pepperoni().build();",
+     "python": "class Pizza:\n    def __init__(self, size=10, cheese=False): ...\np = Pizza(size=12, cheese=True)   # keyword args often replace Builder"
+    }
+   }
+  ],
+  "takeaways": [
+   "Build a complex object step by step with readable code.",
+   "Use when: Many optional parameters, immutable objects, or construction in steps (HTTP requests, SQL queries, configs)."
+  ],
+  "pitfalls": [
+   "Extra code. Lombok or records may help. Validate in build()."
+  ]
+ },
+ {
+  "id": "prototype",
+  "section": "Patterns: Creational",
+  "emoji": "🐑",
+  "title": "Prototype",
+  "summary": "Create new objects by cloning an existing one.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Clone a pre-configured prototype instead of building from scratch. The object knows how to copy itself.",
+    "analogy": "Photocopying a filled form and changing one field."
+   },
+   {
+    "h": "Structure",
+    "p": "Prototype interface declares clone(); concrete classes implement it (usually a deep copy). A registry may store ready prototypes."
+   },
+   {
+    "h": "When to use",
+    "p": "Creation is expensive, or you need many near-identical objects, or you do not know the concrete class (only a reference)."
+   },
+   {
+    "h": "Watch out",
+    "p": "Deep vs shallow copy bugs, cyclic references."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Prototype UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "P",
+       "x": 320,
+       "y": 50,
+       "label": "<<interface>> Shape",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "+ copy(): Shape"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 160,
+       "y": 220,
+       "label": "Circle",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- r",
+        "+ copy()"
+       ]
+      },
+      {
+       "id": "Q",
+       "x": 480,
+       "y": 220,
+       "label": "Square",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- s",
+        "+ copy()"
+       ]
+      },
+      {
+       "id": "Cl",
+       "x": 320,
+       "y": 320,
+       "label": "Client",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "P",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Q",
+       "to": "P",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Cl",
+       "to": "P",
+       "directed": true,
+       "label": "copy()"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Shape declares copy().",
+      "states": {
+       "P": "active"
+      }
+     },
+     {
+      "note": "Circle and Square implement copy() returning a clone of themselves.",
+      "states": {
+       "C": "found",
+       "Q": "found"
+      },
+      "edgeStates": {
+       "C-P": "active",
+       "Q-P": "active"
+      }
+     },
+     {
+      "note": "Client copies through the interface, not knowing the class.",
+      "states": {
+       "Cl": "current",
+       "P": "found"
+      },
+      "edgeStates": {
+       "Cl-P": "active"
+      }
+     },
+     {
+      "note": "The clone can be tweaked without re-running costly setup.",
+      "states": {
+       "C": "new"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Prototype code",
+    "codes": {
+     "java": "interface Shape { Shape copy(); }\nclass Circle implements Shape {\n    int r;\n    Circle(int r) { this.r = r; }\n    Circle(Circle o) { this.r = o.r; }\n    public Shape copy() { return new Circle(this); }\n}\nShape a = new Circle(5);\nShape b = a.copy();",
+     "python": "import copy\nb = copy.deepcopy(a)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Create new objects by cloning an existing one.",
+   "Use when: Creation is expensive, or you need many near-identical objects, or you do not know the concrete class (only a reference)."
+  ],
+  "pitfalls": [
+   "Deep vs shallow copy bugs, cyclic references."
+  ]
+ },
+ {
+  "id": "adapter",
+  "section": "Patterns: Structural",
+  "emoji": "🔌",
+  "title": "Adapter",
+  "summary": "Make an incompatible interface work with the one the client expects.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Wrap an existing class and translate calls from the target interface to the wrapped one.",
+    "analogy": "A travel plug adapter."
+   },
+   {
+    "h": "Structure",
+    "p": "Client uses Target. Adapter implements Target and holds an Adaptee, delegating with conversion."
+   },
+   {
+    "h": "When to use",
+    "p": "Integrating legacy or third-party code you cannot change."
+   },
+   {
+    "h": "Watch out",
+    "p": "Too many adapters hint at poor interface design."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Adapter UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "Cl",
+       "x": 100,
+       "y": 150,
+       "label": "Client",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "T",
+       "x": 320,
+       "y": 60,
+       "label": "<<interface>> Charger",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ chargeUSB()"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 320,
+       "y": 250,
+       "label": "EuAdapter",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- plug: EuPlug",
+        "+ chargeUSB()"
+       ]
+      },
+      {
+       "id": "Ad",
+       "x": 560,
+       "y": 250,
+       "label": "EuPlug",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "+ send230V()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "Cl",
+       "to": "T",
+       "directed": true,
+       "label": "uses"
+      },
+      {
+       "from": "A",
+       "to": "T",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "A",
+       "to": "Ad",
+       "directed": true,
+       "label": "wraps"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Client expects Charger.chargeUSB().",
+      "states": {
+       "Cl": "active",
+       "T": "active"
+      },
+      "edgeStates": {
+       "Cl-T": "active"
+      }
+     },
+     {
+      "note": "EuPlug has a different method: send230V().",
+      "states": {
+       "Ad": "error"
+      }
+     },
+     {
+      "note": "EuAdapter implements Charger and holds an EuPlug.",
+      "states": {
+       "A": "new"
+      },
+      "edgeStates": {
+       "A-T": "active",
+       "A-Ad": "active"
+      }
+     },
+     {
+      "note": "chargeUSB() converts and delegates to send230V().",
+      "states": {
+       "A": "found",
+       "Ad": "found"
+      },
+      "edgeStates": {
+       "A-Ad": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Adapter code",
+    "code": {
+     "lang": "java",
+     "text": "interface Charger { void chargeUSB(); }\nclass EuPlug { void send230V() { System.out.println(\"230V\"); } }\nclass EuAdapter implements Charger {\n    private final EuPlug plug;\n    EuAdapter(EuPlug p) { plug = p; }\n    public void chargeUSB() { plug.send230V(); }\n}\nCharger c = new EuAdapter(new EuPlug());\nc.chargeUSB();"
+    }
+   }
+  ],
+  "takeaways": [
+   "Make an incompatible interface work with the one the client expects.",
+   "Use when: Integrating legacy or third-party code you cannot change."
+  ],
+  "pitfalls": [
+   "Too many adapters hint at poor interface design."
+  ]
+ },
+ {
+  "id": "decorator",
+  "section": "Patterns: Structural",
+  "emoji": "🎁",
+  "title": "Decorator",
+  "summary": "Add behaviour to an object dynamically by wrapping it.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Wrap an object in another with the same interface that adds behaviour before/after delegating. Stack as many wrappers as you like.",
+    "analogy": "Gift wrapping: layer paper, ribbon, bow."
+   },
+   {
+    "h": "Structure",
+    "p": "Component interface; ConcreteComponent; Decorator holds a Component and implements the interface; ConcreteDecorators add features. Java I/O (BufferedReader(new FileReader())) uses it."
+   },
+   {
+    "h": "When to use",
+    "p": "Optional features in many combinations, where subclassing would explode. Follows OCP."
+   },
+   {
+    "h": "Watch out",
+    "p": "Many small objects; order of wrapping matters; identity checks (==) see the wrapper."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Wrapping coffee",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Coffee { double cost(); String desc(); }",
+      "class Plain implements Coffee {",
+      "    public double cost() { return 2; }",
+      "    public String desc() { return \"coffee\"; }",
+      "}",
+      "class Milk implements Coffee {",
+      "    private Coffee c; Milk(Coffee c) { this.c = c; }",
+      "    public double cost() { return c.cost() + 0.5; }",
+      "    public String desc() { return c.desc() + \"+milk\"; }",
+      "}",
+      "Coffee c = new Milk(new Milk(new Plain()));",
+      "System.out.println(c.desc() + \" \" + c.cost());"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Build from inside out: Plain, wrapped by Milk, wrapped again by Milk.",
+      "line": 11,
+      "vars": {}
+     },
+     {
+      "note": "Call outer decorator.",
+      "line": 12,
+      "vars": {
+       "outer": "Milk2"
+      }
+     },
+     {
+      "note": "Outer delegates to inner Milk, which delegates to Plain.",
+      "line": 9,
+      "vars": {
+       "outer": "Milk2 -> Milk1"
+      }
+     },
+     {
+      "note": "Plain answers \"coffee\".",
+      "line": 4,
+      "vars": {}
+     },
+     {
+      "note": "Each layer adds 0.5 on the way back.",
+      "line": 8,
+      "vars": {
+       "plain": 2,
+       "milk1": 2.5,
+       "milk2": 3.0
+      }
+     },
+     {
+      "note": "Result shows both wrappers applied.",
+      "line": 12,
+      "vars": {},
+      "out": "coffee+milk+milk 3.0"
+     }
+    ]
+   },
+   {
+    "title": "Decorator UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "I",
+       "x": 320,
+       "y": 40,
+       "label": "<<interface>> Coffee",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ cost()"
+       ]
+      },
+      {
+       "id": "P",
+       "x": 130,
+       "y": 190,
+       "label": "Plain",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "D",
+       "x": 510,
+       "y": 190,
+       "label": "Milk",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "- c: Coffee"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "P",
+       "to": "I",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "D",
+       "to": "I",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "D",
+       "to": "I",
+       "directed": true,
+       "label": "wraps"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "All share the Coffee interface.",
+      "states": {
+       "I": "active"
+      }
+     },
+     {
+      "note": "Plain is the base object.",
+      "states": {
+       "P": "found"
+      },
+      "edgeStates": {
+       "P-I": "active"
+      }
+     },
+     {
+      "note": "Milk implements Coffee and also holds a Coffee.",
+      "states": {
+       "D": "found"
+      },
+      "edgeStates": {
+       "D-I": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Decorator",
+    "codes": {
+     "java": "// see trace\nCoffee c = new Milk(new Milk(new Plain()));",
+     "python": "class Milk:\n    def __init__(self, c): self.c = c\n    def cost(self): return self.c.cost() + 0.5"
+    }
+   }
+  ],
+  "takeaways": [
+   "Same interface, wraps another.",
+   "Stackable behaviour.",
+   "Alternative to subclass explosion."
+  ],
+  "pitfalls": [
+   "Depending on wrapper order."
+  ]
+ },
+ {
+  "id": "facade",
+  "section": "Patterns: Structural",
+  "emoji": "🏢",
+  "title": "Facade",
+  "summary": "Offer one simple entry point to a complex subsystem.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "A facade class hides many classes behind a few easy methods.",
+    "analogy": "A hotel concierge arranges taxi, table and tickets for you."
+   },
+   {
+    "h": "Structure",
+    "p": "Facade holds subsystem objects and offers high-level methods. Clients may still use subsystems directly if needed."
+   },
+   {
+    "h": "When to use",
+    "p": "Complex library or legacy subsystem; you want layers and less coupling."
+   },
+   {
+    "h": "Watch out",
+    "p": "Facade must not become a god object."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Facade UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      320
+     ],
+     "nodes": [
+      {
+       "id": "Cl",
+       "x": 100,
+       "y": 150,
+       "label": "Client",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "F",
+       "x": 320,
+       "y": 150,
+       "label": "HomeTheater",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ watchMovie()"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 560,
+       "y": 50,
+       "label": "Amplifier",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "P",
+       "x": 560,
+       "y": 150,
+       "label": "Projector",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "L",
+       "x": 560,
+       "y": 250,
+       "label": "Lights",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "Cl",
+       "to": "F",
+       "directed": true,
+       "label": "one call"
+      },
+      {
+       "from": "F",
+       "to": "A",
+       "directed": true
+      },
+      {
+       "from": "F",
+       "to": "P",
+       "directed": true
+      },
+      {
+       "from": "F",
+       "to": "L",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Without a facade the client juggles three subsystems.",
+      "states": {
+       "A": "active",
+       "P": "active",
+       "L": "active"
+      }
+     },
+     {
+      "note": "Client calls watchMovie() only.",
+      "states": {
+       "Cl": "current",
+       "F": "active"
+      },
+      "edgeStates": {
+       "Cl-F": "active"
+      }
+     },
+     {
+      "note": "Facade dims lights, turns on projector, sets amp volume.",
+      "states": {
+       "F": "found",
+       "L": "found",
+       "P": "found",
+       "A": "found"
+      },
+      "edgeStates": {
+       "F-A": "active",
+       "F-P": "active",
+       "F-L": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Facade code",
+    "code": {
+     "lang": "java",
+     "text": "class HomeTheater {\n    private Amplifier amp; private Projector proj; private Lights lights;\n    void watchMovie() {\n        lights.dim(10);\n        proj.on();\n        amp.setVolume(5);\n    }\n}\nnew HomeTheater(...).watchMovie();"
+    }
+   }
+  ],
+  "takeaways": [
+   "Offer one simple entry point to a complex subsystem.",
+   "Use when: Complex library or legacy subsystem; you want layers and less coupling."
+  ],
+  "pitfalls": [
+   "Facade must not become a god object."
+  ]
+ },
+ {
+  "id": "proxy",
+  "section": "Patterns: Structural",
+  "emoji": "🛡️",
+  "title": "Proxy",
+  "summary": "A stand-in object that controls access to another.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Proxy has the same interface as the real subject and decides when and how to forward: lazy loading (virtual), access control (protection), remote calls, caching, logging.",
+    "analogy": "A bank cheque stands in for cash and controls access to it."
+   },
+   {
+    "h": "Structure",
+    "p": "Subject interface; RealSubject; Proxy holds RealSubject (or creates it lazily) and implements Subject."
+   },
+   {
+    "h": "When to use",
+    "p": "Expensive creation, permission checks, remote objects, caching. Spring AOP and Hibernate lazy loading use proxies."
+   },
+   {
+    "h": "Watch out",
+    "p": "Adds indirection and latency. Differs from Decorator: proxy controls access; decorator adds behaviour."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Proxy UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "Cl",
+       "x": 100,
+       "y": 150,
+       "label": "Client",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "S",
+       "x": 340,
+       "y": 50,
+       "label": "<<interface>> Image",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ show()"
+       ]
+      },
+      {
+       "id": "P",
+       "x": 340,
+       "y": 250,
+       "label": "ImageProxy",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- real",
+        "+ show()"
+       ]
+      },
+      {
+       "id": "R",
+       "x": 580,
+       "y": 250,
+       "label": "RealImage",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "+ show()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "Cl",
+       "to": "S",
+       "directed": true,
+       "label": "uses"
+      },
+      {
+       "from": "P",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "R",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "P",
+       "to": "R",
+       "directed": true,
+       "label": "lazy new"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Client uses Image.",
+      "states": {
+       "Cl": "active",
+       "S": "active"
+      },
+      "edgeStates": {
+       "Cl-S": "active"
+      }
+     },
+     {
+      "note": "Client actually holds an ImageProxy.",
+      "states": {
+       "P": "found"
+      },
+      "edgeStates": {
+       "P-S": "active"
+      }
+     },
+     {
+      "note": "First show(): proxy loads RealImage from disk (expensive).",
+      "states": {
+       "R": "new"
+      },
+      "edgeStates": {
+       "P-R": "active"
+      }
+     },
+     {
+      "note": "Later calls reuse the loaded RealImage.",
+      "states": {
+       "R": "done",
+       "P": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Proxy code",
+    "code": {
+     "lang": "java",
+     "text": "interface Image { void show(); }\nclass RealImage implements Image {\n    RealImage(String f) { System.out.println(\"loading \" + f); }\n    public void show() { System.out.println(\"showing\"); }\n}\nclass ImageProxy implements Image {\n    private RealImage real; private final String file;\n    ImageProxy(String f) { file = f; }\n    public void show() {\n        if (real == null) real = new RealImage(file);  // lazy\n        real.show();\n    }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "A stand-in object that controls access to another.",
+   "Use when: Expensive creation, permission checks, remote objects, caching."
+  ],
+  "pitfalls": [
+   "Adds indirection and latency. Differs from Decorator: proxy controls access; decorator adds behaviour."
+  ]
+ },
+ {
+  "id": "composite",
+  "section": "Patterns: Structural",
+  "emoji": "🌳",
+  "title": "Composite",
+  "summary": "Treat single objects and groups of objects uniformly in a tree.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Leaf and Composite share one interface; a Composite holds children (leaves or other composites) and forwards operations recursively.",
+    "analogy": "Files and folders: both have a size; a folder's size is the sum of its content."
+   },
+   {
+    "h": "Structure",
+    "p": "Component interface; Leaf; Composite with a children list and add/remove."
+   },
+   {
+    "h": "When to use",
+    "p": "Part-whole hierarchies: file systems, UI widgets, org charts, expression trees."
+   },
+   {
+    "h": "Watch out",
+    "p": "Interface may become too general; leaves get meaningless add()."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Composite UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      350
+     ],
+     "nodes": [
+      {
+       "id": "C",
+       "x": 320,
+       "y": 40,
+       "label": "<<interface>> Node",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ size()"
+       ]
+      },
+      {
+       "id": "F",
+       "x": 160,
+       "y": 190,
+       "label": "File",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "- bytes",
+        "+ size()"
+       ]
+      },
+      {
+       "id": "D",
+       "x": 480,
+       "y": 190,
+       "label": "Folder",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- children",
+        "+ size()"
+       ]
+      },
+      {
+       "id": "N",
+       "x": 480,
+       "y": 300,
+       "label": "Node...",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "F",
+       "to": "C",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "D",
+       "to": "C",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "D",
+       "to": "N",
+       "directed": true,
+       "label": "has 0..*"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Node is the common interface.",
+      "states": {
+       "C": "active"
+      }
+     },
+     {
+      "note": "File is a leaf: size() returns its bytes.",
+      "states": {
+       "F": "found"
+      },
+      "edgeStates": {
+       "F-C": "active"
+      }
+     },
+     {
+      "note": "Folder is a composite: size() sums its children.",
+      "states": {
+       "D": "found"
+      },
+      "edgeStates": {
+       "D-C": "active"
+      }
+     },
+     {
+      "note": "Children are Nodes too, so folders nest to any depth.",
+      "states": {
+       "N": "new"
+      },
+      "edgeStates": {
+       "D-N": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Composite code",
+    "code": {
+     "lang": "java",
+     "text": "interface Node { int size(); }\nclass File implements Node {\n    int bytes; File(int b) { bytes = b; }\n    public int size() { return bytes; }\n}\nclass Folder implements Node {\n    List<Node> kids = new ArrayList<>();\n    void add(Node n) { kids.add(n); }\n    public int size() { return kids.stream().mapToInt(Node::size).sum(); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Treat single objects and groups of objects uniformly in a tree.",
+   "Use when: Part-whole hierarchies: file systems, UI widgets, org charts, expression trees."
+  ],
+  "pitfalls": [
+   "Interface may become too general; leaves get meaningless add()."
+  ]
+ },
+ {
+  "id": "observer",
+  "section": "Patterns: Behavioral",
+  "emoji": "📣",
+  "title": "Observer",
+  "summary": "When one object changes, all subscribers are notified automatically.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Define a one-to-many dependency: a Subject keeps a list of Observers and calls update() on each when its state changes.",
+    "analogy": "YouTube: subscribers get notified of every new video."
+   },
+   {
+    "h": "Structure",
+    "p": "Subject (attach, detach, notify), Observer interface, ConcreteObservers. Push (send data) or pull (observer asks subject)."
+   },
+   {
+    "h": "When to use",
+    "p": "Event systems, GUI listeners, model-view updates, pub/sub. Loose coupling between source and listeners."
+   },
+   {
+    "h": "Watch out",
+    "p": "Memory leaks if observers are never removed, unexpected update order, cascading updates."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Notify subscribers",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Observer { void update(int temp); }",
+      "class Display implements Observer {",
+      "    String n; Display(String n) { this.n = n; }",
+      "    public void update(int t) { System.out.println(n + \" sees \" + t); }",
+      "}",
+      "class Station {",
+      "    List<Observer> obs = new ArrayList<>();",
+      "    void add(Observer o) { obs.add(o); }",
+      "    void set(int t) { for (Observer o : obs) o.update(t); }",
+      "}",
+      "Station s = new Station();",
+      "s.add(new Display(\"A\")); s.add(new Display(\"B\"));",
+      "s.set(25);"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Subject with no observers.",
+      "line": 11,
+      "vars": {
+       "obs": "[]"
+      }
+     },
+     {
+      "note": "Two observers registered.",
+      "line": 12,
+      "vars": {
+       "obs": "[A, B]"
+      }
+     },
+     {
+      "note": "State changes: notify all.",
+      "line": 13,
+      "vars": {
+       "t": 25
+      }
+     },
+     {
+      "note": "First observer.",
+      "line": 9,
+      "vars": {
+       "o": "A",
+       "t": 25
+      }
+     },
+     {
+      "note": "A prints.",
+      "line": 4,
+      "vars": {
+       "o": "A"
+      },
+      "out": "A sees 25"
+     },
+     {
+      "note": "Second observer.",
+      "line": 9,
+      "vars": {
+       "o": "B",
+       "t": 25
+      },
+      "out": "A sees 25"
+     },
+     {
+      "note": "B prints. Subject never knew their concrete types.",
+      "line": 4,
+      "vars": {
+       "o": "B"
+      },
+      "out": "A sees 25\nB sees 25"
+     }
+    ]
+   },
+   {
+    "title": "Observer UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      330
+     ],
+     "nodes": [
+      {
+       "id": "S",
+       "x": 160,
+       "y": 60,
+       "label": "Station (Subject)",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "- observers",
+        "+ add()",
+        "+ set(t)"
+       ]
+      },
+      {
+       "id": "O",
+       "x": 480,
+       "y": 60,
+       "label": "<<interface>> Observer",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "+ update(t)"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 360,
+       "y": 250,
+       "label": "DisplayA",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 560,
+       "y": 250,
+       "label": "DisplayB",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "S",
+       "to": "O",
+       "directed": true,
+       "label": "notifies *"
+      },
+      {
+       "from": "A",
+       "to": "O",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "B",
+       "to": "O",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Subject only knows the Observer interface.",
+      "states": {
+       "S": "active",
+       "O": "active"
+      },
+      "edgeStates": {
+       "S-O": "active"
+      }
+     },
+     {
+      "note": "Displays implement Observer and subscribe.",
+      "states": {
+       "A": "found",
+       "B": "found"
+      },
+      "edgeStates": {
+       "A-O": "active",
+       "B-O": "active"
+      }
+     },
+     {
+      "note": "set(t) triggers update(t) on every subscriber.",
+      "states": {
+       "S": "swap",
+       "A": "current",
+       "B": "current"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Observer",
+    "codes": {
+     "java": "// see trace",
+     "cpp": "vector<function<void(int)>> obs;\nfor (auto& f : obs) f(25);",
+     "python": "class Subject:\n    def __init__(self): self.obs = []\n    def set(self, t):\n        for o in self.obs: o(t)\ns = Subject()\ns.obs.append(lambda t: print(\"A sees\", t))\ns.set(25)"
+    }
+   }
+  ],
+  "takeaways": [
+   "One-to-many change notification.",
+   "Subject knows only the interface.",
+   "Always allow unsubscribe."
+  ],
+  "pitfalls": [
+   "Forgetting to detach observers."
+  ]
+ },
+ {
+  "id": "strategy",
+  "section": "Patterns: Behavioral",
+  "emoji": "♟️",
+  "title": "Strategy",
+  "summary": "Swap algorithms at run time behind a common interface.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Encapsulate each algorithm in its own class with a shared interface; the context holds one and delegates.",
+    "analogy": "Choosing a route in a map app: walk, car, bike."
+   },
+   {
+    "h": "Structure",
+    "p": "Strategy interface; ConcreteStrategies; Context with a strategy field and a setter. In modern Java a lambda can be the strategy."
+   },
+   {
+    "h": "When to use",
+    "p": "Several ways to do one thing (sorting, pricing, validation, payment). Removes if/else chains; applies OCP."
+   },
+   {
+    "h": "Watch out",
+    "p": "Clients must know which strategy to choose. Overkill for two stable branches."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Switching strategy",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Pay { void pay(int a); }",
+      "class Card implements Pay { public void pay(int a) { System.out.println(\"card \" + a); } }",
+      "class Cash implements Pay { public void pay(int a) { System.out.println(\"cash \" + a); } }",
+      "class Cart {",
+      "    Pay p;",
+      "    void setPay(Pay p) { this.p = p; }",
+      "    void checkout(int a) { p.pay(a); }",
+      "}",
+      "Cart c = new Cart();",
+      "c.setPay(new Card()); c.checkout(10);",
+      "c.setPay(new Cash()); c.checkout(20);"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Context created.",
+      "line": 9,
+      "vars": {
+       "p": "null"
+      }
+     },
+     {
+      "note": "Inject Card strategy.",
+      "line": 10,
+      "vars": {
+       "p": "Card"
+      }
+     },
+     {
+      "note": "checkout delegates.",
+      "line": 7,
+      "vars": {
+       "a": 10,
+       "p": "Card"
+      }
+     },
+     {
+      "note": "Card.pay runs.",
+      "line": 2,
+      "vars": {},
+      "out": "card 10"
+     },
+     {
+      "note": "Strategy swapped at run time.",
+      "line": 11,
+      "vars": {
+       "p": "Cash"
+      },
+      "out": "card 10"
+     },
+     {
+      "note": "Cash.pay runs. Cart code never changed.",
+      "line": 3,
+      "vars": {
+       "a": 20
+      },
+      "out": "card 10\ncash 20"
+     }
+    ]
+   },
+   {
+    "title": "Strategy UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      330
+     ],
+     "nodes": [
+      {
+       "id": "C",
+       "x": 150,
+       "y": 100,
+       "label": "Cart (Context)",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- p: Pay",
+        "+ checkout()"
+       ]
+      },
+      {
+       "id": "I",
+       "x": 450,
+       "y": 100,
+       "label": "<<interface>> Pay",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ pay(a)"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 340,
+       "y": 270,
+       "label": "Card",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 560,
+       "y": 270,
+       "label": "Cash",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "I",
+       "directed": true,
+       "label": "has-a"
+      },
+      {
+       "from": "A",
+       "to": "I",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "B",
+       "to": "I",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Context depends on the Pay interface.",
+      "states": {
+       "C": "active",
+       "I": "active"
+      },
+      "edgeStates": {
+       "C-I": "active"
+      }
+     },
+     {
+      "note": "Concrete strategies implement it.",
+      "states": {
+       "A": "found",
+       "B": "found"
+      },
+      "edgeStates": {
+       "A-I": "active",
+       "B-I": "active"
+      }
+     },
+     {
+      "note": "Swap one for the other at run time.",
+      "states": {
+       "A": "swap",
+       "B": "swap"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Strategy with lambda",
+    "codes": {
+     "java": "Cart c = new Cart();\nc.setPay(a -> System.out.println(\"card \" + a));\nc.checkout(10);",
+     "cpp": "function<void(int)> pay = [](int a){ cout << \"card \" << a; };",
+     "python": "def card(a): print(\"card\", a)\nclass Cart:\n    def __init__(self, p): self.p = p\n    def checkout(self, a): self.p(a)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Interchangeable algorithms.",
+   "Context delegates.",
+   "Replaces if/else chains."
+  ],
+  "pitfalls": [
+   "Using it for two trivial branches."
+  ]
+ },
+ {
+  "id": "command",
+  "section": "Patterns: Behavioral",
+  "emoji": "🧾",
+  "title": "Command",
+  "summary": "Wrap a request as an object so it can be queued, logged or undone.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Turn an action into an object with execute() (and undo()). The invoker triggers commands without knowing the receiver.",
+    "analogy": "A restaurant order slip passed from waiter to chef."
+   },
+   {
+    "h": "Structure",
+    "p": "Command interface; ConcreteCommand holds a Receiver; Invoker keeps command(s); Client wires them."
+   },
+   {
+    "h": "When to use",
+    "p": "Undo/redo, macros, job queues, menu buttons, transactions."
+   },
+   {
+    "h": "Watch out",
+    "p": "Many small classes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Command UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "I",
+       "x": 110,
+       "y": 150,
+       "label": "Remote (Invoker)",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- cmd",
+        "+ press()"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 340,
+       "y": 50,
+       "label": "<<interface>> Command",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "+ execute()",
+        "+ undo()"
+       ]
+      },
+      {
+       "id": "L",
+       "x": 340,
+       "y": 250,
+       "label": "LightOnCmd",
+       "shape": "box",
+       "w": 180,
+       "h": 40,
+       "sub": [
+        "- light"
+       ]
+      },
+      {
+       "id": "R",
+       "x": 580,
+       "y": 250,
+       "label": "Light (Receiver)",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "+ on()",
+        "+ off()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "I",
+       "to": "C",
+       "directed": true,
+       "label": "holds"
+      },
+      {
+       "from": "L",
+       "to": "C",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "L",
+       "to": "R",
+       "directed": true,
+       "label": "calls"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Invoker knows only Command.",
+      "states": {
+       "I": "active",
+       "C": "active"
+      },
+      "edgeStates": {
+       "I-C": "active"
+      }
+     },
+     {
+      "note": "LightOnCmd implements Command.",
+      "states": {
+       "L": "found"
+      },
+      "edgeStates": {
+       "L-C": "active"
+      }
+     },
+     {
+      "note": "press() -> execute() -> light.on().",
+      "states": {
+       "I": "current",
+       "L": "current",
+       "R": "swap"
+      },
+      "edgeStates": {
+       "L-R": "active"
+      }
+     },
+     {
+      "note": "undo() calls light.off(): history stack enables undo.",
+      "states": {
+       "R": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Command code",
+    "code": {
+     "lang": "java",
+     "text": "interface Command { void execute(); void undo(); }\nclass LightOn implements Command {\n    Light l; LightOn(Light l) { this.l = l; }\n    public void execute() { l.on(); }\n    public void undo() { l.off(); }\n}\nclass Remote {\n    Deque<Command> hist = new ArrayDeque<>();\n    void press(Command c) { c.execute(); hist.push(c); }\n    void undo() { hist.pop().undo(); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Wrap a request as an object so it can be queued, logged or undone.",
+   "Use when: Undo/redo, macros, job queues, menu buttons, transactions."
+  ],
+  "pitfalls": [
+   "Many small classes."
+  ]
+ },
+ {
+  "id": "state",
+  "section": "Patterns: Behavioral",
+  "emoji": "🚦",
+  "title": "State",
+  "summary": "An object changes behaviour when its internal state changes.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Move state-specific behaviour into separate State classes; the context delegates to the current state, which can switch the context to another state.",
+    "analogy": "A traffic light: same signal, different behaviour per colour."
+   },
+   {
+    "h": "Structure",
+    "p": "State interface; ConcreteStates; Context holds the current State and a setState()."
+   },
+   {
+    "h": "When to use",
+    "p": "Large switch on a status field (order: NEW, PAID, SHIPPED), vending machines, workflows, game characters."
+   },
+   {
+    "h": "Watch out",
+    "p": "Many classes; transitions spread across states."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "State UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "C",
+       "x": 100,
+       "y": 150,
+       "label": "Context (Door)",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- state",
+        "+ push()"
+       ]
+      },
+      {
+       "id": "S",
+       "x": 340,
+       "y": 50,
+       "label": "<<interface>> State",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ push(ctx)"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 260,
+       "y": 270,
+       "label": "Closed",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 440,
+       "y": 270,
+       "label": "Open",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "S",
+       "directed": true,
+       "label": "delegates"
+      },
+      {
+       "from": "A",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "B",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "A",
+       "to": "B",
+       "directed": true,
+       "label": "push"
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "directed": true,
+       "label": "push"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Context delegates push() to its current state.",
+      "states": {
+       "C": "active",
+       "S": "active"
+      },
+      "edgeStates": {
+       "C-S": "active"
+      }
+     },
+     {
+      "note": "State = Closed: push() opens the door.",
+      "states": {
+       "A": "current",
+       "C": "current"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "State switches to Open.",
+      "states": {
+       "B": "current"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "Now push() closes it: same call, different behaviour.",
+      "states": {
+       "B": "current",
+       "C": "current"
+      },
+      "edgeStates": {
+       "B-A": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "State code",
+    "code": {
+     "lang": "java",
+     "text": "interface State { void push(Door d); }\nclass Closed implements State {\n    public void push(Door d) { System.out.println(\"opening\"); d.set(new Open()); }\n}\nclass Open implements State {\n    public void push(Door d) { System.out.println(\"closing\"); d.set(new Closed()); }\n}\nclass Door {\n    private State s = new Closed();\n    void set(State n) { s = n; }\n    void push() { s.push(this); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "An object changes behaviour when its internal state changes.",
+   "Use when: Large switch on a status field (order: NEW, PAID, SHIPPED), vending machines, workflows, game characters."
+  ],
+  "pitfalls": [
+   "Many classes; transitions spread across states."
+  ]
+ },
+ {
+  "id": "template-method",
+  "section": "Patterns: Behavioral",
+  "emoji": "📋",
+  "title": "Template Method",
+  "summary": "A base class fixes the algorithm skeleton; subclasses fill in steps.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "Define the steps of an algorithm in a final method of the base class; some steps are abstract or overridable hooks.",
+    "analogy": "A recipe outline: every drink boils, brews, pours; only brewing differs."
+   },
+   {
+    "h": "Structure",
+    "p": "Abstract class with template method (final) + primitive operations (abstract) + hooks (optional) ; ConcreteClasses override the steps."
+   },
+   {
+    "h": "When to use",
+    "p": "Several classes share the same workflow but differ in details. Frameworks use it (\"Hollywood principle: don't call us, we'll call you\")."
+   },
+   {
+    "h": "Watch out",
+    "p": "Uses inheritance, so it is rigid. Strategy is the composition-based alternative."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Template running",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "abstract class Drink {",
+      "    final void make() { boil(); brew(); pour(); }",
+      "    void boil() { System.out.println(\"boil\"); }",
+      "    abstract void brew();",
+      "    void pour() { System.out.println(\"pour\"); }",
+      "}",
+      "class Tea extends Drink {",
+      "    void brew() { System.out.println(\"steep tea\"); }",
+      "}",
+      "new Tea().make();"
+     ]
+    },
+    "frames": [
+     {
+      "note": "make() is inherited from Drink and is final.",
+      "line": 10,
+      "vars": {}
+     },
+     {
+      "note": "It runs the fixed order: boil, brew, pour.",
+      "line": 2,
+      "vars": {}
+     },
+     {
+      "note": "Shared step from the base class.",
+      "line": 3,
+      "vars": {},
+      "out": "boil"
+     },
+     {
+      "note": "brew() is abstract: dispatch goes to Tea.",
+      "line": 4,
+      "vars": {},
+      "out": "boil"
+     },
+     {
+      "note": "Tea supplies the variable step.",
+      "line": 8,
+      "vars": {},
+      "out": "boil\nsteep tea"
+     },
+     {
+      "note": "Shared step again.",
+      "line": 5,
+      "vars": {},
+      "out": "boil\nsteep tea\npour"
+     }
+    ]
+   },
+   {
+    "title": "Template Method UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      330
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 320,
+       "y": 70,
+       "label": "Drink (abstract)",
+       "shape": "box",
+       "w": 230,
+       "h": 40,
+       "sub": [
+        "+ final make()",
+        "# brew() abstract"
+       ]
+      },
+      {
+       "id": "T",
+       "x": 160,
+       "y": 250,
+       "label": "Tea",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "# brew()"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 480,
+       "y": 250,
+       "label": "Coffee",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "# brew()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "T",
+       "to": "A",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "C",
+       "to": "A",
+       "directed": true,
+       "label": "extends"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "make() fixes the algorithm order.",
+      "states": {
+       "A": "active"
+      }
+     },
+     {
+      "note": "Tea fills in brew().",
+      "states": {
+       "T": "found"
+      },
+      "edgeStates": {
+       "T-A": "active"
+      }
+     },
+     {
+      "note": "Coffee fills in brew() differently.",
+      "states": {
+       "C": "found"
+      },
+      "edgeStates": {
+       "C-A": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Template Method",
+    "codes": {
+     "java": "// see trace",
+     "python": "class Drink:\n    def make(self): self.boil(); self.brew(); self.pour()\n    def brew(self): raise NotImplementedError"
+    }
+   }
+  ],
+  "takeaways": [
+   "Skeleton in base, steps in subclasses.",
+   "Make the template method final.",
+   "Strategy is the composition alternative."
+  ],
+  "pitfalls": [
+   "Too many hooks make the flow hard to follow."
+  ]
+ },
+ {
+  "id": "iterator",
+  "section": "Patterns: Behavioral",
+  "emoji": "🔁",
+  "title": "Iterator",
+  "summary": "Traverse a collection without exposing its internal structure.",
+  "concepts": [
+   {
+    "h": "Intent",
+    "p": "An iterator object provides hasNext() and next(). Different collections give iterators that hide arrays, lists or trees.",
+    "analogy": "A TV remote's \"next channel\" button."
+   },
+   {
+    "h": "Structure",
+    "p": "Iterable returns Iterator; ConcreteIterator tracks position. Java for-each uses Iterable/Iterator."
+   },
+   {
+    "h": "When to use",
+    "p": "Uniform traversal, multiple simultaneous traversals, custom collections (trees, graphs)."
+   },
+   {
+    "h": "Watch out",
+    "p": "ConcurrentModificationException if the list changes while iterating; use iterator.remove()."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Iterator UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "I",
+       "x": 150,
+       "y": 60,
+       "label": "<<interface>> Iterable",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ iterator()"
+       ]
+      },
+      {
+       "id": "It",
+       "x": 480,
+       "y": 60,
+       "label": "<<interface>> Iterator",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ hasNext()",
+        "+ next()"
+       ]
+      },
+      {
+       "id": "L",
+       "x": 150,
+       "y": 250,
+       "label": "NameList",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- names[]"
+       ]
+      },
+      {
+       "id": "LI",
+       "x": 480,
+       "y": 250,
+       "label": "NameIterator",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- index"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "I",
+       "to": "It",
+       "directed": true,
+       "label": "creates"
+      },
+      {
+       "from": "L",
+       "to": "I",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "LI",
+       "to": "It",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "L",
+       "to": "LI",
+       "directed": true,
+       "label": "creates"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Iterable promises an iterator.",
+      "states": {
+       "I": "active",
+       "It": "active"
+      },
+      "edgeStates": {
+       "I-It": "active"
+      }
+     },
+     {
+      "note": "NameList implements Iterable.",
+      "states": {
+       "L": "found"
+      },
+      "edgeStates": {
+       "L-I": "active"
+      }
+     },
+     {
+      "note": "It returns a NameIterator that remembers the position.",
+      "states": {
+       "LI": "new"
+      },
+      "edgeStates": {
+       "L-LI": "active",
+       "LI-It": "active"
+      }
+     },
+     {
+      "note": "Client loops with hasNext()/next() and never sees the array.",
+      "states": {
+       "LI": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Iterator code",
+    "codes": {
+     "java": "class NameList implements Iterable<String> {\n    private String[] names = {\"A\", \"B\", \"C\"};\n    public Iterator<String> iterator() {\n        return new Iterator<>() {\n            int i = 0;\n            public boolean hasNext() { return i < names.length; }\n            public String next() { return names[i++]; }\n        };\n    }\n}\nfor (String n : new NameList()) System.out.println(n);",
+     "python": "class NameList:\n    def __iter__(self):\n        yield from [\"A\", \"B\", \"C\"]\nfor n in NameList(): print(n)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Traverse a collection without exposing its internal structure.",
+   "Use when: Uniform traversal, multiple simultaneous traversals, custom collections (trees, graphs)."
+  ],
+  "pitfalls": [
+   "ConcurrentModificationException if the list changes while iterating; use iterator.remove()."
+  ]
+ }
+]

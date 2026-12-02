@@ -1,0 +1,4211 @@
+[
+ {
+  "id": "file-concept",
+  "section": "File Systems",
+  "emoji": "📁",
+  "title": "File Concept & Access Methods",
+  "summary": "A named, persistent collection of bytes with attributes and a set of operations.",
+  "concepts": [
+   {
+    "h": "What a file is",
+    "p": "A file is a named sequence of bytes (or records) stored on secondary storage. The OS maps it onto disk blocks. Attributes: name, type, location, size, protection (owner/permissions), timestamps, link count. Attributes are kept in the directory entry or in an inode.",
+    "analogy": "A labelled folder: the label is the name, the sheets inside are the data."
+   },
+   {
+    "h": "Operations",
+    "p": "create, open, read, write, seek (reposition), truncate, delete, close. open() searches the directory once and caches the metadata in the open-file tables, so later reads need no directory lookup."
+   },
+   {
+    "h": "Open-file tables",
+    "p": "Per-process table (file descriptors) points to the system-wide open-file table (offset, access mode, refcount) which points to the inode. Two processes opening the same file get separate offsets; a forked child shares the parent's entry."
+   },
+   {
+    "h": "Access methods",
+    "p": "Sequential: read next / write next (tapes, most files). Direct (random): read block n, needs fixed-size records. Indexed: an index maps keys to records (like a database). Files are typed by extension or magic number; Unix treats all files as byte streams."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Open-file tables: fd -> system table -> inode",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      660,
+      290
+     ],
+     "nodes": [
+      {
+       "id": "fd",
+       "x": 90,
+       "y": 70,
+       "label": "Process fd table",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "0 stdin",
+        "1 stdout",
+        "2 stderr",
+        "3 -> entry A"
+       ]
+      },
+      {
+       "id": "sys",
+       "x": 320,
+       "y": 70,
+       "label": "System open-file table",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "entry A:",
+        "offset=0, mode=r",
+        "refcount=1"
+       ]
+      },
+      {
+       "id": "ino",
+       "x": 550,
+       "y": 70,
+       "label": "Inode table",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "inode 42:",
+        "size, owner, perms",
+        "block pointers"
+       ]
+      },
+      {
+       "id": "disk",
+       "x": 550,
+       "y": 230,
+       "label": "Disk blocks",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "fd",
+       "to": "sys",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "sys",
+       "to": "ino",
+       "directed": true,
+       "dashed": false
+      },
+      {
+       "from": "ino",
+       "to": "disk",
+       "directed": true,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "open(\"a.txt\", O_RDONLY): the OS finds the file's inode via the directory."
+     },
+     {
+      "note": "A new entry is created in the system-wide open-file table (current offset, mode, reference count) pointing to the inode.",
+      "states": {
+       "sys": "new",
+       "ino": "active"
+      },
+      "edgeStates": {
+       "sys-ino": "active"
+      }
+     },
+     {
+      "note": "The lowest free descriptor (3) in the per-process table points to that entry; open returns 3.",
+      "states": {
+       "fd": "new",
+       "sys": "active"
+      },
+      "edgeStates": {
+       "fd-sys": "active"
+      }
+     },
+     {
+      "note": "read(3, buf, 100): follow fd -> entry -> inode -> disk block, copy bytes, advance the entry's offset to 100.",
+      "states": {
+       "disk": "found",
+       "ino": "active",
+       "sys": "active",
+       "fd": "active"
+      },
+      "edgeStates": {
+       "ino-disk": "active",
+       "sys-ino": "active",
+       "fd-sys": "active"
+      }
+     },
+     {
+      "note": "close(3) frees the descriptor and decrements the refcount; at 0 the system entry is removed. fork() copies the fd table, so parent and child SHARE the entry (and the offset).",
+      "states": {
+       "fd": "remove"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Descriptors and offsets",
+    "code": {
+     "lang": "c",
+     "text": "int fd = open(\"a.txt\", O_RDONLY);\nchar buf[100];\nread(fd, buf, 100);        // offset 0 -> 100\nlseek(fd, 10, SEEK_SET);   // offset = 10\nread(fd, buf, 50);         // offset 10 -> 60\nclose(fd);"
+    },
+    "dryRun": [
+     {
+      "step": "open",
+      "state": "returns fd 3, offset 0"
+     },
+     {
+      "step": "read 100",
+      "state": "offset 100"
+     },
+     {
+      "step": "lseek(10)",
+      "state": "offset 10"
+     },
+     {
+      "step": "read 50",
+      "state": "offset 60"
+     },
+     {
+      "step": "close",
+      "state": "fd 3 free"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Metadata lives in the inode/directory entry.",
+   "open() builds the fd -> system table -> inode chain.",
+   "Sequential, direct and indexed access."
+  ],
+  "pitfalls": [
+   "A file descriptor is a small integer index, not the offset or the inode."
+  ]
+ },
+ {
+  "id": "directories",
+  "section": "File Systems",
+  "emoji": "🌳",
+  "title": "Directory Structure & Path Lookup",
+  "summary": "How names map to files: single-level, two-level, tree, acyclic graph and links.",
+  "concepts": [
+   {
+    "h": "Directory",
+    "p": "A directory is a special file holding (name, inode) entries. Operations: search, create, delete, list, rename, traverse.",
+    "analogy": "A phone book: name -> number."
+   },
+   {
+    "h": "Structures",
+    "p": "Single-level: one list for all users (name clashes). Two-level: one directory per user. Tree: arbitrary nesting, absolute (/home/amy) and relative (docs/a.pdf) paths, a current working directory. Acyclic graph: files may be shared via links, no cycles allowed. General graph: cycles need garbage collection."
+   },
+   {
+    "h": "Hard and symbolic links",
+    "p": "Hard link: another directory entry pointing to the same inode; the inode has a link count and data is freed only when it reaches 0 (same file system only, not for directories). Symbolic link: a small file holding a path; it can dangle if the target is removed, and may cross file systems."
+   },
+   {
+    "h": "Path resolution",
+    "p": "To open /home/amy/docs/a.pdf the OS reads each directory in turn: root, home, amy, docs, so with n components there are about n directory reads before the file itself. A cache of names (dentry cache) avoids this."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Resolving /home/amy/docs/a.pdf",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      390
+     ],
+     "nodes": [
+      {
+       "id": "n0",
+       "x": 320,
+       "y": 40,
+       "label": "/",
+       "shape": "box",
+       "w": 90,
+       "h": 34
+      },
+      {
+       "id": "n1",
+       "x": 200,
+       "y": 120,
+       "label": "home",
+       "shape": "box",
+       "w": 90,
+       "h": 34
+      },
+      {
+       "id": "n2",
+       "x": 440,
+       "y": 120,
+       "label": "etc",
+       "shape": "box",
+       "w": 90,
+       "h": 34
+      },
+      {
+       "id": "n3",
+       "x": 120,
+       "y": 200,
+       "label": "amy",
+       "shape": "box",
+       "w": 90,
+       "h": 34
+      },
+      {
+       "id": "n4",
+       "x": 280,
+       "y": 200,
+       "label": "bob",
+       "shape": "box",
+       "w": 90,
+       "h": 34
+      },
+      {
+       "id": "n5",
+       "x": 80,
+       "y": 280,
+       "label": "docs",
+       "shape": "box",
+       "w": 90,
+       "h": 34
+      },
+      {
+       "id": "n6",
+       "x": 200,
+       "y": 280,
+       "label": "notes.txt",
+       "shape": "box",
+       "w": 90,
+       "h": 34
+      },
+      {
+       "id": "n7",
+       "x": 80,
+       "y": 350,
+       "label": "a.pdf",
+       "shape": "box",
+       "w": 90,
+       "h": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "n0",
+       "to": "n1",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "n0",
+       "to": "n2",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "n1",
+       "to": "n3",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "n1",
+       "to": "n4",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "n3",
+       "to": "n5",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "n3",
+       "to": "n6",
+       "directed": false,
+       "dashed": false
+      },
+      {
+       "from": "n5",
+       "to": "n7",
+       "directed": false,
+       "dashed": false
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Resolve /home/amy/docs/a.pdf: start at the root inode (known location).",
+      "states": {
+       "n0": "active"
+      },
+      "vars": {
+       "current": "/",
+       "remaining": "/home/amy/docs/a.pdf"
+      }
+     },
+     {
+      "note": "Read directory / (1 disk access), find 'home', follow its inode.",
+      "states": {
+       "n0": "visited",
+       "n1": "active"
+      },
+      "edgeStates": {
+       "n0-n1": "active"
+      },
+      "vars": {
+       "current": "home",
+       "remaining": "amy/docs/a.pdf"
+      }
+     },
+     {
+      "note": "Read directory home (1 disk access), find 'amy', follow its inode.",
+      "states": {
+       "n0": "visited",
+       "n1": "visited",
+       "n3": "active"
+      },
+      "edgeStates": {
+       "n0-n1": "active",
+       "n1-n3": "active"
+      },
+      "vars": {
+       "current": "amy",
+       "remaining": "docs/a.pdf"
+      }
+     },
+     {
+      "note": "Read directory amy (1 disk access), find 'docs', follow its inode.",
+      "states": {
+       "n0": "visited",
+       "n1": "visited",
+       "n3": "visited",
+       "n5": "active"
+      },
+      "edgeStates": {
+       "n0-n1": "active",
+       "n1-n3": "active",
+       "n3-n5": "active"
+      },
+      "vars": {
+       "current": "docs",
+       "remaining": "a.pdf"
+      }
+     },
+     {
+      "note": "Read directory docs (1 disk access), find 'a.pdf', follow its inode: the file is found.",
+      "states": {
+       "n0": "visited",
+       "n1": "visited",
+       "n3": "visited",
+       "n5": "visited",
+       "n7": "found"
+      },
+      "edgeStates": {
+       "n0-n1": "active",
+       "n1-n3": "active",
+       "n3-n5": "active",
+       "n5-n7": "active"
+      },
+      "vars": {
+       "current": "a.pdf",
+       "remaining": "(none)"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Walking a path",
+    "code": {
+     "lang": "python",
+     "text": "def resolve(path, tree):\n    cur = '/'\n    for part in path.strip('/').split('/'):\n        if part not in tree.get(cur, []):\n            raise FileNotFoundError(part)\n        cur = part\n    return cur"
+    },
+    "dryRun": [
+     {
+      "step": "/home/amy/docs/a.pdf",
+      "state": "4 components -> root, home, amy, docs read -> found"
+     },
+     {
+      "step": "/home/bob/x",
+      "state": "bob exists, 'x' missing -> ENOENT"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Directories map names to inodes.",
+   "Hard link = same inode, link count; symlink = path text.",
+   "Resolution reads one directory per path component."
+  ],
+  "pitfalls": [
+   "Deleting a hard-linked name does not delete the data until link count is 0."
+  ]
+ },
+ {
+  "id": "alloc-contiguous-linked",
+  "section": "File Systems",
+  "emoji": "🧱",
+  "title": "Allocation: Contiguous & Linked",
+  "summary": "How file blocks are placed on disk: one run, or a chain of pointers.",
+  "concepts": [
+   {
+    "h": "Contiguous allocation",
+    "p": "Each file occupies consecutive blocks; the directory stores (start, length). Fast sequential and direct access (block i is start + i), minimal seeks. Drawbacks: external fragmentation, the file size must be known (or the file moved when it grows), compaction needed."
+   },
+   {
+    "h": "Linked allocation",
+    "p": "Each block contains a pointer to the next; the directory stores the first (and last) block. No external fragmentation, files grow easily. Drawbacks: no efficient direct access (i-th block needs i reads), pointer space per block, one bad pointer breaks the chain, poor reliability."
+   },
+   {
+    "h": "FAT (file allocation table)",
+    "p": "Pointers are moved into a table at the start of the volume (one entry per block) which is cached in memory. Direct access now only walks the cached table. Used by FAT16/FAT32."
+   },
+   {
+    "h": "Comparison",
+    "p": "Contiguous: best performance, fragmentation. Linked: simple growth, slow random access. Indexed (next topic): good for both."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Contiguous allocation with fragmentation",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Empty disk of 16 blocks ('.' = free).",
+      "cells": [
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       "."
+      ],
+      "states": {},
+      "out": "free blocks: 16"
+     },
+     {
+      "note": "Create file A of 3 blocks: first-fit finds a free run at blocks 0..2.",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       "."
+      ],
+      "states": {
+       "0": "new",
+       "1": "new",
+       "2": "new"
+      },
+      "out": "free blocks: 13"
+     },
+     {
+      "note": "Create file B of 2 blocks: first-fit finds a free run at blocks 3..4.",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       "."
+      ],
+      "states": {
+       "3": "new",
+       "4": "new"
+      },
+      "out": "free blocks: 11"
+     },
+     {
+      "note": "Create file C of 4 blocks: first-fit finds a free run at blocks 5..8.",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "C",
+       "C",
+       "C",
+       "C",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       "."
+      ],
+      "states": {
+       "5": "new",
+       "6": "new",
+       "7": "new",
+       "8": "new"
+      },
+      "out": "free blocks: 7"
+     },
+     {
+      "note": "Delete file B: blocks [3, 4] become free.",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       ".",
+       ".",
+       "C",
+       "C",
+       "C",
+       "C",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       ".",
+       "."
+      ],
+      "states": {
+       "3": "remove",
+       "4": "remove"
+      },
+      "out": "free blocks: 9"
+     },
+     {
+      "note": "Create file D of 3 blocks: first-fit finds a free run at blocks 9..11.",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       ".",
+       ".",
+       "C",
+       "C",
+       "C",
+       "C",
+       "D",
+       "D",
+       "D",
+       ".",
+       ".",
+       ".",
+       "."
+      ],
+      "states": {
+       "9": "new",
+       "10": "new",
+       "11": "new"
+      },
+      "out": "free blocks: 6"
+     },
+     {
+      "note": "Create file E of 5 blocks: no contiguous run of 5 blocks even though 6 blocks are free: EXTERNAL FRAGMENTATION.",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       ".",
+       ".",
+       "C",
+       "C",
+       "C",
+       "C",
+       "D",
+       "D",
+       "D",
+       ".",
+       ".",
+       ".",
+       "."
+      ],
+      "states": {
+       "3": "error",
+       "4": "error",
+       "12": "error",
+       "13": "error",
+       "14": "error",
+       "15": "error"
+      },
+      "out": "free blocks: 6"
+     }
+    ]
+   },
+   {
+    "title": "Linked allocation: following the chain",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "File F occupies scattered blocks. Directory stores start = 3 (and for FAT a table holds the next pointers). Each block holds the number of the next block.",
+      "cells": [
+       "free",
+       "->12",
+       "free",
+       "->7",
+       "free",
+       "free",
+       "free",
+       "->1",
+       "free",
+       "free",
+       "free",
+       "free",
+       "EOF",
+       "free",
+       "free",
+       "free"
+      ],
+      "pointers": {
+       "start": 3
+      },
+      "states": {}
+     },
+     {
+      "note": "Read block 3 (disk access #1); its pointer says next = 7.",
+      "cells": [
+       "free",
+       "->12",
+       "free",
+       "->7",
+       "free",
+       "free",
+       "free",
+       "->1",
+       "free",
+       "free",
+       "free",
+       "free",
+       "EOF",
+       "free",
+       "free",
+       "free"
+      ],
+      "pointers": {
+       "cur": 3
+      },
+      "states": {
+       "3": "active"
+      },
+      "vars": {
+       "accesses": 1
+      }
+     },
+     {
+      "note": "Read block 7 (disk access #2); its pointer says next = 1.",
+      "cells": [
+       "free",
+       "->12",
+       "free",
+       "->7",
+       "free",
+       "free",
+       "free",
+       "->1",
+       "free",
+       "free",
+       "free",
+       "free",
+       "EOF",
+       "free",
+       "free",
+       "free"
+      ],
+      "pointers": {
+       "cur": 7
+      },
+      "states": {
+       "3": "visited",
+       "7": "active"
+      },
+      "vars": {
+       "accesses": 2
+      }
+     },
+     {
+      "note": "Read block 1 (disk access #3); its pointer says next = 12.",
+      "cells": [
+       "free",
+       "->12",
+       "free",
+       "->7",
+       "free",
+       "free",
+       "free",
+       "->1",
+       "free",
+       "free",
+       "free",
+       "free",
+       "EOF",
+       "free",
+       "free",
+       "free"
+      ],
+      "pointers": {
+       "cur": 1
+      },
+      "states": {
+       "3": "visited",
+       "7": "visited",
+       "1": "active"
+      },
+      "vars": {
+       "accesses": 3
+      }
+     },
+     {
+      "note": "Read block 12 (disk access #4); pointer is EOF, the file ends.",
+      "cells": [
+       "free",
+       "->12",
+       "free",
+       "->7",
+       "free",
+       "free",
+       "free",
+       "->1",
+       "free",
+       "free",
+       "free",
+       "free",
+       "EOF",
+       "free",
+       "free",
+       "free"
+      ],
+      "pointers": {
+       "cur": 12
+      },
+      "states": {
+       "3": "visited",
+       "7": "visited",
+       "1": "visited",
+       "12": "active"
+      },
+      "vars": {
+       "accesses": 4
+      }
+     },
+     {
+      "note": "To reach logical block 3 of F (the 4th) the OS must follow 3 pointers: random access is slow (4 reads in total).",
+      "cells": [
+       "free",
+       "->12",
+       "free",
+       "->7",
+       "free",
+       "free",
+       "free",
+       "->1",
+       "free",
+       "free",
+       "free",
+       "free",
+       "EOF",
+       "free",
+       "free",
+       "free"
+      ],
+      "pointers": {
+       "cur": 12
+      },
+      "states": {
+       "12": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Block address calculation",
+    "code": {
+     "lang": "text",
+     "text": "Contiguous: block i of file = start + i          (1 read)\nLinked:     block i needs i+1 reads (follow chain)\nFAT:        i table lookups in RAM + 1 disk read"
+    },
+    "dryRun": [
+     {
+      "step": "File starts at 14, length 3",
+      "state": "blocks 14,15,16"
+     },
+     {
+      "step": "Linked, logical block 3",
+      "state": "4 reads"
+     },
+     {
+      "step": "Pointer overhead",
+      "state": "4-byte pointer in a 512-byte block leaves 508 bytes of data"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Contiguous: fast but fragments.",
+   "Linked: no fragmentation, slow random access.",
+   "FAT keeps the chain in a cached table."
+  ],
+  "pitfalls": [
+   "Linked allocation wastes pointer space and is unreliable if a block is lost."
+  ]
+ },
+ {
+  "id": "alloc-indexed-inode",
+  "section": "File Systems",
+  "emoji": "🗄️",
+  "title": "Indexed Allocation & the Unix Inode",
+  "summary": "An index block lists a file's blocks; Unix combines direct and multi-level indirect pointers.",
+  "concepts": [
+   {
+    "h": "Indexed allocation",
+    "p": "Each file has an index block holding the addresses of its data blocks. Direct access is fast and there is no external fragmentation, but the index block costs space even for tiny files and limits file size (one block of pointers)."
+   },
+   {
+    "h": "Large files",
+    "p": "Linked scheme: the last pointer points to another index block. Multilevel: an outer index points to inner index blocks. Combined scheme (Unix inode): 12 direct pointers for small files plus single, double and triple indirect pointers."
+   },
+   {
+    "h": "Inode contents",
+    "p": "Owner, permissions, timestamps, size, link count and the block pointers. The file NAME is not in the inode; it is in the directory entry."
+   },
+   {
+    "h": "Maximum file size",
+    "p": "With 4096-byte blocks and 4-byte pointers: 1024 pointers per block. Max size = (12 + 1024 + 1024^2 + 1024^3) * 4096 bytes, about 4.00391 TB. Small files need only direct blocks, so most reads cost one disk access."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Maximum file size of an inode",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Block size 4096 B, pointer size 4 B, so one index block holds 1024 pointers. The inode keeps 12 direct pointers + 1 single + 1 double + 1 triple indirect pointer.",
+      "tables": [
+       {
+        "name": "Reach of each pointer type",
+        "columns": [
+         "Pointer type",
+         "Max bytes"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Direct (12): 48 KB. Running total 48 KB.",
+      "tables": [
+       {
+        "name": "Reach of each pointer type",
+        "columns": [
+         "Pointer type",
+         "Max bytes"
+        ],
+        "rows": [
+         [
+          "Direct (12)",
+          "48 KB"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Single indirect: 4 MB. Running total 4.04688 MB.",
+      "tables": [
+       {
+        "name": "Reach of each pointer type",
+        "columns": [
+         "Pointer type",
+         "Max bytes"
+        ],
+        "rows": [
+         [
+          "Direct (12)",
+          "48 KB"
+         ],
+         [
+          "Single indirect",
+          "4 MB"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Double indirect: 4 GB. Running total 4.00395 GB.",
+      "tables": [
+       {
+        "name": "Reach of each pointer type",
+        "columns": [
+         "Pointer type",
+         "Max bytes"
+        ],
+        "rows": [
+         [
+          "Direct (12)",
+          "48 KB"
+         ],
+         [
+          "Single indirect",
+          "4 MB"
+         ],
+         [
+          "Double indirect",
+          "4 GB"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Triple indirect: 4 TB. Running total 4.00391 TB.",
+      "tables": [
+       {
+        "name": "Reach of each pointer type",
+        "columns": [
+         "Pointer type",
+         "Max bytes"
+        ],
+        "rows": [
+         [
+          "Direct (12)",
+          "48 KB"
+         ],
+         [
+          "Single indirect",
+          "4 MB"
+         ],
+         [
+          "Double indirect",
+          "4 GB"
+         ],
+         [
+          "Triple indirect",
+          "4 TB"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Reads needed for an offset",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Which pointer does a byte offset need, and how many disk reads (index blocks + data block; inode assumed in memory)?",
+      "tables": [
+       {
+        "name": "Lookup",
+        "columns": [
+         "Offset",
+         "Level",
+         "Disk reads"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Byte 20,000 is in file block 4: reached through the direct pointer; 1 disk read(s).",
+      "tables": [
+       {
+        "name": "Lookup",
+        "columns": [
+         "Offset",
+         "Level",
+         "Disk reads"
+        ],
+        "rows": [
+         [
+          "20,000",
+          "direct",
+          "1"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Byte 100,000 is in file block 24: reached through the single indirect pointer; 2 disk read(s).",
+      "tables": [
+       {
+        "name": "Lookup",
+        "columns": [
+         "Offset",
+         "Level",
+         "Disk reads"
+        ],
+        "rows": [
+         [
+          "20,000",
+          "direct",
+          "1"
+         ],
+         [
+          "100,000",
+          "single indirect",
+          "2"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Byte 5,000,000 is in file block 1220: reached through the double indirect pointer; 3 disk read(s).",
+      "tables": [
+       {
+        "name": "Lookup",
+        "columns": [
+         "Offset",
+         "Level",
+         "Disk reads"
+        ],
+        "rows": [
+         [
+          "20,000",
+          "direct",
+          "1"
+         ],
+         [
+          "100,000",
+          "single indirect",
+          "2"
+         ],
+         [
+          "5,000,000",
+          "double indirect",
+          "3"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Byte 10,000,000,000 is in file block 2441406: reached through the triple indirect pointer; 4 disk read(s).",
+      "tables": [
+       {
+        "name": "Lookup",
+        "columns": [
+         "Offset",
+         "Level",
+         "Disk reads"
+        ],
+        "rows": [
+         [
+          "20,000",
+          "direct",
+          "1"
+         ],
+         [
+          "100,000",
+          "single indirect",
+          "2"
+         ],
+         [
+          "5,000,000",
+          "double indirect",
+          "3"
+         ],
+         [
+          "10,000,000,000",
+          "triple indirect",
+          "4"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Locate a block",
+    "code": {
+     "lang": "python",
+     "text": "BS, K, ND = 4096, 1024, 12\ndef level(offset):\n    b = offset // BS\n    if b < ND: return 'direct'\n    b -= ND\n    if b < K: return 'single'\n    b -= K\n    if b < K*K: return 'double'\n    return 'triple'"
+    },
+    "dryRun": [
+     {
+      "step": "offset 20,000",
+      "state": "direct, 1 reads"
+     },
+     {
+      "step": "offset 100,000",
+      "state": "single indirect, 2 reads"
+     },
+     {
+      "step": "offset 5,000,000",
+      "state": "double indirect, 3 reads"
+     }
+    ],
+    "explanation": "Offset 20,000 is block 4 (direct). Offset 100,000 is block 24, 12 of them direct, so single-indirect index 12."
+   }
+  ],
+  "takeaways": [
+   "Indexed allocation: no external fragmentation, fast direct access.",
+   "Inode = metadata + block pointers (no name).",
+   "Direct pointers serve small files cheaply."
+  ],
+  "pitfalls": [
+   "The directory entry holds the name; the inode holds everything else."
+  ]
+ },
+ {
+  "id": "free-space",
+  "section": "File Systems",
+  "emoji": "🧮",
+  "title": "Free-Space Management",
+  "summary": "How the OS remembers which blocks are free: bitmap, linked list, grouping, counting.",
+  "concepts": [
+   {
+    "h": "Bitmap (bit vector)",
+    "p": "One bit per block (0 free, 1 used, or the reverse). Simple and good for finding contiguous runs; needs the bitmap in memory (1 TB / 4 KB blocks = 2^28 bits = 32 MB)."
+   },
+   {
+    "h": "Linked list",
+    "p": "Free blocks are chained through their first word; only the head pointer is kept. No wasted space, but listing many free blocks is slow (one read per block)."
+   },
+   {
+    "h": "Grouping and counting",
+    "p": "Grouping: the first free block holds addresses of n free blocks, the last of which points to another such block. Counting: store (first free block, count of following contiguous free blocks), compact when runs are long."
+   },
+   {
+    "h": "Others",
+    "p": "Space maps (ZFS) and free extent trees (ext4, XFS) scale better. The OS must also keep the free list consistent across crashes (journaling)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Find 3 free contiguous blocks in a bitmap",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Bitmap of 16 blocks (1 = used, 0 = free). Goal: find 3 contiguous free blocks (first fit).",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "0": "dim",
+       "1": "dim",
+       "4": "dim",
+       "5": "dim",
+       "6": "dim",
+       "11": "dim",
+       "13": "dim",
+       "14": "dim",
+       "15": "dim"
+      }
+     },
+     {
+      "note": "Block 0 used, skip.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "0": "dim"
+      },
+      "pointers": {
+       "i": 0
+      },
+      "vars": {
+       "run": 0
+      }
+     },
+     {
+      "note": "Block 1 used, skip.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "1": "dim"
+      },
+      "pointers": {
+       "i": 1
+      },
+      "vars": {
+       "run": 0
+      }
+     },
+     {
+      "note": "Block 2 free: current run length 1.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "2": "window"
+      },
+      "pointers": {
+       "i": 2
+      },
+      "vars": {
+       "run": 1
+      }
+     },
+     {
+      "note": "Block 3 free: current run length 2.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "i": 3
+      },
+      "vars": {
+       "run": 2
+      }
+     },
+     {
+      "note": "Block 4 used: run of 2 too short, reset.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "4": "error"
+      },
+      "pointers": {
+       "i": 4
+      },
+      "vars": {
+       "run": 0
+      }
+     },
+     {
+      "note": "Block 5 used, skip.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "5": "dim"
+      },
+      "pointers": {
+       "i": 5
+      },
+      "vars": {
+       "run": 0
+      }
+     },
+     {
+      "note": "Block 6 used, skip.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "6": "dim"
+      },
+      "pointers": {
+       "i": 6
+      },
+      "vars": {
+       "run": 0
+      }
+     },
+     {
+      "note": "Block 7 free: current run length 1.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "7": "window"
+      },
+      "pointers": {
+       "i": 7
+      },
+      "vars": {
+       "run": 1
+      }
+     },
+     {
+      "note": "Block 8 free: current run length 2.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "7": "window",
+       "8": "window"
+      },
+      "pointers": {
+       "i": 8
+      },
+      "vars": {
+       "run": 2
+      }
+     },
+     {
+      "note": "Block 9 free: run length 3 = 3. Found at blocks 7..9.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "7": "found",
+       "8": "found",
+       "9": "found"
+      },
+      "pointers": {
+       "i": 9
+      }
+     },
+     {
+      "note": "Set bits 7..9 to 1 to allocate. Bitmap for N blocks needs N bits: a 1 TB disk with 4 KB blocks has 2^28 blocks = 32 MB of bitmap.",
+      "cells": [
+       1,
+       1,
+       0,
+       0,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       0,
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      "states": {
+       "7": "new",
+       "8": "new",
+       "9": "new"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Bitmap scan",
+    "code": {
+     "lang": "python",
+     "text": "def find_run(bitmap, n):\n    run = 0\n    for i, b in enumerate(bitmap):\n        run = run + 1 if b == 0 else 0\n        if run == n:\n            return i - n + 1\n    return -1"
+    },
+    "dryRun": [
+     {
+      "step": "bitmap",
+      "state": "1100111000010111"
+     },
+     {
+      "step": "find_run(.., 3)",
+      "state": "7"
+     },
+     {
+      "step": "memory for 1 TB disk",
+      "state": "32 MB at 4 KB blocks"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Bitmap: simple, easy contiguous search, memory cost.",
+   "Linked list: no extra space, slow scan.",
+   "Counting suits contiguous free extents."
+  ],
+  "pitfalls": [
+   "Do not confuse the free list with the file allocation chain."
+  ]
+ },
+ {
+  "id": "disk-structure",
+  "section": "Disk & I/O",
+  "emoji": "💽",
+  "title": "Disk Structure & Access Time",
+  "summary": "Platters, tracks, sectors, and what a disk read costs.",
+  "concepts": [
+   {
+    "h": "Geometry",
+    "p": "A hard disk has platters with two surfaces each, read by heads on an arm. A surface is divided into concentric tracks, tracks into sectors (smallest unit, 512 B or 4 KB). The same track on all surfaces forms a cylinder. Modern disks are addressed by logical block number (LBA), not by CHS.",
+    "analogy": "A stack of vinyl records with one tonearm per side."
+   },
+   {
+    "h": "Access time",
+    "p": "Access time = seek time (move arm to the track) + rotational latency (wait for the sector, average half a rotation = 0.5 * 60/RPM) + transfer time (size / rate). Seek is the biggest part, so OS scheduling minimises head movement."
+   },
+   {
+    "h": "Disk capacity",
+    "p": "Capacity = surfaces * tracks per surface * sectors per track * bytes per sector. Example: 8 surfaces, 1000 tracks, 100 sectors, 512 B = 8 * 1000 * 100 * 512 = 409.6 MB."
+   },
+   {
+    "h": "SSD vs HDD",
+    "p": "SSDs have no moving parts: no seek, no rotation, uniform random access, but limited write endurance (wear levelling) and erase-before-write blocks. Disk-scheduling algorithms matter mainly for HDDs; SSDs mostly use simple FIFO/noop schedulers."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Access time breakdown",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Access time of one random 4 KB read on a 7200 RPM disk with 9 ms average seek and 100 MB/s transfer rate.",
+      "tables": [
+       {
+        "name": "Disk access time",
+        "columns": [
+         "Part",
+         "Value"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Seek time: 9.00 ms",
+      "tables": [
+       {
+        "name": "Disk access time",
+        "columns": [
+         "Part",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Seek time",
+          "9.00 ms"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Rotational latency (avg, half a turn): 0.5 * 60000/7200 = 4.17 ms",
+      "tables": [
+       {
+        "name": "Disk access time",
+        "columns": [
+         "Part",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Seek time",
+          "9.00 ms"
+         ],
+         [
+          "Rotational latency (avg, half a turn)",
+          "0.5 * 60000/7200 = 4.17 ms"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Transfer time: 4 KB / 100 MB/s = 0.041 ms",
+      "tables": [
+       {
+        "name": "Disk access time",
+        "columns": [
+         "Part",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Seek time",
+          "9.00 ms"
+         ],
+         [
+          "Rotational latency (avg, half a turn)",
+          "0.5 * 60000/7200 = 4.17 ms"
+         ],
+         [
+          "Transfer time",
+          "4 KB / 100 MB/s = 0.041 ms"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Controller overhead: 0.10 ms",
+      "tables": [
+       {
+        "name": "Disk access time",
+        "columns": [
+         "Part",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Seek time",
+          "9.00 ms"
+         ],
+         [
+          "Rotational latency (avg, half a turn)",
+          "0.5 * 60000/7200 = 4.17 ms"
+         ],
+         [
+          "Transfer time",
+          "4 KB / 100 MB/s = 0.041 ms"
+         ],
+         [
+          "Controller overhead",
+          "0.10 ms"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Total = 13.31 ms. Seek and rotation dominate; transfer is tiny. This is why scheduling and sequential layout matter.",
+      "tables": [
+       {
+        "name": "Disk access time",
+        "columns": [
+         "Part",
+         "Value"
+        ],
+        "rows": [
+         [
+          "Seek time",
+          "9.00 ms"
+         ],
+         [
+          "Rotational latency (avg, half a turn)",
+          "0.5 * 60000/7200 = 4.17 ms"
+         ],
+         [
+          "Transfer time",
+          "4 KB / 100 MB/s = 0.041 ms"
+         ],
+         [
+          "Controller overhead",
+          "0.10 ms"
+         ],
+         [
+          "TOTAL",
+          "13.31 ms"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Access-time computation",
+    "code": {
+     "lang": "python",
+     "text": "rpm, seek, rate, size = 7200, 9.0, 100e6, 4096\nrot = 0.5 * 60000 / rpm            # ms\nxfer = size / rate * 1000          # ms\nprint(seek + rot + xfer)"
+    },
+    "dryRun": [
+     {
+      "step": "rotational latency",
+      "state": "4.17 ms"
+     },
+     {
+      "step": "transfer",
+      "state": "0.041 ms"
+     },
+     {
+      "step": "total (no controller)",
+      "state": "13.21 ms"
+     },
+     {
+      "step": "LBA of (c=2,h=1,s=5), 4 heads, 63 sectors",
+      "state": "(2*4+1)*63 + 4 = 571"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Access = seek + rotation + transfer.",
+   "Average rotation delay = half a revolution.",
+   "Seek dominates, so reduce head movement."
+  ],
+  "pitfalls": [
+   "RPM must be converted: 7200 RPM = 120 rev/s = 8.33 ms per revolution."
+  ]
+ },
+ {
+  "id": "disk-fcfs-sstf",
+  "section": "Disk & I/O",
+  "emoji": "💿",
+  "title": "Disk Scheduling: FCFS & SSTF",
+  "summary": "Order pending disk requests to cut head movement.",
+  "concepts": [
+   {
+    "h": "Goal",
+    "p": "With many requests queued, the order decides total seek distance. Metrics: total head movement, average response time, fairness. The queue used here is 98, 183, 37, 122, 14, 124, 65, 67 with the head at cylinder 53 on a 200-cylinder disk (0..199)."
+   },
+   {
+    "h": "FCFS",
+    "p": "Serve in arrival order: fair, no starvation, but long zig-zags. Total movement 640 cylinders."
+   },
+   {
+    "h": "SSTF (shortest seek time first)",
+    "p": "Serve the request closest to the head (like SJF). Total 236. Much better than FCFS but may STARVE far requests if new nearby ones keep arriving, and it is not optimal in general."
+   },
+   {
+    "h": "Which to use",
+    "p": "Both ignore direction; the elevator algorithms (next topic) give fairness plus good throughput. Performance of any scheduler matters most when the queue is long."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "FCFS: head 53, queue [98, 183, 37, 122, 14, 124, 65, 67]",
+    "kind": "timeline",
+    "rows": [
+     "Head"
+    ],
+    "bars": [
+     {
+      "row": "Head",
+      "start": 0,
+      "end": 45,
+      "label": "53>98",
+      "color": 0
+     },
+     {
+      "row": "Head",
+      "start": 45,
+      "end": 130,
+      "label": "98>183",
+      "color": 1
+     },
+     {
+      "row": "Head",
+      "start": 130,
+      "end": 276,
+      "label": "183>37",
+      "color": 2
+     },
+     {
+      "row": "Head",
+      "start": 276,
+      "end": 361,
+      "label": "37>122",
+      "color": 3
+     },
+     {
+      "row": "Head",
+      "start": 361,
+      "end": 469,
+      "label": "122>14",
+      "color": 4
+     },
+     {
+      "row": "Head",
+      "start": 469,
+      "end": 579,
+      "label": "14>124",
+      "color": 5
+     },
+     {
+      "row": "Head",
+      "start": 579,
+      "end": 638,
+      "label": "124>65",
+      "color": 6
+     },
+     {
+      "row": "Head",
+      "start": 638,
+      "end": 640,
+      "label": "65>67",
+      "color": 0
+     }
+    ],
+    "maxTime": 640,
+    "frames": [
+     {
+      "time": 0,
+      "note": "FCFS: head at 53, queue [98, 183, 37, 122, 14, 124, 65, 67], cylinders 0..199.",
+      "vars": {
+       "head": 53,
+       "total": 0
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 45,
+      "note": "Move 53 -> 98 (distance 45): next request in arrival order. Total movement = 45.",
+      "vars": {
+       "head": 98,
+       "total": 45
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         37,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 130,
+      "note": "Move 98 -> 183 (distance 85): next request in arrival order. Total movement = 130.",
+      "vars": {
+       "head": 183,
+       "total": 130
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         37,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 276,
+      "note": "Move 183 -> 37 (distance 146): next request in arrival order. Total movement = 276.",
+      "vars": {
+       "head": 37,
+       "total": 276
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 361,
+      "note": "Move 37 -> 122 (distance 85): next request in arrival order. Total movement = 361.",
+      "vars": {
+       "head": 122,
+       "total": 361
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 469,
+      "note": "Move 122 -> 14 (distance 108): next request in arrival order. Total movement = 469.",
+      "vars": {
+       "head": 14,
+       "total": 469
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 579,
+      "note": "Move 14 -> 124 (distance 110): next request in arrival order. Total movement = 579.",
+      "vars": {
+       "head": 124,
+       "total": 579
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 638,
+      "note": "Move 124 -> 65 (distance 59): next request in arrival order. Total movement = 638.",
+      "vars": {
+       "head": 65,
+       "total": 638
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 640,
+      "note": "Move 65 -> 67 (distance 2): next request in arrival order. Total movement = 640.",
+      "vars": {
+       "head": 67,
+       "total": 640
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "SSTF: head 53, queue [98, 183, 37, 122, 14, 124, 65, 67]",
+    "kind": "timeline",
+    "rows": [
+     "Head"
+    ],
+    "bars": [
+     {
+      "row": "Head",
+      "start": 0,
+      "end": 12,
+      "label": "53>65",
+      "color": 0
+     },
+     {
+      "row": "Head",
+      "start": 12,
+      "end": 14,
+      "label": "65>67",
+      "color": 1
+     },
+     {
+      "row": "Head",
+      "start": 14,
+      "end": 44,
+      "label": "67>37",
+      "color": 2
+     },
+     {
+      "row": "Head",
+      "start": 44,
+      "end": 67,
+      "label": "37>14",
+      "color": 3
+     },
+     {
+      "row": "Head",
+      "start": 67,
+      "end": 151,
+      "label": "14>98",
+      "color": 4
+     },
+     {
+      "row": "Head",
+      "start": 151,
+      "end": 175,
+      "label": "98>122",
+      "color": 5
+     },
+     {
+      "row": "Head",
+      "start": 175,
+      "end": 177,
+      "label": "122>124",
+      "color": 6
+     },
+     {
+      "row": "Head",
+      "start": 177,
+      "end": 236,
+      "label": "124>183",
+      "color": 0
+     }
+    ],
+    "maxTime": 236,
+    "frames": [
+     {
+      "time": 0,
+      "note": "SSTF: head at 53, queue [98, 183, 37, 122, 14, 124, 65, 67], cylinders 0..199.",
+      "vars": {
+       "head": 53,
+       "total": 0
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 12,
+      "note": "Move 53 -> 65 (distance 12): closest pending request. Total movement = 12.",
+      "vars": {
+       "head": 65,
+       "total": 12
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 14,
+      "note": "Move 65 -> 67 (distance 2): closest pending request. Total movement = 14.",
+      "vars": {
+       "head": 67,
+       "total": 14
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 44,
+      "note": "Move 67 -> 37 (distance 30): closest pending request. Total movement = 44.",
+      "vars": {
+       "head": 37,
+       "total": 44
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         14,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 67,
+      "note": "Move 37 -> 14 (distance 23): closest pending request. Total movement = 67.",
+      "vars": {
+       "head": 14,
+       "total": 67
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 151,
+      "note": "Move 14 -> 98 (distance 84): closest pending request. Total movement = 151.",
+      "vars": {
+       "head": 98,
+       "total": 151
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         122,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 175,
+      "note": "Move 98 -> 122 (distance 24): closest pending request. Total movement = 175.",
+      "vars": {
+       "head": 122,
+       "total": 175
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 177,
+      "note": "Move 122 -> 124 (distance 2): closest pending request. Total movement = 177.",
+      "vars": {
+       "head": 124,
+       "total": 177
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 236,
+      "note": "Move 124 -> 183 (distance 59): closest pending request. Total movement = 236.",
+      "vars": {
+       "head": 183,
+       "total": 236
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "SSTF in code",
+    "code": {
+     "lang": "python",
+     "text": "def sstf(head, reqs):\n    reqs, total = list(reqs), 0\n    while reqs:\n        nxt = min(reqs, key=lambda r: abs(r - head))\n        total += abs(nxt - head); head = nxt\n        reqs.remove(nxt)\n    return total\nprint(sstf(53, [98, 183, 37, 122, 14, 124, 65, 67]))   # 236"
+    },
+    "dryRun": [
+     {
+      "step": "FCFS total",
+      "state": "640"
+     },
+     {
+      "step": "SSTF total",
+      "state": "236"
+     },
+     {
+      "step": "SSTF order",
+      "state": "65, 67, 37, 14, 98, 122, 124, 183"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "FCFS: fair but slow (long seeks).",
+   "SSTF: greedy, low movement, can starve.",
+   "Total movement = sum of |differences|."
+  ],
+  "pitfalls": [
+   "Ties in SSTF are broken arbitrarily; state your rule."
+  ]
+ },
+ {
+  "id": "disk-scan-family",
+  "section": "Disk & I/O",
+  "emoji": "🛗",
+  "title": "Disk Scheduling: SCAN, C-SCAN, LOOK",
+  "summary": "Elevator algorithms sweep the arm across the disk, serving requests on the way.",
+  "concepts": [
+   {
+    "h": "SCAN (elevator)",
+    "p": "The head moves in one direction serving requests, reaches the end of the disk, reverses and serves on the way back. Here it goes toward 0 first. Total 236. No starvation; requests just behind the head wait the longest."
+   },
+   {
+    "h": "C-SCAN (circular)",
+    "p": "Serve in one direction only; at the end, jump back to the other end without serving, then continue. More uniform waiting times. Total 382 counting the return jump (183 if the jump is not counted; state your convention)."
+   },
+   {
+    "h": "LOOK and C-LOOK",
+    "p": "Like SCAN/C-SCAN but the head only goes as far as the LAST request in each direction instead of the disk edge. LOOK total 208, C-LOOK 322 (with jump). They are what real systems implement."
+   },
+   {
+    "h": "Summary",
+    "p": "Totals for this queue: FCFS=640 SSTF=236 SCAN=236 LOOK=208 C-SCAN=382 C-LOOK=322."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "SCAN: head 53, queue [98, 183, 37, 122, 14, 124, 65, 67]",
+    "kind": "timeline",
+    "rows": [
+     "Head"
+    ],
+    "bars": [
+     {
+      "row": "Head",
+      "start": 0,
+      "end": 16,
+      "label": "53>37",
+      "color": 0
+     },
+     {
+      "row": "Head",
+      "start": 16,
+      "end": 39,
+      "label": "37>14",
+      "color": 1
+     },
+     {
+      "row": "Head",
+      "start": 39,
+      "end": 53,
+      "label": "14>0",
+      "color": 2
+     },
+     {
+      "row": "Head",
+      "start": 53,
+      "end": 118,
+      "label": "0>65",
+      "color": 3
+     },
+     {
+      "row": "Head",
+      "start": 118,
+      "end": 120,
+      "label": "65>67",
+      "color": 4
+     },
+     {
+      "row": "Head",
+      "start": 120,
+      "end": 151,
+      "label": "67>98",
+      "color": 5
+     },
+     {
+      "row": "Head",
+      "start": 151,
+      "end": 175,
+      "label": "98>122",
+      "color": 6
+     },
+     {
+      "row": "Head",
+      "start": 175,
+      "end": 177,
+      "label": "122>124",
+      "color": 0
+     },
+     {
+      "row": "Head",
+      "start": 177,
+      "end": 236,
+      "label": "124>183",
+      "color": 1
+     }
+    ],
+    "maxTime": 236,
+    "frames": [
+     {
+      "time": 0,
+      "note": "SCAN: head at 53, queue [98, 183, 37, 122, 14, 124, 65, 67], cylinders 0..199.",
+      "vars": {
+       "head": 53,
+       "total": 0
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 16,
+      "note": "Move 53 -> 37 (distance 16): sweeping along the current direction. Total movement = 16.",
+      "vars": {
+       "head": 37,
+       "total": 16
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 39,
+      "note": "Move 37 -> 14 (distance 23): sweeping along the current direction. Total movement = 39.",
+      "vars": {
+       "head": 14,
+       "total": 39
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 53,
+      "note": "Move 14 -> 0 (distance 14): sweeping along the current direction. Head goes to the disk edge (no request here). Total movement = 53.",
+      "vars": {
+       "head": 0,
+       "total": 53
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 118,
+      "note": "Move 0 -> 65 (distance 65): sweeping along the current direction. Total movement = 118.",
+      "vars": {
+       "head": 65,
+       "total": 118
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         124,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 120,
+      "note": "Move 65 -> 67 (distance 2): sweeping along the current direction. Total movement = 120.",
+      "vars": {
+       "head": 67,
+       "total": 120
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 151,
+      "note": "Move 67 -> 98 (distance 31): sweeping along the current direction. Total movement = 151.",
+      "vars": {
+       "head": 98,
+       "total": 151
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         122,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 175,
+      "note": "Move 98 -> 122 (distance 24): sweeping along the current direction. Total movement = 175.",
+      "vars": {
+       "head": 122,
+       "total": 175
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 177,
+      "note": "Move 122 -> 124 (distance 2): sweeping along the current direction. Total movement = 177.",
+      "vars": {
+       "head": 124,
+       "total": 177
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 236,
+      "note": "Move 124 -> 183 (distance 59): sweeping along the current direction. Total movement = 236.",
+      "vars": {
+       "head": 183,
+       "total": 236
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "LOOK: head 53, queue [98, 183, 37, 122, 14, 124, 65, 67]",
+    "kind": "timeline",
+    "rows": [
+     "Head"
+    ],
+    "bars": [
+     {
+      "row": "Head",
+      "start": 0,
+      "end": 16,
+      "label": "53>37",
+      "color": 0
+     },
+     {
+      "row": "Head",
+      "start": 16,
+      "end": 39,
+      "label": "37>14",
+      "color": 1
+     },
+     {
+      "row": "Head",
+      "start": 39,
+      "end": 90,
+      "label": "14>65",
+      "color": 2
+     },
+     {
+      "row": "Head",
+      "start": 90,
+      "end": 92,
+      "label": "65>67",
+      "color": 3
+     },
+     {
+      "row": "Head",
+      "start": 92,
+      "end": 123,
+      "label": "67>98",
+      "color": 4
+     },
+     {
+      "row": "Head",
+      "start": 123,
+      "end": 147,
+      "label": "98>122",
+      "color": 5
+     },
+     {
+      "row": "Head",
+      "start": 147,
+      "end": 149,
+      "label": "122>124",
+      "color": 6
+     },
+     {
+      "row": "Head",
+      "start": 149,
+      "end": 208,
+      "label": "124>183",
+      "color": 0
+     }
+    ],
+    "maxTime": 208,
+    "frames": [
+     {
+      "time": 0,
+      "note": "LOOK: head at 53, queue [98, 183, 37, 122, 14, 124, 65, 67], cylinders 0..199.",
+      "vars": {
+       "head": 53,
+       "total": 0
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 16,
+      "note": "Move 53 -> 37 (distance 16): sweeping, turning at the last request. Total movement = 16.",
+      "vars": {
+       "head": 37,
+       "total": 16
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 39,
+      "note": "Move 37 -> 14 (distance 23): sweeping, turning at the last request. Total movement = 39.",
+      "vars": {
+       "head": 14,
+       "total": 39
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 90,
+      "note": "Move 14 -> 65 (distance 51): sweeping, turning at the last request. Total movement = 90.",
+      "vars": {
+       "head": 65,
+       "total": 90
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         124,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 92,
+      "note": "Move 65 -> 67 (distance 2): sweeping, turning at the last request. Total movement = 92.",
+      "vars": {
+       "head": 67,
+       "total": 92
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         122,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 123,
+      "note": "Move 67 -> 98 (distance 31): sweeping, turning at the last request. Total movement = 123.",
+      "vars": {
+       "head": 98,
+       "total": 123
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         122,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 147,
+      "note": "Move 98 -> 122 (distance 24): sweeping, turning at the last request. Total movement = 147.",
+      "vars": {
+       "head": 122,
+       "total": 147
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 149,
+      "note": "Move 122 -> 124 (distance 2): sweeping, turning at the last request. Total movement = 149.",
+      "vars": {
+       "head": 124,
+       "total": 149
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 208,
+      "note": "Move 124 -> 183 (distance 59): sweeping, turning at the last request. Total movement = 208.",
+      "vars": {
+       "head": 183,
+       "total": 208
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "C-SCAN: head 53, queue [98, 183, 37, 122, 14, 124, 65, 67]",
+    "kind": "timeline",
+    "rows": [
+     "Head"
+    ],
+    "bars": [
+     {
+      "row": "Head",
+      "start": 0,
+      "end": 12,
+      "label": "53>65",
+      "color": 0
+     },
+     {
+      "row": "Head",
+      "start": 12,
+      "end": 14,
+      "label": "65>67",
+      "color": 1
+     },
+     {
+      "row": "Head",
+      "start": 14,
+      "end": 45,
+      "label": "67>98",
+      "color": 2
+     },
+     {
+      "row": "Head",
+      "start": 45,
+      "end": 69,
+      "label": "98>122",
+      "color": 3
+     },
+     {
+      "row": "Head",
+      "start": 69,
+      "end": 71,
+      "label": "122>124",
+      "color": 4
+     },
+     {
+      "row": "Head",
+      "start": 71,
+      "end": 130,
+      "label": "124>183",
+      "color": 5
+     },
+     {
+      "row": "Head",
+      "start": 130,
+      "end": 146,
+      "label": "183>199",
+      "color": 6
+     },
+     {
+      "row": "Head",
+      "start": 146,
+      "end": 345,
+      "label": "199>0",
+      "color": 7
+     },
+     {
+      "row": "Head",
+      "start": 345,
+      "end": 359,
+      "label": "0>14",
+      "color": 1
+     },
+     {
+      "row": "Head",
+      "start": 359,
+      "end": 382,
+      "label": "14>37",
+      "color": 2
+     }
+    ],
+    "maxTime": 382,
+    "frames": [
+     {
+      "time": 0,
+      "note": "C-SCAN: head at 53, queue [98, 183, 37, 122, 14, 124, 65, 67], cylinders 0..199.",
+      "vars": {
+       "head": 53,
+       "total": 0
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 12,
+      "note": "Move 53 -> 65 (distance 12): one-way sweep. Total movement = 12.",
+      "vars": {
+       "head": 65,
+       "total": 12
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 14,
+      "note": "Move 65 -> 67 (distance 2): one-way sweep. Total movement = 14.",
+      "vars": {
+       "head": 67,
+       "total": 14
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 45,
+      "note": "Move 67 -> 98 (distance 31): one-way sweep. Total movement = 45.",
+      "vars": {
+       "head": 98,
+       "total": 45
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         37,
+         122,
+         14,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 69,
+      "note": "Move 98 -> 122 (distance 24): one-way sweep. Total movement = 69.",
+      "vars": {
+       "head": 122,
+       "total": 69
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         37,
+         14,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 71,
+      "note": "Move 122 -> 124 (distance 2): one-way sweep. Total movement = 71.",
+      "vars": {
+       "head": 124,
+       "total": 71
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         37,
+         14
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 130,
+      "note": "Move 124 -> 183 (distance 59): one-way sweep. Total movement = 130.",
+      "vars": {
+       "head": 183,
+       "total": 130
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         37,
+         14
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 146,
+      "note": "Move 183 -> 199 (distance 16): one-way sweep. Head goes to the disk edge (no request here). Total movement = 146.",
+      "vars": {
+       "head": 199,
+       "total": 146
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         37,
+         14
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 345,
+      "note": "Move 199 -> 0 (distance 199): one-way sweep. Head goes to the disk edge (no request here). Return jump without serving. Total movement = 345.",
+      "vars": {
+       "head": 0,
+       "total": 345
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         37,
+         14
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 359,
+      "note": "Move 0 -> 14 (distance 14): one-way sweep. Total movement = 359.",
+      "vars": {
+       "head": 14,
+       "total": 359
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         37
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 382,
+      "note": "Move 14 -> 37 (distance 23): one-way sweep. Total movement = 382.",
+      "vars": {
+       "head": 37,
+       "total": 382
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "C-LOOK: head 53, queue [98, 183, 37, 122, 14, 124, 65, 67]",
+    "kind": "timeline",
+    "rows": [
+     "Head"
+    ],
+    "bars": [
+     {
+      "row": "Head",
+      "start": 0,
+      "end": 12,
+      "label": "53>65",
+      "color": 0
+     },
+     {
+      "row": "Head",
+      "start": 12,
+      "end": 14,
+      "label": "65>67",
+      "color": 1
+     },
+     {
+      "row": "Head",
+      "start": 14,
+      "end": 45,
+      "label": "67>98",
+      "color": 2
+     },
+     {
+      "row": "Head",
+      "start": 45,
+      "end": 69,
+      "label": "98>122",
+      "color": 3
+     },
+     {
+      "row": "Head",
+      "start": 69,
+      "end": 71,
+      "label": "122>124",
+      "color": 4
+     },
+     {
+      "row": "Head",
+      "start": 71,
+      "end": 130,
+      "label": "124>183",
+      "color": 5
+     },
+     {
+      "row": "Head",
+      "start": 130,
+      "end": 299,
+      "label": "183>14",
+      "color": 7
+     },
+     {
+      "row": "Head",
+      "start": 299,
+      "end": 322,
+      "label": "14>37",
+      "color": 0
+     }
+    ],
+    "maxTime": 322,
+    "frames": [
+     {
+      "time": 0,
+      "note": "C-LOOK: head at 53, queue [98, 183, 37, 122, 14, 124, 65, 67], cylinders 0..199.",
+      "vars": {
+       "head": 53,
+       "total": 0
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         65,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 12,
+      "note": "Move 53 -> 65 (distance 12): one-way sweep, jump to lowest request. Total movement = 12.",
+      "vars": {
+       "head": 65,
+       "total": 12
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124,
+         67
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 14,
+      "note": "Move 65 -> 67 (distance 2): one-way sweep, jump to lowest request. Total movement = 14.",
+      "vars": {
+       "head": 67,
+       "total": 14
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         98,
+         183,
+         37,
+         122,
+         14,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 45,
+      "note": "Move 67 -> 98 (distance 31): one-way sweep, jump to lowest request. Total movement = 45.",
+      "vars": {
+       "head": 98,
+       "total": 45
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         37,
+         122,
+         14,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 69,
+      "note": "Move 98 -> 122 (distance 24): one-way sweep, jump to lowest request. Total movement = 69.",
+      "vars": {
+       "head": 122,
+       "total": 69
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         37,
+         14,
+         124
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 71,
+      "note": "Move 122 -> 124 (distance 2): one-way sweep, jump to lowest request. Total movement = 71.",
+      "vars": {
+       "head": 124,
+       "total": 71
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         183,
+         37,
+         14
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 130,
+      "note": "Move 124 -> 183 (distance 59): one-way sweep, jump to lowest request. Total movement = 130.",
+      "vars": {
+       "head": 183,
+       "total": 130
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         37,
+         14
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 299,
+      "note": "Move 183 -> 14 (distance 169): one-way sweep, jump to lowest request. Return jump without serving. Total movement = 299.",
+      "vars": {
+       "head": 14,
+       "total": 299
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [
+         37
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "time": 322,
+      "note": "Move 14 -> 37 (distance 23): one-way sweep, jump to lowest request. Total movement = 322.",
+      "vars": {
+       "head": 37,
+       "total": 322
+      },
+      "lists": [
+       {
+        "name": "Pending requests",
+        "items": [],
+        "kind": "queue"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "SCAN path",
+    "code": {
+     "lang": "python",
+     "text": "def scan(head, reqs, maxc, down_first=True):\n    lo = sorted(r for r in reqs if r < head)[::-1]\n    hi = sorted(r for r in reqs if r >= head)\n    path = lo + [0] + hi if down_first else hi + [maxc] + lo[::-1]\n    total, cur = 0, head\n    for p in path:\n        total += abs(p - cur); cur = p\n    return total"
+    },
+    "dryRun": [
+     {
+      "step": "FCFS",
+      "state": "640"
+     },
+     {
+      "step": "SSTF",
+      "state": "236"
+     },
+     {
+      "step": "SCAN",
+      "state": "236"
+     },
+     {
+      "step": "LOOK",
+      "state": "208"
+     },
+     {
+      "step": "C-SCAN",
+      "state": "382"
+     },
+     {
+      "step": "C-LOOK",
+      "state": "322"
+     }
+    ],
+    "explanation": "SCAN and C-SCAN visit the disk ends even if no request is there; LOOK and C-LOOK do not."
+   }
+  ],
+  "takeaways": [
+   "SCAN: sweep both ways to the edges.",
+   "C-SCAN: one-way service, fast return.",
+   "LOOK/C-LOOK: stop at the last request."
+  ],
+  "pitfalls": [
+   "Check the starting direction in the question; the answer depends on it."
+  ]
+ },
+ {
+  "id": "raid",
+  "section": "Disk & I/O",
+  "emoji": "🧱",
+  "title": "RAID",
+  "summary": "Combine disks for speed, reliability or both.",
+  "concepts": [
+   {
+    "h": "Why RAID",
+    "p": "A Redundant Array of Independent Disks looks like one big disk to the OS. Striping splits data across disks for speed; mirroring or parity gives fault tolerance."
+   },
+   {
+    "h": "Levels",
+    "p": "RAID 0: striping, no redundancy, capacity n. RAID 1: mirroring, capacity n/2, reads can use either copy. RAID 5: striping with one rotating parity block per stripe, capacity n-1, survives one failure. RAID 6: two parity blocks, capacity n-2, survives two. RAID 10: striped mirrors."
+   },
+   {
+    "h": "Parity",
+    "p": "Parity = XOR of the data blocks of a stripe. A lost block equals the XOR of all survivors. A small write needs read old data + old parity, write new data + new parity (4 I/Os: the RAID 5 write penalty)."
+   },
+   {
+    "h": "Notes",
+    "p": "RAID is not a backup: it does not protect against deletion, corruption or fire. Rebuild time is a risky window; hot spares start rebuilding automatically."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "RAID 5: parity and rebuild after disk 2 fails",
+    "kind": "grid",
+    "frames": [
+     {
+      "note": "RAID 5 with 4 disks: each stripe has 3 data blocks + 1 parity block (P = XOR of the data). Parity rotates across disks so no disk is a bottleneck.",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "P=0",
+        "1",
+        "8"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ]
+     },
+     {
+      "note": "Stripe 0: data [5, 9, 3], parity = 5 ^ 9 ^ 3 = 15 stored on disk 3.",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "P=0",
+        "1",
+        "8"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,0": "active",
+       "2,0": "active",
+       "3,0": "pivot"
+      }
+     },
+     {
+      "note": "Stripe 1: data [12, 6, 10], parity = 12 ^ 6 ^ 10 = 0 stored on disk 2.",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "P=0",
+        "1",
+        "8"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "0,1": "active",
+       "1,1": "active",
+       "2,1": "pivot",
+       "3,1": "active"
+      }
+     },
+     {
+      "note": "Stripe 2: data [7, 1, 14], parity = 7 ^ 1 ^ 14 = 8 stored on disk 1.",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "P=0",
+        "1",
+        "8"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "0,2": "active",
+       "1,2": "pivot",
+       "2,2": "active",
+       "3,2": "active"
+      }
+     },
+     {
+      "note": "Stripe 3: data [2, 8, 4], parity = 2 ^ 8 ^ 4 = 14 stored on disk 0.",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "P=0",
+        "1",
+        "8"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "0,3": "pivot",
+       "1,3": "active",
+       "2,3": "active",
+       "3,3": "active"
+      }
+     },
+     {
+      "note": "Disk 2 fails! All its blocks are lost (X). The array keeps working in degraded mode.",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "X",
+        "X",
+        "X",
+        "X"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "2,0": "error",
+       "2,1": "error",
+       "2,2": "error",
+       "2,3": "error"
+      }
+     },
+     {
+      "note": "Rebuild stripe 0: XOR of surviving blocks 5 ^ 9 ^ 15 = 3, which is exactly the lost block (data).",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "X",
+        "X",
+        "X"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,0": "active",
+       "2,0": "found",
+       "3,0": "active"
+      }
+     },
+     {
+      "note": "Rebuild stripe 1: XOR of surviving blocks 12 ^ 6 ^ 10 = 0, which is exactly the lost block (parity).",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "P=0",
+        "X",
+        "X"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "0,1": "active",
+       "1,1": "active",
+       "2,1": "found",
+       "3,1": "active"
+      }
+     },
+     {
+      "note": "Rebuild stripe 2: XOR of surviving blocks 7 ^ 8 ^ 14 = 1, which is exactly the lost block (data).",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "P=0",
+        "1",
+        "X"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "0,2": "active",
+       "1,2": "active",
+       "2,2": "found",
+       "3,2": "active"
+      }
+     },
+     {
+      "note": "Rebuild stripe 3: XOR of surviving blocks 14 ^ 2 ^ 4 = 8, which is exactly the lost block (data). The array is fully rebuilt (single-disk failure tolerated; a second failure during rebuild would lose data).",
+      "grid": [
+       [
+        "5",
+        "12",
+        "7",
+        "P=14"
+       ],
+       [
+        "9",
+        "6",
+        "P=8",
+        "2"
+       ],
+       [
+        "3",
+        "P=0",
+        "1",
+        "8"
+       ],
+       [
+        "P=15",
+        "10",
+        "14",
+        "4"
+       ]
+      ],
+      "states": {
+       "0,3": "active",
+       "1,3": "active",
+       "2,3": "found",
+       "3,3": "active"
+      }
+     }
+    ],
+    "rowLabels": [
+     "Disk 0",
+     "Disk 1",
+     "Disk 2",
+     "Disk 3"
+    ],
+    "colLabels": [
+     "Stripe 0",
+     "Stripe 1",
+     "Stripe 2",
+     "Stripe 3"
+    ]
+   },
+   {
+    "title": "RAID levels compared",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "RAID level comparison for 4 disks of 1 TB each.",
+      "tables": [
+       {
+        "name": "RAID levels (n = 4, 1 TB each)",
+        "columns": [
+         "Level",
+         "Method",
+         "Usable",
+         "Failures",
+         "Notes"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "RAID 0: striping, usable 4 TB, tolerates none.",
+      "tables": [
+       {
+        "name": "RAID levels (n = 4, 1 TB each)",
+        "columns": [
+         "Level",
+         "Method",
+         "Usable",
+         "Failures",
+         "Notes"
+        ],
+        "rows": [
+         [
+          "RAID 0",
+          "striping",
+          "4 TB",
+          "none",
+          "fast read/write, no redundancy"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "RAID 1: mirroring, usable 2 TB, tolerates 1 disk per pair.",
+      "tables": [
+       {
+        "name": "RAID levels (n = 4, 1 TB each)",
+        "columns": [
+         "Level",
+         "Method",
+         "Usable",
+         "Failures",
+         "Notes"
+        ],
+        "rows": [
+         [
+          "RAID 0",
+          "striping",
+          "4 TB",
+          "none",
+          "fast read/write, no redundancy"
+         ],
+         [
+          "RAID 1",
+          "mirroring",
+          "2 TB",
+          "1 disk per pair",
+          "simple; 50% overhead"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "RAID 5: stripe + distributed parity, usable 3 TB, tolerates 1 disk.",
+      "tables": [
+       {
+        "name": "RAID levels (n = 4, 1 TB each)",
+        "columns": [
+         "Level",
+         "Method",
+         "Usable",
+         "Failures",
+         "Notes"
+        ],
+        "rows": [
+         [
+          "RAID 0",
+          "striping",
+          "4 TB",
+          "none",
+          "fast read/write, no redundancy"
+         ],
+         [
+          "RAID 1",
+          "mirroring",
+          "2 TB",
+          "1 disk per pair",
+          "simple; 50% overhead"
+         ],
+         [
+          "RAID 5",
+          "stripe + distributed parity",
+          "3 TB",
+          "1 disk",
+          "good read, small-write penalty"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "RAID 6: stripe + double parity, usable 2 TB, tolerates 2 disks.",
+      "tables": [
+       {
+        "name": "RAID levels (n = 4, 1 TB each)",
+        "columns": [
+         "Level",
+         "Method",
+         "Usable",
+         "Failures",
+         "Notes"
+        ],
+        "rows": [
+         [
+          "RAID 0",
+          "striping",
+          "4 TB",
+          "none",
+          "fast read/write, no redundancy"
+         ],
+         [
+          "RAID 1",
+          "mirroring",
+          "2 TB",
+          "1 disk per pair",
+          "simple; 50% overhead"
+         ],
+         [
+          "RAID 5",
+          "stripe + distributed parity",
+          "3 TB",
+          "1 disk",
+          "good read, small-write penalty"
+         ],
+         [
+          "RAID 6",
+          "stripe + double parity",
+          "2 TB",
+          "2 disks",
+          "survives two failures"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "RAID 10: mirror then stripe, usable 2 TB, tolerates 1+ (one per mirror).",
+      "tables": [
+       {
+        "name": "RAID levels (n = 4, 1 TB each)",
+        "columns": [
+         "Level",
+         "Method",
+         "Usable",
+         "Failures",
+         "Notes"
+        ],
+        "rows": [
+         [
+          "RAID 0",
+          "striping",
+          "4 TB",
+          "none",
+          "fast read/write, no redundancy"
+         ],
+         [
+          "RAID 1",
+          "mirroring",
+          "2 TB",
+          "1 disk per pair",
+          "simple; 50% overhead"
+         ],
+         [
+          "RAID 5",
+          "stripe + distributed parity",
+          "3 TB",
+          "1 disk",
+          "good read, small-write penalty"
+         ],
+         [
+          "RAID 6",
+          "stripe + double parity",
+          "2 TB",
+          "2 disks",
+          "survives two failures"
+         ],
+         [
+          "RAID 10",
+          "mirror then stripe",
+          "2 TB",
+          "1+ (one per mirror)",
+          "fast and safe, 50% overhead"
+         ]
+        ],
+        "rowStates": {
+         "4": "active"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "XOR parity",
+    "code": {
+     "lang": "python",
+     "text": "data = [5, 9, 3]\nparity = data[0] ^ data[1] ^ data[2]      # 15\n# disk holding 9 fails:\nrecovered = data[0] ^ data[2] ^ parity    # 9\nprint(parity, recovered)"
+    },
+    "dryRun": [
+     {
+      "step": "parity",
+      "state": "15"
+     },
+     {
+      "step": "recover 9",
+      "state": "9"
+     },
+     {
+      "step": "RAID 5 capacity, 5 disks of 2 TB",
+      "state": "(5-1)*2 = 8 TB"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "RAID 5 capacity (n-1), RAID 6 (n-2), RAID 1/10 (n/2).",
+   "Parity is XOR; rebuild by XOR of survivors.",
+   "RAID 5 tolerates exactly one disk failure."
+  ],
+  "pitfalls": [
+   "RAID is not a substitute for backups."
+  ]
+ }
+]

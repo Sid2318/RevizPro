@@ -1,0 +1,6889 @@
+[
+ {
+  "id": "acid-states",
+  "section": "Transactions",
+  "emoji": "⚛️",
+  "title": "Transactions, ACID & States",
+  "summary": "A transaction is a group of operations that must succeed or fail as one unit.",
+  "concepts": [
+   {
+    "h": "Transaction",
+    "p": "A logical unit of work, such as 'move 500 from account A to B'. It is a sequence of reads and writes that takes the database from one consistent state to another. In SQL it sits between BEGIN and COMMIT or ROLLBACK.",
+    "analogy": "A bank transfer: either both the debit and the credit happen, or neither."
+   },
+   {
+    "h": "Atomicity and Consistency",
+    "p": "Atomicity: all operations happen or none do (the recovery manager enforces it with a log). Consistency: a transaction that starts in a valid state ends in a valid state (constraints, and the programmer's logic, enforce it)."
+   },
+   {
+    "h": "Isolation and Durability",
+    "p": "Isolation: concurrent transactions behave as if run one at a time (the concurrency-control manager). Durability: once committed, the effects survive crashes (log on disk, WAL).",
+    "analogy": "Isolation is separate checkout desks; durability is the receipt you keep."
+   },
+   {
+    "h": "States",
+    "p": "Active -> Partially committed -> Committed. On error: Active or Partially committed -> Failed -> Aborted. After an abort the system can restart the transaction (if the cause was not a logic bug) or kill it."
+   },
+   {
+    "h": "Who guarantees what",
+    "p": "Atomicity and Durability: recovery component (logging). Isolation: concurrency control (locks, timestamps, MVCC). Consistency: the application together with integrity constraints."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Transaction state diagram: a successful run and a failed run",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      260
+     ],
+     "nodes": [
+      {
+       "id": "active",
+       "x": 90,
+       "y": 120,
+       "label": "Active",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "pc",
+       "x": 280,
+       "y": 60,
+       "label": "Partially committed",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "com",
+       "x": 500,
+       "y": 60,
+       "label": "Committed",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "fail",
+       "x": 280,
+       "y": 190,
+       "label": "Failed",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "ab",
+       "x": 500,
+       "y": 190,
+       "label": "Aborted",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "active",
+       "to": "pc",
+       "label": "last statement done",
+       "directed": true
+      },
+      {
+       "from": "pc",
+       "to": "com",
+       "label": "log flushed",
+       "directed": true
+      },
+      {
+       "from": "active",
+       "to": "fail",
+       "label": "error",
+       "directed": true
+      },
+      {
+       "from": "pc",
+       "to": "fail",
+       "label": "flush fails",
+       "directed": true
+      },
+      {
+       "from": "fail",
+       "to": "ab",
+       "label": "rollback",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A transaction starts in the Active state and executes its reads and writes.",
+      "states": {
+       "active": "active"
+      }
+     },
+     {
+      "note": "The last statement has run. The changes are still only in memory buffers: Partially committed.",
+      "states": {
+       "active": "done",
+       "pc": "active"
+      },
+      "edgeStates": {
+       "active-pc": "active"
+      }
+     },
+     {
+      "note": "The log is safely on disk. The transaction is Committed. Its effects are now durable and cannot be undone by the DBMS.",
+      "states": {
+       "active": "done",
+       "pc": "done",
+       "com": "found"
+      },
+      "edgeStates": {
+       "active-pc": "visited",
+       "pc-com": "active"
+      }
+     },
+     {
+      "note": "Second run: an error (division by zero, power cut, deadlock victim) hits while Active.",
+      "states": {
+       "active": "error"
+      }
+     },
+     {
+      "note": "The transaction moves to Failed: it cannot continue normally.",
+      "states": {
+       "active": "visited",
+       "fail": "error"
+      },
+      "edgeStates": {
+       "active-fail": "active"
+      }
+     },
+     {
+      "note": "Rollback undoes every change using the log. The transaction is now Aborted. The system may restart it or report the error.",
+      "states": {
+       "active": "visited",
+       "fail": "visited",
+       "ab": "remove"
+      },
+      "edgeStates": {
+       "active-fail": "visited",
+       "fail-ab": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Atomicity in action (real SQLite run)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Start. Transfer 130 from A to B must be all or nothing.",
+      "tables": [
+       {
+        "name": "acct",
+        "columns": [
+         "name",
+         "bal"
+        ],
+        "rows": [
+         [
+          "A",
+          100
+         ],
+         [
+          "B",
+          50
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Step 1 inside the transaction: credit B with 130. Not committed yet.",
+      "tables": [
+       {
+        "name": "acct",
+        "columns": [
+         "name",
+         "bal"
+        ],
+        "rows": [
+         [
+          "A",
+          100
+         ],
+         [
+          "B",
+          180
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Step 2: debit A by 130 fails: CHECK constraint (balance would be -30). Error: CHECK constraint failed: bal >= 0",
+      "tables": [
+       {
+        "name": "acct",
+        "columns": [
+         "name",
+         "bal"
+        ],
+        "rows": [
+         [
+          "A",
+          100
+         ],
+         [
+          "B",
+          180
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "ROLLBACK: the credit to B is undone too. Atomicity: all or nothing.",
+      "tables": [
+       {
+        "name": "acct",
+        "columns": [
+         "name",
+         "bal"
+        ],
+        "rows": [
+         [
+          "A",
+          100
+         ],
+         [
+          "B",
+          50
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Transfer as a transaction",
+    "code": {
+     "lang": "sql",
+     "text": "BEGIN;\nUPDATE acct SET bal = bal - 130 WHERE name = 'A';\nUPDATE acct SET bal = bal + 130 WHERE name = 'B';\nCOMMIT;   -- or ROLLBACK; if anything went wrong"
+    },
+    "dryRun": [
+     {
+      "step": "Start. Transfer 130 from A to B must be all or nothing.",
+      "state": "A=100; B=50"
+     },
+     {
+      "step": "Step 1 inside the transaction: credit B with 130. Not commit",
+      "state": "A=100; B=180"
+     },
+     {
+      "step": "Step 2: debit A by 130 fails: CHECK constraint (balance woul",
+      "state": "A=100; B=180"
+     },
+     {
+      "step": "ROLLBACK: the credit to B is undone too. Atomicity: all or n",
+      "state": "A=100; B=50"
+     }
+    ],
+    "explanation": "A has 100 and the debit of 130 violates CHECK(bal >= 0); rolling back also removes the credit to B."
+   }
+  ],
+  "takeaways": [
+   "ACID = Atomicity, Consistency, Isolation, Durability",
+   "Committed means durable; aborted means as if it never ran",
+   "Failed and Aborted are different states: rollback happens between them"
+  ],
+  "pitfalls": [
+   "Mixing up Consistency with Isolation: consistency is about valid states, isolation about concurrency",
+   "DDL statements often auto-commit, so they cannot be rolled back in many systems"
+  ]
+ },
+ {
+  "id": "schedules-conflicts",
+  "section": "Transactions",
+  "emoji": "🗓️",
+  "title": "Schedules & Conflicting Operations",
+  "summary": "A schedule is the interleaved order in which operations of many transactions run.",
+  "concepts": [
+   {
+    "h": "Schedule",
+    "p": "The chronological order of operations of a set of transactions, keeping each transaction's own order. Serial schedule: one transaction finishes before the next starts. Non-serial: operations interleave.",
+    "analogy": "Two chefs sharing one kitchen: take turns (serial) or work at the same time (interleaved)."
+   },
+   {
+    "h": "Why interleave",
+    "p": "Interleaving keeps the CPU busy while another transaction waits for disk, and improves throughput and response time. But the result must still be correct."
+   },
+   {
+    "h": "Conflicting operations",
+    "p": "Two operations conflict if they are from different transactions, touch the same item, and at least one is a write. So R-R never conflicts; R-W, W-R and W-W do. Swapping a conflicting pair can change the outcome; swapping non-conflicting pairs cannot."
+   },
+   {
+    "h": "Counting schedules",
+    "p": "n serial schedules exist for n transactions: n!. A non-serial schedule is 'correct' if it is equivalent to some serial schedule (serializable)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Serial schedule: T1 completely, then T2",
+    "kind": "timeline",
+    "rows": [
+     "T1",
+     "T2"
+    ],
+    "bars": [
+     {
+      "row": "T1",
+      "start": 0,
+      "end": 1,
+      "label": "R(A)",
+      "color": 0
+     },
+     {
+      "row": "T1",
+      "start": 1,
+      "end": 2,
+      "label": "W(A)",
+      "color": 0
+     },
+     {
+      "row": "T1",
+      "start": 2,
+      "end": 3,
+      "label": "R(B)",
+      "color": 0
+     },
+     {
+      "row": "T1",
+      "start": 3,
+      "end": 4,
+      "label": "W(B)",
+      "color": 0
+     },
+     {
+      "row": "T2",
+      "start": 4,
+      "end": 5,
+      "label": "R(A)",
+      "color": 1
+     },
+     {
+      "row": "T2",
+      "start": 5,
+      "end": 6,
+      "label": "W(A)",
+      "color": 1
+     },
+     {
+      "row": "T2",
+      "start": 6,
+      "end": 7,
+      "label": "R(B)",
+      "color": 1
+     },
+     {
+      "row": "T2",
+      "start": 7,
+      "end": 8,
+      "label": "W(B)",
+      "color": 1
+     }
+    ],
+    "maxTime": 8,
+    "frames": [
+     {
+      "note": "Time 0: start",
+      "time": 0
+     },
+     {
+      "note": "Time 1: T1 runs R(A)",
+      "time": 1
+     },
+     {
+      "note": "Time 2: T1 runs W(A)",
+      "time": 2
+     },
+     {
+      "note": "Time 3: T1 runs R(B)",
+      "time": 3
+     },
+     {
+      "note": "Time 4: T1 runs W(B)",
+      "time": 4
+     },
+     {
+      "note": "Time 5: T2 runs R(A)",
+      "time": 5
+     },
+     {
+      "note": "Time 6: T2 runs W(A)",
+      "time": 6
+     },
+     {
+      "note": "Time 7: T2 runs R(B)",
+      "time": 7
+     },
+     {
+      "note": "Time 8: T2 runs W(B)",
+      "time": 8
+     }
+    ]
+   },
+   {
+    "title": "Interleaved schedule: T1 and T2 take turns",
+    "kind": "timeline",
+    "rows": [
+     "T1",
+     "T2"
+    ],
+    "bars": [
+     {
+      "row": "T1",
+      "start": 0,
+      "end": 1,
+      "label": "R(A)",
+      "color": 0
+     },
+     {
+      "row": "T1",
+      "start": 1,
+      "end": 2,
+      "label": "W(A)",
+      "color": 0
+     },
+     {
+      "row": "T2",
+      "start": 2,
+      "end": 3,
+      "label": "R(A)",
+      "color": 1
+     },
+     {
+      "row": "T2",
+      "start": 3,
+      "end": 4,
+      "label": "W(A)",
+      "color": 1
+     },
+     {
+      "row": "T1",
+      "start": 4,
+      "end": 5,
+      "label": "R(B)",
+      "color": 0
+     },
+     {
+      "row": "T1",
+      "start": 5,
+      "end": 6,
+      "label": "W(B)",
+      "color": 0
+     },
+     {
+      "row": "T2",
+      "start": 6,
+      "end": 7,
+      "label": "R(B)",
+      "color": 1
+     },
+     {
+      "row": "T2",
+      "start": 7,
+      "end": 8,
+      "label": "W(B)",
+      "color": 1
+     }
+    ],
+    "maxTime": 8,
+    "frames": [
+     {
+      "note": "Time 0: start",
+      "time": 0
+     },
+     {
+      "note": "Time 1: T1 runs R(A)",
+      "time": 1
+     },
+     {
+      "note": "Time 2: T1 runs W(A)",
+      "time": 2
+     },
+     {
+      "note": "Time 3: T2 runs R(A)",
+      "time": 3
+     },
+     {
+      "note": "Time 4: T2 runs W(A)",
+      "time": 4
+     },
+     {
+      "note": "Time 5: T1 runs R(B)",
+      "time": 5
+     },
+     {
+      "note": "Time 6: T1 runs W(B)",
+      "time": 6
+     },
+     {
+      "note": "Time 7: T2 runs R(B)",
+      "time": 7
+     },
+     {
+      "note": "Time 8: T2 runs W(B)",
+      "time": 8
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Find the conflicting pairs by code",
+    "code": {
+     "lang": "python",
+     "text": "def conflicts(sched):\n    out = []\n    for i, (t1, o1, x1) in enumerate(sched):\n        for j in range(i + 1, len(sched)):\n            t2, o2, x2 = sched[j]\n            if t1 != t2 and x1 == x2 and \"W\" in (o1, o2):\n                out.append((i, j))\n    return out\n\nS = [('T1', 'R', 'A'), ('T1', 'W', 'A'), ('T2', 'R', 'A'), ('T2', 'W', 'A'), ('T1', 'R', 'B'), ('T1', 'W', 'B'), ('T2', 'R', 'B'), ('T2', 'W', 'B')]\nfor i, j in conflicts(S):\n    print(S[i], '->', S[j])"
+    },
+    "dryRun": [
+     {
+      "step": "op 0 vs op 3",
+      "state": "T1 R(A) before T2 W(A)"
+     },
+     {
+      "step": "op 1 vs op 2",
+      "state": "T1 W(A) before T2 R(A)"
+     },
+     {
+      "step": "op 1 vs op 3",
+      "state": "T1 W(A) before T2 W(A)"
+     },
+     {
+      "step": "op 4 vs op 7",
+      "state": "T1 R(B) before T2 W(B)"
+     },
+     {
+      "step": "op 5 vs op 6",
+      "state": "T1 W(B) before T2 R(B)"
+     },
+     {
+      "step": "op 5 vs op 7",
+      "state": "T1 W(B) before T2 W(B)"
+     }
+    ],
+    "explanation": "The A-conflicts all point T1 -> T2 and the B-conflicts too, so the interleaved schedule is equivalent to the serial order T1, T2."
+   }
+  ],
+  "takeaways": [
+   "Conflict = different txns + same item + at least one write",
+   "n transactions have n! serial schedules",
+   "Non-conflicting operations can be swapped freely"
+  ],
+  "pitfalls": [
+   "Read-read on the same item is NOT a conflict"
+  ]
+ },
+ {
+  "id": "conflict-serializability",
+  "section": "Transactions",
+  "emoji": "🔀",
+  "title": "Conflict Serializability & Precedence Graph",
+  "summary": "Test whether an interleaved schedule is equivalent to a serial one by looking for a cycle.",
+  "concepts": [
+   {
+    "h": "Conflict equivalence",
+    "p": "Two schedules are conflict equivalent if they order every pair of conflicting operations the same way. A schedule is conflict serializable if it is conflict equivalent to some serial schedule."
+   },
+   {
+    "h": "Precedence (conflict) graph",
+    "p": "Nodes are transactions. Draw Ti -> Tj if some operation of Ti conflicts with, and comes before, an operation of Tj. Serializable if and only if the graph is acyclic.",
+    "analogy": "Edges say 'Ti must run before Tj'. A cycle is a contradiction: each must run first."
+   },
+   {
+    "h": "Cycle detection",
+    "p": "Run a depth-first search with three colours. If you meet a grey node (on the current stack) you found a back edge: a cycle. Cost O(V + E)."
+   },
+   {
+    "h": "Equivalent serial order",
+    "p": "If acyclic, any topological order of the graph is a valid equivalent serial schedule. Several orders may exist."
+   },
+   {
+    "h": "Scope",
+    "p": "Conflict serializable schedules are a subset of view serializable ones. DBMSs use conflict serializability because it is cheap to enforce (locks)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Schedule with a cycle (not serializable)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      260
+     ],
+     "nodes": [
+      {
+       "id": "T1",
+       "x": 170,
+       "y": 120,
+       "label": "T1"
+      },
+      {
+       "id": "T2",
+       "x": 470,
+       "y": 120,
+       "label": "T2"
+      }
+     ],
+     "edges": [
+      {
+       "from": "T1",
+       "to": "T2",
+       "directed": true,
+       "label": "A"
+      },
+      {
+       "from": "T2",
+       "to": "T1",
+       "directed": true,
+       "label": "B"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Schedule: r1(A) w1(A) r2(A) w2(A) r2(B) w2(B) r1(B) w1(B). Build the precedence graph: one node per transaction; add Ti -> Tj when an operation of Ti conflicts with a LATER operation of Tj.",
+      "states": {},
+      "edgeStates": {
+       "T1-T2": "dim",
+       "T2-T1": "dim"
+      },
+      "lists": [
+       {
+        "name": "Schedule",
+        "items": [
+         "r1(A)",
+         "w1(A)",
+         "r2(A)",
+         "w2(A)",
+         "r2(B)",
+         "w2(B)",
+         "r1(B)",
+         "w1(B)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "r2(A) conflicts with an earlier op on A: add edge T1 -> T2.",
+      "states": {
+       "T2": "current"
+      },
+      "edgeStates": {
+       "T1-T2": "active",
+       "T2-T1": "dim"
+      },
+      "lists": [
+       {
+        "name": "Schedule",
+        "items": [
+         "r1(A)",
+         "w1(A)",
+         "r2(A)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "r1(B) conflicts with an earlier op on B: add edge T2 -> T1.",
+      "states": {
+       "T1": "current"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T2-T1": "active"
+      },
+      "lists": [
+       {
+        "name": "Schedule",
+        "items": [
+         "r1(A)",
+         "w1(A)",
+         "r2(A)",
+         "w2(A)",
+         "r2(B)",
+         "w2(B)",
+         "r1(B)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "DFS enters T1 (grey: on the recursion stack).",
+      "states": {
+       "T1": "current",
+       "T2": "dim"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T2-T1": "visited"
+      },
+      "vars": {
+       "stack": "T1"
+      }
+     },
+     {
+      "note": "DFS enters T2 (grey: on the recursion stack).",
+      "states": {
+       "T1": "current",
+       "T2": "current"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T2-T1": "visited"
+      },
+      "vars": {
+       "stack": "T1->T2"
+      }
+     },
+     {
+      "note": "Edge T2 -> T1 reaches T1, which is still on the stack: back edge, so there is a CYCLE (T1 -> T2 -> T1).",
+      "states": {
+       "T1": "error",
+       "T2": "error"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T2-T1": "error"
+      },
+      "vars": {
+       "stack": "T1->T2"
+      }
+     },
+     {
+      "note": "Cycle in the precedence graph: NOT conflict serializable. No serial order can give the same result.",
+      "states": {
+       "T1": "error",
+       "T2": "error"
+      },
+      "edgeStates": {
+       "T1-T2": "error",
+       "T2-T1": "error"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Schedule without a cycle (serializable)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      260
+     ],
+     "nodes": [
+      {
+       "id": "T1",
+       "x": 320,
+       "y": 50,
+       "label": "T1"
+      },
+      {
+       "id": "T2",
+       "x": 170,
+       "y": 200,
+       "label": "T2"
+      },
+      {
+       "id": "T3",
+       "x": 470,
+       "y": 200,
+       "label": "T3"
+      }
+     ],
+     "edges": [
+      {
+       "from": "T1",
+       "to": "T2",
+       "directed": true,
+       "label": "A"
+      },
+      {
+       "from": "T3",
+       "to": "T1",
+       "directed": true,
+       "label": "B"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Schedule: r3(B) w3(B) r1(B) r1(A) w1(A) r2(A) w2(A). Build the precedence graph: one node per transaction; add Ti -> Tj when an operation of Ti conflicts with a LATER operation of Tj.",
+      "states": {},
+      "edgeStates": {
+       "T1-T2": "dim",
+       "T3-T1": "dim"
+      },
+      "lists": [
+       {
+        "name": "Schedule",
+        "items": [
+         "r3(B)",
+         "w3(B)",
+         "r1(B)",
+         "r1(A)",
+         "w1(A)",
+         "r2(A)",
+         "w2(A)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "r1(B) conflicts with an earlier op on B: add edge T3 -> T1.",
+      "states": {
+       "T1": "current"
+      },
+      "edgeStates": {
+       "T1-T2": "dim",
+       "T3-T1": "active"
+      },
+      "lists": [
+       {
+        "name": "Schedule",
+        "items": [
+         "r3(B)",
+         "w3(B)",
+         "r1(B)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "r2(A) conflicts with an earlier op on A: add edge T1 -> T2.",
+      "states": {
+       "T2": "current"
+      },
+      "edgeStates": {
+       "T1-T2": "active",
+       "T3-T1": "visited"
+      },
+      "lists": [
+       {
+        "name": "Schedule",
+        "items": [
+         "r3(B)",
+         "w3(B)",
+         "r1(B)",
+         "r1(A)",
+         "w1(A)",
+         "r2(A)"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "DFS enters T1 (grey: on the recursion stack).",
+      "states": {
+       "T1": "current",
+       "T2": "dim",
+       "T3": "dim"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T3-T1": "visited"
+      },
+      "vars": {
+       "stack": "T1"
+      }
+     },
+     {
+      "note": "DFS enters T2 (grey: on the recursion stack).",
+      "states": {
+       "T1": "current",
+       "T2": "current",
+       "T3": "dim"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T3-T1": "visited"
+      },
+      "vars": {
+       "stack": "T1->T2"
+      }
+     },
+     {
+      "note": "T2 is finished (black).",
+      "states": {
+       "T1": "current",
+       "T2": "done",
+       "T3": "dim"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T3-T1": "visited"
+      },
+      "vars": {
+       "stack": "T1"
+      }
+     },
+     {
+      "note": "T1 is finished (black).",
+      "states": {
+       "T1": "done",
+       "T2": "done",
+       "T3": "dim"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T3-T1": "visited"
+      },
+      "vars": {
+       "stack": ""
+      }
+     },
+     {
+      "note": "DFS enters T3 (grey: on the recursion stack).",
+      "states": {
+       "T1": "done",
+       "T2": "done",
+       "T3": "current"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T3-T1": "visited"
+      },
+      "vars": {
+       "stack": "T3"
+      }
+     },
+     {
+      "note": "T3 is finished (black).",
+      "states": {
+       "T1": "done",
+       "T2": "done",
+       "T3": "done"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T3-T1": "visited"
+      },
+      "vars": {
+       "stack": ""
+      }
+     },
+     {
+      "note": "No cycle: conflict serializable. A topological order is an equivalent serial schedule: T3 , T1 , T2.",
+      "states": {
+       "T1": "found",
+       "T2": "found",
+       "T3": "found"
+      },
+      "edgeStates": {
+       "T1-T2": "visited",
+       "T3-T1": "visited"
+      },
+      "out": "equivalent serial order: T3 T1 T2"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Precedence graph in Python",
+    "code": {
+     "lang": "python",
+     "text": "def conflict_graph(sched):\n    edges = set()\n    for i, (t1, o1, x1) in enumerate(sched):\n        for t2, o2, x2 in sched[i + 1:]:\n            if t1 != t2 and x1 == x2 and \"W\" in (o1, o2):\n                edges.add((t1, t2))\n    return edges\n\ndef has_cycle(nodes, edges):\n    adj = {n: [b for a, b in sorted(edges) if a == n] for n in nodes}\n    color = {n: 0 for n in nodes}          # 0 white, 1 on stack, 2 done\n    def dfs(u):\n        color[u] = 1\n        for v in adj[u]:\n            if color[v] == 1:\n                return True                # back edge: cycle\n            if color[v] == 0 and dfs(v):\n                return True\n        color[u] = 2\n        return False\n    return any(color[n] == 0 and dfs(n) for n in nodes)\n\ndef topo_order(nodes, edges):\n    indeg = {n: 0 for n in nodes}\n    for a, b in edges: indeg[b] += 1\n    order, ready = [], sorted(n for n in nodes if indeg[n] == 0)\n    while ready:\n        n = ready.pop(0); order.append(n)\n        for a, b in sorted(edges):\n            if a == n:\n                indeg[b] -= 1\n                if indeg[b] == 0: ready.append(b)\n    return order if len(order) == len(nodes) else None\n\nS = [('T3', 'R', 'B'), ('T3', 'W', 'B'), ('T1', 'R', 'B'), ('T1', 'R', 'A'), ('T1', 'W', 'A'), ('T2', 'R', 'A'), ('T2', 'W', 'A')]\nE = conflict_graph(S)\nprint(sorted(E), has_cycle({'T1','T2','T3'}, E))\nprint(topo_order({'T1','T2','T3'}, E))"
+    },
+    "dryRun": [
+     {
+      "step": "Edges of S",
+      "state": "T1->T2, T3->T1"
+     },
+     {
+      "step": "has_cycle",
+      "state": "False"
+     },
+     {
+      "step": "serial order",
+      "state": "T3 T1 T2"
+     }
+    ]
+   },
+   {
+    "title": "Hand check",
+    "dryRun": [
+     {
+      "step": "S = r1(A) w1(A) r2(A) w2(A) r2(B) w2(B) r1(B) w1(B)",
+      "state": "w1(A) before r2(A): T1->T2.  w2(B) before r1(B): T2->T1."
+     },
+     {
+      "step": "Graph",
+      "state": "T1 -> T2 -> T1: cycle"
+     },
+     {
+      "step": "Verdict",
+      "state": "not conflict serializable"
+     }
+    ],
+    "explanation": "Exam shortcut: list conflicts item by item, draw the edges, look for a cycle."
+   }
+  ],
+  "takeaways": [
+   "Serializable iff the precedence graph is acyclic",
+   "Topological order = equivalent serial schedule",
+   "Edges only from conflicting pairs, earlier -> later"
+  ],
+  "pitfalls": [
+   "Adding edges for read-read pairs",
+   "Forgetting that Ti -> Tj needs the Ti operation to come first in the schedule"
+  ]
+ },
+ {
+  "id": "view-serializability",
+  "section": "Transactions",
+  "emoji": "👁️",
+  "title": "View Serializability & Blind Writes",
+  "summary": "A weaker test than conflict serializability: judge schedules by who reads from whom.",
+  "concepts": [
+   {
+    "h": "View equivalence",
+    "p": "Schedules S and S' are view equivalent if (1) each transaction reads the initial value of an item in S iff it does in S', (2) every read reads the value written by the same transaction in both, and (3) the final write on each item is by the same transaction."
+   },
+   {
+    "h": "Relationship",
+    "p": "Conflict serializable implies view serializable, but not the other way. The gap consists of schedules containing blind writes (writes without a prior read).",
+    "analogy": "Overwritten writes are invisible: nobody reads them, so their order does not matter."
+   },
+   {
+    "h": "Cost",
+    "p": "Testing view serializability is NP-complete, so real systems enforce the stronger, cheaper conflict serializability."
+   },
+   {
+    "h": "Recipe for the exam",
+    "p": "Draw the precedence graph first. If acyclic: done (conflict, hence view serializable). If cyclic, look for blind writes and try serial orders."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Is r1(A) w2(A) w1(A) w3(A) view serializable? Try all serial orders",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Schedule S: r1(A) w2(A) w1(A) w3(A). It has a cycle T1->T2 (r1 before w2) and T2->T1 (w2 before w1), so it is NOT conflict serializable. Check view equivalence with every serial order: same reads-from and same final write.",
+      "tables": [
+       {
+        "name": "serial orders",
+        "columns": [
+         "order",
+         "reads-from same?",
+         "final write same?",
+         "view equivalent"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Order T1 T2 T3: matches S: r1 reads the initial value and T3 writes last.",
+      "tables": [
+       {
+        "name": "serial orders",
+        "columns": [
+         "order",
+         "reads-from same?",
+         "final write same?",
+         "view equivalent"
+        ],
+        "rows": [
+         [
+          "T1 T2 T3",
+          "yes",
+          "yes",
+          "YES"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order T1 T3 T2: differs from S.",
+      "tables": [
+       {
+        "name": "serial orders",
+        "columns": [
+         "order",
+         "reads-from same?",
+         "final write same?",
+         "view equivalent"
+        ],
+        "rows": [
+         [
+          "T1 T2 T3",
+          "yes",
+          "yes",
+          "YES"
+         ],
+         [
+          "T1 T3 T2",
+          "yes",
+          "no",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order T2 T1 T3: differs from S.",
+      "tables": [
+       {
+        "name": "serial orders",
+        "columns": [
+         "order",
+         "reads-from same?",
+         "final write same?",
+         "view equivalent"
+        ],
+        "rows": [
+         [
+          "T1 T2 T3",
+          "yes",
+          "yes",
+          "YES"
+         ],
+         [
+          "T1 T3 T2",
+          "yes",
+          "no",
+          "no"
+         ],
+         [
+          "T2 T1 T3",
+          "no",
+          "yes",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order T2 T3 T1: differs from S.",
+      "tables": [
+       {
+        "name": "serial orders",
+        "columns": [
+         "order",
+         "reads-from same?",
+         "final write same?",
+         "view equivalent"
+        ],
+        "rows": [
+         [
+          "T1 T2 T3",
+          "yes",
+          "yes",
+          "YES"
+         ],
+         [
+          "T1 T3 T2",
+          "yes",
+          "no",
+          "no"
+         ],
+         [
+          "T2 T1 T3",
+          "no",
+          "yes",
+          "no"
+         ],
+         [
+          "T2 T3 T1",
+          "no",
+          "no",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order T3 T1 T2: differs from S.",
+      "tables": [
+       {
+        "name": "serial orders",
+        "columns": [
+         "order",
+         "reads-from same?",
+         "final write same?",
+         "view equivalent"
+        ],
+        "rows": [
+         [
+          "T1 T2 T3",
+          "yes",
+          "yes",
+          "YES"
+         ],
+         [
+          "T1 T3 T2",
+          "yes",
+          "no",
+          "no"
+         ],
+         [
+          "T2 T1 T3",
+          "no",
+          "yes",
+          "no"
+         ],
+         [
+          "T2 T3 T1",
+          "no",
+          "no",
+          "no"
+         ],
+         [
+          "T3 T1 T2",
+          "no",
+          "no",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim",
+         "4": "dim"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Order T3 T2 T1: differs from S.",
+      "tables": [
+       {
+        "name": "serial orders",
+        "columns": [
+         "order",
+         "reads-from same?",
+         "final write same?",
+         "view equivalent"
+        ],
+        "rows": [
+         [
+          "T1 T2 T3",
+          "yes",
+          "yes",
+          "YES"
+         ],
+         [
+          "T1 T3 T2",
+          "yes",
+          "no",
+          "no"
+         ],
+         [
+          "T2 T1 T3",
+          "no",
+          "yes",
+          "no"
+         ],
+         [
+          "T2 T3 T1",
+          "no",
+          "no",
+          "no"
+         ],
+         [
+          "T3 T1 T2",
+          "no",
+          "no",
+          "no"
+         ],
+         [
+          "T3 T2 T1",
+          "no",
+          "no",
+          "no"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "dim",
+         "2": "dim",
+         "3": "dim",
+         "4": "dim",
+         "5": "dim"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Brute-force view test",
+    "code": {
+     "lang": "python",
+     "text": "def view_info(s):\n    last_w, reads, cnt = {}, {}, {}\n    for t, o, x in s:\n        if o == \"R\":\n            k = (t, x, cnt.get((t, x), 0)); cnt[(t, x)] = k[2] + 1\n            reads[k] = last_w.get(x, \"init\")\n        else:\n            last_w[x] = t\n    return reads, dict(last_w)\n\ndef serial_of(s, order):\n    return [op for t in order for op in s if op[0] == t]\n\ndef view_serializable(s):\n    txns = sorted({t for t, _, _ in s}); target = view_info(s); res = []\n    for p in itertools.permutations(txns):\n        res.append((p, view_info(serial_of(s, p)) == target))\n    return res\n\nS = [('T1', 'R', 'A'), ('T2', 'W', 'A'), ('T1', 'W', 'A'), ('T3', 'W', 'A')]\nprint(view_serializable(S))"
+    },
+    "dryRun": [
+     {
+      "step": "T1 T2 T3",
+      "state": "view equivalent"
+     },
+     {
+      "step": "T1 T3 T2",
+      "state": "not equivalent"
+     },
+     {
+      "step": "T2 T1 T3",
+      "state": "not equivalent"
+     },
+     {
+      "step": "T2 T3 T1",
+      "state": "not equivalent"
+     },
+     {
+      "step": "T3 T1 T2",
+      "state": "not equivalent"
+     },
+     {
+      "step": "T3 T2 T1",
+      "state": "not equivalent"
+     }
+    ],
+    "explanation": "Only orders ending with T3 keep T3 as the final writer; T1 must come before T2 so that r1 reads the initial value. The answer is T1 T2 T3."
+   }
+  ],
+  "takeaways": [
+   "Conflict serializable => view serializable (not vice versa)",
+   "Difference is caused by blind writes",
+   "View-serializability testing is NP-complete"
+  ]
+ },
+ {
+  "id": "recoverability",
+  "section": "Transactions",
+  "emoji": "🛟",
+  "title": "Recoverability: Recoverable, ACA & Strict",
+  "summary": "Serializable is not enough: if a transaction aborts, others must not have depended on its writes.",
+  "concepts": [
+   {
+    "h": "Dirty read",
+    "p": "Tj reads an item written by Ti before Ti commits. If Ti then aborts, Tj has used data that never existed."
+   },
+   {
+    "h": "Recoverable schedule",
+    "p": "If Tj reads from Ti, then Ti must commit before Tj commits. Otherwise a committed Tj depends on an aborted Ti and cannot be undone (durability vs atomicity clash)."
+   },
+   {
+    "h": "Cascadeless (ACA)",
+    "p": "Transactions read only committed data: no dirty reads, so one abort never forces others to abort. Cascading rollbacks waste work.",
+    "analogy": "A chain of dominoes: ACA stops them from falling."
+   },
+   {
+    "h": "Strict",
+    "p": "No transaction reads OR overwrites an item until the last writer has committed or aborted. Rollback is then just restoring before-images. Strict 2PL produces strict schedules."
+   },
+   {
+    "h": "Hierarchy",
+    "p": "Strict is a subset of ACA, which is a subset of Recoverable. Serializability and recoverability are independent properties; real systems want both."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Classifying four schedules",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Classes nest: Strict is inside ACA, which is inside Recoverable. Let us classify four schedules with real code.",
+      "tables": [
+       {
+        "name": "schedules",
+        "columns": [
+         "schedule",
+         "class"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "w1(A) r2(A) c2 c1: non-recoverable. op 1: T2 reads A written by uncommitted T1 (dirty read); T2 commits before T1: not recoverable",
+      "tables": [
+       {
+        "name": "schedules",
+        "columns": [
+         "schedule",
+         "class"
+        ],
+        "rows": [
+         [
+          "w1(A) r2(A) c2 c1",
+          "non-recoverable"
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "w1(A) r2(A) c1 c2: recoverable. op 1: T2 reads A written by uncommitted T1 (dirty read)",
+      "tables": [
+       {
+        "name": "schedules",
+        "columns": [
+         "schedule",
+         "class"
+        ],
+        "rows": [
+         [
+          "w1(A) r2(A) c2 c1",
+          "non-recoverable"
+         ],
+         [
+          "w1(A) r2(A) c1 c2",
+          "recoverable"
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "w1(A) w2(A) c1 c2: ACA. op 1: T2 overwrites A of uncommitted T1",
+      "tables": [
+       {
+        "name": "schedules",
+        "columns": [
+         "schedule",
+         "class"
+        ],
+        "rows": [
+         [
+          "w1(A) r2(A) c2 c1",
+          "non-recoverable"
+         ],
+         [
+          "w1(A) r2(A) c1 c2",
+          "recoverable"
+         ],
+         [
+          "w1(A) w2(A) c1 c2",
+          "ACA"
+         ]
+        ],
+        "rowStates": {
+         "2": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "w1(A) c1 r2(A) w2(A) c2: strict. No dirty reads or dirty writes.",
+      "tables": [
+       {
+        "name": "schedules",
+        "columns": [
+         "schedule",
+         "class"
+        ],
+        "rows": [
+         [
+          "w1(A) r2(A) c2 c1",
+          "non-recoverable"
+         ],
+         [
+          "w1(A) r2(A) c1 c2",
+          "recoverable"
+         ],
+         [
+          "w1(A) w2(A) c1 c2",
+          "ACA"
+         ],
+         [
+          "w1(A) c1 r2(A) w2(A) c2",
+          "strict"
+         ]
+        ],
+        "rowStates": {
+         "3": "match"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Classifier code",
+    "code": {
+     "lang": "python",
+     "text": "def classify(s):\n    commit = {t: i for i, (t, o, x) in enumerate(s) if o == \"C\"}\n    recoverable = aca = strict = True; why = []\n    last_w = {}\n    for i, (t, o, x) in enumerate(s):\n        if o in \"RW\":\n            w = last_w.get(x)\n            if w and w != t and not (w in commit and commit[w] < i):\n                if o == \"R\":\n                    aca = False; why.append(f\"op {i}: {t} reads {x} written by uncommitted {w} (dirty read)\")\n                    if t in commit and not (w in commit and commit[w] < commit[t]):\n                        recoverable = False; why.append(f\"{t} commits before {w}: not recoverable\")\n                else:\n                    strict = False; why.append(f\"op {i}: {t} overwrites {x} of uncommitted {w}\")\n            if o == \"W\": last_w[x] = t\n    if not recoverable: aca = strict = False\n    if not aca: strict = False\n    return \"strict\" if strict else \"ACA\" if aca else \"recoverable\" if recoverable else \"non-recoverable\", why\n\ndef parse(txt):\n    out = []\n    for tok in txt.split():\n        o, t = tok[0].upper(), \"T\" + tok[1]\n        out.append((t, o, tok[3] if o in \"RW\" else \"-\"))\n    return out\n\nfor s in ['w1(A) r2(A) c2 c1', 'w1(A) r2(A) c1 c2', 'w1(A) w2(A) c1 c2', 'w1(A) c1 r2(A) w2(A) c2']:\n    print(s, '->', classify(parse(s))[0])"
+    },
+    "dryRun": [
+     {
+      "step": "w1(A) r2(A) c2 c1",
+      "state": "non-recoverable"
+     },
+     {
+      "step": "w1(A) r2(A) c1 c2",
+      "state": "recoverable"
+     },
+     {
+      "step": "w1(A) w2(A) c1 c2",
+      "state": "ACA"
+     },
+     {
+      "step": "w1(A) c1 r2(A) w2(A) c2",
+      "state": "strict"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Recoverable: commit order follows reads-from order",
+   "ACA: no dirty reads",
+   "Strict: no dirty reads and no dirty writes"
+  ],
+  "pitfalls": [
+   "Believing a serializable schedule is automatically recoverable"
+  ]
+ },
+ {
+  "id": "isolation-levels",
+  "section": "Transactions",
+  "emoji": "🚧",
+  "title": "Isolation Levels & Anomalies",
+  "summary": "Stronger isolation is safer but slower. SQL defines four levels by which anomalies they allow.",
+  "concepts": [
+   {
+    "h": "Dirty read",
+    "p": "Reading another transaction's uncommitted write."
+   },
+   {
+    "h": "Non-repeatable read",
+    "p": "Reading the same row twice and getting different values because another transaction committed an UPDATE in between."
+   },
+   {
+    "h": "Phantom read",
+    "p": "Running the same range query twice and getting different row sets because another transaction committed an INSERT or DELETE."
+   },
+   {
+    "h": "The four levels",
+    "p": "READ UNCOMMITTED allows all three anomalies, READ COMMITTED stops dirty reads, REPEATABLE READ also stops non-repeatable reads, SERIALIZABLE stops phantoms too. Lost update is prevented by every level except in the weakest ones."
+   },
+   {
+    "h": "Real systems",
+    "p": "PostgreSQL uses MVCC (snapshot) so its REPEATABLE READ also blocks phantoms but allows write skew; READ UNCOMMITTED behaves as READ COMMITTED. MySQL InnoDB defaults to REPEATABLE READ; Oracle and PostgreSQL default to READ COMMITTED."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Dirty read, non-repeatable read, phantom",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Account x = 100. T1 will update, T2 will read. Dirty read demo.",
+      "tables": [
+       {
+        "name": "x",
+        "columns": [
+         "who",
+         "action",
+         "value seen"
+        ],
+        "rows": [
+         [
+          "T1",
+          "UPDATE x = 50 (uncommitted)",
+          ""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "T2 reads x and sees 50, a value that is not committed.",
+      "tables": [
+       {
+        "name": "x",
+        "columns": [
+         "who",
+         "action",
+         "value seen"
+        ],
+        "rows": [
+         [
+          "T1",
+          "UPDATE x = 50 (uncommitted)",
+          ""
+         ],
+         [
+          "T2",
+          "SELECT x",
+          50
+         ]
+        ],
+        "rowStates": {
+         "1": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "T1 rolls back. x is 100 again, but T2 already acted on 50: DIRTY READ.",
+      "tables": [
+       {
+        "name": "x",
+        "columns": [
+         "who",
+         "action",
+         "value seen"
+        ],
+        "rows": [
+         [
+          "T1",
+          "UPDATE x = 50 (uncommitted)",
+          ""
+         ],
+         [
+          "T2",
+          "SELECT x",
+          50
+         ],
+         [
+          "T1",
+          "ROLLBACK",
+          ""
+         ]
+        ],
+        "rowStates": {
+         "1": "error",
+         "2": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Non-repeatable read: T2 reads x = 100.",
+      "tables": [
+       {
+        "name": "x",
+        "columns": [
+         "who",
+         "action",
+         "value seen"
+        ],
+        "rows": [
+         [
+          "T2",
+          "SELECT x",
+          100
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "T1 updates x to 70 and COMMITS in between.",
+      "tables": [
+       {
+        "name": "x",
+        "columns": [
+         "who",
+         "action",
+         "value seen"
+        ],
+        "rows": [
+         [
+          "T2",
+          "SELECT x",
+          100
+         ],
+         [
+          "T1",
+          "UPDATE x = 70; COMMIT",
+          ""
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "T2 reads x again in the same transaction and gets 70: NON-REPEATABLE READ (same row, different value).",
+      "tables": [
+       {
+        "name": "x",
+        "columns": [
+         "who",
+         "action",
+         "value seen"
+        ],
+        "rows": [
+         [
+          "T2",
+          "SELECT x",
+          100
+         ],
+         [
+          "T1",
+          "UPDATE x = 70; COMMIT",
+          ""
+         ],
+         [
+          "T2",
+          "SELECT x",
+          70
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Phantom: T2 runs SELECT COUNT(*) WHERE dept='CS' and gets 3.",
+      "tables": [
+       {
+        "name": "rows",
+        "columns": [
+         "who",
+         "action",
+         "result"
+        ],
+        "rows": [
+         [
+          "T2",
+          "COUNT(dept=CS)",
+          3
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "T1 inserts a new CS row and commits. T2 repeats the same query and gets 4: PHANTOM (a new row appeared, existing rows unchanged).",
+      "tables": [
+       {
+        "name": "rows",
+        "columns": [
+         "who",
+         "action",
+         "result"
+        ],
+        "rows": [
+         [
+          "T2",
+          "COUNT(dept=CS)",
+          3
+         ],
+         [
+          "T1",
+          "INSERT CS row; COMMIT",
+          ""
+         ],
+         [
+          "T2",
+          "COUNT(dept=CS)",
+          4
+         ]
+        ],
+        "rowStates": {
+         "2": "error"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Which anomaly each level allows",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "READ UNCOMMITTED: dirty read possible, non-repeatable read possible, phantom possible.",
+      "tables": [
+       {
+        "name": "isolation levels",
+        "columns": [
+         "level",
+         "dirty read",
+         "non-repeatable",
+         "phantom"
+        ],
+        "rows": [
+         [
+          "READ UNCOMMITTED",
+          "possible",
+          "possible",
+          "possible"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        },
+        "cellStates": {
+         "0,1": "error",
+         "0,2": "error",
+         "0,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "READ COMMITTED: dirty read prevented, non-repeatable read possible, phantom possible.",
+      "tables": [
+       {
+        "name": "isolation levels",
+        "columns": [
+         "level",
+         "dirty read",
+         "non-repeatable",
+         "phantom"
+        ],
+        "rows": [
+         [
+          "READ UNCOMMITTED",
+          "possible",
+          "possible",
+          "possible"
+         ],
+         [
+          "READ COMMITTED",
+          "prevented",
+          "possible",
+          "possible"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        },
+        "cellStates": {
+         "1,1": "found",
+         "1,2": "error",
+         "1,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "REPEATABLE READ: dirty read prevented, non-repeatable read prevented, phantom possible.",
+      "tables": [
+       {
+        "name": "isolation levels",
+        "columns": [
+         "level",
+         "dirty read",
+         "non-repeatable",
+         "phantom"
+        ],
+        "rows": [
+         [
+          "READ UNCOMMITTED",
+          "possible",
+          "possible",
+          "possible"
+         ],
+         [
+          "READ COMMITTED",
+          "prevented",
+          "possible",
+          "possible"
+         ],
+         [
+          "REPEATABLE READ",
+          "prevented",
+          "prevented",
+          "possible"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        },
+        "cellStates": {
+         "2,1": "found",
+         "2,2": "found",
+         "2,3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "SERIALIZABLE: dirty read prevented, non-repeatable read prevented, phantom prevented.",
+      "tables": [
+       {
+        "name": "isolation levels",
+        "columns": [
+         "level",
+         "dirty read",
+         "non-repeatable",
+         "phantom"
+        ],
+        "rows": [
+         [
+          "READ UNCOMMITTED",
+          "possible",
+          "possible",
+          "possible"
+         ],
+         [
+          "READ COMMITTED",
+          "prevented",
+          "possible",
+          "possible"
+         ],
+         [
+          "REPEATABLE READ",
+          "prevented",
+          "prevented",
+          "possible"
+         ],
+         [
+          "SERIALIZABLE",
+          "prevented",
+          "prevented",
+          "prevented"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        },
+        "cellStates": {
+         "3,1": "found",
+         "3,2": "found",
+         "3,3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Setting a level",
+    "code": {
+     "lang": "sql",
+     "text": "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;\nBEGIN;\nSELECT balance FROM acct WHERE id = 1;\n-- another session updates and commits balance here\nSELECT balance FROM acct WHERE id = 1;   -- same value as the first read\nCOMMIT;"
+    },
+    "dryRun": [
+     {
+      "step": "READ COMMITTED",
+      "state": "second SELECT would show the new value"
+     },
+     {
+      "step": "REPEATABLE READ",
+      "state": "second SELECT shows the old value"
+     }
+    ],
+    "explanation": "Locking systems hold read locks till commit; MVCC systems read from a snapshot."
+   }
+  ],
+  "takeaways": [
+   "Higher isolation = fewer anomalies but less concurrency",
+   "Dirty < non-repeatable < phantom in severity of what each level stops",
+   "Only SERIALIZABLE guarantees serial-equivalent results"
+  ],
+  "pitfalls": [
+   "Non-repeatable read concerns an existing row, phantom concerns new or removed rows",
+   "Defaults differ across databases"
+  ]
+ },
+ {
+  "id": "locks-2pl",
+  "section": "Concurrency Control",
+  "emoji": "🔐",
+  "title": "Locks & Two-Phase Locking (2PL)",
+  "summary": "Shared and exclusive locks, plus the two-phase rule that guarantees serializability.",
+  "concepts": [
+   {
+    "h": "Lock modes",
+    "p": "Shared (S) lock for reads: many holders allowed. Exclusive (X) lock for writes: one holder only. Compatibility: S-S ok; S-X, X-S, X-X conflict and the requester waits.",
+    "analogy": "A library book: many can read it in the room together, but only one person can write in it."
+   },
+   {
+    "h": "Two-phase locking",
+    "p": "Each transaction has a growing phase (only acquire locks) then a shrinking phase (only release). Once it releases any lock it may never acquire another. The point of the first release is the lock point. 2PL guarantees conflict serializability (equivalent serial order = order of lock points)."
+   },
+   {
+    "h": "Strict and rigorous 2PL",
+    "p": "Strict 2PL: hold all EXCLUSIVE locks until commit or abort. Rigorous 2PL: hold ALL locks until commit. Both give strict schedules (no cascading aborts) and are what real systems use."
+   },
+   {
+    "h": "Upgrade and downgrade",
+    "p": "A transaction holding S may upgrade to X if it is the only holder (growing phase). Downgrading X to S is allowed in the shrinking phase."
+   },
+   {
+    "h": "What 2PL does not give",
+    "p": "2PL allows deadlock (two txns waiting for each other) and basic 2PL allows cascading rollback. Not every serializable schedule is 2PL."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Strict 2PL run: T2 waits for T1",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Initial: T1 = W(A) W(B) commit; T2 = R(A) R(B) commit. Each op needs a lock first; locks are kept until commit (strict 2PL).",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(A)",
+          "running"
+         ],
+         [
+          "T2",
+          "R(A)",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 0
+      }
+     },
+     {
+      "note": "T1: lock-X(A) granted, then W(A) executes.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          ""
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(B)",
+          "running"
+         ],
+         [
+          "T2",
+          "R(A)",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 1
+      }
+     },
+     {
+      "note": "T2: wants S-lock on A but T1 holds a conflicting lock. T2 WAITS.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          "T2"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(B)",
+          "running"
+         ],
+         [
+          "T2",
+          "R(A)",
+          "blocked"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "error"
+        }
+       }
+      ],
+      "vars": {
+       "step": 2
+      }
+     },
+     {
+      "note": "T1: lock-X(B) granted, then W(B) executes.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          "T2"
+         ],
+         [
+          "B",
+          "X",
+          "T1",
+          ""
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "commit",
+          "running"
+         ],
+         [
+          "T2",
+          "R(A)",
+          "blocked"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "error"
+        }
+       }
+      ],
+      "vars": {
+       "step": 3
+      }
+     },
+     {
+      "note": "T2 gets its lock on A (S) and its operation runs.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "S",
+          "T2",
+          ""
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "-",
+          "committed"
+         ],
+         [
+          "T2",
+          "R(B)",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 4
+      }
+     },
+     {
+      "note": "T1 COMMITS and releases all its locks at once (strict 2PL).",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "S",
+          "T2",
+          ""
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "-",
+          "committed"
+         ],
+         [
+          "T2",
+          "R(B)",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 4
+      }
+     },
+     {
+      "note": "T2: lock-S(B) granted, then R(B) executes.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "S",
+          "T2",
+          ""
+         ],
+         [
+          "B",
+          "S",
+          "T2",
+          ""
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "-",
+          "committed"
+         ],
+         [
+          "T2",
+          "commit",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 5
+      }
+     },
+     {
+      "note": "T2 COMMITS and releases all its locks at once (strict 2PL).",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "-",
+          "committed"
+         ],
+         [
+          "T2",
+          "-",
+          "committed"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found"
+        }
+       }
+      ],
+      "vars": {
+       "step": 6
+      }
+     }
+    ]
+   },
+   {
+    "title": "Lock hold intervals (from the run)",
+    "kind": "timeline",
+    "rows": [
+     "T1",
+     "T2"
+    ],
+    "bars": [
+     {
+      "row": "T1",
+      "start": 1,
+      "end": 4,
+      "label": "X(A)",
+      "color": 2
+     },
+     {
+      "row": "T1",
+      "start": 3,
+      "end": 4,
+      "label": "X(B)",
+      "color": 3
+     },
+     {
+      "row": "T2",
+      "start": 4,
+      "end": 6,
+      "label": "S(A)",
+      "color": 2
+     },
+     {
+      "row": "T2",
+      "start": 5,
+      "end": 6,
+      "label": "S(B)",
+      "color": 3
+     }
+    ],
+    "maxTime": 7,
+    "frames": [
+     {
+      "note": "Time 0.",
+      "time": 0
+     },
+     {
+      "note": "Time 1.",
+      "time": 1
+     },
+     {
+      "note": "Time 2.",
+      "time": 2
+     },
+     {
+      "note": "Time 3.",
+      "time": 3
+     },
+     {
+      "note": "Time 4.",
+      "time": 4
+     },
+     {
+      "note": "Time 5.",
+      "time": 5
+     },
+     {
+      "note": "Time 6.",
+      "time": 6
+     },
+     {
+      "note": "Time 7.",
+      "time": 7
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Lock manager core",
+    "code": {
+     "lang": "python",
+     "text": "def can_grant(lock_table, item, txn, mode):\n    holders = lock_table.get(item, {})          # txn -> 'S' or 'X'\n    others = {t: m for t, m in holders.items() if t != txn}\n    if not others:\n        return True                              # free, or upgrade by sole holder\n    return mode == 'S' and all(m == 'S' for m in others.values())\n\ndef acquire(lock_table, wait_q, item, txn, mode):\n    if can_grant(lock_table, item, txn, mode):\n        cur = lock_table.setdefault(item, {})\n        cur[txn] = 'X' if 'X' in (mode, cur.get(txn, 'S')) else 'S'\n        return 'granted'\n    wait_q.setdefault(item, []).append((txn, mode))\n    return 'wait'\n\ndef release_all(lock_table, txn):                # called only at commit/abort\n    for item in list(lock_table):\n        lock_table[item].pop(txn, None)\n        if not lock_table[item]:\n            del lock_table[item]"
+    },
+    "dryRun": [
+     {
+      "step": "T1: lock-X(A) granted, then W(A) executes.",
+      "state": "A:X:T1"
+     },
+     {
+      "step": "T2: wants S-lock on A but T1 holds a conflicting lock. T2 WAITS.",
+      "state": "A:X:T1"
+     },
+     {
+      "step": "T1: lock-X(B) granted, then W(B) executes.",
+      "state": "A:X:T1; B:X:T1"
+     },
+     {
+      "step": "T2 gets its lock on A (S) and its operation runs.",
+      "state": "A:S:T2"
+     },
+     {
+      "step": "T1 COMMITS and releases all its locks at once (strict 2PL).",
+      "state": "A:S:T2"
+     }
+    ],
+    "explanation": "The dry run reproduces the first steps of the visual above."
+   }
+  ],
+  "takeaways": [
+   "S shares, X excludes",
+   "2PL: never acquire after the first release",
+   "Strict 2PL holds X locks until commit",
+   "2PL => conflict serializable, but deadlocks are possible"
+  ],
+  "pitfalls": [
+   "Releasing a lock early 'to be nice' breaks serializability",
+   "2PL does not prevent deadlock"
+  ]
+ },
+ {
+  "id": "deadlock-db",
+  "section": "Concurrency Control",
+  "emoji": "💀",
+  "title": "Deadlock in DBMS: Detection & Prevention",
+  "summary": "Transactions waiting for each other forever, and how a database breaks the tie.",
+  "concepts": [
+   {
+    "h": "What happens",
+    "p": "T1 holds A and wants B; T2 holds B and wants A. Neither can ever continue. Locking protocols like 2PL allow this."
+   },
+   {
+    "h": "Detection: wait-for graph",
+    "p": "Nodes are transactions; edge Ti -> Tj means Ti waits for a lock held by Tj. A cycle means deadlock. The DBMS runs a cycle check periodically or on each block, picks a victim (youngest, fewest locks, least work done), aborts it and restarts it. Avoid starvation by aging."
+   },
+   {
+    "h": "Prevention with timestamps",
+    "p": "Wait-Die (non-preemptive): an older txn may wait for a younger one; a younger requester dies (aborts). Wound-Wait (preemptive): an older requester wounds (aborts) the younger holder; a younger requester waits. Both use the txn's original timestamp so nobody starves and cycles are impossible.",
+    "analogy": "Wait-die: the young one is polite and backs off. Wound-wait: the old one pushes the young one aside."
+   },
+   {
+    "h": "Timeouts and ordering",
+    "p": "Simplest approach: abort anything waiting longer than a timeout. Or lock items in a global order to make cycles impossible (conservative 2PL gets all locks first)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Wait-for graph and deadlock detection",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      200
+     ],
+     "nodes": [
+      {
+       "id": "T1",
+       "x": 170,
+       "y": 100,
+       "label": "T1"
+      },
+      {
+       "id": "T2",
+       "x": 470,
+       "y": 100,
+       "label": "T2"
+      }
+     ],
+     "edges": [
+      {
+       "from": "T1",
+       "to": "T2",
+       "directed": true,
+       "label": "waits for"
+      },
+      {
+       "from": "T2",
+       "to": "T1",
+       "directed": true,
+       "label": "waits for",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "T1 = W(A) then W(B). T2 = W(B) then W(A). They need the same two items in opposite order.",
+      "states": {
+       "T1": "active",
+       "T2": "active"
+      },
+      "edgeStates": {},
+      "vars": {
+       "wait-for edges": "none"
+      }
+     },
+     {
+      "note": "T1: lock-X(A) granted, then W(A) executes.",
+      "states": {
+       "T1": "active",
+       "T2": "active"
+      },
+      "edgeStates": {},
+      "vars": {
+       "wait-for edges": "none"
+      }
+     },
+     {
+      "note": "T2: lock-X(B) granted, then W(B) executes.",
+      "states": {
+       "T1": "active",
+       "T2": "active"
+      },
+      "edgeStates": {},
+      "vars": {
+       "wait-for edges": "none"
+      }
+     },
+     {
+      "note": "T1: wants X-lock on B but T2 holds a conflicting lock. T1 WAITS.",
+      "states": {
+       "T1": "error",
+       "T2": "active"
+      },
+      "edgeStates": {
+       "T1-T2": "active"
+      },
+      "vars": {
+       "wait-for edges": "T1->T2"
+      }
+     },
+     {
+      "note": "T2: wants X-lock on A but T1 holds a conflicting lock. T2 WAITS.",
+      "states": {
+       "T1": "error",
+       "T2": "error"
+      },
+      "edgeStates": {
+       "T2-T1": "active",
+       "T1-T2": "active"
+      },
+      "vars": {
+       "wait-for edges": "T1->T2, T2->T1"
+      }
+     },
+     {
+      "note": "Wait-for graph has a cycle T1 -> T2 -> T1: DEADLOCK. Nobody can ever proceed.",
+      "states": {
+       "T1": "error",
+       "T2": "error"
+      },
+      "edgeStates": {
+       "T2-T1": "error",
+       "T1-T2": "error"
+      },
+      "vars": {
+       "wait-for edges": "T1->T2, T2->T1"
+      }
+     },
+     {
+      "note": "T2 is chosen as victim and ABORTED: its changes are rolled back and its locks released.",
+      "states": {
+       "T1": "error",
+       "T2": "remove"
+      },
+      "edgeStates": {
+       "T1-T2": "active"
+      },
+      "vars": {
+       "wait-for edges": "T1->T2"
+      }
+     },
+     {
+      "note": "T1 gets its lock on B (X) and its operation runs.",
+      "states": {
+       "T1": "active",
+       "T2": "remove"
+      },
+      "edgeStates": {},
+      "vars": {
+       "wait-for edges": "none"
+      }
+     },
+     {
+      "note": "T1 COMMITS and releases all its locks at once (strict 2PL).",
+      "states": {
+       "T1": "found",
+       "T2": "remove"
+      },
+      "edgeStates": {},
+      "vars": {
+       "wait-for edges": "none"
+      }
+     }
+    ]
+   },
+   {
+    "title": "The same run as lock tables",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "T1 = W(A) then W(B). T2 = W(B) then W(A). They need the same two items in opposite order.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(A)",
+          "running"
+         ],
+         [
+          "T2",
+          "W(B)",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 0
+      }
+     },
+     {
+      "note": "T1: lock-X(A) granted, then W(A) executes.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          ""
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(B)",
+          "running"
+         ],
+         [
+          "T2",
+          "W(B)",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 1
+      }
+     },
+     {
+      "note": "T2: lock-X(B) granted, then W(B) executes.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          ""
+         ],
+         [
+          "B",
+          "X",
+          "T2",
+          ""
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(B)",
+          "running"
+         ],
+         [
+          "T2",
+          "W(A)",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 2
+      }
+     },
+     {
+      "note": "T1: wants X-lock on B but T2 holds a conflicting lock. T1 WAITS.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          ""
+         ],
+         [
+          "B",
+          "X",
+          "T2",
+          "T1"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(B)",
+          "blocked"
+         ],
+         [
+          "T2",
+          "W(A)",
+          "running"
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "step": 3
+      }
+     },
+     {
+      "note": "T2: wants X-lock on A but T1 holds a conflicting lock. T2 WAITS.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          "T2"
+         ],
+         [
+          "B",
+          "X",
+          "T2",
+          "T1"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(B)",
+          "blocked"
+         ],
+         [
+          "T2",
+          "W(A)",
+          "blocked"
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "error"
+        }
+       }
+      ],
+      "vars": {
+       "step": 4
+      }
+     },
+     {
+      "note": "Wait-for graph has a cycle T1 -> T2 -> T1: DEADLOCK. Nobody can ever proceed.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          "T2"
+         ],
+         [
+          "B",
+          "X",
+          "T2",
+          "T1"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(B)",
+          "blocked"
+         ],
+         [
+          "T2",
+          "W(A)",
+          "blocked"
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "error"
+        }
+       }
+      ],
+      "vars": {
+       "step": 4
+      }
+     },
+     {
+      "note": "T2 is chosen as victim and ABORTED: its changes are rolled back and its locks released.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          ""
+         ],
+         [
+          "B",
+          "X",
+          "T2",
+          "T1"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "W(B)",
+          "blocked"
+         ],
+         [
+          "T2",
+          "-",
+          "aborted"
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "remove"
+        }
+       }
+      ],
+      "vars": {
+       "step": 4
+      }
+     },
+     {
+      "note": "T1 gets its lock on B (X) and its operation runs.",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "A",
+          "X",
+          "T1",
+          ""
+         ],
+         [
+          "B",
+          "X",
+          "T1",
+          ""
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "commit",
+          "running"
+         ],
+         [
+          "T2",
+          "-",
+          "aborted"
+         ]
+        ],
+        "rowStates": {
+         "0": "match",
+         "1": "remove"
+        }
+       }
+      ],
+      "vars": {
+       "step": 4
+      }
+     },
+     {
+      "note": "T1 COMMITS and releases all its locks at once (strict 2PL).",
+      "tables": [
+       {
+        "name": "lock table",
+        "columns": [
+         "item",
+         "mode",
+         "holders",
+         "waiting"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       },
+       {
+        "name": "transactions",
+        "columns": [
+         "txn",
+         "next op",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          "-",
+          "committed"
+         ],
+         [
+          "T2",
+          "-",
+          "aborted"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "remove"
+        }
+       }
+      ],
+      "vars": {
+       "step": 5
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Cycle detection in a wait-for graph",
+    "code": {
+     "lang": "python",
+     "text": "def find_deadlock(waits_for):\n    state = {}\n    def dfs(u, path):\n        state[u] = 1; path.append(u)\n        for v in waits_for.get(u, []):\n            if state.get(v) == 1: return path[path.index(v):]\n            if v not in state:\n                r = dfs(v, path)\n                if r: return r\n        state[u] = 2; path.pop(); return None\n    for n in list(waits_for):\n        if n not in state:\n            r = dfs(n, [])\n            if r: return r\n    return None\n\nprint(find_deadlock({'T1': ['T2'], 'T2': ['T3'], 'T3': ['T1'], 'T4': ['T1']}))\nprint(find_deadlock({'T1': ['T2'], 'T2': []}))"
+    },
+    "dryRun": [
+     {
+      "step": "3-cycle graph",
+      "state": "['T1', 'T2', 'T3']"
+     },
+     {
+      "step": "chain graph",
+      "state": "None"
+     }
+    ],
+    "explanation": "T4 waits on the cycle but is not part of it; aborting any one cycle member frees it too."
+   },
+   {
+    "title": "Wait-die vs wound-wait",
+    "dryRun": [
+     {
+      "step": "Requester older than holder",
+      "state": "wait-die: WAIT.  wound-wait: holder is WOUNDED (aborted)"
+     },
+     {
+      "step": "Requester younger than holder",
+      "state": "wait-die: requester DIES.  wound-wait: requester WAITS"
+     }
+    ],
+    "explanation": "Timestamp: smaller = older."
+   }
+  ],
+  "takeaways": [
+   "Deadlock = cycle in the wait-for graph",
+   "Detect and abort a victim, or prevent with wait-die/wound-wait",
+   "Restarted txns keep their old timestamp to avoid starvation"
+  ],
+  "pitfalls": [
+   "Confusing the wait-for graph with the precedence graph"
+  ]
+ },
+ {
+  "id": "timestamp-ordering",
+  "section": "Concurrency Control",
+  "emoji": "⏱️",
+  "title": "Timestamp Ordering Protocol",
+  "summary": "No locks: older transactions must appear to run first, and late operations are aborted.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Each transaction gets a unique timestamp TS(T) when it starts. The schedule must be equivalent to the serial schedule in timestamp order. Each item X stores RTS(X) and WTS(X)."
+   },
+   {
+    "h": "Read rule",
+    "p": "Read(X) by T: if TS(T) < WTS(X), T would read a value from its future: abort T. Else allow and set RTS(X) = max(RTS(X), TS(T))."
+   },
+   {
+    "h": "Write rule",
+    "p": "Write(X) by T: if TS(T) < RTS(X) (a younger txn already read the old value) or TS(T) < WTS(X) (a younger txn already wrote), abort T. Else allow and set WTS(X) = TS(T)."
+   },
+   {
+    "h": "Thomas write rule",
+    "p": "If TS(T) >= RTS(X) but TS(T) < WTS(X), the write is obsolete: nobody will ever read it. Just ignore it instead of aborting. This allows some view-serializable schedules."
+   },
+   {
+    "h": "Properties",
+    "p": "Conflict serializable, deadlock free (nobody waits), but may starve and may cause cascading rollbacks (not recoverable by itself; needs extra rules like commit dependencies)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Basic timestamp ordering",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Timestamps: T1=1, T2=2, T3=3 (older = smaller). Every item keeps RTS (largest TS that read it) and WTS (largest TS that wrote it).",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          0,
+          0
+         ],
+         [
+          "B",
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "r2(A): TS=2 >= WTS=0: read ok, RTS(A)=2.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          0
+         ],
+         [
+          "B",
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "w3(A): write ok, WTS(A)=3.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "w1(A): TS(T1)=1 < RTS(A)=2: a younger txn already read A -> ABORT T1.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "ABORTED"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ],
+        "rowStates": {
+         "0": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "w3(B): write ok, WTS(B)=3.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          3
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "ABORTED"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ],
+        "rowStates": {
+         "0": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "w2(B): TS(T2)=2 < WTS(B)=3: write arrives too late -> ABORT T2.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          3
+         ]
+        ],
+        "rowStates": {
+         "1": "error"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "ABORTED"
+         ],
+         [
+          "T2",
+          2,
+          "ABORTED"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ],
+        "rowStates": {
+         "0": "remove",
+         "1": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "r1(B): skipped: txn already aborted.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          3
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "ABORTED"
+         ],
+         [
+          "T2",
+          2,
+          "ABORTED"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ],
+        "rowStates": {
+         "0": "remove",
+         "1": "remove"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Same schedule with Thomas write rule",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Timestamps: T1=1, T2=2, T3=3 (older = smaller). Every item keeps RTS (largest TS that read it) and WTS (largest TS that wrote it).",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          0,
+          0
+         ],
+         [
+          "B",
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "r2(A): TS=2 >= WTS=0: read ok, RTS(A)=2.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          0
+         ],
+         [
+          "B",
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "w3(A): write ok, WTS(A)=3.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "w1(A): TS(T1)=1 < RTS(A)=2: a younger txn already read A -> ABORT T1.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "ABORTED"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ],
+        "rowStates": {
+         "0": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "w3(B): write ok, WTS(B)=3.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          3
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "ABORTED"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ],
+        "rowStates": {
+         "0": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "w2(B): TS=2 < WTS(B)=3: obsolete write, Thomas rule IGNORES it.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          3
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "ABORTED"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ],
+        "rowStates": {
+         "0": "remove"
+        }
+       }
+      ]
+     },
+     {
+      "note": "r1(B): skipped: txn already aborted.",
+      "tables": [
+       {
+        "name": "items",
+        "columns": [
+         "item",
+         "RTS",
+         "WTS"
+        ],
+        "rows": [
+         [
+          "A",
+          2,
+          3
+         ],
+         [
+          "B",
+          0,
+          3
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "TS",
+         "status"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "ABORTED"
+         ],
+         [
+          "T2",
+          2,
+          "active"
+         ],
+         [
+          "T3",
+          3,
+          "active"
+         ]
+        ],
+        "rowStates": {
+         "0": "remove"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Timestamp ordering rules",
+    "code": {
+     "lang": "python",
+     "text": "def to_read(x, ts):\n    if ts < WTS[x]:\n        return 'abort'\n    RTS[x] = max(RTS[x], ts)\n    return 'ok'\n\ndef to_write(x, ts, thomas=False):\n    if ts < RTS[x]:\n        return 'abort'\n    if ts < WTS[x]:\n        return 'ignore' if thomas else 'abort'\n    WTS[x] = ts\n    return 'ok'"
+    },
+    "dryRun": [
+     {
+      "step": "r2(A)",
+      "state": "TS=2 >= WTS=0: read ok, RTS(A)=2"
+     },
+     {
+      "step": "w3(A)",
+      "state": "write ok, WTS(A)=3"
+     },
+     {
+      "step": "w1(A)",
+      "state": "TS(T1)=1 < RTS(A)=2: a younger txn already read A -> ABORT T1"
+     },
+     {
+      "step": "w3(B)",
+      "state": "write ok, WTS(B)=3"
+     },
+     {
+      "step": "w2(B)",
+      "state": "TS(T2)=2 < WTS(B)=3: write arrives too late -> ABORT T2"
+     },
+     {
+      "step": "r1(B)",
+      "state": "skipped: txn already aborted"
+     }
+    ],
+    "explanation": "The log above is the basic run; Thomas rule changes only w2(B): ignored instead of aborting T2."
+   }
+  ],
+  "takeaways": [
+   "Smaller timestamp = older = must come first",
+   "Late read or write => abort and restart with a new timestamp",
+   "Thomas rule ignores obsolete writes",
+   "Deadlock free, but starvation and cascading aborts are possible"
+  ],
+  "pitfalls": [
+   "Aborted transactions restart with a NEW (larger) timestamp"
+  ]
+ },
+ {
+  "id": "mvcc",
+  "section": "Concurrency Control",
+  "emoji": "🗂️",
+  "title": "Multi-Version Concurrency Control (MVCC)",
+  "summary": "Keep several versions of each row so readers never block writers.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Instead of overwriting, every write creates a new version stamped with begin and end timestamps. A reader picks the version that was valid at its snapshot time. Readers never block writers and writers never block readers.",
+    "analogy": "Wikipedia history: editors keep adding revisions while you read an older one."
+   },
+   {
+    "h": "Snapshot isolation (SI)",
+    "p": "Each transaction reads from a consistent snapshot taken at its start. Write-write conflicts are detected: first committer wins, the other aborts. Used by PostgreSQL (REPEATABLE READ), Oracle, InnoDB."
+   },
+   {
+    "h": "Write skew",
+    "p": "SI is not fully serializable. Two txns read overlapping data and write DIFFERENT items, each valid alone but invalid together (two doctors both go off call). Fix with SERIALIZABLE (SSI) or explicit locks (SELECT ... FOR UPDATE)."
+   },
+   {
+    "h": "Costs",
+    "p": "Old versions pile up and need garbage collection (PostgreSQL VACUUM, InnoDB purge). Storage grows when long-running transactions pin old versions."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "MVCC run: versions of x",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Item x has one version: value 100, valid from timestamp 0 to infinity.",
+      "tables": [
+       {
+        "name": "versions of x",
+        "columns": [
+         "value",
+         "begin_ts",
+         "end_ts"
+        ],
+        "rows": [
+         [
+          100,
+          0,
+          "inf"
+         ]
+        ]
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "snapshot",
+         "status",
+         "pending write"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "T1 begins: it receives snapshot timestamp 1 and sees only versions committed at or before 1.",
+      "tables": [
+       {
+        "name": "versions of x",
+        "columns": [
+         "value",
+         "begin_ts",
+         "end_ts"
+        ],
+        "rows": [
+         [
+          100,
+          0,
+          "inf"
+         ]
+        ]
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "snapshot",
+         "status",
+         "pending write"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "T2 begins with snapshot 2.",
+      "tables": [
+       {
+        "name": "versions of x",
+        "columns": [
+         "value",
+         "begin_ts",
+         "end_ts"
+        ],
+        "rows": [
+         [
+          100,
+          0,
+          "inf"
+         ]
+        ]
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "snapshot",
+         "status",
+         "pending write"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active",
+          "-"
+         ],
+         [
+          "T2",
+          2,
+          "active",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "T2 writes x = 150. The write is buffered; no new version is visible yet.",
+      "tables": [
+       {
+        "name": "versions of x",
+        "columns": [
+         "value",
+         "begin_ts",
+         "end_ts"
+        ],
+        "rows": [
+         [
+          100,
+          0,
+          "inf"
+         ]
+        ]
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "snapshot",
+         "status",
+         "pending write"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active",
+          "-"
+         ],
+         [
+          "T2",
+          2,
+          "active",
+          "150"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "T2 commits at ts 3: a NEW version (150, begin 3) is added and the old version is closed (end 3). Nothing was overwritten.",
+      "tables": [
+       {
+        "name": "versions of x",
+        "columns": [
+         "value",
+         "begin_ts",
+         "end_ts"
+        ],
+        "rows": [
+         [
+          100,
+          0,
+          3
+         ],
+         [
+          150,
+          3,
+          "inf"
+         ]
+        ],
+        "rowStates": {
+         "0": "dim",
+         "1": "new"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "snapshot",
+         "status",
+         "pending write"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active",
+          "-"
+         ],
+         [
+          "T2",
+          2,
+          "committed",
+          "150"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "T1 reads x: its snapshot is 1, so it sees the old version: 100. Readers never block on writers.",
+      "tables": [
+       {
+        "name": "versions of x",
+        "columns": [
+         "value",
+         "begin_ts",
+         "end_ts"
+        ],
+        "rows": [
+         [
+          100,
+          0,
+          3
+         ],
+         [
+          150,
+          3,
+          "inf"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "snapshot",
+         "status",
+         "pending write"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active",
+          "-"
+         ],
+         [
+          "T2",
+          2,
+          "committed",
+          "150"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "T3 begins (snapshot 4) and reads x = 150, the latest committed version.",
+      "tables": [
+       {
+        "name": "versions of x",
+        "columns": [
+         "value",
+         "begin_ts",
+         "end_ts"
+        ],
+        "rows": [
+         [
+          100,
+          0,
+          3
+         ],
+         [
+          150,
+          3,
+          "inf"
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "snapshot",
+         "status",
+         "pending write"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "active",
+          "-"
+         ],
+         [
+          "T2",
+          2,
+          "committed",
+          "150"
+         ],
+         [
+          "T3",
+          4,
+          "active",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "T1 tries to write x = 120 and commit. Another txn committed x (ts 3) after T1's snapshot (1): write-write conflict. First committer wins, so T1 is ABORTED (commit returned False).",
+      "tables": [
+       {
+        "name": "versions of x",
+        "columns": [
+         "value",
+         "begin_ts",
+         "end_ts"
+        ],
+        "rows": [
+         [
+          100,
+          0,
+          3
+         ],
+         [
+          150,
+          3,
+          "inf"
+         ]
+        ],
+        "rowStates": {
+         "1": "error"
+        }
+       },
+       {
+        "name": "txns",
+        "columns": [
+         "txn",
+         "snapshot",
+         "status",
+         "pending write"
+        ],
+        "rows": [
+         [
+          "T1",
+          1,
+          "aborted",
+          "120"
+         ],
+         [
+          "T2",
+          2,
+          "committed",
+          "150"
+         ],
+         [
+          "T3",
+          4,
+          "active",
+          "-"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "A tiny MVCC engine",
+    "code": {
+     "lang": "python",
+     "text": "    def read(self, t, k):\n        if k in self.txn[t][\"writes\"]: return self.txn[t][\"writes\"][k]\n        for v, b, e in reversed(self.versions[k]):\n            if b <= self.txn[t][\"snap\"] and (e is None or e > self.txn[t][\"snap\"]): return v\n\n    def commit(self, t):\n        for k in self.txn[t][\"writes\"]:\n            if self.versions[k][-1][1] > self.txn[t][\"snap\"]:\n                self.status[t] = \"aborted\"; return False\n        self.clock += 1\n        for k, v in self.txn[t][\"writes\"].items():\n            self.versions[k][-1][2] = self.clock; self.versions[k].append([v, self.clock, None])\n        self.status[t] = \"committed\"; return True"
+    },
+    "dryRun": [
+     {
+      "step": "T1 reads",
+      "state": "100"
+     },
+     {
+      "step": "T3 reads",
+      "state": "150"
+     },
+     {
+      "step": "T1 commit",
+      "state": "aborted (first committer wins)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Writes create versions; reads pick the version valid at the snapshot",
+   "Readers and writers do not block each other",
+   "SI aborts on write-write conflict but allows write skew",
+   "Old versions need garbage collection"
+  ],
+  "pitfalls": [
+   "Calling snapshot isolation 'serializable': it is not (write skew)"
+  ]
+ },
+ {
+  "id": "wal-logging",
+  "section": "Recovery",
+  "emoji": "📒",
+  "title": "Logging & Write-Ahead Logging (WAL)",
+  "summary": "The log is how a database survives crashes: write the intention down before changing the data.",
+  "concepts": [
+   {
+    "h": "Failure types",
+    "p": "Transaction failure (logic error, deadlock victim), system crash (power loss: memory lost, disk fine), media failure (disk dies: needs backups and archived logs)."
+   },
+   {
+    "h": "Log records",
+    "p": "An append-only file of records: <T start>, <T, X, old, new> (update with undo and redo information), <T commit>, <T abort>, checkpoints. Each has a Log Sequence Number (LSN); each page stores the pageLSN of its last change.",
+    "analogy": "A ship's logbook: a record of every action that can be replayed or reversed."
+   },
+   {
+    "h": "WAL rule",
+    "p": "(1) Before a dirty page is written to disk, all log records describing it must be on disk (gives UNDO). (2) A transaction is committed only after its commit record is on disk (gives REDO). Together: log first, data later."
+   },
+   {
+    "h": "Steal / No-force",
+    "p": "STEAL: dirty pages of uncommitted transactions may be flushed (needs undo). NO-FORCE: committed pages need not be flushed at commit (needs redo). Steal + no-force is the fastest policy and needs both undo and redo, as ARIES does."
+   },
+   {
+    "h": "Why sequential log",
+    "p": "Commit costs one sequential log write instead of many random page writes."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "WAL in action: log buffer, pages and flushes",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Start: A=100, B=50 on disk and in the buffer pool. Log is empty.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "record",
+         "on disk?"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       },
+       {
+        "name": "pages",
+        "columns": [
+         "page",
+         "buffer value",
+         "disk value",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "A",
+          100,
+          100,
+          0
+         ],
+         [
+          "B",
+          50,
+          50,
+          0
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "flushedLSN": 0
+      }
+     },
+     {
+      "note": "T1 updates A: 100 -> 80. Log record LSN 1 is appended to the LOG BUFFER first. The page is dirty in memory only.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "record",
+         "on disk?"
+        ],
+        "rows": [
+         [
+          1,
+          "<T1, A, 100, 80>",
+          "no (buffer)"
+         ]
+        ]
+       },
+       {
+        "name": "pages",
+        "columns": [
+         "page",
+         "buffer value",
+         "disk value",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "A",
+          80,
+          100,
+          1
+         ],
+         [
+          "B",
+          50,
+          50,
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ],
+      "vars": {
+       "flushedLSN": 0
+      }
+     },
+     {
+      "note": "T2 updates B: 50 -> 70. Log record LSN 2 is appended to the LOG BUFFER first. The page is dirty in memory only.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "record",
+         "on disk?"
+        ],
+        "rows": [
+         [
+          1,
+          "<T1, A, 100, 80>",
+          "no (buffer)"
+         ],
+         [
+          2,
+          "<T2, B, 50, 70>",
+          "no (buffer)"
+         ]
+        ]
+       },
+       {
+        "name": "pages",
+        "columns": [
+         "page",
+         "buffer value",
+         "disk value",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "A",
+          80,
+          100,
+          1
+         ],
+         [
+          "B",
+          70,
+          50,
+          2
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ],
+      "vars": {
+       "flushedLSN": 0
+      }
+     },
+     {
+      "note": "WAL rule: before page B (pageLSN 2) is written, the log up to LSN 2 must be forced to disk. Log flushed up to 2.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "record",
+         "on disk?"
+        ],
+        "rows": [
+         [
+          1,
+          "<T1, A, 100, 80>",
+          "yes"
+         ],
+         [
+          2,
+          "<T2, B, 50, 70>",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found"
+        }
+       },
+       {
+        "name": "pages",
+        "columns": [
+         "page",
+         "buffer value",
+         "disk value",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "A",
+          80,
+          100,
+          1
+         ],
+         [
+          "B",
+          70,
+          50,
+          2
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       }
+      ],
+      "vars": {
+       "flushedLSN": 2
+      }
+     },
+     {
+      "note": "Page B is written to disk (STEAL: it may contain uncommitted data).",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "record",
+         "on disk?"
+        ],
+        "rows": [
+         [
+          1,
+          "<T1, A, 100, 80>",
+          "yes"
+         ],
+         [
+          2,
+          "<T2, B, 50, 70>",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found"
+        }
+       },
+       {
+        "name": "pages",
+        "columns": [
+         "page",
+         "buffer value",
+         "disk value",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "A",
+          80,
+          100,
+          1
+         ],
+         [
+          "B",
+          70,
+          70,
+          2
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ],
+      "vars": {
+       "flushedLSN": 2
+      }
+     },
+     {
+      "note": "T1 commits: commit record appended and the log is forced to disk. Pages need NOT be written (NO-FORCE). The commit is durable.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "record",
+         "on disk?"
+        ],
+        "rows": [
+         [
+          1,
+          "<T1, A, 100, 80>",
+          "yes"
+         ],
+         [
+          2,
+          "<T2, B, 50, 70>",
+          "yes"
+         ],
+         [
+          3,
+          "<T1 commit>",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found",
+         "2": "found"
+        }
+       },
+       {
+        "name": "pages",
+        "columns": [
+         "page",
+         "buffer value",
+         "disk value",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "A",
+          80,
+          100,
+          1
+         ],
+         [
+          "B",
+          70,
+          70,
+          2
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "flushedLSN": 3
+      }
+     },
+     {
+      "note": "Page A is written to disk (STEAL: it may contain uncommitted data).",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "record",
+         "on disk?"
+        ],
+        "rows": [
+         [
+          1,
+          "<T1, A, 100, 80>",
+          "yes"
+         ],
+         [
+          2,
+          "<T2, B, 50, 70>",
+          "yes"
+         ],
+         [
+          3,
+          "<T1 commit>",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found",
+         "2": "found"
+        }
+       },
+       {
+        "name": "pages",
+        "columns": [
+         "page",
+         "buffer value",
+         "disk value",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "A",
+          80,
+          80,
+          1
+         ],
+         [
+          "B",
+          70,
+          70,
+          2
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ],
+      "vars": {
+       "flushedLSN": 3
+      }
+     },
+     {
+      "note": "CRASH! Buffer pool is lost. Only the disk (log up to flushedLSN + disk pages) survives. Disk shows A=80 (T1 committed) and B=70 (T2 uncommitted, flushed by STEAL).",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "record",
+         "on disk?"
+        ],
+        "rows": [
+         [
+          1,
+          "<T1, A, 100, 80>",
+          "yes"
+         ],
+         [
+          2,
+          "<T2, B, 50, 70>",
+          "yes"
+         ],
+         [
+          3,
+          "<T1 commit>",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found",
+         "2": "found"
+        }
+       },
+       {
+        "name": "pages",
+        "columns": [
+         "page",
+         "buffer value",
+         "disk value",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "A",
+          80,
+          80,
+          1
+         ],
+         [
+          "B",
+          70,
+          70,
+          2
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "error"
+        }
+       }
+      ],
+      "vars": {
+       "flushedLSN": 3
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "WAL flush rule in code",
+    "code": {
+     "lang": "python",
+     "text": "def flush_page(page):\n    if page.page_lsn > log.flushed_lsn:\n        log.force(upto=page.page_lsn)       # WAL: log first\n    disk.write(page)\n\ndef commit(txn):\n    log.append((\"commit\", txn))\n    log.force()                              # durable once this returns"
+    },
+    "dryRun": [
+     {
+      "step": "Log at crash",
+      "state": "<T1, A, 100, 80>; <T2, B, 50, 70>; <T1 commit>"
+     },
+     {
+      "step": "flushedLSN",
+      "state": "3"
+     },
+     {
+      "step": "Disk",
+      "state": "{'A': 80, 'B': 70}"
+     }
+    ],
+    "explanation": "After the crash the log has T1's commit (redo A) and T2's update without commit (undo B)."
+   }
+  ],
+  "takeaways": [
+   "Log first, data later",
+   "Commit = commit record on disk",
+   "Steal needs UNDO, no-force needs REDO",
+   "pageLSN links each page to the log"
+  ],
+  "pitfalls": [
+   "Forgetting that a commit forces only the log, not the data pages"
+  ]
+ },
+ {
+  "id": "undo-redo-checkpoint",
+  "section": "Recovery",
+  "emoji": "♻️",
+  "title": "Undo/Redo Recovery & Checkpoints",
+  "summary": "After a crash: redo what committed, undo what did not, starting from the last checkpoint.",
+  "concepts": [
+   {
+    "h": "Log-based recovery",
+    "p": "UNDO uses the old value to roll back uncommitted changes. REDO uses the new value to re-apply committed changes that may not have reached disk. Both must be idempotent (safe to repeat) in case we crash during recovery."
+   },
+   {
+    "h": "Checkpoint",
+    "p": "Periodically write a checkpoint record (with the list of active transactions) after flushing dirty pages. Recovery then scans only from the last checkpoint instead of the whole log.",
+    "analogy": "A save point in a video game."
+   },
+   {
+    "h": "Recovery algorithm",
+    "p": "1. Find the last checkpoint; undo-list = its active txns. 2. REDO phase: scan forward, re-apply every update; add txns on start, remove them on commit. 3. UNDO phase: scan backward, undo updates of txns in the undo-list."
+   },
+   {
+    "h": "Deferred vs immediate update",
+    "p": "Deferred modification: writes reach the DB only after commit (needs redo, no undo). Immediate modification: writes may reach the DB before commit (needs undo and redo)."
+   },
+   {
+    "h": "Other techniques",
+    "p": "Shadow paging: copy-on-write page table, atomic switch at commit; no log, but fragmentation and overhead. Media recovery uses backups plus log archives."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Recovery run from the last checkpoint",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Crash after the last record. Disk holds everything up to the checkpoint (A=20, B=15, C=7). Later changes were only in memory and are lost. Log survives.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "#",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          "<T1 start>"
+         ],
+         [
+          1,
+          "<T1, A, 10, 20>"
+         ],
+         [
+          2,
+          "<T2 start>"
+         ],
+         [
+          3,
+          "<T2, B, 5, 15>"
+         ],
+         [
+          4,
+          "<T1 commit>"
+         ],
+         [
+          5,
+          "<checkpoint {T2}>"
+         ],
+         [
+          6,
+          "<T3 start>"
+         ],
+         [
+          7,
+          "<T3, C, 7, 9>"
+         ],
+         [
+          8,
+          "<T2, A, 20, 30>"
+         ],
+         [
+          9,
+          "<T2 commit>"
+         ]
+        ],
+        "rowStates": {
+         "5": "active"
+        }
+       },
+       {
+        "name": "database",
+        "columns": [
+         "item",
+         "value"
+        ],
+        "rows": [
+         [
+          "A",
+          20
+         ],
+         [
+          "B",
+          15
+         ],
+         [
+          "C",
+          7
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Find the last checkpoint (#5). Its active list is {T2}, so undo-list starts as {T2}. Scan forward from there.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "#",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          "<T1 start>"
+         ],
+         [
+          1,
+          "<T1, A, 10, 20>"
+         ],
+         [
+          2,
+          "<T2 start>"
+         ],
+         [
+          3,
+          "<T2, B, 5, 15>"
+         ],
+         [
+          4,
+          "<T1 commit>"
+         ],
+         [
+          5,
+          "<checkpoint {T2}>"
+         ],
+         [
+          6,
+          "<T3 start>"
+         ],
+         [
+          7,
+          "<T3, C, 7, 9>"
+         ],
+         [
+          8,
+          "<T2, A, 20, 30>"
+         ],
+         [
+          9,
+          "<T2 commit>"
+         ]
+        ],
+        "rowStates": {
+         "5": "active"
+        }
+       },
+       {
+        "name": "database",
+        "columns": [
+         "item",
+         "value"
+        ],
+        "rows": [
+         [
+          "A",
+          20
+         ],
+         [
+          "B",
+          15
+         ],
+         [
+          "C",
+          7
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "undo-list": "{T2}"
+      }
+     },
+     {
+      "note": "REDO <T3, C, 7, 9>: set C = 9 (repeat history, even for txns that may be losers).",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "#",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          "<T1 start>"
+         ],
+         [
+          1,
+          "<T1, A, 10, 20>"
+         ],
+         [
+          2,
+          "<T2 start>"
+         ],
+         [
+          3,
+          "<T2, B, 5, 15>"
+         ],
+         [
+          4,
+          "<T1 commit>"
+         ],
+         [
+          5,
+          "<checkpoint {T2}>"
+         ],
+         [
+          6,
+          "<T3 start>"
+         ],
+         [
+          7,
+          "<T3, C, 7, 9>"
+         ],
+         [
+          8,
+          "<T2, A, 20, 30>"
+         ],
+         [
+          9,
+          "<T2 commit>"
+         ]
+        ],
+        "rowStates": {
+         "7": "new"
+        }
+       },
+       {
+        "name": "database",
+        "columns": [
+         "item",
+         "value"
+        ],
+        "rows": [
+         [
+          "A",
+          20
+         ],
+         [
+          "B",
+          15
+         ],
+         [
+          "C",
+          9
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ],
+      "vars": {
+       "undo-list": "{T2,T3}"
+      }
+     },
+     {
+      "note": "REDO <T2, A, 20, 30>: set A = 30 (repeat history, even for txns that may be losers).",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "#",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          "<T1 start>"
+         ],
+         [
+          1,
+          "<T1, A, 10, 20>"
+         ],
+         [
+          2,
+          "<T2 start>"
+         ],
+         [
+          3,
+          "<T2, B, 5, 15>"
+         ],
+         [
+          4,
+          "<T1 commit>"
+         ],
+         [
+          5,
+          "<checkpoint {T2}>"
+         ],
+         [
+          6,
+          "<T3 start>"
+         ],
+         [
+          7,
+          "<T3, C, 7, 9>"
+         ],
+         [
+          8,
+          "<T2, A, 20, 30>"
+         ],
+         [
+          9,
+          "<T2 commit>"
+         ]
+        ],
+        "rowStates": {
+         "8": "new"
+        }
+       },
+       {
+        "name": "database",
+        "columns": [
+         "item",
+         "value"
+        ],
+        "rows": [
+         [
+          "A",
+          30
+         ],
+         [
+          "B",
+          15
+         ],
+         [
+          "C",
+          9
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ],
+      "vars": {
+       "undo-list": "{T2,T3}"
+      }
+     },
+     {
+      "note": "UNDO <T3, C, 7, 9>: set C = 7 (T3 never committed: restore the old value).",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "#",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          "<T1 start>"
+         ],
+         [
+          1,
+          "<T1, A, 10, 20>"
+         ],
+         [
+          2,
+          "<T2 start>"
+         ],
+         [
+          3,
+          "<T2, B, 5, 15>"
+         ],
+         [
+          4,
+          "<T1 commit>"
+         ],
+         [
+          5,
+          "<checkpoint {T2}>"
+         ],
+         [
+          6,
+          "<T3 start>"
+         ],
+         [
+          7,
+          "<T3, C, 7, 9>"
+         ],
+         [
+          8,
+          "<T2, A, 20, 30>"
+         ],
+         [
+          9,
+          "<T2 commit>"
+         ]
+        ],
+        "rowStates": {
+         "7": "error"
+        }
+       },
+       {
+        "name": "database",
+        "columns": [
+         "item",
+         "value"
+        ],
+        "rows": [
+         [
+          "A",
+          30
+         ],
+         [
+          "B",
+          15
+         ],
+         [
+          "C",
+          7
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ],
+      "vars": {
+       "undo-list": "{T3}"
+      }
+     },
+     {
+      "note": "Done: T1 and T2 are committed and their effects (A=30, B=15) are present; T3 is rolled back (C=7). The database is consistent.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "#",
+         "record"
+        ],
+        "rows": [
+         [
+          0,
+          "<T1 start>"
+         ],
+         [
+          1,
+          "<T1, A, 10, 20>"
+         ],
+         [
+          2,
+          "<T2 start>"
+         ],
+         [
+          3,
+          "<T2, B, 5, 15>"
+         ],
+         [
+          4,
+          "<T1 commit>"
+         ],
+         [
+          5,
+          "<checkpoint {T2}>"
+         ],
+         [
+          6,
+          "<T3 start>"
+         ],
+         [
+          7,
+          "<T3, C, 7, 9>"
+         ],
+         [
+          8,
+          "<T2, A, 20, 30>"
+         ],
+         [
+          9,
+          "<T2 commit>"
+         ]
+        ]
+       },
+       {
+        "name": "database",
+        "columns": [
+         "item",
+         "value"
+        ],
+        "rows": [
+         [
+          "A",
+          30
+         ],
+         [
+          "B",
+          15
+         ],
+         [
+          "C",
+          7
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found",
+         "2": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Recovery algorithm",
+    "code": {
+     "lang": "python",
+     "text": "def recover(log, disk):\n    ck = max([i for i, r in enumerate(log) if r[0] == \"ckpt\"], default=-1)\n    undo = set(log[ck][1]) if ck >= 0 else set()\n    steps = []\n    db = dict(disk)\n    for i in range(ck + 1, len(log)):                    # REDO: repeat history\n        r = log[i]\n        if r[0] == \"start\": undo.add(r[1])\n        elif r[0] == \"commit\": undo.discard(r[1])\n        elif r[0] == \"upd\":\n            db[r[2]] = r[4]; steps.append((\"redo\", i, dict(db), set(undo)))\n    for i in range(len(log) - 1, -1, -1):               # UNDO losers backwards\n        r = log[i]\n        if r[0] == \"upd\" and r[1] in undo:\n            db[r[2]] = r[3]; steps.append((\"undo\", i, dict(db), set(undo)))\n    return db, steps, ck, undo"
+    },
+    "dryRun": [
+     {
+      "step": "Start",
+      "state": "undo-list from checkpoint = {T2}"
+     },
+     {
+      "step": "redo <T3, C, 7, 9>",
+      "state": "{'A': 20, 'B': 15, 'C': 9}"
+     },
+     {
+      "step": "redo <T2, A, 20, 30>",
+      "state": "{'A': 30, 'B': 15, 'C': 9}"
+     },
+     {
+      "step": "undo <T3, C, 7, 9>",
+      "state": "{'A': 30, 'B': 15, 'C': 7}"
+     },
+     {
+      "step": "Final",
+      "state": "{'A': 30, 'B': 15, 'C': 7}"
+     }
+    ],
+    "explanation": "T2 committed after the checkpoint, so it leaves the undo-list; T3 never committed and is undone."
+   }
+  ],
+  "takeaways": [
+   "Redo committed, undo uncommitted",
+   "Checkpoint limits how far back to scan",
+   "Recovery actions must be idempotent",
+   "Redo phase scans forward, undo phase scans backward"
+  ],
+  "pitfalls": [
+   "Undoing in forward order instead of backward"
+  ]
+ },
+ {
+  "id": "aries",
+  "section": "Recovery",
+  "emoji": "🏛️",
+  "title": "ARIES Recovery (Overview)",
+  "summary": "The industry-standard recovery algorithm: analysis, redo, undo, with compensation log records.",
+  "concepts": [
+   {
+    "h": "Three principles",
+    "p": "Write-ahead logging; REPEAT HISTORY during redo (redo everything, including losers, to restore the exact crash state); LOG CHANGES DURING UNDO with compensation log records (CLRs) so undo is never repeated."
+   },
+   {
+    "h": "Data structures",
+    "p": "Each log record has LSN and prevLSN (previous record of the same txn). Each page has pageLSN. The Transaction Table holds each active txn and its lastLSN. The Dirty Page Table holds each dirty page and its recLSN (first LSN that dirtied it). Fuzzy checkpoints save both tables without flushing pages."
+   },
+   {
+    "h": "Analysis",
+    "p": "Scan forward from the last checkpoint rebuilding the dirty page table and transaction table. Txns still in the table at the end are losers."
+   },
+   {
+    "h": "Redo",
+    "p": "Start at the smallest recLSN. For each update: skip if its page is not in the DPT, if recLSN > LSN, or if pageLSN >= LSN (already applied). Otherwise redo and set pageLSN."
+   },
+   {
+    "h": "Undo",
+    "p": "Walk the losers' prevLSN chains backwards, newest first. For each update undo it and write a CLR whose undoNextLSN points to the next record to undo. If we crash again, redo reapplies the CLRs and undo continues where it stopped."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "ARIES on a six-record log",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Crash. The checkpoint (LSN 3) recorded dirty page table {P5:1, P3:2} and txn table {T1:1, T2:2}. Disk pageLSNs: P5=1, others 0. ARIES: Analysis, Redo, Undo.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "ANALYSIS, LSN 4: update T1 on P1: txn lastLSN=4; dirty page recLSN=4.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       },
+       {
+        "name": "dirty page table (page, recLSN)",
+        "columns": [
+         "page",
+         "recLSN"
+        ],
+        "rows": [
+         [
+          "P1",
+          4
+         ],
+         [
+          "P3",
+          2
+         ],
+         [
+          "P5",
+          1
+         ]
+        ]
+       },
+       {
+        "name": "txn table (txn, lastLSN)",
+        "columns": [
+         "txn",
+         "lastLSN"
+        ],
+        "rows": [
+         [
+          "T1",
+          4
+         ],
+         [
+          "T2",
+          2
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "ANALYSIS, LSN 5: T2 committed: remove from txn table.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "4": "active"
+        }
+       },
+       {
+        "name": "dirty page table (page, recLSN)",
+        "columns": [
+         "page",
+         "recLSN"
+        ],
+        "rows": [
+         [
+          "P1",
+          4
+         ],
+         [
+          "P3",
+          2
+         ],
+         [
+          "P5",
+          1
+         ]
+        ]
+       },
+       {
+        "name": "txn table (txn, lastLSN)",
+        "columns": [
+         "txn",
+         "lastLSN"
+        ],
+        "rows": [
+         [
+          "T1",
+          4
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "ANALYSIS, LSN 6: update T3 on P2: txn lastLSN=6; dirty page recLSN=6.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "5": "active"
+        }
+       },
+       {
+        "name": "dirty page table (page, recLSN)",
+        "columns": [
+         "page",
+         "recLSN"
+        ],
+        "rows": [
+         [
+          "P1",
+          4
+         ],
+         [
+          "P2",
+          6
+         ],
+         [
+          "P3",
+          2
+         ],
+         [
+          "P5",
+          1
+         ]
+        ]
+       },
+       {
+        "name": "txn table (txn, lastLSN)",
+        "columns": [
+         "txn",
+         "lastLSN"
+        ],
+        "rows": [
+         [
+          "T1",
+          4
+         ],
+         [
+          "T3",
+          6
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "End of analysis. Losers (in txn table): T1, T3. Redo starts at the smallest recLSN = 1.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ]
+       },
+       {
+        "name": "dirty page table (page, recLSN)",
+        "columns": [
+         "page",
+         "recLSN"
+        ],
+        "rows": [
+         [
+          "P1",
+          4
+         ],
+         [
+          "P2",
+          6
+         ],
+         [
+          "P3",
+          2
+         ],
+         [
+          "P5",
+          1
+         ]
+        ]
+       },
+       {
+        "name": "txn table (txn, lastLSN)",
+        "columns": [
+         "txn",
+         "lastLSN"
+        ],
+        "rows": [
+         [
+          "T1",
+          4
+         ],
+         [
+          "T3",
+          6
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "REDO, LSN 1: skip: pageLSN(P5)=1 >= 1 already on disk.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       },
+       {
+        "name": "page LSNs on disk/buffer",
+        "columns": [
+         "page",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "P1",
+          0
+         ],
+         [
+          "P2",
+          0
+         ],
+         [
+          "P3",
+          0
+         ],
+         [
+          "P5",
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "REDO, LSN 2: REDO update on P3: pageLSN becomes 2.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       },
+       {
+        "name": "page LSNs on disk/buffer",
+        "columns": [
+         "page",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "P1",
+          0
+         ],
+         [
+          "P2",
+          0
+         ],
+         [
+          "P3",
+          2
+         ],
+         [
+          "P5",
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "REDO, LSN 4: REDO update on P1: pageLSN becomes 4.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       },
+       {
+        "name": "page LSNs on disk/buffer",
+        "columns": [
+         "page",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "P1",
+          4
+         ],
+         [
+          "P2",
+          0
+         ],
+         [
+          "P3",
+          2
+         ],
+         [
+          "P5",
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "REDO, LSN 6: REDO update on P2: pageLSN becomes 6.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "5": "new"
+        }
+       },
+       {
+        "name": "page LSNs on disk/buffer",
+        "columns": [
+         "page",
+         "pageLSN"
+        ],
+        "rows": [
+         [
+          "P1",
+          4
+         ],
+         [
+          "P2",
+          6
+         ],
+         [
+          "P3",
+          2
+         ],
+         [
+          "P5",
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "UNDO: UNDO LSN 6 (T3 on P2); write CLR 7 with undoNext=0.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "5": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "UNDO: T3 fully undone: write end record.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "UNDO: UNDO LSN 4 (T1 on P1); write CLR 9 with undoNext=1.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "UNDO: UNDO LSN 1 (T1 on P5); write CLR 10 with undoNext=0.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "UNDO: T1 fully undone: write end record.",
+      "tables": [
+       {
+        "name": "log",
+        "columns": [
+         "LSN",
+         "txn",
+         "type",
+         "page",
+         "prevLSN"
+        ],
+        "rows": [
+         [
+          1,
+          "T1",
+          "update",
+          "P5",
+          0
+         ],
+         [
+          2,
+          "T2",
+          "update",
+          "P3",
+          0
+         ],
+         [
+          3,
+          "-",
+          "ckpt",
+          "-",
+          0
+         ],
+         [
+          4,
+          "T1",
+          "update",
+          "P1",
+          1
+         ],
+         [
+          5,
+          "T2",
+          "commit",
+          "-",
+          2
+         ],
+         [
+          6,
+          "T3",
+          "update",
+          "P2",
+          0
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "ARIES redo test",
+    "code": {
+     "lang": "python",
+     "text": "for rec in log[redo_from:]:\n    if rec.type != 'update':\n        continue\n    page = buffer.get(rec.page)\n    if rec.page not in dpt or dpt[rec.page] > rec.lsn:\n        continue                  # page was not dirty then\n    if page.page_lsn >= rec.lsn:\n        continue                  # change already on disk\n    apply(rec, page)\n    page.page_lsn = rec.lsn"
+    },
+    "dryRun": [
+     {
+      "step": "redo LSN 1",
+      "state": "skip: pageLSN(P5)=1 >= 1 already on disk"
+     },
+     {
+      "step": "redo LSN 2",
+      "state": "REDO update on P3: pageLSN becomes 2"
+     },
+     {
+      "step": "redo LSN 4",
+      "state": "REDO update on P1: pageLSN becomes 4"
+     },
+     {
+      "step": "redo LSN 6",
+      "state": "REDO update on P2: pageLSN becomes 6"
+     }
+    ],
+    "explanation": "The pageLSN test makes redo idempotent."
+   }
+  ],
+  "takeaways": [
+   "Analysis -> Redo -> Undo",
+   "Redo repeats history; undo writes CLRs",
+   "pageLSN vs LSN decides whether to redo",
+   "Fuzzy checkpoints do not flush pages"
+  ],
+  "pitfalls": [
+   "Redo starts at the smallest recLSN, not at the checkpoint record"
+  ]
+ }
+]

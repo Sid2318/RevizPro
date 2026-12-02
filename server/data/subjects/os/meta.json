@@ -1,0 +1,7 @@
+{
+ "id": "os",
+ "emoji": "🖥️",
+ "name": "Operating Systems",
+ "tagline": "Processes, memory, scheduling, deadlocks",
+ "color": "#22c55e"
+}

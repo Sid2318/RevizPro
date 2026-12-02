@@ -1,0 +1,6309 @@
+[
+ {
+  "id": "lcs",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83e\uddec",
+  "title": "Longest Common Subsequence (LCS)",
+  "summary": "Find the longest sequence that appears in the same order (not necessarily adjacent) in two strings.",
+  "concepts": [
+   {
+    "h": "Subsequence vs substring",
+    "p": "A subsequence keeps order but may skip letters (\"ACE\" in \"ABCDE\"). A substring must be contiguous. LCS allows gaps."
+   },
+   {
+    "h": "State",
+    "p": "dp[i][j] = LCS length of a[:i] and b[:j]. The table is (n+1) x (m+1) with a zero row and column for empty prefixes."
+   },
+   {
+    "h": "Transition",
+    "p": "If a[i-1] == b[j-1] then dp[i][j] = dp[i-1][j-1] + 1. Otherwise dp[i][j] = max(dp[i-1][j], dp[i][j-1]): drop one letter from either string."
+   },
+   {
+    "h": "Traceback",
+    "p": "From (n,m): on a match go diagonal and keep the letter; else move toward the larger neighbour. Reverse the collected letters."
+   },
+   {
+    "h": "Related problems",
+    "p": "Edit distance, shortest common supersequence (n + m - LCS), longest palindromic subsequence (LCS of s and reverse(s)), diff tools."
+   }
+  ],
+  "complexity": {
+   "time": "O(n x m)",
+   "space": "O(n x m), O(min) for length only"
+  },
+  "visuals": [
+   {
+    "title": "LCS of \"ABCB\" and \"BCAB\"",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "for i in range(1, n + 1):",
+      "    for j in range(1, m + 1):",
+      "        if a[i-1] == b[j-1]:",
+      "            dp[i][j] = dp[i-1][j-1] + 1",
+      "        else:",
+      "            dp[i][j] = max(dp[i-1][j], dp[i][j-1])",
+      "return dp[n][m]"
+     ]
+    },
+    "rowLabels": [
+     "\"\"",
+     "A",
+     "B",
+     "C",
+     "B"
+    ],
+    "colLabels": [
+     "\"\"",
+     "B",
+     "C",
+     "A",
+     "B"
+    ],
+    "frames": [
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {},
+      "note": "dp[i][j] = LCS length of the first i letters of \"ABCB\" and the first j letters of \"BCAB\". Row 0 and column 0 are 0 (empty prefix).",
+      "line": 1,
+      "vars": {
+       "a": "ABCB",
+       "b": "BCAB"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,1": "active",
+       "0,1": "compare",
+       "1,0": "compare"
+      },
+      "note": "A != B: take the max of up (0) and left (0) = 0.",
+      "line": 6,
+      "vars": {
+       "i": 1,
+       "j": 1,
+       "dp[i][j]": 0
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,2": "active",
+       "0,2": "compare",
+       "1,1": "compare"
+      },
+      "note": "A != C: take the max of up (0) and left (0) = 0.",
+      "line": 6,
+      "vars": {
+       "i": 1,
+       "j": 2,
+       "dp[i][j]": 0
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,3": "match",
+       "0,2": "compare"
+      },
+      "note": "A == A: letters match, extend the diagonal: dp = 0 + 1 = 1.",
+      "line": 4,
+      "vars": {
+       "i": 1,
+       "j": 3,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,4": "active",
+       "0,4": "compare",
+       "1,3": "compare"
+      },
+      "note": "A != B: take the max of up (0) and left (1) = 1.",
+      "line": 6,
+      "vars": {
+       "i": 1,
+       "j": 4,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,1": "match",
+       "1,0": "compare"
+      },
+      "note": "B == B: letters match, extend the diagonal: dp = 0 + 1 = 1.",
+      "line": 4,
+      "vars": {
+       "i": 2,
+       "j": 1,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,2": "active",
+       "1,2": "compare",
+       "2,1": "compare"
+      },
+      "note": "B != C: take the max of up (0) and left (1) = 1.",
+      "line": 6,
+      "vars": {
+       "i": 2,
+       "j": 2,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,3": "active",
+       "1,3": "compare",
+       "2,2": "compare"
+      },
+      "note": "B != A: take the max of up (1) and left (1) = 1.",
+      "line": 6,
+      "vars": {
+       "i": 2,
+       "j": 3,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,4": "match",
+       "1,3": "compare"
+      },
+      "note": "B == B: letters match, extend the diagonal: dp = 1 + 1 = 2.",
+      "line": 4,
+      "vars": {
+       "i": 2,
+       "j": 4,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "active",
+       "2,1": "compare",
+       "3,0": "compare"
+      },
+      "note": "C != B: take the max of up (1) and left (0) = 1.",
+      "line": 6,
+      "vars": {
+       "i": 3,
+       "j": 1,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        "",
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "match",
+       "2,1": "compare"
+      },
+      "note": "C == C: letters match, extend the diagonal: dp = 1 + 1 = 2.",
+      "line": 4,
+      "vars": {
+       "i": 3,
+       "j": 2,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        ""
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "active",
+       "2,3": "compare",
+       "3,2": "compare"
+      },
+      "note": "C != A: take the max of up (1) and left (2) = 2.",
+      "line": 6,
+      "vars": {
+       "i": 3,
+       "j": 3,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,4": "active",
+       "2,4": "compare",
+       "3,3": "compare"
+      },
+      "note": "C != B: take the max of up (2) and left (2) = 2.",
+      "line": 6,
+      "vars": {
+       "i": 3,
+       "j": 4,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,1": "match",
+       "3,0": "compare"
+      },
+      "note": "B == B: letters match, extend the diagonal: dp = 0 + 1 = 1.",
+      "line": 4,
+      "vars": {
+       "i": 4,
+       "j": 1,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,2": "active",
+       "3,2": "compare",
+       "4,1": "compare"
+      },
+      "note": "B != C: take the max of up (2) and left (1) = 2.",
+      "line": 6,
+      "vars": {
+       "i": 4,
+       "j": 2,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        ""
+       ]
+      ],
+      "states": {
+       "4,3": "active",
+       "3,3": "compare",
+       "4,2": "compare"
+      },
+      "note": "B != A: take the max of up (2) and left (2) = 2.",
+      "line": 6,
+      "vars": {
+       "i": 4,
+       "j": 3,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        3
+       ]
+      ],
+      "states": {
+       "4,4": "match",
+       "3,3": "compare"
+      },
+      "note": "B == B: letters match, extend the diagonal: dp = 2 + 1 = 3.",
+      "line": 4,
+      "vars": {
+       "i": 4,
+       "j": 4,
+       "dp[i][j]": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        3
+       ]
+      ],
+      "states": {
+       "4,4": "found"
+      },
+      "note": "LCS length = 3. Trace back from the bottom-right corner.",
+      "line": 7,
+      "vars": {
+       "answer": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        3
+       ]
+      ],
+      "states": {
+       "4,4": "found",
+       "3,3": "found"
+      },
+      "note": "Letters match, so \"B\" is part of the LCS. Move diagonally.",
+      "vars": {
+       "lcs so far (reversed)": "B"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        3
+       ]
+      ],
+      "states": {
+       "4,4": "found",
+       "3,3": "found",
+       "3,2": "found"
+      },
+      "note": "No match: the larger neighbour is on the left, so move left.",
+      "vars": {
+       "lcs so far (reversed)": "B"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        3
+       ]
+      ],
+      "states": {
+       "4,4": "found",
+       "3,3": "found",
+       "3,2": "found",
+       "2,1": "found"
+      },
+      "note": "Letters match, so \"C\" is part of the LCS. Move diagonally.",
+      "vars": {
+       "lcs so far (reversed)": "BC"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        3
+       ]
+      ],
+      "states": {
+       "4,4": "found",
+       "3,3": "found",
+       "3,2": "found",
+       "2,1": "found",
+       "1,0": "found"
+      },
+      "note": "Letters match, so \"B\" is part of the LCS. Move diagonally.",
+      "vars": {
+       "lcs so far (reversed)": "BCB"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1,
+        1,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        2
+       ],
+       [
+        0,
+        1,
+        2,
+        2,
+        3
+       ]
+      ],
+      "states": {
+       "4,4": "found",
+       "3,3": "found",
+       "3,2": "found",
+       "2,1": "found",
+       "1,0": "found"
+      },
+      "note": "Collected letters reversed give the LCS: \"BCB\".",
+      "vars": {
+       "LCS": "BCB"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "LCS with reconstruction",
+    "problem": "a=\"ABCB\", b=\"BCAB\".",
+    "codes": {
+     "python": "def lcs(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i-1] == b[j-1]:\n                dp[i][j] = dp[i-1][j-1] + 1\n            else:\n                dp[i][j] = max(dp[i-1][j], dp[i][j-1])\n    out, i, j = [], n, m\n    while i > 0 and j > 0:\n        if a[i-1] == b[j-1]:\n            out.append(a[i-1]); i -= 1; j -= 1\n        elif dp[i-1][j] >= dp[i][j-1]:\n            i -= 1\n        else:\n            j -= 1\n    return \"\".join(reversed(out))",
+     "java": "static int lcsLen(String a, String b) {\n    int n = a.length(), m = b.length();\n    int[][] dp = new int[n + 1][m + 1];\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = a.charAt(i-1) == b.charAt(j-1)\n                ? dp[i-1][j-1] + 1\n                : Math.max(dp[i-1][j], dp[i][j-1]);\n    return dp[n][m];\n}",
+     "cpp": "int lcsLen(string a, string b) {\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = a[i-1] == b[j-1]\n                ? dp[i-1][j-1] + 1\n                : max(dp[i-1][j], dp[i][j-1]);\n    return dp[n][m];\n}"
+    },
+    "dryRun": [
+     {
+      "step": "i=1 (A)",
+      "state": "row: 0 0 1 1 (A matches j=3)"
+     },
+     {
+      "step": "i=2 (B)",
+      "state": "row: 1 1 1 2"
+     },
+     {
+      "step": "i=3 (C)",
+      "state": "row: 1 2 2 2"
+     },
+     {
+      "step": "i=4 (B)",
+      "state": "row: 1 2 2 3"
+     },
+     {
+      "step": "answer",
+      "state": "dp[4][4] = 3, LCS = \"BCB\""
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "2D table over prefixes; match -> diagonal + 1, mismatch -> max(up, left).",
+   "Time/space O(nm); space O(min(n,m)) if you only need the length.",
+   "Traceback rebuilds the actual subsequence."
+  ],
+  "pitfalls": [
+   "Mixing up subsequence with substring (substring resets to 0 on mismatch).",
+   "Off-by-one between dp index i and string index i-1."
+  ]
+ },
+ {
+  "id": "lis",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83d\udcc8",
+  "title": "Longest Increasing Subsequence (LIS)",
+  "summary": "Longest strictly increasing subsequence: an O(n^2) DP and a clever O(n log n) binary-search version.",
+  "concepts": [
+   {
+    "h": "O(n^2) DP",
+    "p": "dp[i] = longest increasing subsequence ending exactly at i. dp[i] = 1 + max(dp[j]) for j < i with nums[j] < nums[i]. The answer is max(dp), not dp[n-1]."
+   },
+   {
+    "h": "Patience / tails idea",
+    "p": "Keep tails[k] = the smallest possible last value of an increasing subsequence of length k+1. tails is always sorted."
+   },
+   {
+    "h": "Binary search step",
+    "p": "For each x, find the first tail >= x with bisect_left. If none, append x (longer LIS). Otherwise overwrite that tail with x (a smaller ending is better).",
+    "analogy": "Piles of cards: place each card on the leftmost pile whose top is >= it."
+   },
+   {
+    "h": "Variants",
+    "p": "Use bisect_right for non-decreasing LIS. To rebuild the sequence, store parent links. Related: Russian doll envelopes, longest chain."
+   }
+  ],
+  "complexity": {
+   "time": "O(n^2) or O(n log n)",
+   "space": "O(n)"
+  },
+  "visuals": [
+   {
+    "title": "LIS in O(n^2): dp[i] on [3,1,4,1,5,9,2,6]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "dp = [1] * n",
+      "for i in range(n):",
+      "    for j in range(i):",
+      "        if nums[j] < nums[i]:",
+      "            dp[i] = max(dp[i], dp[j] + 1)",
+      "return max(dp)"
+     ]
+    },
+    "frames": [
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {}
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         1,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "states": {}
+       }
+      ],
+      "note": "dp[i] = length of the longest increasing subsequence that ENDS at index i. Everyone starts at 1 (the element alone).",
+      "line": 1
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {
+         "1": "current"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         1,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "states": {
+         "1": "active"
+        }
+       }
+      ],
+      "note": "nums[1]=1: nothing smaller before it, dp stays 1.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "dp[i]": 1
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {
+         "2": "current",
+         "0": "compare",
+         "1": "compare"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         2,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "states": {
+         "2": "active"
+        }
+       }
+      ],
+      "note": "nums[2]=4: smaller earlier values at indexes [0, 1]; best dp[j]+1 = 2.",
+      "line": 5,
+      "vars": {
+       "i": 2,
+       "dp[i]": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {
+         "3": "current"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         2,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "states": {
+         "3": "active"
+        }
+       }
+      ],
+      "note": "nums[3]=1: nothing smaller before it, dp stays 1.",
+      "line": 5,
+      "vars": {
+       "i": 3,
+       "dp[i]": 1
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {
+         "4": "current",
+         "0": "compare",
+         "1": "compare",
+         "2": "compare",
+         "3": "compare"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         2,
+         1,
+         3,
+         1,
+         1,
+         1
+        ],
+        "states": {
+         "4": "active"
+        }
+       }
+      ],
+      "note": "nums[4]=5: smaller earlier values at indexes [0, 1, 2, 3]; best dp[j]+1 = 3.",
+      "line": 5,
+      "vars": {
+       "i": 4,
+       "dp[i]": 3
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {
+         "5": "current",
+         "0": "compare",
+         "1": "compare",
+         "2": "compare",
+         "3": "compare",
+         "4": "compare"
+        },
+        "pointers": {
+         "i": 5
+        }
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         2,
+         1,
+         3,
+         4,
+         1,
+         1
+        ],
+        "states": {
+         "5": "active"
+        }
+       }
+      ],
+      "note": "nums[5]=9: smaller earlier values at indexes [0, 1, 2, 3, 4]; best dp[j]+1 = 4.",
+      "line": 5,
+      "vars": {
+       "i": 5,
+       "dp[i]": 4
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {
+         "6": "current",
+         "1": "compare",
+         "3": "compare"
+        },
+        "pointers": {
+         "i": 6
+        }
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         2,
+         1,
+         3,
+         4,
+         2,
+         1
+        ],
+        "states": {
+         "6": "active"
+        }
+       }
+      ],
+      "note": "nums[6]=2: smaller earlier values at indexes [1, 3]; best dp[j]+1 = 2.",
+      "line": 5,
+      "vars": {
+       "i": 6,
+       "dp[i]": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {
+         "7": "current",
+         "0": "compare",
+         "1": "compare",
+         "2": "compare",
+         "3": "compare",
+         "4": "compare",
+         "6": "compare"
+        },
+        "pointers": {
+         "i": 7
+        }
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         2,
+         1,
+         3,
+         4,
+         2,
+         4
+        ],
+        "states": {
+         "7": "active"
+        }
+       }
+      ],
+      "note": "nums[7]=6: smaller earlier values at indexes [0, 1, 2, 3, 4, 6]; best dp[j]+1 = 4.",
+      "line": 5,
+      "vars": {
+       "i": 7,
+       "dp[i]": 4
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         3,
+         1,
+         4,
+         1,
+         5,
+         9,
+         2,
+         6
+        ],
+        "states": {}
+       },
+       {
+        "name": "dp = LIS ending here",
+        "cells": [
+         1,
+         1,
+         2,
+         1,
+         3,
+         4,
+         2,
+         4
+        ],
+        "states": {
+         "5": "found"
+        }
+       }
+      ],
+      "note": "Answer = max(dp) = 4 (not necessarily the last cell).",
+      "line": 6,
+      "vars": {
+       "answer": 4
+      }
+     }
+    ]
+   },
+   {
+    "title": "LIS in O(n log n): patience tails on [10,9,2,5,3,7,101,18]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "tails = []",
+      "for x in nums:",
+      "    i = bisect_left(tails, x)",
+      "    if i == len(tails):",
+      "        tails.append(x)",
+      "    else:",
+      "        tails[i] = x",
+      "return len(tails)"
+     ]
+    },
+    "frames": [
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {
+         "0": "current"
+        },
+        "pointers": {
+         "x": 0
+        }
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         10
+        ],
+        "states": {
+         "0": "new"
+        }
+       }
+      ],
+      "note": "x=10: bisect_left finds position 0, past the end (x is bigger than every tail). Append it: the longest increasing run grows to 1.",
+      "line": 5,
+      "vars": {
+       "x": 10,
+       "pos": 0,
+       "LIS length": 1
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {
+         "1": "current",
+         "0": "done"
+        },
+        "pointers": {
+         "x": 1
+        }
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         9
+        ],
+        "states": {
+         "0": "swap"
+        }
+       }
+      ],
+      "note": "x=9: it fits at position 0 (first tail >= x was 10). Replace it with 9: a smaller tail keeps more future options open.",
+      "line": 7,
+      "vars": {
+       "x": 9,
+       "pos": 0,
+       "LIS length": 1
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {
+         "2": "current",
+         "0": "done",
+         "1": "done"
+        },
+        "pointers": {
+         "x": 2
+        }
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         2
+        ],
+        "states": {
+         "0": "swap"
+        }
+       }
+      ],
+      "note": "x=2: it fits at position 0 (first tail >= x was 9). Replace it with 2: a smaller tail keeps more future options open.",
+      "line": 7,
+      "vars": {
+       "x": 2,
+       "pos": 0,
+       "LIS length": 1
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {
+         "3": "current",
+         "0": "done",
+         "1": "done",
+         "2": "done"
+        },
+        "pointers": {
+         "x": 3
+        }
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         2,
+         5
+        ],
+        "states": {
+         "1": "new"
+        }
+       }
+      ],
+      "note": "x=5: bisect_left finds position 1, past the end (x is bigger than every tail). Append it: the longest increasing run grows to 2.",
+      "line": 5,
+      "vars": {
+       "x": 5,
+       "pos": 1,
+       "LIS length": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {
+         "4": "current",
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done"
+        },
+        "pointers": {
+         "x": 4
+        }
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         2,
+         3
+        ],
+        "states": {
+         "1": "swap"
+        }
+       }
+      ],
+      "note": "x=3: it fits at position 1 (first tail >= x was 5). Replace it with 3: a smaller tail keeps more future options open.",
+      "line": 7,
+      "vars": {
+       "x": 3,
+       "pos": 1,
+       "LIS length": 2
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {
+         "5": "current",
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done",
+         "4": "done"
+        },
+        "pointers": {
+         "x": 5
+        }
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         2,
+         3,
+         7
+        ],
+        "states": {
+         "2": "new"
+        }
+       }
+      ],
+      "note": "x=7: bisect_left finds position 2, past the end (x is bigger than every tail). Append it: the longest increasing run grows to 3.",
+      "line": 5,
+      "vars": {
+       "x": 7,
+       "pos": 2,
+       "LIS length": 3
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {
+         "6": "current",
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done",
+         "4": "done",
+         "5": "done"
+        },
+        "pointers": {
+         "x": 6
+        }
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         2,
+         3,
+         7,
+         101
+        ],
+        "states": {
+         "3": "new"
+        }
+       }
+      ],
+      "note": "x=101: bisect_left finds position 3, past the end (x is bigger than every tail). Append it: the longest increasing run grows to 4.",
+      "line": 5,
+      "vars": {
+       "x": 101,
+       "pos": 3,
+       "LIS length": 4
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {
+         "7": "current",
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done",
+         "4": "done",
+         "5": "done",
+         "6": "done"
+        },
+        "pointers": {
+         "x": 7
+        }
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         2,
+         3,
+         7,
+         18
+        ],
+        "states": {
+         "3": "swap"
+        }
+       }
+      ],
+      "note": "x=18: it fits at position 3 (first tail >= x was 101). Replace it with 18: a smaller tail keeps more future options open.",
+      "line": 7,
+      "vars": {
+       "x": 18,
+       "pos": 3,
+       "LIS length": 4
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         10,
+         9,
+         2,
+         5,
+         3,
+         7,
+         101,
+         18
+        ],
+        "states": {}
+       },
+       {
+        "name": "tails (sorted)",
+        "cells": [
+         2,
+         3,
+         7,
+         18
+        ],
+        "states": {
+         "0": "found",
+         "1": "found",
+         "2": "found",
+         "3": "found"
+        }
+       }
+      ],
+      "note": "LIS length = len(tails) = 4. Note: tails is NOT itself the subsequence, only its length is meaningful.",
+      "line": 8,
+      "vars": {
+       "answer": 4
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "LIS two ways",
+    "codes": {
+     "python": "from bisect import bisect_left\n\ndef lis_n2(nums):\n    dp = [1] * len(nums)\n    for i in range(len(nums)):\n        for j in range(i):\n            if nums[j] < nums[i]:\n                dp[i] = max(dp[i], dp[j] + 1)\n    return max(dp)\n\ndef lis_fast(nums):\n    tails = []\n    for x in nums:\n        i = bisect_left(tails, x)\n        if i == len(tails): tails.append(x)\n        else: tails[i] = x\n    return len(tails)",
+     "java": "static int lisFast(int[] nums) {\n    int[] tails = new int[nums.length];\n    int size = 0;\n    for (int x : nums) {\n        int lo = 0, hi = size;\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (tails[mid] < x) lo = mid + 1; else hi = mid;\n        }\n        tails[lo] = x;\n        if (lo == size) size++;\n    }\n    return size;\n}",
+     "cpp": "int lisFast(vector<int>& nums) {\n    vector<int> tails;\n    for (int x : nums) {\n        auto it = lower_bound(tails.begin(), tails.end(), x);\n        if (it == tails.end()) tails.push_back(x);\n        else *it = x;\n    }\n    return tails.size();\n}"
+    },
+    "dryRun": [
+     {
+      "step": "x=10",
+      "state": "tails=[10]"
+     },
+     {
+      "step": "x=9",
+      "state": "tails=[9]"
+     },
+     {
+      "step": "x=2",
+      "state": "tails=[2]"
+     },
+     {
+      "step": "x=5",
+      "state": "tails=[2,5]"
+     },
+     {
+      "step": "x=3",
+      "state": "tails=[2,3]"
+     },
+     {
+      "step": "x=7",
+      "state": "tails=[2,3,7]"
+     },
+     {
+      "step": "x=101",
+      "state": "tails=[2,3,7,101]"
+     },
+     {
+      "step": "x=18",
+      "state": "tails=[2,3,7,18] -> LIS=4"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "O(n^2): dp[i] ends at i; answer is max(dp).",
+   "O(n log n): sorted tails + bisect_left.",
+   "tails stores best endings, not the real subsequence."
+  ],
+  "pitfalls": [
+   "Reading dp[n-1] as the answer.",
+   "Using bisect_right for a strict LIS (allows equal values)."
+  ]
+ },
+ {
+  "id": "edit-distance",
+  "section": "Dynamic Programming",
+  "emoji": "\u270f\ufe0f",
+  "title": "Edit Distance (Levenshtein)",
+  "summary": "Minimum insertions, deletions and replacements to turn one string into another.",
+  "concepts": [
+   {
+    "h": "Problem",
+    "p": "Given words a and b, each operation (insert a letter, delete a letter, replace a letter) costs 1. Find the fewest operations to make a equal to b."
+   },
+   {
+    "h": "State",
+    "p": "dp[i][j] = edits to convert a[:i] into b[:j]. Size (n+1) x (m+1)."
+   },
+   {
+    "h": "Base cases",
+    "p": "dp[i][0] = i (delete everything) and dp[0][j] = j (insert everything)."
+   },
+   {
+    "h": "Transition",
+    "p": "If letters match, dp[i][j] = dp[i-1][j-1]. Otherwise 1 + min(dp[i-1][j] delete, dp[i][j-1] insert, dp[i-1][j-1] replace).",
+    "analogy": "Up = delete, left = insert, diagonal = replace."
+   },
+   {
+    "h": "Uses",
+    "p": "Spell checkers, DNA alignment, diff tools, fuzzy search."
+   }
+  ],
+  "complexity": {
+   "time": "O(n x m)",
+   "space": "O(n x m), O(m) rolling"
+  },
+  "visuals": [
+   {
+    "title": "Edit distance \"horse\" -> \"ros\"",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "for i in range(n + 1): dp[i][0] = i",
+      "for j in range(m + 1): dp[0][j] = j",
+      "for i in range(1, n + 1):",
+      "    for j in range(1, m + 1):",
+      "        if a[i-1] == b[j-1]:",
+      "            dp[i][j] = dp[i-1][j-1]",
+      "        else:",
+      "            dp[i][j] = 1 + min(dp[i-1][j],      # delete",
+      "                               dp[i][j-1],      # insert",
+      "                               dp[i-1][j-1])    # replace",
+      "return dp[n][m]"
+     ]
+    },
+    "rowLabels": [
+     "\"\"",
+     "h",
+     "o",
+     "r",
+     "s",
+     "e"
+    ],
+    "colLabels": [
+     "\"\"",
+     "r",
+     "o",
+     "s"
+    ],
+    "frames": [
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        3,
+        "",
+        "",
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "done",
+       "1,0": "done",
+       "2,0": "done",
+       "3,0": "done",
+       "4,0": "done",
+       "5,0": "done",
+       "0,1": "done",
+       "0,2": "done",
+       "0,3": "done"
+      },
+      "note": "dp[i][j] = min edits to turn the first i letters of \"horse\" into the first j letters of \"ros\". First row/column: turning to/from empty needs i or j operations.",
+      "line": [
+       1,
+       2
+      ]
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        "",
+        ""
+       ],
+       [
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        3,
+        "",
+        "",
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,1": "active",
+       "0,1": "compare",
+       "1,0": "compare",
+       "0,0": "compare"
+      },
+      "note": "h != r: 1 + min(delete=1, insert=1, replace=0) = 1.",
+      "line": 8,
+      "vars": {
+       "i": 1,
+       "j": 1,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        ""
+       ],
+       [
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        3,
+        "",
+        "",
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,2": "active",
+       "0,2": "compare",
+       "1,1": "compare",
+       "0,1": "compare"
+      },
+      "note": "h != o: 1 + min(delete=2, insert=1, replace=1) = 2.",
+      "line": 8,
+      "vars": {
+       "i": 1,
+       "j": 2,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        3,
+        "",
+        "",
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,3": "active",
+       "0,3": "compare",
+       "1,2": "compare",
+       "0,2": "compare"
+      },
+      "note": "h != s: 1 + min(delete=3, insert=2, replace=2) = 3.",
+      "line": 8,
+      "vars": {
+       "i": 1,
+       "j": 3,
+       "dp[i][j]": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        3,
+        "",
+        "",
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,1": "active",
+       "1,1": "compare",
+       "2,0": "compare",
+       "1,0": "compare"
+      },
+      "note": "o != r: 1 + min(delete=1, insert=2, replace=1) = 2.",
+      "line": 8,
+      "vars": {
+       "i": 2,
+       "j": 1,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        ""
+       ],
+       [
+        3,
+        "",
+        "",
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,2": "match",
+       "1,1": "compare"
+      },
+      "note": "o == o: no edit needed, copy the diagonal 1.",
+      "line": 6,
+      "vars": {
+       "i": 2,
+       "j": 2,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        "",
+        "",
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,3": "active",
+       "1,3": "compare",
+       "2,2": "compare",
+       "1,2": "compare"
+      },
+      "note": "o != s: 1 + min(delete=3, insert=1, replace=2) = 2.",
+      "line": 8,
+      "vars": {
+       "i": 2,
+       "j": 3,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        "",
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "match",
+       "2,0": "compare"
+      },
+      "note": "r == r: no edit needed, copy the diagonal 2.",
+      "line": 6,
+      "vars": {
+       "i": 3,
+       "j": 1,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        ""
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "active",
+       "2,2": "compare",
+       "3,1": "compare",
+       "2,1": "compare"
+      },
+      "note": "r != o: 1 + min(delete=1, insert=2, replace=2) = 2.",
+      "line": 8,
+      "vars": {
+       "i": 3,
+       "j": 2,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "active",
+       "2,3": "compare",
+       "3,2": "compare",
+       "2,2": "compare"
+      },
+      "note": "r != s: 1 + min(delete=2, insert=2, replace=1) = 2.",
+      "line": 8,
+      "vars": {
+       "i": 3,
+       "j": 3,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        "",
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,1": "active",
+       "3,1": "compare",
+       "4,0": "compare",
+       "3,0": "compare"
+      },
+      "note": "s != r: 1 + min(delete=2, insert=4, replace=3) = 3.",
+      "line": 8,
+      "vars": {
+       "i": 4,
+       "j": 1,
+       "dp[i][j]": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        ""
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,2": "active",
+       "3,2": "compare",
+       "4,1": "compare",
+       "3,1": "compare"
+      },
+      "note": "s != o: 1 + min(delete=2, insert=3, replace=2) = 3.",
+      "line": 8,
+      "vars": {
+       "i": 4,
+       "j": 2,
+       "dp[i][j]": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,3": "match",
+       "3,2": "compare"
+      },
+      "note": "s == s: no edit needed, copy the diagonal 2.",
+      "line": 6,
+      "vars": {
+       "i": 4,
+       "j": 3,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "5,1": "active",
+       "4,1": "compare",
+       "5,0": "compare",
+       "4,0": "compare"
+      },
+      "note": "e != r: 1 + min(delete=3, insert=5, replace=4) = 4.",
+      "line": 8,
+      "vars": {
+       "i": 5,
+       "j": 1,
+       "dp[i][j]": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        4,
+        ""
+       ]
+      ],
+      "states": {
+       "5,2": "active",
+       "4,2": "compare",
+       "5,1": "compare",
+       "4,1": "compare"
+      },
+      "note": "e != o: 1 + min(delete=3, insert=4, replace=3) = 4.",
+      "line": 8,
+      "vars": {
+       "i": 5,
+       "j": 2,
+       "dp[i][j]": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        4,
+        3
+       ]
+      ],
+      "states": {
+       "5,3": "active",
+       "4,3": "compare",
+       "5,2": "compare",
+       "4,2": "compare"
+      },
+      "note": "e != s: 1 + min(delete=2, insert=4, replace=3) = 3.",
+      "line": 8,
+      "vars": {
+       "i": 5,
+       "j": 3,
+       "dp[i][j]": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        4,
+        3
+       ]
+      ],
+      "states": {
+       "5,3": "found"
+      },
+      "note": "Edit distance = 3. Trace back to list the operations.",
+      "line": 11,
+      "vars": {
+       "answer": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        4,
+        3
+       ]
+      ],
+      "states": {
+       "5,3": "found",
+       "4,3": "found"
+      },
+      "note": "Traceback step: delete e.",
+      "vars": {
+       "ops (from the end)": "delete e"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        4,
+        3
+       ]
+      ],
+      "states": {
+       "5,3": "found",
+       "4,3": "found",
+       "3,2": "found"
+      },
+      "note": "Traceback step: keep.",
+      "vars": {
+       "ops (from the end)": "delete e"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        4,
+        3
+       ]
+      ],
+      "states": {
+       "5,3": "found",
+       "4,3": "found",
+       "3,2": "found",
+       "2,2": "found"
+      },
+      "note": "Traceback step: delete r.",
+      "vars": {
+       "ops (from the end)": "delete e, delete r"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        4,
+        3
+       ]
+      ],
+      "states": {
+       "5,3": "found",
+       "4,3": "found",
+       "3,2": "found",
+       "2,2": "found",
+       "1,1": "found"
+      },
+      "note": "Traceback step: keep.",
+      "vars": {
+       "ops (from the end)": "delete e, delete r"
+      }
+     },
+     {
+      "grid": [
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        2,
+        2,
+        2
+       ],
+       [
+        4,
+        3,
+        3,
+        2
+       ],
+       [
+        5,
+        4,
+        4,
+        3
+       ]
+      ],
+      "states": {
+       "5,3": "found",
+       "4,3": "found",
+       "3,2": "found",
+       "2,2": "found",
+       "1,1": "found",
+       "0,0": "found"
+      },
+      "note": "Traceback step: replace h->r.",
+      "vars": {
+       "ops (from the end)": "delete e, delete r, replace h->r"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Edit distance",
+    "problem": "\"horse\" -> \"ros\": minimum edits?",
+    "codes": {
+     "python": "def edit_distance(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1): dp[i][0] = i\n    for j in range(m + 1): dp[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i-1] == b[j-1]:\n                dp[i][j] = dp[i-1][j-1]\n            else:\n                dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])\n    return dp[n][m]",
+     "java": "static int editDistance(String a, String b) {\n    int n = a.length(), m = b.length();\n    int[][] dp = new int[n + 1][m + 1];\n    for (int i = 0; i <= n; i++) dp[i][0] = i;\n    for (int j = 0; j <= m; j++) dp[0][j] = j;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = a.charAt(i-1) == b.charAt(j-1) ? dp[i-1][j-1]\n                : 1 + Math.min(dp[i-1][j-1], Math.min(dp[i-1][j], dp[i][j-1]));\n    return dp[n][m];\n}",
+     "cpp": "int editDistance(string a, string b) {\n    int n = a.size(), m = b.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1));\n    for (int i = 0; i <= n; i++) dp[i][0] = i;\n    for (int j = 0; j <= m; j++) dp[0][j] = j;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++)\n            dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1]\n                : 1 + min({dp[i-1][j-1], dp[i-1][j], dp[i][j-1]});\n    return dp[n][m];\n}"
+    },
+    "dryRun": [
+     {
+      "step": "row h",
+      "state": "1 1 2 3"
+     },
+     {
+      "step": "row o",
+      "state": "2 2 1 2"
+     },
+     {
+      "step": "row r",
+      "state": "3 2 2 2"
+     },
+     {
+      "step": "row s",
+      "state": "4 3 3 2"
+     },
+     {
+      "step": "row e",
+      "state": "5 4 4 3"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Three neighbours = three operations (up delete, left insert, diagonal replace).",
+   "Match costs nothing: copy the diagonal.",
+   "O(nm) time; can roll to two rows."
+  ],
+  "pitfalls": [
+   "Forgetting the base row and column.",
+   "Adding 1 even when the letters match."
+  ]
+ },
+ {
+  "id": "grid-paths-dp",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83d\uddfa\ufe0f",
+  "title": "Grid Paths & Min Path Sum",
+  "summary": "DP on a matrix: each cell depends on the cell above and the cell to the left.",
+  "concepts": [
+   {
+    "h": "State",
+    "p": "dp[i][j] = answer for the sub-grid ending at cell (i,j): number of paths or cheapest cost to get there."
+   },
+   {
+    "h": "Transition",
+    "p": "Counting paths: dp[i][j] = dp[i-1][j] + dp[i][j-1]. Minimum cost: dp[i][j] = cost[i][j] + min(dp[i-1][j], dp[i][j-1])."
+   },
+   {
+    "h": "Fill order",
+    "p": "Row by row, left to right, so both dependencies are ready. First row and first column only have one predecessor."
+   },
+   {
+    "h": "Obstacles",
+    "p": "If a cell is blocked, set dp = 0 (counting) or infinity (minimising). Variants add diagonals (triangle, dungeon game)."
+   },
+   {
+    "h": "Space",
+    "p": "Only the previous row is needed, so one array of length C is enough."
+   }
+  ],
+  "complexity": {
+   "time": "O(R x C)",
+   "space": "O(C) rolling"
+  },
+  "visuals": [
+   {
+    "title": "Min path sum on a 3x4 grid",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "dp[0][0] = grid[0][0]",
+      "for i in range(R):",
+      "    for j in range(C):",
+      "        if i == 0 and j == 0: continue",
+      "        up   = dp[i-1][j] if i > 0 else INF",
+      "        left = dp[i][j-1] if j > 0 else INF",
+      "        dp[i][j] = grid[i][j] + min(up, left)",
+      "return dp[R-1][C-1]"
+     ]
+    },
+    "frames": [
+     {
+      "grid": [
+       [
+        1,
+        3,
+        1,
+        2
+       ],
+       [
+        1,
+        5,
+        1,
+        3
+       ],
+       [
+        4,
+        2,
+        1,
+        1
+       ]
+      ],
+      "states": {},
+      "note": "Cell costs: [[1,3,1,2],[1,5,1,3],[4,2,1,1]]. We move only right or down from top-left to bottom-right and minimise total cost. Table below will hold the cheapest cost to reach each cell.",
+      "line": 1
+     },
+     {
+      "grid": [
+       [
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active"
+      },
+      "note": "Start: cost to reach (0,0) is its own cost 1.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "j": 0,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,1": "active",
+       "0,0": "compare"
+      },
+      "note": "Cell (0,1) costs 3. Arrive from up (none) or left (1): 3 + 1 = 4.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "j": 1,
+       "dp[i][j]": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,2": "active",
+       "0,1": "compare"
+      },
+      "note": "Cell (0,2) costs 1. Arrive from up (none) or left (4): 1 + 4 = 5.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "j": 2,
+       "dp[i][j]": 5
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,3": "active",
+       "0,2": "compare"
+      },
+      "note": "Cell (0,3) costs 2. Arrive from up (none) or left (5): 2 + 5 = 7.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "j": 3,
+       "dp[i][j]": 7
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,0": "active",
+       "0,0": "compare"
+      },
+      "note": "Cell (1,0) costs 1. Arrive from up (1) or left (none): 1 + 1 = 2.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "j": 0,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,1": "active",
+       "0,1": "compare",
+       "1,0": "compare"
+      },
+      "note": "Cell (1,1) costs 5. Arrive from up (4) or left (2): 5 + 2 = 7.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "j": 1,
+       "dp[i][j]": 7
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,2": "active",
+       "0,2": "compare",
+       "1,1": "compare"
+      },
+      "note": "Cell (1,2) costs 1. Arrive from up (5) or left (7): 1 + 5 = 6.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "j": 2,
+       "dp[i][j]": 6
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,3": "active",
+       "0,3": "compare",
+       "1,2": "compare"
+      },
+      "note": "Cell (1,3) costs 3. Arrive from up (7) or left (6): 3 + 6 = 9.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "j": 3,
+       "dp[i][j]": 9
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,0": "active",
+       "1,0": "compare"
+      },
+      "note": "Cell (2,0) costs 4. Arrive from up (2) or left (none): 4 + 2 = 6.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "j": 0,
+       "dp[i][j]": 6
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,1": "active",
+       "1,1": "compare",
+       "2,0": "compare"
+      },
+      "note": "Cell (2,1) costs 2. Arrive from up (7) or left (6): 2 + 6 = 8.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "j": 1,
+       "dp[i][j]": 8
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        7,
+        ""
+       ]
+      ],
+      "states": {
+       "2,2": "active",
+       "1,2": "compare",
+       "2,1": "compare"
+      },
+      "note": "Cell (2,2) costs 1. Arrive from up (6) or left (8): 1 + 6 = 7.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "j": 2,
+       "dp[i][j]": 7
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        7,
+        8
+       ]
+      ],
+      "states": {
+       "2,3": "active",
+       "1,3": "compare",
+       "2,2": "compare"
+      },
+      "note": "Cell (2,3) costs 1. Arrive from up (9) or left (7): 1 + 7 = 8.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "j": 3,
+       "dp[i][j]": 8
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        7,
+        8
+       ]
+      ],
+      "states": {
+       "2,3": "found"
+      },
+      "note": "Minimum path sum = 8. Trace back choosing the cheaper predecessor.",
+      "line": 8,
+      "vars": {
+       "answer": 8
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        7,
+        8
+       ]
+      ],
+      "states": {
+       "2,3": "found",
+       "2,2": "found"
+      },
+      "note": "Step back to (2,2).",
+      "vars": {
+       "i": 2,
+       "j": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        7,
+        8
+       ]
+      ],
+      "states": {
+       "2,3": "found",
+       "2,2": "found",
+       "1,2": "found"
+      },
+      "note": "Step back to (1,2).",
+      "vars": {
+       "i": 1,
+       "j": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        7,
+        8
+       ]
+      ],
+      "states": {
+       "2,3": "found",
+       "2,2": "found",
+       "1,2": "found",
+       "0,2": "found"
+      },
+      "note": "Step back to (0,2).",
+      "vars": {
+       "i": 0,
+       "j": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        7,
+        8
+       ]
+      ],
+      "states": {
+       "2,3": "found",
+       "2,2": "found",
+       "1,2": "found",
+       "0,2": "found",
+       "0,1": "found"
+      },
+      "note": "Step back to (0,1).",
+      "vars": {
+       "i": 0,
+       "j": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        4,
+        5,
+        7
+       ],
+       [
+        2,
+        7,
+        6,
+        9
+       ],
+       [
+        6,
+        8,
+        7,
+        8
+       ]
+      ],
+      "states": {
+       "2,3": "found",
+       "2,2": "found",
+       "1,2": "found",
+       "0,2": "found",
+       "0,1": "found",
+       "0,0": "found"
+      },
+      "note": "Step back to (0,0).",
+      "vars": {
+       "i": 0,
+       "j": 0
+      }
+     }
+    ]
+   },
+   {
+    "title": "Unique paths in a 4x4 grid",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "dp = [[1] * C for _ in range(R)]",
+      "for i in range(1, R):",
+      "    for j in range(1, C):",
+      "        dp[i][j] = dp[i-1][j] + dp[i][j-1]",
+      "return dp[R-1][C-1]"
+     ]
+    },
+    "frames": [
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {},
+      "note": "Count unique right/down paths in a 4x4 grid. First row and column have exactly 1 path each.",
+      "line": 1
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,1": "active",
+       "0,1": "compare",
+       "1,0": "compare"
+      },
+      "note": "paths to (1,1) = from above 1 + from left 1 = 2.",
+      "line": 4,
+      "vars": {
+       "i": 1,
+       "j": 1,
+       "paths": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,2": "active",
+       "0,2": "compare",
+       "1,1": "compare"
+      },
+      "note": "paths to (1,2) = from above 1 + from left 2 = 3.",
+      "line": 4,
+      "vars": {
+       "i": 1,
+       "j": 2,
+       "paths": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "1,3": "active",
+       "0,3": "compare",
+       "1,2": "compare"
+      },
+      "note": "paths to (1,3) = from above 1 + from left 3 = 4.",
+      "line": 4,
+      "vars": {
+       "i": 1,
+       "j": 3,
+       "paths": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        1,
+        3,
+        "",
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,1": "active",
+       "1,1": "compare",
+       "2,0": "compare"
+      },
+      "note": "paths to (2,1) = from above 2 + from left 1 = 3.",
+      "line": 4,
+      "vars": {
+       "i": 2,
+       "j": 1,
+       "paths": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        1,
+        3,
+        6,
+        ""
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,2": "active",
+       "1,2": "compare",
+       "2,1": "compare"
+      },
+      "note": "paths to (2,2) = from above 3 + from left 3 = 6.",
+      "line": 4,
+      "vars": {
+       "i": 2,
+       "j": 2,
+       "paths": 6
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        1,
+        3,
+        6,
+        10
+       ],
+       [
+        1,
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "2,3": "active",
+       "1,3": "compare",
+       "2,2": "compare"
+      },
+      "note": "paths to (2,3) = from above 4 + from left 6 = 10.",
+      "line": 4,
+      "vars": {
+       "i": 2,
+       "j": 3,
+       "paths": 10
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        1,
+        3,
+        6,
+        10
+       ],
+       [
+        1,
+        4,
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "active",
+       "2,1": "compare",
+       "3,0": "compare"
+      },
+      "note": "paths to (3,1) = from above 3 + from left 1 = 4.",
+      "line": 4,
+      "vars": {
+       "i": 3,
+       "j": 1,
+       "paths": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        1,
+        3,
+        6,
+        10
+       ],
+       [
+        1,
+        4,
+        10,
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "active",
+       "2,2": "compare",
+       "3,1": "compare"
+      },
+      "note": "paths to (3,2) = from above 6 + from left 4 = 10.",
+      "line": 4,
+      "vars": {
+       "i": 3,
+       "j": 2,
+       "paths": 10
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        1,
+        3,
+        6,
+        10
+       ],
+       [
+        1,
+        4,
+        10,
+        20
+       ]
+      ],
+      "states": {
+       "3,3": "active",
+       "2,3": "compare",
+       "3,2": "compare"
+      },
+      "note": "paths to (3,3) = from above 10 + from left 10 = 20.",
+      "line": 4,
+      "vars": {
+       "i": 3,
+       "j": 3,
+       "paths": 20
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        1,
+        3,
+        6,
+        10
+       ],
+       [
+        1,
+        4,
+        10,
+        20
+       ]
+      ],
+      "states": {
+       "3,3": "found"
+      },
+      "note": "20 unique paths. (It equals C(6,3) = 20.)",
+      "line": 5
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Minimum path sum",
+    "codes": {
+     "python": "def min_path_sum(grid):\n    R, C = len(grid), len(grid[0])\n    dp = [[0] * C for _ in range(R)]\n    for i in range(R):\n        for j in range(C):\n            if i == 0 and j == 0:\n                dp[i][j] = grid[0][0]\n            elif i == 0:\n                dp[i][j] = dp[i][j-1] + grid[i][j]\n            elif j == 0:\n                dp[i][j] = dp[i-1][j] + grid[i][j]\n            else:\n                dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])\n    return dp[R-1][C-1]",
+     "java": "static int minPathSum(int[][] g) {\n    int R = g.length, C = g[0].length;\n    int[][] dp = new int[R][C];\n    for (int i = 0; i < R; i++)\n        for (int j = 0; j < C; j++) {\n            if (i == 0 && j == 0) dp[i][j] = g[0][0];\n            else if (i == 0) dp[i][j] = dp[i][j-1] + g[i][j];\n            else if (j == 0) dp[i][j] = dp[i-1][j] + g[i][j];\n            else dp[i][j] = g[i][j] + Math.min(dp[i-1][j], dp[i][j-1]);\n        }\n    return dp[R-1][C-1];\n}",
+     "cpp": "int minPathSum(vector<vector<int>>& g) {\n    int R = g.size(), C = g[0].size();\n    vector<vector<int>> dp(R, vector<int>(C));\n    for (int i = 0; i < R; i++)\n        for (int j = 0; j < C; j++) {\n            if (i == 0 && j == 0) dp[i][j] = g[0][0];\n            else if (i == 0) dp[i][j] = dp[i][j-1] + g[i][j];\n            else if (j == 0) dp[i][j] = dp[i-1][j] + g[i][j];\n            else dp[i][j] = g[i][j] + min(dp[i-1][j], dp[i][j-1]);\n        }\n    return dp[R-1][C-1];\n}"
+    },
+    "dryRun": [
+     {
+      "step": "row 0",
+      "state": "1 4 5 7"
+     },
+     {
+      "step": "row 1",
+      "state": "2 7 6 9"
+     },
+     {
+      "step": "row 2",
+      "state": "6 8 7 8"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Each cell = f(up, left); fill row by row.",
+   "Count paths with +, minimise cost with min.",
+   "Handle the first row/column and blocked cells explicitly."
+  ],
+  "pitfalls": [
+   "Initialising the whole first row with the same value when obstacles exist.",
+   "Using min where the problem asks for a count."
+  ]
+ },
+ {
+  "id": "palindromic-dp",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83e\ude9e",
+  "title": "Interval / Palindromic DP (and Matrix Chain)",
+  "summary": "DP over substrings s[i..j]: solve small intervals first and grow to the whole string.",
+  "concepts": [
+   {
+    "h": "State: an interval",
+    "p": "dp[i][j] describes the substring (or sub-array) from i to j. There are O(n^2) states."
+   },
+   {
+    "h": "Order: by length",
+    "p": "Intervals depend on shorter intervals inside them, so iterate by increasing length, or by i from the end and j from i upward."
+   },
+   {
+    "h": "Longest palindromic subsequence",
+    "p": "If s[i]==s[j]: dp[i][j] = dp[i+1][j-1] + 2. Else max(dp[i+1][j], dp[i][j-1])."
+   },
+   {
+    "h": "Palindromic substring check",
+    "p": "isPal[i][j] = (s[i]==s[j]) and isPal[i+1][j-1]. Used for palindrome partitioning and counting."
+   },
+   {
+    "h": "Matrix chain multiplication",
+    "p": "Same family: dp[i][j] = min over split k of dp[i][k] + dp[k+1][j] + cost(i,k,j). It adds an inner loop over k so it is O(n^3)."
+   }
+  ],
+  "complexity": {
+   "time": "O(n^2) (O(n^3) for matrix chain)",
+   "space": "O(n^2)"
+  },
+  "visuals": [
+   {
+    "title": "Longest palindromic subsequence of \"BBCAB\"",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "for i in range(n - 1, -1, -1):",
+      "    dp[i][i] = 1",
+      "    for j in range(i + 1, n):",
+      "        if s[i] == s[j]:",
+      "            dp[i][j] = dp[i+1][j-1] + 2",
+      "        else:",
+      "            dp[i][j] = max(dp[i+1][j], dp[i][j-1])",
+      "return dp[0][n-1]"
+     ]
+    },
+    "rowLabels": [
+     "B",
+     "B",
+     "C",
+     "A",
+     "B"
+    ],
+    "colLabels": [
+     "B",
+     "B",
+     "C",
+     "A",
+     "B"
+    ],
+    "frames": [
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {},
+      "note": "dp[i][j] = longest palindromic subsequence inside s[i..j] of \"BBCAB\". Only the upper triangle (i <= j) matters. We fill rows from the bottom up so row i+1 is ready.",
+      "line": 1
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "4,4": "done"
+      },
+      "note": "A single letter \"B\" is a palindrome of length 1: dp[4][4] = 1.",
+      "line": 2,
+      "vars": {
+       "i": 4
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "3,3": "done"
+      },
+      "note": "A single letter \"A\" is a palindrome of length 1: dp[3][3] = 1.",
+      "line": 2,
+      "vars": {
+       "i": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "3,4": "active",
+       "4,4": "compare",
+       "3,3": "compare"
+      },
+      "note": "Ends differ (A != B): drop one end, max(1, 1) = 1.",
+      "line": 7,
+      "vars": {
+       "i": 3,
+       "j": 4,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        1,
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "2,2": "done"
+      },
+      "note": "A single letter \"C\" is a palindrome of length 1: dp[2][2] = 1.",
+      "line": 2,
+      "vars": {
+       "i": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "2,3": "active",
+       "3,3": "compare",
+       "2,2": "compare"
+      },
+      "note": "Ends differ (C != A): drop one end, max(1, 1) = 1.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "j": 3,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "2,4": "active",
+       "3,4": "compare",
+       "2,3": "compare"
+      },
+      "note": "Ends differ (C != B): drop one end, max(1, 1) = 1.",
+      "line": 7,
+      "vars": {
+       "i": 2,
+       "j": 4,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "1,1": "done"
+      },
+      "note": "A single letter \"B\" is a palindrome of length 1: dp[1][1] = 1.",
+      "line": 2,
+      "vars": {
+       "i": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        1,
+        1,
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "1,2": "active",
+       "2,2": "compare",
+       "1,1": "compare"
+      },
+      "note": "Ends differ (B != C): drop one end, max(1, 1) = 1.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "j": 2,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        1,
+        1,
+        1,
+        ""
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "1,3": "active",
+       "2,3": "compare",
+       "1,2": "compare"
+      },
+      "note": "Ends differ (B != A): drop one end, max(1, 1) = 1.",
+      "line": 7,
+      "vars": {
+       "i": 1,
+       "j": 3,
+       "dp[i][j]": 1
+      }
+     },
+     {
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        1,
+        1,
+        1,
+        3
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "1,4": "match",
+       "2,3": "compare"
+      },
+      "note": "Ends match (B == B): inside = 1, so 1 + 2 = 3.",
+      "line": 5,
+      "vars": {
+       "i": 1,
+       "j": 4,
+       "dp[i][j]": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        1,
+        1,
+        1,
+        3
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "0,0": "done"
+      },
+      "note": "A single letter \"B\" is a palindrome of length 1: dp[0][0] = 1.",
+      "line": 2,
+      "vars": {
+       "i": 0
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        1,
+        1,
+        1,
+        3
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "0,1": "match"
+      },
+      "note": "Ends match (B == B): inside = 0, so 0 + 2 = 2.",
+      "line": 5,
+      "vars": {
+       "i": 0,
+       "j": 1,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        "",
+        1,
+        1,
+        1,
+        3
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "0,2": "active",
+       "1,2": "compare",
+       "0,1": "compare"
+      },
+      "note": "Ends differ (B != C): drop one end, max(1, 2) = 2.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "j": 2,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        2,
+        2,
+        2,
+        ""
+       ],
+       [
+        "",
+        1,
+        1,
+        1,
+        3
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "0,3": "active",
+       "1,3": "compare",
+       "0,2": "compare"
+      },
+      "note": "Ends differ (B != A): drop one end, max(1, 2) = 2.",
+      "line": 7,
+      "vars": {
+       "i": 0,
+       "j": 3,
+       "dp[i][j]": 2
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        2,
+        2,
+        2,
+        3
+       ],
+       [
+        "",
+        1,
+        1,
+        1,
+        3
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "0,4": "match",
+       "1,3": "compare"
+      },
+      "note": "Ends match (B == B): inside = 1, so 1 + 2 = 3.",
+      "line": 5,
+      "vars": {
+       "i": 0,
+       "j": 4,
+       "dp[i][j]": 3
+      }
+     },
+     {
+      "grid": [
+       [
+        1,
+        2,
+        2,
+        2,
+        3
+       ],
+       [
+        "",
+        1,
+        1,
+        1,
+        3
+       ],
+       [
+        "",
+        "",
+        1,
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        1,
+        1
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        1
+       ]
+      ],
+      "states": {
+       "0,4": "found"
+      },
+      "note": "Answer dp[0][4] = 3.",
+      "line": 8,
+      "vars": {
+       "answer": 3
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Longest palindromic subsequence",
+    "codes": {
+     "python": "def lps(s):\n    n = len(s)\n    dp = [[0] * n for _ in range(n)]\n    for i in range(n - 1, -1, -1):\n        dp[i][i] = 1\n        for j in range(i + 1, n):\n            if s[i] == s[j]:\n                dp[i][j] = dp[i+1][j-1] + 2\n            else:\n                dp[i][j] = max(dp[i+1][j], dp[i][j-1])\n    return dp[0][n-1]",
+     "java": "static int lps(String s) {\n    int n = s.length();\n    int[][] dp = new int[n][n];\n    for (int i = n - 1; i >= 0; i--) {\n        dp[i][i] = 1;\n        for (int j = i + 1; j < n; j++)\n            dp[i][j] = s.charAt(i) == s.charAt(j) ? dp[i+1][j-1] + 2\n                : Math.max(dp[i+1][j], dp[i][j-1]);\n    }\n    return dp[0][n-1];\n}",
+     "cpp": "int lps(string s) {\n    int n = s.size();\n    vector<vector<int>> dp(n, vector<int>(n, 0));\n    for (int i = n - 1; i >= 0; i--) {\n        dp[i][i] = 1;\n        for (int j = i + 1; j < n; j++)\n            dp[i][j] = s[i] == s[j] ? dp[i+1][j-1] + 2\n                : max(dp[i+1][j], dp[i][j-1]);\n    }\n    return dp[0][n-1];\n}"
+    },
+    "dryRun": [
+     {
+      "step": "i=4",
+      "state": "dp[4][4]=1"
+     },
+     {
+      "step": "i=3 (A)",
+      "state": "dp[3][3]=1, dp[3][4]=1 (A vs B)"
+     },
+     {
+      "step": "i=0",
+      "state": "dp[0][4] = 3 for \"BBCAB\""
+     }
+    ],
+    "explanation": "When j = i+1 and the letters match, dp[i+1][j-1] refers to an empty interval and is treated as 0 (the code above relies on dp being 0 there)."
+   }
+  ],
+  "takeaways": [
+   "Interval DP: dp[i][j] over substrings, filled by growing length.",
+   "Match ends -> shrink both and add 2; else drop one end.",
+   "Matrix chain adds a split-point loop: O(n^3)."
+  ],
+  "pitfalls": [
+   "Wrong iteration order: dp[i+1][..] must exist before dp[i][..].",
+   "Confusing palindromic subsequence with substring."
+  ]
+ },
+ {
+  "id": "bitmask-dp",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83d\udd22",
+  "title": "DP on Subsets (Bitmask DP)",
+  "summary": "Encode \"which items are used\" as the bits of an integer, so a set becomes a DP state. Works for n up to about 20.",
+  "concepts": [
+   {
+    "h": "Set as an integer",
+    "p": "Bit i of mask is 1 if item i is in the set. There are 2^n masks, from 0 (empty) to 2^n - 1 (all)."
+   },
+   {
+    "h": "Bit tricks",
+    "p": "Test: mask >> i & 1. Add: mask | (1 << i). Remove: mask & ~(1 << i). Count items: bin(mask).count(\"1\")."
+   },
+   {
+    "h": "State and transition",
+    "p": "dp[mask] = best value having already used the items in mask. From dp[mask] try each unused item i and update dp[mask | 1<<i]."
+   },
+   {
+    "h": "Travelling salesman",
+    "p": "dp[mask][last] = shortest route that visited cities in mask and ends at last. O(2^n x n^2) beats n! brute force."
+   },
+   {
+    "h": "When to use",
+    "p": "Small n (<= 20), \"assign each item to a slot\", \"visit every node once\", partition into groups."
+   }
+  ],
+  "complexity": {
+   "time": "O(2^n x n) to O(2^n x n^2)",
+   "space": "O(2^n x n)"
+  },
+  "visuals": [
+   {
+    "title": "Bitmask enumeration of subsets of [3,5,7], target 10",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "for mask in range(1 << n):",
+      "    total = 0",
+      "    for i in range(n):",
+      "        if mask >> i & 1:",
+      "            total += items[i]",
+      "    if total == target: return True"
+     ]
+    },
+    "frames": [
+     {
+      "cells": [
+       "000",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "mask": 0
+      },
+      "note": "mask 000 (bit i set = take item i of [3,5,7]) picks nothing, sum = 0.",
+      "line": 5,
+      "vars": {
+       "mask": 0,
+       "subset": "[]",
+       "sum": 0
+      }
+     },
+     {
+      "cells": [
+       "000",
+       "001",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "1": "active",
+       "0": "done"
+      },
+      "pointers": {
+       "mask": 1
+      },
+      "note": "mask 001 (bit i set = take item i of [3,5,7]) picks [3], sum = 3.",
+      "line": 5,
+      "vars": {
+       "mask": 1,
+       "subset": "[3]",
+       "sum": 3
+      }
+     },
+     {
+      "cells": [
+       "000",
+       "001",
+       "010",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "2": "active",
+       "0": "done",
+       "1": "done"
+      },
+      "pointers": {
+       "mask": 2
+      },
+      "note": "mask 010 (bit i set = take item i of [3,5,7]) picks [5], sum = 5.",
+      "line": 5,
+      "vars": {
+       "mask": 2,
+       "subset": "[5]",
+       "sum": 5
+      }
+     },
+     {
+      "cells": [
+       "000",
+       "001",
+       "010",
+       "011",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "3": "active",
+       "0": "done",
+       "1": "done",
+       "2": "done"
+      },
+      "pointers": {
+       "mask": 3
+      },
+      "note": "mask 011 (bit i set = take item i of [3,5,7]) picks [3, 5], sum = 8.",
+      "line": 5,
+      "vars": {
+       "mask": 3,
+       "subset": "[3, 5]",
+       "sum": 8
+      }
+     },
+     {
+      "cells": [
+       "000",
+       "001",
+       "010",
+       "011",
+       "100",
+       "?",
+       "?",
+       "?"
+      ],
+      "states": {
+       "4": "active",
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "pointers": {
+       "mask": 4
+      },
+      "note": "mask 100 (bit i set = take item i of [3,5,7]) picks [7], sum = 7.",
+      "line": 5,
+      "vars": {
+       "mask": 4,
+       "subset": "[7]",
+       "sum": 7
+      }
+     },
+     {
+      "cells": [
+       "000",
+       "001",
+       "010",
+       "011",
+       "100",
+       "101",
+       "?",
+       "?"
+      ],
+      "states": {
+       "5": "found",
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done"
+      },
+      "pointers": {
+       "mask": 5
+      },
+      "note": "mask 101 (bit i set = take item i of [3,5,7]) picks [3, 7], sum = 10. Equals the target 10!",
+      "line": 6,
+      "vars": {
+       "mask": 5,
+       "subset": "[3, 7]",
+       "sum": 10
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "TSP with bitmask DP",
+    "codes": {
+     "python": "def tsp(dist):\n    n = len(dist)\n    INF = float(\"inf\")\n    dp = [[INF] * n for _ in range(1 << n)]\n    dp[1][0] = 0                        # start at city 0\n    for mask in range(1 << n):\n        for last in range(n):\n            if dp[mask][last] == INF: continue\n            for nxt in range(n):\n                if mask >> nxt & 1: continue\n                nm = mask | (1 << nxt)\n                dp[nm][nxt] = min(dp[nm][nxt], dp[mask][last] + dist[last][nxt])\n    full = (1 << n) - 1\n    return min(dp[full][i] + dist[i][0] for i in range(n))",
+     "java": "static int tsp(int[][] d) {\n    int n = d.length, INF = 1_000_000_000;\n    int[][] dp = new int[1 << n][n];\n    for (int[] r : dp) java.util.Arrays.fill(r, INF);\n    dp[1][0] = 0;\n    for (int m = 0; m < (1 << n); m++)\n        for (int last = 0; last < n; last++) {\n            if (dp[m][last] == INF) continue;\n            for (int nx = 0; nx < n; nx++) {\n                if ((m >> nx & 1) == 1) continue;\n                int nm = m | (1 << nx);\n                dp[nm][nx] = Math.min(dp[nm][nx], dp[m][last] + d[last][nx]);\n            }\n        }\n    int best = INF;\n    for (int i = 0; i < n; i++) best = Math.min(best, dp[(1 << n) - 1][i] + d[i][0]);\n    return best;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "start",
+      "state": "mask=001, at city 0, cost 0"
+     },
+     {
+      "step": "go to 1",
+      "state": "mask=011, at 1, cost d[0][1]"
+     },
+     {
+      "step": "go to 2",
+      "state": "mask=111, at 2, cost d[0][1]+d[1][2]"
+     },
+     {
+      "step": "close tour",
+      "state": "add d[2][0]"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "A mask is a set; 2^n states, so n <= ~20.",
+   "Learn: test, set, clear bit.",
+   "TSP: dp[mask][last]."
+  ],
+  "pitfalls": [
+   "Using 1 << n with n too big (memory blow-up).",
+   "Forgetting to mark the starting mask."
+  ]
+ },
+ {
+  "id": "dp-approach",
+  "section": "Dynamic Programming",
+  "emoji": "\ud83e\udded",
+  "title": "How to Approach Any DP Problem",
+  "summary": "A repeatable five-step recipe, plus a table that maps problem clues to the right DP shape.",
+  "concepts": [
+   {
+    "h": "Step 1: define the state",
+    "p": "Say in one English sentence what dp[...] means, for example \"dp[i] = fewest coins for amount i\". A fuzzy state means a wrong DP."
+   },
+   {
+    "h": "Step 2: write the transition",
+    "p": "Express dp[state] using smaller states. Ask: what was the last decision? (take or skip, which coin, which split point)."
+   },
+   {
+    "h": "Step 3: base cases",
+    "p": "The smallest states you can answer directly: dp[0], empty string, first row/column. Pick values that do not break min/max (0 for sums, infinity for min)."
+   },
+   {
+    "h": "Step 4: order and answer",
+    "p": "Pick loop order so dependencies are computed first (increasing i, rows top to bottom, shorter intervals first). Say which cell holds the final answer."
+   },
+   {
+    "h": "Step 5: optimise",
+    "p": "Try the recursion + memo first for correctness, convert to a table, then shrink space by keeping only needed rows."
+   }
+  ],
+  "complexity": {
+   "time": "states x transition",
+   "space": "states (often reducible)"
+  },
+  "visuals": [
+   {
+    "title": "DP recognition table: clue -> state -> transition",
+    "kind": "table",
+    "frames": [
+     {
+      "tables": [
+       {
+        "name": "DP recognition table",
+        "columns": [
+         "Clue in the problem",
+         "Likely state",
+         "Typical transition"
+        ],
+        "rows": [
+         [
+          "min/max cost to reach amount or index",
+          "dp[i]",
+          "dp[i] = best over dp[i-k] + cost"
+         ],
+         [
+          "count the ways to ...",
+          "dp[i]",
+          "dp[i] = sum of smaller dp"
+         ],
+         [
+          "choose items under a capacity",
+          "dp[i][w]",
+          "take / skip"
+         ],
+         [
+          "two strings or two arrays",
+          "dp[i][j]",
+          "match -> diagonal, else up/left"
+         ],
+         [
+          "substring / interval s[i..j]",
+          "dp[i][j]",
+          "shrink ends or split at k"
+         ],
+         [
+          "grid, move right/down",
+          "dp[r][c]",
+          "from up and left"
+         ],
+         [
+          "visit every node / set of items (n<=20)",
+          "dp[mask]",
+          "add one bit"
+         ],
+         [
+          "ends with element i (subsequence)",
+          "dp[i]",
+          "look at all j < i"
+         ]
+        ],
+        "rowStates": {
+         "0": "match"
+        }
+       }
+      ],
+      "note": "Cost or best value up to a position: classic 1D DP (coin change, stairs)."
+     },
+     {
+      "tables": [
+       {
+        "name": "DP recognition table",
+        "columns": [
+         "Clue in the problem",
+         "Likely state",
+         "Typical transition"
+        ],
+        "rows": [
+         [
+          "min/max cost to reach amount or index",
+          "dp[i]",
+          "dp[i] = best over dp[i-k] + cost"
+         ],
+         [
+          "count the ways to ...",
+          "dp[i]",
+          "dp[i] = sum of smaller dp"
+         ],
+         [
+          "choose items under a capacity",
+          "dp[i][w]",
+          "take / skip"
+         ],
+         [
+          "two strings or two arrays",
+          "dp[i][j]",
+          "match -> diagonal, else up/left"
+         ],
+         [
+          "substring / interval s[i..j]",
+          "dp[i][j]",
+          "shrink ends or split at k"
+         ],
+         [
+          "grid, move right/down",
+          "dp[r][c]",
+          "from up and left"
+         ],
+         [
+          "visit every node / set of items (n<=20)",
+          "dp[mask]",
+          "add one bit"
+         ],
+         [
+          "ends with element i (subsequence)",
+          "dp[i]",
+          "look at all j < i"
+         ]
+        ],
+        "rowStates": {
+         "1": "match"
+        }
+       }
+      ],
+      "note": "Counting with a total in mind: sum the ways of smaller states."
+     },
+     {
+      "tables": [
+       {
+        "name": "DP recognition table",
+        "columns": [
+         "Clue in the problem",
+         "Likely state",
+         "Typical transition"
+        ],
+        "rows": [
+         [
+          "min/max cost to reach amount or index",
+          "dp[i]",
+          "dp[i] = best over dp[i-k] + cost"
+         ],
+         [
+          "count the ways to ...",
+          "dp[i]",
+          "dp[i] = sum of smaller dp"
+         ],
+         [
+          "choose items under a capacity",
+          "dp[i][w]",
+          "take / skip"
+         ],
+         [
+          "two strings or two arrays",
+          "dp[i][j]",
+          "match -> diagonal, else up/left"
+         ],
+         [
+          "substring / interval s[i..j]",
+          "dp[i][j]",
+          "shrink ends or split at k"
+         ],
+         [
+          "grid, move right/down",
+          "dp[r][c]",
+          "from up and left"
+         ],
+         [
+          "visit every node / set of items (n<=20)",
+          "dp[mask]",
+          "add one bit"
+         ],
+         [
+          "ends with element i (subsequence)",
+          "dp[i]",
+          "look at all j < i"
+         ]
+        ],
+        "rowStates": {
+         "2": "match"
+        }
+       }
+      ],
+      "note": "Items plus a limit: 0/1 or unbounded knapsack tables."
+     },
+     {
+      "tables": [
+       {
+        "name": "DP recognition table",
+        "columns": [
+         "Clue in the problem",
+         "Likely state",
+         "Typical transition"
+        ],
+        "rows": [
+         [
+          "min/max cost to reach amount or index",
+          "dp[i]",
+          "dp[i] = best over dp[i-k] + cost"
+         ],
+         [
+          "count the ways to ...",
+          "dp[i]",
+          "dp[i] = sum of smaller dp"
+         ],
+         [
+          "choose items under a capacity",
+          "dp[i][w]",
+          "take / skip"
+         ],
+         [
+          "two strings or two arrays",
+          "dp[i][j]",
+          "match -> diagonal, else up/left"
+         ],
+         [
+          "substring / interval s[i..j]",
+          "dp[i][j]",
+          "shrink ends or split at k"
+         ],
+         [
+          "grid, move right/down",
+          "dp[r][c]",
+          "from up and left"
+         ],
+         [
+          "visit every node / set of items (n<=20)",
+          "dp[mask]",
+          "add one bit"
+         ],
+         [
+          "ends with element i (subsequence)",
+          "dp[i]",
+          "look at all j < i"
+         ]
+        ],
+        "rowStates": {
+         "3": "match"
+        }
+       }
+      ],
+      "note": "Two sequences compared: LCS, edit distance."
+     },
+     {
+      "tables": [
+       {
+        "name": "DP recognition table",
+        "columns": [
+         "Clue in the problem",
+         "Likely state",
+         "Typical transition"
+        ],
+        "rows": [
+         [
+          "min/max cost to reach amount or index",
+          "dp[i]",
+          "dp[i] = best over dp[i-k] + cost"
+         ],
+         [
+          "count the ways to ...",
+          "dp[i]",
+          "dp[i] = sum of smaller dp"
+         ],
+         [
+          "choose items under a capacity",
+          "dp[i][w]",
+          "take / skip"
+         ],
+         [
+          "two strings or two arrays",
+          "dp[i][j]",
+          "match -> diagonal, else up/left"
+         ],
+         [
+          "substring / interval s[i..j]",
+          "dp[i][j]",
+          "shrink ends or split at k"
+         ],
+         [
+          "grid, move right/down",
+          "dp[r][c]",
+          "from up and left"
+         ],
+         [
+          "visit every node / set of items (n<=20)",
+          "dp[mask]",
+          "add one bit"
+         ],
+         [
+          "ends with element i (subsequence)",
+          "dp[i]",
+          "look at all j < i"
+         ]
+        ],
+        "rowStates": {
+         "4": "match"
+        }
+       }
+      ],
+      "note": "Substrings: interval DP, palindromes."
+     },
+     {
+      "tables": [
+       {
+        "name": "DP recognition table",
+        "columns": [
+         "Clue in the problem",
+         "Likely state",
+         "Typical transition"
+        ],
+        "rows": [
+         [
+          "min/max cost to reach amount or index",
+          "dp[i]",
+          "dp[i] = best over dp[i-k] + cost"
+         ],
+         [
+          "count the ways to ...",
+          "dp[i]",
+          "dp[i] = sum of smaller dp"
+         ],
+         [
+          "choose items under a capacity",
+          "dp[i][w]",
+          "take / skip"
+         ],
+         [
+          "two strings or two arrays",
+          "dp[i][j]",
+          "match -> diagonal, else up/left"
+         ],
+         [
+          "substring / interval s[i..j]",
+          "dp[i][j]",
+          "shrink ends or split at k"
+         ],
+         [
+          "grid, move right/down",
+          "dp[r][c]",
+          "from up and left"
+         ],
+         [
+          "visit every node / set of items (n<=20)",
+          "dp[mask]",
+          "add one bit"
+         ],
+         [
+          "ends with element i (subsequence)",
+          "dp[i]",
+          "look at all j < i"
+         ]
+        ],
+        "rowStates": {
+         "5": "match"
+        }
+       }
+      ],
+      "note": "Matrix path: each cell from its neighbours."
+     },
+     {
+      "tables": [
+       {
+        "name": "DP recognition table",
+        "columns": [
+         "Clue in the problem",
+         "Likely state",
+         "Typical transition"
+        ],
+        "rows": [
+         [
+          "min/max cost to reach amount or index",
+          "dp[i]",
+          "dp[i] = best over dp[i-k] + cost"
+         ],
+         [
+          "count the ways to ...",
+          "dp[i]",
+          "dp[i] = sum of smaller dp"
+         ],
+         [
+          "choose items under a capacity",
+          "dp[i][w]",
+          "take / skip"
+         ],
+         [
+          "two strings or two arrays",
+          "dp[i][j]",
+          "match -> diagonal, else up/left"
+         ],
+         [
+          "substring / interval s[i..j]",
+          "dp[i][j]",
+          "shrink ends or split at k"
+         ],
+         [
+          "grid, move right/down",
+          "dp[r][c]",
+          "from up and left"
+         ],
+         [
+          "visit every node / set of items (n<=20)",
+          "dp[mask]",
+          "add one bit"
+         ],
+         [
+          "ends with element i (subsequence)",
+          "dp[i]",
+          "look at all j < i"
+         ]
+        ],
+        "rowStates": {
+         "6": "match"
+        }
+       }
+      ],
+      "note": "Small n set problems: bitmask DP."
+     },
+     {
+      "tables": [
+       {
+        "name": "DP recognition table",
+        "columns": [
+         "Clue in the problem",
+         "Likely state",
+         "Typical transition"
+        ],
+        "rows": [
+         [
+          "min/max cost to reach amount or index",
+          "dp[i]",
+          "dp[i] = best over dp[i-k] + cost"
+         ],
+         [
+          "count the ways to ...",
+          "dp[i]",
+          "dp[i] = sum of smaller dp"
+         ],
+         [
+          "choose items under a capacity",
+          "dp[i][w]",
+          "take / skip"
+         ],
+         [
+          "two strings or two arrays",
+          "dp[i][j]",
+          "match -> diagonal, else up/left"
+         ],
+         [
+          "substring / interval s[i..j]",
+          "dp[i][j]",
+          "shrink ends or split at k"
+         ],
+         [
+          "grid, move right/down",
+          "dp[r][c]",
+          "from up and left"
+         ],
+         [
+          "visit every node / set of items (n<=20)",
+          "dp[mask]",
+          "add one bit"
+         ],
+         [
+          "ends with element i (subsequence)",
+          "dp[i]",
+          "look at all j < i"
+         ]
+        ],
+        "rowStates": {
+         "7": "match"
+        }
+       }
+      ],
+      "note": "Subsequence ending at i: LIS."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Applying the recipe: House Robber",
+    "codes": {
+     "python": "# 1. state:  best[i] = max cash using houses 0..i\n# 2. trans:  best[i] = max(best[i-1], best[i-2] + cash[i])\n# 3. base:   best[-1] = best[-2] = 0\n# 4. order:  i from 0 to n-1, answer = best[n-1]\n# 5. space:  only last two values are needed\ndef rob(cash):\n    p2 = p1 = 0\n    for x in cash:\n        p2, p1 = p1, max(p1, p2 + x)\n    return p1"
+    },
+    "dryRun": [
+     {
+      "step": "state",
+      "state": "best[i] = max cash from houses 0..i"
+     },
+     {
+      "step": "transition",
+      "state": "skip i -> best[i-1]; rob i -> best[i-2] + cash[i]"
+     },
+     {
+      "step": "base",
+      "state": "no houses -> 0"
+     },
+     {
+      "step": "order",
+      "state": "left to right; answer is last value"
+     },
+     {
+      "step": "check",
+      "state": "cash [2,7,9,3,1] -> 12"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "State in a sentence, transition from the last decision.",
+   "Base cases and fill order prevent bugs.",
+   "Memo first, then table, then optimise space.",
+   "Recognise the shape: 1D, knapsack, two strings, interval, grid, mask."
+  ],
+  "pitfalls": [
+   "Skipping the state definition and coding straight away.",
+   "Too many dimensions in the state (extra dimensions explode time)."
+  ]
+ }
+]

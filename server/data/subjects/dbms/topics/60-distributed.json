@@ -1,0 +1,1750 @@
+[
+ {
+  "id": "cap-theorem",
+  "section": "Distributed & NoSQL",
+  "emoji": "🔺",
+  "title": "CAP Theorem & Consistency Models",
+  "summary": "In a distributed database, when the network splits you must choose between consistency and availability.",
+  "concepts": [
+   {
+    "h": "The three properties",
+    "p": "Consistency (linearizable: all nodes see the same, latest data), Availability (every request to a non-failed node receives a response), Partition tolerance (the system continues despite dropped or delayed messages between nodes)."
+   },
+   {
+    "h": "The theorem",
+    "p": "A distributed system cannot guarantee all three at once. Since partitions do happen on real networks, the real choice is CP vs AP when a partition occurs. When there is no partition you can have both C and A (PACELC adds: else choose latency vs consistency)."
+   },
+   {
+    "h": "CAP consistency is not ACID consistency",
+    "p": "In CAP, C means all replicas show the same value (linearizability). In ACID, C means constraints are preserved. Different concepts."
+   },
+   {
+    "h": "Consistency models",
+    "p": "Strong (linearizable): behaves like one copy. Eventual: replicas converge if writes stop. Between them: read-your-writes, monotonic reads, causal consistency. BASE (Basically Available, Soft state, Eventually consistent) is the AP counterpart of ACID."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "CAP triangle: pick two (but P is not optional on a network)",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      280
+     ],
+     "nodes": [
+      {
+       "id": "C",
+       "x": 320,
+       "y": 50,
+       "label": "Consistency",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "A",
+       "x": 130,
+       "y": 220,
+       "label": "Availability",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "P",
+       "x": 510,
+       "y": 220,
+       "label": "Partition tolerance",
+       "shape": "box",
+       "w": 170,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "A",
+       "label": "CA"
+      },
+      {
+       "from": "C",
+       "to": "P",
+       "label": "CP"
+      },
+      {
+       "from": "A",
+       "to": "P",
+       "label": "AP"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Consistency: every read sees the latest write. Availability: every request to a live node gets a (non-error) answer. Partition tolerance: the system keeps working when messages between nodes are lost.",
+      "states": {}
+     },
+     {
+      "note": "CA: consistent and available, but only if the network never partitions: effectively a single-node or single-datacentre database (a classic RDBMS).",
+      "states": {
+       "C": "found",
+       "A": "found",
+       "P": "dim"
+      },
+      "edgeStates": {
+       "C-A": "active"
+      }
+     },
+     {
+      "note": "CP: during a partition refuse some requests to stay consistent. Examples: HBase, MongoDB (default), ZooKeeper, Spanner-style systems.",
+      "states": {
+       "C": "found",
+       "P": "found",
+       "A": "dim"
+      },
+      "edgeStates": {
+       "C-P": "active"
+      }
+     },
+     {
+      "note": "AP: during a partition keep answering, possibly with stale data, and reconcile later. Examples: Cassandra, DynamoDB, Riak, CouchDB.",
+      "states": {
+       "A": "found",
+       "P": "found",
+       "C": "dim"
+      },
+      "edgeStates": {
+       "A-P": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "CP behaviour during a partition",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "[CP] Three replicas hold x = old (version 0). All reachable.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          0,
+          "old"
+         ],
+         [
+          "R2",
+          0,
+          "old"
+         ],
+         [
+          "R3",
+          0,
+          "old"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "A network PARTITION splits {R1} from {R2, R3}. A client that can reach only R1 writes x = new.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          0,
+          "old"
+         ],
+         [
+          "R2",
+          0,
+          "old"
+         ],
+         [
+          "R3",
+          0,
+          "old"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "CP system: R1 is in the minority (1 of 3), so it cannot get a quorum and REJECTS the write. Consistency kept; availability lost for this client.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          0,
+          "old"
+         ],
+         [
+          "R2",
+          0,
+          "old"
+         ],
+         [
+          "R3",
+          0,
+          "old"
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Clients on the majority side read x = old (version 0) and agree with everyone: consistent.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          0,
+          "old"
+         ],
+         [
+          "R2",
+          0,
+          "old"
+         ],
+         [
+          "R3",
+          0,
+          "old"
+         ]
+        ],
+        "rowStates": {
+         "1": "match",
+         "2": "match"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "AP behaviour during a partition",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "[AP] Three replicas hold x = old (version 0). All reachable.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          0,
+          "old"
+         ],
+         [
+          "R2",
+          0,
+          "old"
+         ],
+         [
+          "R3",
+          0,
+          "old"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "A network PARTITION splits {R1} from {R2, R3}. A client that can reach only R1 writes x = new.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          0,
+          "old"
+         ],
+         [
+          "R2",
+          0,
+          "old"
+         ],
+         [
+          "R3",
+          0,
+          "old"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "AP system: R1 ACCEPTS the write (stays available) even though it cannot tell the other replicas.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          1,
+          "new"
+         ],
+         [
+          "R2",
+          0,
+          "old"
+         ],
+         [
+          "R3",
+          0,
+          "old"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "A client on the other side reads x = old: STALE. Replicas disagree, so consistency is lost during the partition.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          1,
+          "new"
+         ],
+         [
+          "R2",
+          0,
+          "old"
+         ],
+         [
+          "R3",
+          0,
+          "old"
+         ]
+        ],
+        "rowStates": {
+         "0": "new",
+         "1": "error",
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Partition heals: replicas exchange versions and converge (higher version wins: eventual consistency).",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "replica",
+         "version of x",
+         "value of x"
+        ],
+        "rows": [
+         [
+          "R1",
+          1,
+          "new"
+         ],
+         [
+          "R2",
+          1,
+          "new"
+         ],
+         [
+          "R3",
+          1,
+          "new"
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "found",
+         "2": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Quorum write or reject",
+    "code": {
+     "lang": "python",
+     "text": "def write(replicas, reachable, key, val, mode, ver):\n    \"\"\"mode 'CP': need a majority; 'AP': accept on whatever is reachable\"\"\"\n    if mode == \"CP\" and len(reachable) <= len(replicas) // 2:\n        return False\n    for r in reachable: r.data[key] = (ver, val)\n    return True\n\ndef read(reachable, key): return max(r.data[key] for r in reachable)"
+    },
+    "dryRun": [
+     {
+      "step": "CP write on minority side",
+      "state": "rejected"
+     },
+     {
+      "step": "AP write on minority side",
+      "state": "accepted, replicas diverge until healed"
+     }
+    ],
+    "explanation": "CP needs a majority; AP accepts anything reachable and reconciles later."
+   }
+  ],
+  "takeaways": [
+   "P is mandatory; the real trade is C vs A during a partition",
+   "CP: reject requests; AP: serve possibly stale data",
+   "BASE vs ACID",
+   "PACELC: else latency vs consistency"
+  ],
+  "pitfalls": [
+   "Saying a system is 'CA' in a distributed setting: a partition forces the choice"
+  ]
+ },
+ {
+  "id": "replication-quorum",
+  "section": "Distributed & NoSQL",
+  "emoji": "🪞",
+  "title": "Replication & Quorums",
+  "summary": "Keep several copies of the data for fault tolerance and read scaling, and decide how many must agree.",
+  "concepts": [
+   {
+    "h": "Why replicate",
+    "p": "Availability (survive node loss), durability, lower read latency (copy near the user) and read throughput. The cost is keeping copies consistent."
+   },
+   {
+    "h": "Leader-follower (primary-backup)",
+    "p": "All writes go to the leader, which ships its log to followers. Synchronous replication waits for followers (no data loss, slower); asynchronous does not (fast, but a leader crash can lose acknowledged writes and followers lag). Semi-synchronous waits for one follower."
+   },
+   {
+    "h": "Multi-leader and leaderless",
+    "p": "Multi-leader: several nodes accept writes, conflicts must be resolved (last-write-wins, vector clocks, CRDTs). Leaderless (Dynamo, Cassandra): the client writes to W replicas and reads from R replicas."
+   },
+   {
+    "h": "Quorum rule",
+    "p": "With N replicas, write to W and read from R. If R + W > N then every read set overlaps every write set, so a read sees the latest acknowledged write. Common: N=3, W=2, R=2. W=N, R=1 favours reads; W=1, R=N favours writes.",
+    "analogy": "Two committees of 3 chosen from 5 people always share a member."
+   },
+   {
+    "h": "Repair",
+    "p": "Read repair fixes stale replicas during reads; anti-entropy (Merkle trees) compares replicas in the background; hinted handoff stores writes for a down node."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Leader-follower replication with lag (async)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "All three copies equal.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "time",
+         "leader",
+         "follower 1",
+         "follower 2"
+        ],
+        "rows": [
+         [
+          "t0",
+          "balance=100",
+          "balance=100",
+          "balance=100"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Client writes to the LEADER; it commits locally and acknowledges at once (asynchronous).",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "time",
+         "leader",
+         "follower 1",
+         "follower 2"
+        ],
+        "rows": [
+         [
+          "t0",
+          "balance=100",
+          "balance=100",
+          "balance=100"
+         ],
+         [
+          "t1",
+          "UPDATE balance=70 committed",
+          "balance=100",
+          "balance=100"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "The log reaches follower 1; follower 2 is still behind: a read from follower 2 returns the OLD balance (replication lag).",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "time",
+         "leader",
+         "follower 1",
+         "follower 2"
+        ],
+        "rows": [
+         [
+          "t0",
+          "balance=100",
+          "balance=100",
+          "balance=100"
+         ],
+         [
+          "t1",
+          "UPDATE balance=70 committed",
+          "balance=100",
+          "balance=100"
+         ],
+         [
+          "t2",
+          "balance=70",
+          "balance=70 (applied)",
+          "balance=100 (lag)"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Follower 2 catches up: eventual consistency.",
+      "tables": [
+       {
+        "name": "replicas",
+        "columns": [
+         "time",
+         "leader",
+         "follower 1",
+         "follower 2"
+        ],
+        "rows": [
+         [
+          "t0",
+          "balance=100",
+          "balance=100",
+          "balance=100"
+         ],
+         [
+          "t1",
+          "UPDATE balance=70 committed",
+          "balance=100",
+          "balance=100"
+         ],
+         [
+          "t2",
+          "balance=70",
+          "balance=70 (applied)",
+          "balance=100 (lag)"
+         ],
+         [
+          "t3",
+          "balance=70",
+          "balance=70",
+          "balance=70"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Quorum N=5, W=3, R=3",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "N=5 replicas all hold version v1. Choose W=3 (write quorum) and R=3 (read quorum): R + W = 6 > N = 5.",
+      "cells": [
+       "v1",
+       "v1",
+       "v1",
+       "v1",
+       "v1"
+      ],
+      "states": {},
+      "pointers": {}
+     },
+     {
+      "note": "A write of v2 is acknowledged by replicas 0, 1 and 3 (W=3 acks, write succeeds). Replicas 2 and 4 have not received it yet (slow or down).",
+      "cells": [
+       "v2",
+       "v2",
+       "v1",
+       "v2",
+       "v1"
+      ],
+      "states": {
+       "0": "new",
+       "1": "new",
+       "3": "new",
+       "2": "dim",
+       "4": "dim"
+      },
+      "pointers": {}
+     },
+     {
+      "note": "A read contacts R=3 replicas: 1, 2 and 4. It sees v2, v1, v1.",
+      "cells": [
+       "v2",
+       "v2",
+       "v1",
+       "v2",
+       "v1"
+      ],
+      "states": {
+       "1": "compare",
+       "2": "compare",
+       "4": "compare"
+      },
+      "pointers": {}
+     },
+     {
+      "note": "The read returns the NEWEST version v2. Because any 3-set and any 3-set out of 5 must overlap, at least one read replica has the latest write.",
+      "cells": [
+       "v2",
+       "v2",
+       "v1",
+       "v2",
+       "v1"
+      ],
+      "states": {
+       "1": "found",
+       "2": "dim",
+       "4": "dim"
+      },
+      "pointers": {}
+     },
+     {
+      "note": "Read repair: the coordinator writes v2 back to stale replicas 2 and 4 so they converge.",
+      "cells": [
+       "v2",
+       "v2",
+       "v1",
+       "v2",
+       "v1"
+      ],
+      "states": {
+       "2": "new",
+       "4": "new"
+      },
+      "pointers": {}
+     },
+     {
+      "note": "All replicas now hold v2.",
+      "cells": [
+       "v2",
+       "v2",
+       "v2",
+       "v2",
+       "v2"
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done"
+      },
+      "pointers": {}
+     }
+    ]
+   },
+   {
+    "title": "Overlap check by brute force",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "W=3, R=3: always overlap.",
+      "tables": [
+       {
+        "name": "does every read quorum overlap every write quorum? (N=5)",
+        "columns": [
+         "W",
+         "R",
+         "R+W>N",
+         "non-overlapping pairs",
+         "of total pairs"
+        ],
+        "rows": [
+         [
+          3,
+          3,
+          "yes",
+          0,
+          100
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "W=2, R=2: some pairs miss each other: stale reads possible.",
+      "tables": [
+       {
+        "name": "does every read quorum overlap every write quorum? (N=5)",
+        "columns": [
+         "W",
+         "R",
+         "R+W>N",
+         "non-overlapping pairs",
+         "of total pairs"
+        ],
+        "rows": [
+         [
+          3,
+          3,
+          "yes",
+          0,
+          100
+         ],
+         [
+          2,
+          2,
+          "no",
+          30,
+          100
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "W=1, R=5: always overlap.",
+      "tables": [
+       {
+        "name": "does every read quorum overlap every write quorum? (N=5)",
+        "columns": [
+         "W",
+         "R",
+         "R+W>N",
+         "non-overlapping pairs",
+         "of total pairs"
+        ],
+        "rows": [
+         [
+          3,
+          3,
+          "yes",
+          0,
+          100
+         ],
+         [
+          2,
+          2,
+          "no",
+          30,
+          100
+         ],
+         [
+          1,
+          5,
+          "yes",
+          0,
+          5
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "W=5, R=1: always overlap.",
+      "tables": [
+       {
+        "name": "does every read quorum overlap every write quorum? (N=5)",
+        "columns": [
+         "W",
+         "R",
+         "R+W>N",
+         "non-overlapping pairs",
+         "of total pairs"
+        ],
+        "rows": [
+         [
+          3,
+          3,
+          "yes",
+          0,
+          100
+         ],
+         [
+          2,
+          2,
+          "no",
+          30,
+          100
+         ],
+         [
+          1,
+          5,
+          "yes",
+          0,
+          5
+         ],
+         [
+          5,
+          1,
+          "yes",
+          0,
+          5
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Quorum overlap",
+    "code": {
+     "lang": "python",
+     "text": "def quorum_miss(N, W, R):\n    \"\"\"count how many (write set, read set) pairs fail to overlap\"\"\"\n    bad = 0; tot = 0\n    for ws in itertools.combinations(range(N), W):\n        for rs in itertools.combinations(range(N), R):\n            tot += 1\n            if not set(ws) & set(rs): bad += 1\n    return bad, tot\n\nprint(quorum_miss(5, 3, 3), quorum_miss(5, 2, 2))"
+    },
+    "dryRun": [
+     {
+      "step": "W=3,R=3",
+      "state": "(0, 100)"
+     },
+     {
+      "step": "W=2,R=2",
+      "state": "(30, 100)"
+     },
+     {
+      "step": "meaning",
+      "state": "(non-overlapping pairs, total pairs)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "R + W > N guarantees reads see the newest acknowledged write",
+   "Sync replication = safer, slower; async = faster, may lose data",
+   "Replication lag means stale reads from followers"
+  ],
+  "pitfalls": [
+   "Assuming a follower read is always current"
+  ]
+ },
+ {
+  "id": "sharding",
+  "section": "Distributed & NoSQL",
+  "emoji": "🧩",
+  "title": "Sharding & Partitioning",
+  "summary": "Split a table across machines so no single node holds or serves everything.",
+  "concepts": [
+   {
+    "h": "Horizontal vs vertical",
+    "p": "Horizontal partitioning (sharding) splits ROWS across nodes by a shard key. Vertical partitioning splits COLUMNS (e.g. hot columns apart from large blobs). Replication copies the same data; sharding divides it. Real systems do both."
+   },
+   {
+    "h": "Strategies",
+    "p": "Range: shard by key ranges (good for range scans, risk of hot spots such as increasing timestamps). Hash: shard = hash(key) mod N (even spread, no range scans). Directory/lookup: a table maps keys to shards (flexible, extra hop). Consistent hashing: nodes and keys on a ring; a key belongs to the next node clockwise; adding a node moves only about 1/N of the keys.",
+    "analogy": "Seats on a round table: a new guest only displaces his neighbour."
+   },
+   {
+    "h": "Choosing a shard key",
+    "p": "High cardinality, even access, and the key used in most queries so a query hits one shard. A bad key (country, boolean) creates hot shards."
+   },
+   {
+    "h": "Costs",
+    "p": "Cross-shard joins and transactions are expensive (they need 2PC or are not supported), secondary indexes become global or per-shard, and re-sharding is operationally heavy."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Adding a shard: hash mod N vs consistent hashing",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "1000 keys are spread over 3 shards. We add a 4th shard. How many keys must move?",
+      "tables": [
+       {
+        "name": "keys per shard",
+        "columns": [
+         "scheme",
+         "shards",
+         "keys per shard"
+        ],
+        "rows": [
+         [
+          "hash mod N",
+          3,
+          "327, 338, 335"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "hash(key) mod N with N=4: most keys change shard. 761 of 1000 keys move (76%).",
+      "tables": [
+       {
+        "name": "keys per shard",
+        "columns": [
+         "scheme",
+         "shards",
+         "keys per shard"
+        ],
+        "rows": [
+         [
+          "hash mod N",
+          3,
+          "327, 338, 335"
+         ],
+         [
+          "hash mod N",
+          4,
+          "216, 248, 279, 257"
+         ]
+        ],
+        "rowStates": {
+         "1": "error"
+        }
+       },
+       {
+        "name": "keys moved",
+        "columns": [
+         "scheme",
+         "moved",
+         "percent"
+        ],
+        "rows": [
+         [
+          "hash mod N",
+          761,
+          "76%"
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Consistent hashing (ring with 20 virtual nodes per shard): a new shard takes over only the ring segments next to its points. 262 of 1000 keys move (26%), close to the ideal 1/4.",
+      "tables": [
+       {
+        "name": "keys per shard",
+        "columns": [
+         "scheme",
+         "shards",
+         "keys per shard"
+        ],
+        "rows": [
+         [
+          "consistent",
+          3,
+          "257, 327, 416"
+         ],
+         [
+          "consistent",
+          4,
+          "213, 226, 299, 262"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       },
+       {
+        "name": "keys moved",
+        "columns": [
+         "scheme",
+         "moved",
+         "percent"
+        ],
+        "rows": [
+         [
+          "hash mod N",
+          761,
+          "76%"
+         ],
+         [
+          "consistent hashing",
+          262,
+          "26%"
+         ]
+        ],
+        "rowStates": {
+         "0": "error",
+         "1": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Consistent hash ring",
+    "code": {
+     "lang": "python",
+     "text": "def mod_shard(key, n): return h(key) % n\n\ndef ring_build(nodes, vnodes=20):\n    return sorted((h(f\"{n}#{v}\"), n) for n in nodes for v in range(vnodes))\n\ndef ring_lookup(ring, key):\n    i = bisect.bisect(ring, (h(key), \"\")) % len(ring)\n    return ring[i][1]"
+    },
+    "dryRun": [
+     {
+      "step": "keys moved when going 3 -> 4 shards: mod N",
+      "state": "761/1000"
+     },
+     {
+      "step": "consistent hashing",
+      "state": "262/1000"
+     }
+    ],
+    "explanation": "md5 gives a stable hash. Virtual nodes smooth the load."
+   }
+  ],
+  "takeaways": [
+   "Sharding splits rows, replication copies rows",
+   "Hash gives even spread, range gives scans",
+   "Consistent hashing moves only about 1/N of the keys on resize",
+   "Pick a shard key that spreads load and matches queries"
+  ],
+  "pitfalls": [
+   "Plain hash mod N reshuffles most keys when N changes"
+  ]
+ },
+ {
+  "id": "two-phase-commit",
+  "section": "Distributed & NoSQL",
+  "emoji": "🤝",
+  "title": "Distributed Commit: Two-Phase Commit",
+  "summary": "How several databases agree to commit or abort one transaction together.",
+  "concepts": [
+   {
+    "h": "The problem",
+    "p": "A distributed transaction touches several nodes (say two banks). Atomicity requires that either all commit or all abort, even if messages are lost or nodes crash."
+   },
+   {
+    "h": "Phase 1: prepare (voting)",
+    "p": "The coordinator sends PREPARE. Each participant that can commit forces a <prepared> record to its log and replies VOTE-YES (it is now in the READY state and has promised to commit if told to); otherwise it aborts and replies VOTE-NO."
+   },
+   {
+    "h": "Phase 2: decision",
+    "p": "If all voted YES the coordinator logs COMMIT and sends it; otherwise it logs ABORT and sends ABORT. Participants apply it and ACK. The coordinator's log write of the decision is the commit point."
+   },
+   {
+    "h": "Failures and blocking",
+    "p": "If a participant crashes, recovery looks at its log: prepared without decision means ask the coordinator. If the coordinator crashes after votes, READY participants block until it returns: 2PC is a blocking protocol. Three-phase commit (adds a pre-commit state) avoids blocking if there are no partitions; Paxos Commit and Raft-based systems avoid the single coordinator."
+   },
+   {
+    "h": "Cost and alternatives",
+    "p": "Two round trips plus forced log writes, and locks held for the whole time. Microservices often use Sagas instead: a chain of local transactions with compensating actions (eventual consistency)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "2PC: all vote YES -> COMMIT",
+    "kind": "sequence",
+    "actors": [
+     "Coordinator",
+     "P1",
+     "P2"
+    ],
+    "messages": [
+     {
+      "from": "Coordinator",
+      "to": "P1",
+      "label": "PREPARE",
+      "dashed": false
+     },
+     {
+      "from": "Coordinator",
+      "to": "P2",
+      "label": "PREPARE",
+      "dashed": false
+     },
+     {
+      "from": "P1",
+      "to": "Coordinator",
+      "label": "VOTE-YES",
+      "dashed": false
+     },
+     {
+      "from": "P2",
+      "to": "Coordinator",
+      "label": "VOTE-YES",
+      "dashed": false
+     },
+     {
+      "from": "Coordinator",
+      "to": "P1",
+      "label": "COMMIT",
+      "dashed": false
+     },
+     {
+      "from": "Coordinator",
+      "to": "P2",
+      "label": "COMMIT",
+      "dashed": false
+     },
+     {
+      "from": "P1",
+      "to": "Coordinator",
+      "label": "ACK",
+      "dashed": true
+     },
+     {
+      "from": "P2",
+      "to": "Coordinator",
+      "label": "ACK",
+      "dashed": true
+     }
+    ],
+    "frames": [
+     {
+      "note": "Two-phase commit: all participants commit or all abort. The coordinator drives two phases.",
+      "step": 0,
+      "states": {
+       "Coordinator": "INIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "Phase 1: coordinator asks P1 to prepare (log it can commit).",
+      "step": 1,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "Phase 1: coordinator asks P2 to prepare (log it can commit).",
+      "step": 2,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "P1 force-writes <prepared> to its log and votes YES. From now it must wait for the decision: it cannot abort alone.",
+      "step": 3,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "READY",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "P2 force-writes <prepared> to its log and votes YES. From now it must wait for the decision: it cannot abort alone.",
+      "step": 4,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "READY",
+       "P2": "READY"
+      }
+     },
+     {
+      "note": "Phase 2: coordinator logs the decision COMMIT and sends it to P1.",
+      "step": 5,
+      "states": {
+       "Coordinator": "COMMIT",
+       "P1": "COMMIT",
+       "P2": "READY"
+      }
+     },
+     {
+      "note": "Phase 2: coordinator logs the decision COMMIT and sends it to P2.",
+      "step": 6,
+      "states": {
+       "Coordinator": "COMMIT",
+       "P1": "COMMIT",
+       "P2": "COMMIT"
+      }
+     },
+     {
+      "note": "P1 applies the decision, releases locks and acknowledges.",
+      "step": 7,
+      "states": {
+       "Coordinator": "COMMIT",
+       "P1": "COMMITTED",
+       "P2": "COMMIT"
+      }
+     },
+     {
+      "note": "P2 applies the decision, releases locks and acknowledges.",
+      "step": 8,
+      "states": {
+       "Coordinator": "COMMIT",
+       "P1": "COMMITTED",
+       "P2": "COMMITTED"
+      }
+     }
+    ]
+   },
+   {
+    "title": "2PC: one votes NO -> ABORT",
+    "kind": "sequence",
+    "actors": [
+     "Coordinator",
+     "P1",
+     "P2"
+    ],
+    "messages": [
+     {
+      "from": "Coordinator",
+      "to": "P1",
+      "label": "PREPARE",
+      "dashed": false
+     },
+     {
+      "from": "Coordinator",
+      "to": "P2",
+      "label": "PREPARE",
+      "dashed": false
+     },
+     {
+      "from": "P1",
+      "to": "Coordinator",
+      "label": "VOTE-YES",
+      "dashed": false
+     },
+     {
+      "from": "P2",
+      "to": "Coordinator",
+      "label": "VOTE-NO",
+      "dashed": false
+     },
+     {
+      "from": "Coordinator",
+      "to": "P1",
+      "label": "ABORT",
+      "dashed": false
+     },
+     {
+      "from": "P1",
+      "to": "Coordinator",
+      "label": "ACK",
+      "dashed": true
+     }
+    ],
+    "frames": [
+     {
+      "note": "Two-phase commit: all participants commit or all abort. The coordinator drives two phases.",
+      "step": 0,
+      "states": {
+       "Coordinator": "INIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "Phase 1: coordinator asks P1 to prepare (log it can commit).",
+      "step": 1,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "Phase 1: coordinator asks P2 to prepare (log it can commit).",
+      "step": 2,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "P1 force-writes <prepared> to its log and votes YES. From now it must wait for the decision: it cannot abort alone.",
+      "step": 3,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "READY",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "P2 cannot commit and votes NO. It may abort right away.",
+      "step": 4,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "READY",
+       "P2": "ABORT"
+      }
+     },
+     {
+      "note": "Phase 2: coordinator logs the decision ABORT and sends it to P1.",
+      "step": 5,
+      "states": {
+       "Coordinator": "ABORT",
+       "P1": "ABORT",
+       "P2": "ABORT"
+      }
+     },
+     {
+      "note": "P1 applies the decision, releases locks and acknowledges.",
+      "step": 6,
+      "states": {
+       "Coordinator": "ABORT",
+       "P1": "ABORTED",
+       "P2": "ABORT"
+      }
+     }
+    ]
+   },
+   {
+    "title": "2PC: coordinator crash -> participants block",
+    "kind": "sequence",
+    "actors": [
+     "Coordinator",
+     "P1",
+     "P2"
+    ],
+    "messages": [
+     {
+      "from": "Coordinator",
+      "to": "P1",
+      "label": "PREPARE",
+      "dashed": false
+     },
+     {
+      "from": "Coordinator",
+      "to": "P2",
+      "label": "PREPARE",
+      "dashed": false
+     },
+     {
+      "from": "P1",
+      "to": "Coordinator",
+      "label": "VOTE-YES",
+      "dashed": false
+     },
+     {
+      "from": "P2",
+      "to": "Coordinator",
+      "label": "VOTE-YES",
+      "dashed": false
+     }
+    ],
+    "frames": [
+     {
+      "note": "Two-phase commit: all participants commit or all abort. The coordinator drives two phases.",
+      "step": 0,
+      "states": {
+       "Coordinator": "INIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "Phase 1: coordinator asks P1 to prepare (log it can commit).",
+      "step": 1,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "Phase 1: coordinator asks P2 to prepare (log it can commit).",
+      "step": 2,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "INIT",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "P1 force-writes <prepared> to its log and votes YES. From now it must wait for the decision: it cannot abort alone.",
+      "step": 3,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "READY",
+       "P2": "INIT"
+      }
+     },
+     {
+      "note": "P2 force-writes <prepared> to its log and votes YES. From now it must wait for the decision: it cannot abort alone.",
+      "step": 4,
+      "states": {
+       "Coordinator": "WAIT",
+       "P1": "READY",
+       "P2": "READY"
+      }
+     },
+     {
+      "note": "The coordinator CRASHES after collecting votes but before sending the decision. Participants in READY can neither commit nor abort: they are BLOCKED holding locks until it recovers.",
+      "step": 4,
+      "states": {
+       "Coordinator": "CRASHED",
+       "P1": "READY",
+       "P2": "READY"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Coordinator logic",
+    "code": {
+     "lang": "python",
+     "text": "def coordinator(participants):\n    votes = [p.prepare() for p in participants]      # phase 1\n    decision = 'COMMIT' if all(votes) else 'ABORT'\n    log.force(decision)                              # commit point\n    for p in participants:                           # phase 2\n        p.finish(decision)\n    return decision"
+    },
+    "dryRun": [
+     {
+      "step": "votes yes,yes",
+      "state": "COMMIT"
+     },
+     {
+      "step": "votes yes,no",
+      "state": "ABORT"
+     },
+     {
+      "step": "coordinator crash after votes",
+      "state": "BLOCKED"
+     }
+    ],
+    "explanation": "Message counts for n participants: 4n in the commit case (PREPARE, VOTE, DECISION, ACK)."
+   }
+  ],
+  "takeaways": [
+   "All commit or all abort",
+   "Participant that voted YES must wait for the decision",
+   "Coordinator's logged decision is the commit point",
+   "2PC can block; Sagas and consensus protocols are alternatives"
+  ],
+  "pitfalls": [
+   "Participants that voted YES cannot unilaterally abort"
+  ]
+ },
+ {
+  "id": "nosql",
+  "section": "Distributed & NoSQL",
+  "emoji": "🧠",
+  "title": "NoSQL Types & When to Use Them",
+  "summary": "Key-value, document, wide-column and graph stores trade SQL features for scale and flexibility.",
+  "concepts": [
+   {
+    "h": "Why NoSQL",
+    "p": "Huge scale-out (shard automatically), flexible schemas, high write throughput and low latency for specific access patterns. They often relax joins, multi-row transactions and strong consistency (BASE, usually AP in CAP terms)."
+   },
+   {
+    "h": "Four families",
+    "p": "Key-value: Redis, DynamoDB, Riak. Document: MongoDB, CouchDB. Wide-column: Cassandra, HBase, Bigtable. Graph: Neo4j, JanusGraph. Each is optimised for one query shape."
+   },
+   {
+    "h": "Data modelling differs",
+    "p": "Relational: normalise, then write queries. NoSQL: start from the queries and denormalise (embed or duplicate) so each query reads one place. Joins move into application code or are avoided."
+   },
+   {
+    "h": "Choosing",
+    "p": "SQL: structured data, ad-hoc queries, strong transactions (banking, ERP). Key-value: caches, sessions. Document: catalogues, content, evolving schemas. Wide-column: time series, logs, IoT. Graph: social networks, recommendation, fraud detection. Many real systems use several (polyglot persistence). NewSQL (Spanner, CockroachDB) tries to give SQL + ACID + scale."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Four NoSQL data models for the same user data",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Key-value (Redis, DynamoDB): opaque value found by key. Fastest and simplest; query only by key.",
+      "tables": [
+       {
+        "name": "key -> value",
+        "columns": [
+         "key",
+         "value"
+        ],
+        "rows": [
+         [
+          "user:1",
+          "{\"name\":\"Ann\",\"city\":\"Pune\"}"
+         ],
+         [
+          "session:9f",
+          "user:1"
+         ],
+         [
+          "cart:1",
+          "[101, 205]"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Document (MongoDB, Couchbase): self-describing JSON documents, nested data, queries on fields, flexible schema. One document can hold what would be several joined rows.",
+      "tables": [
+       {
+        "name": "collection users",
+        "columns": [
+         "_id",
+         "document"
+        ],
+        "rows": [
+         [
+          1,
+          "{name:Ann, city:Pune, orders:[{id:7,amt:50},{id:9,amt:20}]}"
+         ],
+         [
+          2,
+          "{name:Bob, city:Goa}"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Wide-column (Cassandra, HBase): rows keyed by partition key, with sparse column families sorted by clustering key. Built for huge write-heavy, time-series data.",
+      "tables": [
+       {
+        "name": "table events (partition: sensor)",
+        "columns": [
+         "sensor",
+         "ts (clustering)",
+         "temp",
+         "hum"
+        ],
+        "rows": [
+         [
+          "s1",
+          "10:00",
+          21,
+          "-"
+         ],
+         [
+          "s1",
+          "10:01",
+          22,
+          40
+         ],
+         [
+          "s2",
+          "10:00",
+          19,
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Graph (Neo4j): nodes and edges with properties; traversals such as friends-of-friends are natural and fast, where relational needs repeated self-joins.",
+      "tables": [
+       {
+        "name": "edges",
+        "columns": [
+         "from",
+         "to",
+         "type"
+        ],
+        "rows": [
+         [
+          "Ann",
+          "Bob",
+          "FRIEND"
+         ],
+         [
+          "Ann",
+          "Cy",
+          "FRIEND"
+         ],
+         [
+          "Bob",
+          "Di",
+          "FRIEND"
+         ],
+         [
+          "Cy",
+          "Di",
+          "FRIEND"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "ACID vs BASE",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "ACID (relational): strong guarantees, typically one node or tightly coupled cluster.",
+      "tables": [
+       {
+        "name": "ACID",
+        "columns": [
+         "property",
+         "meaning"
+        ],
+        "rows": [
+         [
+          "Atomicity",
+          "all or nothing"
+         ],
+         [
+          "Consistency",
+          "constraints hold"
+         ],
+         [
+          "Isolation",
+          "as if serial"
+         ],
+         [
+          "Durability",
+          "survives crashes"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "BASE (many NoSQL stores): favour availability and scale.",
+      "tables": [
+       {
+        "name": "BASE",
+        "columns": [
+         "property",
+         "meaning"
+        ],
+        "rows": [
+         [
+          "Basically Available",
+          "answers even during failures"
+         ],
+         [
+          "Soft state",
+          "state may change without input while replicas sync"
+         ],
+         [
+          "Eventually consistent",
+          "replicas converge if writes stop"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "A graph query is a traversal",
+    "code": {
+     "lang": "python",
+     "text": "def friends_of_friends(graph, who):\n    seen = {who} | set(graph[who]); out = set()\n    for f in graph[who]:\n        for ff in graph[f]:\n            if ff not in seen: out.add(ff)\n    return sorted(out)\n\nG = {'Ann': ['Bob', 'Cy'], 'Bob': ['Ann', 'Di'], 'Cy': ['Ann', 'Di', 'Eve'], 'Di': ['Bob', 'Cy'], 'Eve': ['Cy']}\nprint(friends_of_friends(G, 'Ann'))"
+    },
+    "dryRun": [
+     {
+      "step": "friends of Ann",
+      "state": "Bob, Cy"
+     },
+     {
+      "step": "friends-of-friends of Ann (not already friends)",
+      "state": "Di, Eve"
+     }
+    ],
+    "explanation": "In SQL this is a self-join of the friend table; in a graph database it is a native two-hop traversal."
+   },
+   {
+    "title": "Same data, relational vs document",
+    "code": {
+     "lang": "text",
+     "text": "-- relational: 2 tables + join\nSELECT u.name, o.amt FROM users u JOIN orders o ON o.uid = u.id WHERE u.id = 1;\n\n// document (MongoDB): one read, orders embedded\ndb.users.findOne({_id: 1}, {name: 1, orders: 1})"
+    },
+    "explanation": "Embedding speeds reads of the whole aggregate but duplicates data if orders are also needed elsewhere."
+   }
+  ],
+  "takeaways": [
+   "Four families: key-value, document, wide-column, graph",
+   "BASE: basically available, soft state, eventually consistent",
+   "Model data around queries; denormalise",
+   "SQL is still right for transactional, relational workloads"
+  ],
+  "pitfalls": [
+   "Choosing NoSQL just because it is fashionable, then needing joins and transactions"
+  ]
+ }
+]

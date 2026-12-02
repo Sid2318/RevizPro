@@ -1,0 +1,1960 @@
+[
+ {
+  "id": "network-basics",
+  "section": "Fundamentals",
+  "emoji": "🌐",
+  "title": "What is a Network?",
+  "summary": "A network is a set of devices connected so they can share data; its size and shape give it a name.",
+  "concepts": [
+   {
+    "h": "Network, node, link",
+    "p": "A computer network is two or more devices (nodes) joined by links (cable or radio) that exchange data using agreed rules called protocols.",
+    "analogy": "Like a road system: houses are nodes, roads are links, traffic laws are protocols."
+   },
+   {
+    "h": "LAN, MAN, WAN",
+    "p": "LAN covers a room, building or campus (meters to ~1 km, Ethernet/Wi-Fi, very fast). MAN covers a city (~10-100 km). WAN covers countries and the world (the Internet is the biggest WAN, links leased from carriers).",
+    "analogy": "LAN = your street, MAN = your city, WAN = the whole country's highways."
+   },
+   {
+    "h": "Topologies",
+    "p": "Topology is the layout. Bus: one shared cable. Ring: each device connects to two neighbours. Star: all connect to a central switch (most common now). Mesh: many direct links (full mesh needs n(n-1)/2 links). Tree: stars joined hierarchically.",
+    "analogy": "A star is like an airport hub; a mesh is like everyone having a direct flight to everyone."
+   },
+   {
+    "h": "Client-server vs P2P",
+    "p": "Client-server: servers always run and serve many clients (web, email). Peer-to-peer: every node is both client and server (BitTorrent). P2P scales well; client-server is easier to control and secure."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Star topology: everything connects to one switch",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "SW",
+       "x": 320,
+       "y": 60,
+       "label": "Switch",
+       "shape": "box",
+       "w": 90,
+       "h": 36
+      },
+      {
+       "id": "A",
+       "x": 120,
+       "y": 180,
+       "label": "PC A",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "B",
+       "x": 250,
+       "y": 180,
+       "label": "PC B",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "C",
+       "x": 390,
+       "y": 180,
+       "label": "Printer",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "D",
+       "x": 520,
+       "y": 180,
+       "label": "PC D",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "SW",
+       "to": "A"
+      },
+      {
+       "from": "SW",
+       "to": "B"
+      },
+      {
+       "from": "SW",
+       "to": "C"
+      },
+      {
+       "from": "SW",
+       "to": "D"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A star topology: every device has its own cable to a central switch (typical office LAN)."
+     },
+     {
+      "note": "PC A sends to the printer. The switch is the only hop in the middle.",
+      "states": {
+       "A": "active",
+       "SW": "current",
+       "C": "found"
+      },
+      "edgeStates": {
+       "A-SW": "active",
+       "SW-C": "active"
+      }
+     },
+     {
+      "note": "If PC B's cable breaks, only PC B is cut off. The others keep working. That is the big advantage of a star.",
+      "states": {
+       "B": "error",
+       "SW": "done"
+      },
+      "edgeStates": {
+       "SW-B": "error"
+      }
+     },
+     {
+      "note": "If the switch dies, the whole LAN dies. That is the single point of failure.",
+      "states": {
+       "SW": "error",
+       "A": "dim",
+       "B": "dim",
+       "C": "dim",
+       "D": "dim"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Client-server vs peer-to-peer",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "S",
+       "x": 160,
+       "y": 50,
+       "label": "Server",
+       "shape": "box",
+       "w": 90,
+       "h": 36
+      },
+      {
+       "id": "c1",
+       "x": 60,
+       "y": 170,
+       "label": "Client 1",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "c2",
+       "x": 160,
+       "y": 170,
+       "label": "Client 2",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "c3",
+       "x": 260,
+       "y": 170,
+       "label": "Client 3",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "p1",
+       "x": 440,
+       "y": 60,
+       "label": "Peer 1",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "p2",
+       "x": 560,
+       "y": 60,
+       "label": "Peer 2",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "p3",
+       "x": 440,
+       "y": 170,
+       "label": "Peer 3",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      },
+      {
+       "id": "p4",
+       "x": 560,
+       "y": 170,
+       "label": "Peer 4",
+       "shape": "box",
+       "w": 80,
+       "h": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "S",
+       "to": "c1",
+       "directed": true
+      },
+      {
+       "from": "S",
+       "to": "c2",
+       "directed": true
+      },
+      {
+       "from": "S",
+       "to": "c3",
+       "directed": true
+      },
+      {
+       "from": "p1",
+       "to": "p2"
+      },
+      {
+       "from": "p1",
+       "to": "p3"
+      },
+      {
+       "from": "p1",
+       "to": "p4"
+      },
+      {
+       "from": "p2",
+       "to": "p3"
+      },
+      {
+       "from": "p2",
+       "to": "p4"
+      },
+      {
+       "from": "p3",
+       "to": "p4"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Left: client-server. Clients only talk to the always-on server. Right: P2P, every peer talks to every other peer."
+     },
+     {
+      "note": "Client-server: Clients 1-3 all ask the server. Easy to manage but the server is a bottleneck.",
+      "states": {
+       "S": "current",
+       "c1": "active",
+       "c2": "active",
+       "c3": "active"
+      },
+      "edgeStates": {
+       "S-c1": "active",
+       "S-c2": "active",
+       "S-c3": "active"
+      }
+     },
+     {
+      "note": "P2P: Peer 1 downloads pieces from Peers 2, 3, 4 at once (like BitTorrent). More peers means more capacity.",
+      "states": {
+       "p1": "current",
+       "p2": "active",
+       "p3": "active",
+       "p4": "active"
+      },
+      "edgeStates": {
+       "p1-p2": "active",
+       "p1-p3": "active",
+       "p1-p4": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Links needed in a full mesh",
+    "code": {
+     "lang": "python",
+     "text": "def mesh_links(n):\n    return n * (n - 1) // 2\n\nfor n in (4, 10, 50):\n    print(n, 'nodes ->', mesh_links(n), 'links')"
+    },
+    "dryRun": [
+     {
+      "step": "n=4",
+      "state": "4*3/2 = 6 links"
+     },
+     {
+      "step": "n=10",
+      "state": "10*9/2 = 45 links"
+     },
+     {
+      "step": "n=50",
+      "state": "50*49/2 = 1225 links"
+     }
+    ],
+    "explanation": "Full mesh grows with n squared, so it is only used for small critical cores."
+   }
+  ],
+  "takeaways": [
+   "LAN < MAN < WAN by geographic size.",
+   "Star is the dominant LAN topology; mesh is the most reliable but costly.",
+   "Full mesh needs n(n-1)/2 links.",
+   "Client-server = dedicated servers; P2P = equal peers."
+  ],
+  "pitfalls": [
+   "Thinking the Internet is one network. It is a network of networks (internetwork)."
+  ]
+ },
+ {
+  "id": "switching",
+  "section": "Fundamentals",
+  "emoji": "🔀",
+  "title": "Switching: Circuit vs Packet",
+  "summary": "How a network moves data from source to destination across many links: reserve a path, or send independent packets.",
+  "concepts": [
+   {
+    "h": "Circuit switching",
+    "p": "A dedicated end-to-end path is set up first, kept for the whole conversation, then torn down. Constant rate and delay, no reordering. Wasteful when idle. Used by the old telephone network.",
+    "analogy": "Booking a private lane on the highway for your whole trip."
+   },
+   {
+    "h": "Packet switching",
+    "p": "Data is cut into packets, each with a header holding the destination. Routers forward each packet independently (store-and-forward). Links are shared, so use is efficient, but packets can queue, be delayed, lost or reordered. The Internet uses it.",
+    "analogy": "Posting many letters; each is routed on its own and they may arrive out of order."
+   },
+   {
+    "h": "Datagram vs virtual circuit",
+    "p": "Datagram packet switching (IP): no setup, every packet routed by its destination address. Virtual circuit (ATM, MPLS-like): a path is set up once, packets carry a short circuit ID."
+   },
+   {
+    "h": "Why packets win",
+    "p": "Statistical multiplexing: users rarely send at the same time, so sharing a 1 Mbps link lets many more than 10 users (each 100 kbps, active 10% of time) be served with very low overload probability."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Circuit switching: reserve a path first",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "H1",
+       "x": 50,
+       "y": 150,
+       "label": "H1",
+       "shape": "box",
+       "w": 60,
+       "h": 34
+      },
+      {
+       "id": "R1",
+       "x": 190,
+       "y": 150,
+       "label": "R1",
+       "shape": "box",
+       "w": 60,
+       "h": 34
+      },
+      {
+       "id": "R2",
+       "x": 330,
+       "y": 150,
+       "label": "R2",
+       "shape": "box",
+       "w": 60,
+       "h": 34
+      },
+      {
+       "id": "R3",
+       "x": 470,
+       "y": 150,
+       "label": "R3",
+       "shape": "box",
+       "w": 60,
+       "h": 34
+      },
+      {
+       "id": "H2",
+       "x": 590,
+       "y": 150,
+       "label": "H2",
+       "shape": "box",
+       "w": 60,
+       "h": 34
+      },
+      {
+       "id": "R4",
+       "x": 330,
+       "y": 270,
+       "label": "R4",
+       "shape": "box",
+       "w": 60,
+       "h": 34
+      }
+     ],
+     "edges": [
+      {
+       "from": "H1",
+       "to": "R1"
+      },
+      {
+       "from": "R1",
+       "to": "R2"
+      },
+      {
+       "from": "R2",
+       "to": "R3"
+      },
+      {
+       "from": "R3",
+       "to": "H2"
+      },
+      {
+       "from": "R1",
+       "to": "R4"
+      },
+      {
+       "from": "R4",
+       "to": "R3"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "H1 wants to talk to H2. Circuit switching first SETS UP a dedicated path before any data."
+     },
+     {
+      "note": "Setup: a path H1-R1-R2-R3-H2 is reserved. Each link gives a dedicated slice (bandwidth) to this call.",
+      "states": {
+       "H1": "active",
+       "R1": "active",
+       "R2": "active",
+       "R3": "active",
+       "H2": "active"
+      },
+      "edgeStates": {
+       "H1-R1": "active",
+       "R1-R2": "active",
+       "R2-R3": "active",
+       "R3-H2": "active"
+      }
+     },
+     {
+      "note": "Data flows only on the reserved path, in order, with constant delay. R4 is idle but cannot be used by this call.",
+      "states": {
+       "H1": "found",
+       "R1": "found",
+       "R2": "found",
+       "R3": "found",
+       "H2": "found",
+       "R4": "dim"
+      },
+      "edgeStates": {
+       "H1-R1": "done",
+       "R1-R2": "done",
+       "R2-R3": "done",
+       "R3-H2": "done"
+      }
+     },
+     {
+      "note": "Teardown: the call ends and the resources are released. If nobody speaks, the reserved capacity is wasted.",
+      "states": {
+       "H1": "dim",
+       "R1": "dim",
+       "R2": "dim",
+       "R3": "dim",
+       "H2": "dim"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Packet switching: store-and-forward pipelining",
+    "kind": "timeline",
+    "rows": [
+     "Link H1-R1",
+     "Link R1-R2",
+     "Link R2-H2"
+    ],
+    "bars": [
+     {
+      "row": "Link H1-R1",
+      "start": 0,
+      "end": 1,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "Link R1-R2",
+      "start": 1,
+      "end": 2,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "Link R2-H2",
+      "start": 2,
+      "end": 3,
+      "label": "P1",
+      "color": 0
+     },
+     {
+      "row": "Link H1-R1",
+      "start": 1,
+      "end": 2,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "Link R1-R2",
+      "start": 2,
+      "end": 3,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "Link R2-H2",
+      "start": 3,
+      "end": 4,
+      "label": "P2",
+      "color": 1
+     },
+     {
+      "row": "Link H1-R1",
+      "start": 2,
+      "end": 3,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "Link R1-R2",
+      "start": 3,
+      "end": 4,
+      "label": "P3",
+      "color": 2
+     },
+     {
+      "row": "Link R2-H2",
+      "start": 4,
+      "end": 5,
+      "label": "P3",
+      "color": 2
+     }
+    ],
+    "frames": [
+     {
+      "time": 0,
+      "note": "Message split into 3 packets P1-P3. Each link needs 1 time unit to send one packet."
+     },
+     {
+      "time": 1,
+      "note": "t=1: P1 fully received at R1 (store-and-forward: the router waits for the whole packet). P2 starts on link 1."
+     },
+     {
+      "time": 2,
+      "note": "t=2: P1 is on link 2, P2 on link 1... Packets pipeline: three links work at once."
+     },
+     {
+      "time": 3,
+      "note": "t=3: P1 reaches H2. P2 and P3 are behind it."
+     },
+     {
+      "time": 4,
+      "note": "t=4: P2 reaches H2."
+     },
+     {
+      "time": 5,
+      "note": "t=5: P3 arrives. Total 5 units = (links + packets - 1) = 3+3-1. Sending the whole 3-unit message without splitting would take 3 links x 3 units = 9."
+     }
+    ],
+    "maxTime": 5
+   }
+  ],
+  "examples": [
+   {
+    "title": "Store-and-forward time for one packet over N links",
+    "code": {
+     "lang": "python",
+     "text": "L = 12000        # bits (1500 bytes)\nR = 1_000_000    # bits per second\nN = 3            # links\n\nper_link = L / R\nprint('per link :', per_link * 1000, 'ms')\nprint('end to end:', N * per_link * 1000, 'ms (ignoring propagation)')"
+    },
+    "dryRun": [
+     {
+      "step": "L/R",
+      "state": "12000 / 1e6 = 12 ms per link"
+     },
+     {
+      "step": "N links",
+      "state": "3 x 12 = 36 ms end to end"
+     }
+    ],
+    "explanation": "Each router must receive the whole packet before forwarding, so delay adds up per hop. With P packets: (N + P - 1) * L/R."
+   }
+  ],
+  "takeaways": [
+   "Circuit switching reserves; packet switching shares.",
+   "Store-and-forward: a router receives a whole packet before sending it.",
+   "Total time for P packets over N links = (N+P-1) * L/R.",
+   "Internet = packet switching (datagram)."
+  ],
+  "pitfalls": [
+   "Saying packet switching guarantees delivery order. It does not."
+  ]
+ },
+ {
+  "id": "delays",
+  "section": "Fundamentals",
+  "emoji": "⏱️",
+  "title": "Network Delays and Throughput",
+  "summary": "Total packet delay is transmission + propagation + queuing + processing; each depends on different things.",
+  "concepts": [
+   {
+    "h": "Transmission delay",
+    "p": "Time to push all bits of a packet onto the link: d_trans = L / R (packet bits / link rate). Bigger packets and slower links mean more delay.",
+    "analogy": "Pouring a bucket of water through a pipe opening: wider opening, faster pour."
+   },
+   {
+    "h": "Propagation delay",
+    "p": "Time for a bit to travel the wire: d_prop = distance / signal speed (about 2x10^8 m/s in copper/fiber, 3x10^8 in air). It does not depend on packet size or rate.",
+    "analogy": "How long the water takes to run down the pipe once poured."
+   },
+   {
+    "h": "Queuing and processing",
+    "p": "Queuing: waiting in a router buffer, depends on traffic load (varies packet to packet; unbounded when load is near 100%). Processing: header check and lookup, usually microseconds.",
+    "analogy": "Queuing is the line at the checkout; processing is the cashier scanning."
+   },
+   {
+    "h": "Throughput, bandwidth, RTT",
+    "p": "Bandwidth is the link's max rate. Throughput is the rate actually achieved end to end, limited by the slowest link (bottleneck). RTT = 2 x one-way delay. Bandwidth-delay product = rate x RTT = bits in flight on the link."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Computing the four delays step by step",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Link: R=10 Mbps, length 2000 km, signal speed 2x10^8 m/s. Packet L=1500 bytes = 12000 bits. 3 packets already queued. Processing = 0.02 ms.",
+      "tables": [
+       {
+        "name": "Delay budget (ms)",
+        "columns": [
+         "component",
+         "formula",
+         "value"
+        ],
+        "rows": [
+         [
+          "transmission",
+          "L/R",
+          "?"
+         ],
+         [
+          "propagation",
+          "d/s",
+          "?"
+         ],
+         [
+          "queuing",
+          "packets ahead x L/R",
+          "?"
+         ],
+         [
+          "processing",
+          "given",
+          "?"
+         ],
+         [
+          "TOTAL",
+          "sum",
+          "?"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Transmission delay = L / R = 12000 / 10,000,000 s = 1.20 ms. Time to push all bits onto the wire.",
+      "tables": [
+       {
+        "name": "Delay budget (ms)",
+        "columns": [
+         "component",
+         "formula",
+         "value"
+        ],
+        "rows": [
+         [
+          "transmission",
+          "L/R",
+          "1.20"
+         ],
+         [
+          "propagation",
+          "d/s",
+          "?"
+         ],
+         [
+          "queuing",
+          "packets ahead x L/R",
+          "?"
+         ],
+         [
+          "processing",
+          "given",
+          "?"
+         ],
+         [
+          "TOTAL",
+          "sum",
+          "?"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Propagation delay = d / s = 2,000,000 m / 2x10^8 m/s = 10.00 ms. Time for a bit to travel along the wire; independent of packet size.",
+      "tables": [
+       {
+        "name": "Delay budget (ms)",
+        "columns": [
+         "component",
+         "formula",
+         "value"
+        ],
+        "rows": [
+         [
+          "transmission",
+          "L/R",
+          "1.20"
+         ],
+         [
+          "propagation",
+          "d/s",
+          "10.00"
+         ],
+         [
+          "queuing",
+          "packets ahead x L/R",
+          "?"
+         ],
+         [
+          "processing",
+          "given",
+          "?"
+         ],
+         [
+          "TOTAL",
+          "sum",
+          "?"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Queuing delay = 3 packets x 1.20 ms = 3.60 ms waiting in the router buffer.",
+      "tables": [
+       {
+        "name": "Delay budget (ms)",
+        "columns": [
+         "component",
+         "formula",
+         "value"
+        ],
+        "rows": [
+         [
+          "transmission",
+          "L/R",
+          "1.20"
+         ],
+         [
+          "propagation",
+          "d/s",
+          "10.00"
+         ],
+         [
+          "queuing",
+          "packets ahead x L/R",
+          "3.60"
+         ],
+         [
+          "processing",
+          "given",
+          "?"
+         ],
+         [
+          "TOTAL",
+          "sum",
+          "?"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Processing delay = 0.02 ms (checking header, error bits, picking the output link).",
+      "tables": [
+       {
+        "name": "Delay budget (ms)",
+        "columns": [
+         "component",
+         "formula",
+         "value"
+        ],
+        "rows": [
+         [
+          "transmission",
+          "L/R",
+          "1.20"
+         ],
+         [
+          "propagation",
+          "d/s",
+          "10.00"
+         ],
+         [
+          "queuing",
+          "packets ahead x L/R",
+          "3.60"
+         ],
+         [
+          "processing",
+          "given",
+          "0.02"
+         ],
+         [
+          "TOTAL",
+          "sum",
+          "?"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Nodal delay = 1.20 + 10.00 + 3.60 + 0.02 = 14.82 ms. Propagation dominates here; on a slow LAN link transmission would.",
+      "tables": [
+       {
+        "name": "Delay budget (ms)",
+        "columns": [
+         "component",
+         "formula",
+         "value"
+        ],
+        "rows": [
+         [
+          "transmission",
+          "L/R",
+          "1.20"
+         ],
+         [
+          "propagation",
+          "d/s",
+          "10.00"
+         ],
+         [
+          "queuing",
+          "packets ahead x L/R",
+          "3.60"
+         ],
+         [
+          "processing",
+          "given",
+          "0.02"
+         ],
+         [
+          "TOTAL",
+          "sum",
+          "14.82"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Transmission vs propagation on a link",
+    "kind": "sequence",
+    "actors": [
+     "Sender",
+     "Receiver"
+    ],
+    "messages": [
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "first bit leaves"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "last bit leaves (after L/R)"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "first bit arrives (after d/s)",
+      "dashed": true
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "last bit arrives",
+      "dashed": true
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "The first bit starts onto the wire."
+     },
+     {
+      "step": 2,
+      "note": "Transmission delay L/R later, the last bit has been pushed onto the wire."
+     },
+     {
+      "step": 3,
+      "note": "Propagation delay d/s after leaving, the first bit reaches the receiver."
+     },
+     {
+      "step": 4,
+      "note": "The last bit arrives at transmission + propagation after the start."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Throughput and file transfer time",
+    "code": {
+     "lang": "python",
+     "text": "# File 100 MB, path links: 100 Mbps, 20 Mbps, 50 Mbps\nfile_bits = 100 * 8 * 10**6\nbottleneck = min(100, 20, 50) * 10**6\nprint('throughput =', bottleneck / 1e6, 'Mbps')\nprint('time =', file_bits / bottleneck, 's')\n\n# Bandwidth-delay product for 100 Mbps, RTT 40 ms\nbdp = 100e6 * 0.040\nprint('BDP =', bdp, 'bits =', bdp / 8 / 1000, 'KB')"
+    },
+    "dryRun": [
+     {
+      "step": "bottleneck",
+      "state": "min(100,20,50) = 20 Mbps"
+     },
+     {
+      "step": "time",
+      "state": "800e6 bits / 20e6 = 40 s"
+     },
+     {
+      "step": "BDP",
+      "state": "100e6 x 0.04 = 4,000,000 bits = 500 KB"
+     }
+    ]
+   },
+   {
+    "title": "Numeric: delay of 1000-byte packet",
+    "dryRun": [
+     {
+      "step": "L",
+      "state": "1000 bytes = 8000 bits"
+     },
+     {
+      "step": "R",
+      "state": "2 Mbps"
+     },
+     {
+      "step": "trans",
+      "state": "8000 / 2e6 = 4 ms"
+     },
+     {
+      "step": "prop",
+      "state": "d=500 km: 500000/2e8 = 2.5 ms"
+     },
+     {
+      "step": "total",
+      "state": "4 + 2.5 = 6.5 ms (no queuing)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "d_nodal = proc + queue + trans + prop.",
+   "Transmission = L/R; propagation = d/s.",
+   "End-to-end throughput = the slowest link.",
+   "BDP = bandwidth x RTT."
+  ],
+  "pitfalls": [
+   "Mixing bits and bytes: link rates are bits per second, packet sizes usually bytes. Multiply bytes by 8.",
+   "Confusing transmission delay with propagation delay."
+  ]
+ },
+ {
+  "id": "osi-tcpip",
+  "section": "Fundamentals",
+  "emoji": "🧱",
+  "title": "OSI and TCP/IP Models",
+  "summary": "Layered models split networking into stacked jobs so each layer can change independently.",
+  "concepts": [
+   {
+    "h": "Why layers?",
+    "p": "Each layer offers a service to the one above and uses the service below. You can swap Wi-Fi for Ethernet without changing the browser. Layers make design, debugging and standards easier.",
+    "analogy": "Postal system: you write the letter; you do not care whether it goes by truck or plane."
+   },
+   {
+    "h": "OSI 7 layers",
+    "p": "Physical, Data Link, Network, Transport, Session, Presentation, Application. OSI is a reference model for teaching; it was never deployed as-is.",
+    "analogy": "Phrase: Please Do Not Throw Sausage Pizza Away (bottom to top)."
+   },
+   {
+    "h": "TCP/IP model",
+    "p": "The practical model with 4 layers: Application, Transport, Internet, Network Access. Protocols came first, the model described them."
+   },
+   {
+    "h": "Who does what",
+    "p": "Host-to-host (IP) vs process-to-process (ports, transport). Layers 1-3 run in every device on the path; layers 4-7 run only on the end hosts. Routers look up to layer 3, switches to layer 2."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "OSI 7 layers walkthrough",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "L7",
+       "x": 200,
+       "y": 30,
+       "label": "7 Application",
+       "shape": "box",
+       "w": 230,
+       "h": 38
+      },
+      {
+       "id": "L6",
+       "x": 200,
+       "y": 78,
+       "label": "6 Presentation",
+       "shape": "box",
+       "w": 230,
+       "h": 38
+      },
+      {
+       "id": "L5",
+       "x": 200,
+       "y": 126,
+       "label": "5 Session",
+       "shape": "box",
+       "w": 230,
+       "h": 38
+      },
+      {
+       "id": "L4",
+       "x": 200,
+       "y": 174,
+       "label": "4 Transport",
+       "shape": "box",
+       "w": 230,
+       "h": 38
+      },
+      {
+       "id": "L3",
+       "x": 200,
+       "y": 222,
+       "label": "3 Network",
+       "shape": "box",
+       "w": 230,
+       "h": 38
+      },
+      {
+       "id": "L2",
+       "x": 200,
+       "y": 270,
+       "label": "2 Data Link",
+       "shape": "box",
+       "w": 230,
+       "h": 38
+      },
+      {
+       "id": "L1",
+       "x": 200,
+       "y": 318,
+       "label": "1 Physical",
+       "shape": "box",
+       "w": 230,
+       "h": 38
+      },
+      {
+       "id": "T7",
+       "x": 450,
+       "y": 30,
+       "label": "HTTP, DNS, SMTP",
+       "shape": "box",
+       "w": 220,
+       "h": 38
+      },
+      {
+       "id": "T6",
+       "x": 450,
+       "y": 78,
+       "label": "TLS, JPEG, ASCII",
+       "shape": "box",
+       "w": 220,
+       "h": 38
+      },
+      {
+       "id": "T5",
+       "x": 450,
+       "y": 126,
+       "label": "NetBIOS, RPC",
+       "shape": "box",
+       "w": 220,
+       "h": 38
+      },
+      {
+       "id": "T4",
+       "x": 450,
+       "y": 174,
+       "label": "TCP, UDP",
+       "shape": "box",
+       "w": 220,
+       "h": 38
+      },
+      {
+       "id": "T3",
+       "x": 450,
+       "y": 222,
+       "label": "IP, ICMP, OSPF",
+       "shape": "box",
+       "w": 220,
+       "h": 38
+      },
+      {
+       "id": "T2",
+       "x": 450,
+       "y": 270,
+       "label": "Ethernet, Wi-Fi, ARP",
+       "shape": "box",
+       "w": 220,
+       "h": 38
+      },
+      {
+       "id": "T1",
+       "x": 450,
+       "y": 318,
+       "label": "Cables, radio, bits",
+       "shape": "box",
+       "w": 220,
+       "h": 38
+      },
+      {
+       "id": "P7",
+       "x": 590,
+       "y": 30,
+       "label": "Data",
+       "shape": "box",
+       "w": 100,
+       "h": 38
+      },
+      {
+       "id": "P6",
+       "x": 590,
+       "y": 78,
+       "label": "Data",
+       "shape": "box",
+       "w": 100,
+       "h": 38
+      },
+      {
+       "id": "P5",
+       "x": 590,
+       "y": 126,
+       "label": "Data",
+       "shape": "box",
+       "w": 100,
+       "h": 38
+      },
+      {
+       "id": "P4",
+       "x": 590,
+       "y": 174,
+       "label": "Segment",
+       "shape": "box",
+       "w": 100,
+       "h": 38
+      },
+      {
+       "id": "P3",
+       "x": 590,
+       "y": 222,
+       "label": "Packet",
+       "shape": "box",
+       "w": 100,
+       "h": 38
+      },
+      {
+       "id": "P2",
+       "x": 590,
+       "y": 270,
+       "label": "Frame",
+       "shape": "box",
+       "w": 100,
+       "h": 38
+      },
+      {
+       "id": "P1",
+       "x": 590,
+       "y": 318,
+       "label": "Bits",
+       "shape": "box",
+       "w": 100,
+       "h": 38
+      }
+     ],
+     "edges": [
+      {
+       "from": "L7",
+       "to": "L6"
+      },
+      {
+       "from": "L6",
+       "to": "L5"
+      },
+      {
+       "from": "L5",
+       "to": "L4"
+      },
+      {
+       "from": "L4",
+       "to": "L3"
+      },
+      {
+       "from": "L3",
+       "to": "L2"
+      },
+      {
+       "from": "L2",
+       "to": "L1"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "The OSI model has 7 layers. Left: layer, middle: example protocols, right: PDU (data unit name). Memory trick: All People Seem To Need Data Processing (top to bottom)."
+     },
+     {
+      "note": "Application: network services for user programs (browsers, mail). Talks to the user.",
+      "states": {
+       "L7": "active",
+       "T7": "current",
+       "P7": "current"
+      }
+     },
+     {
+      "note": "Presentation: translation, compression, encryption (formats like JPEG, TLS).",
+      "states": {
+       "L6": "active",
+       "T6": "current",
+       "P6": "current"
+      }
+     },
+     {
+      "note": "Session: opens, manages and closes dialogues (checkpoints, resume).",
+      "states": {
+       "L5": "active",
+       "T5": "current",
+       "P5": "current"
+      }
+     },
+     {
+      "note": "Transport: end-to-end delivery between PROCESSES using ports; reliability and flow control (TCP) or speed (UDP).",
+      "states": {
+       "L4": "active",
+       "T4": "current",
+       "P4": "current"
+      }
+     },
+     {
+      "note": "Network: logical addressing (IP) and routing across networks, host to host.",
+      "states": {
+       "L3": "active",
+       "T3": "current",
+       "P3": "current"
+      }
+     },
+     {
+      "note": "Data Link: node-to-node delivery on one link; MAC addresses, framing, error detection.",
+      "states": {
+       "L2": "active",
+       "T2": "current",
+       "P2": "current"
+      }
+     },
+     {
+      "note": "Physical: raw bits as voltage, light or radio; cables, connectors, hubs.",
+      "states": {
+       "L1": "active",
+       "T1": "current",
+       "P1": "current"
+      }
+     }
+    ]
+   },
+   {
+    "title": "TCP/IP model (4 layers) mapped to OSI",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "a",
+       "x": 150,
+       "y": 40,
+       "label": "Application (OSI 5-7)",
+       "shape": "box",
+       "w": 240,
+       "h": 44
+      },
+      {
+       "id": "t",
+       "x": 150,
+       "y": 110,
+       "label": "Transport (OSI 4)",
+       "shape": "box",
+       "w": 240,
+       "h": 44
+      },
+      {
+       "id": "i",
+       "x": 150,
+       "y": 180,
+       "label": "Internet (OSI 3)",
+       "shape": "box",
+       "w": 240,
+       "h": 44
+      },
+      {
+       "id": "n",
+       "x": 150,
+       "y": 250,
+       "label": "Network Access (OSI 1-2)",
+       "shape": "box",
+       "w": 240,
+       "h": 44
+      },
+      {
+       "id": "a2",
+       "x": 480,
+       "y": 40,
+       "label": "HTTP DNS SMTP TLS",
+       "shape": "box",
+       "w": 240,
+       "h": 44
+      },
+      {
+       "id": "t2",
+       "x": 480,
+       "y": 110,
+       "label": "TCP UDP QUIC",
+       "shape": "box",
+       "w": 240,
+       "h": 44
+      },
+      {
+       "id": "i2",
+       "x": 480,
+       "y": 180,
+       "label": "IP ICMP ARP*",
+       "shape": "box",
+       "w": 240,
+       "h": 44
+      },
+      {
+       "id": "n2",
+       "x": 480,
+       "y": 250,
+       "label": "Ethernet Wi-Fi",
+       "shape": "box",
+       "w": 240,
+       "h": 44
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "i"
+      },
+      {
+       "from": "i",
+       "to": "n"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "TCP/IP is the model the Internet really uses: 4 layers (some books use 5 by splitting Network Access)."
+     },
+     {
+      "note": "Application = OSI layers 5+6+7 merged.",
+      "states": {
+       "a": "active",
+       "a2": "current"
+      }
+     },
+     {
+      "note": "Transport = OSI 4.",
+      "states": {
+       "t": "active",
+       "t2": "current"
+      }
+     },
+     {
+      "note": "Internet = OSI 3 (IP).",
+      "states": {
+       "i": "active",
+       "i2": "current"
+      }
+     },
+     {
+      "note": "Network Access = OSI 1+2 (link + physical).",
+      "states": {
+       "n": "active",
+       "n2": "current"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Which layer? quick map",
+    "dryRun": [
+     {
+      "step": "Browser fetches page",
+      "state": "Application (HTTP)"
+     },
+     {
+      "step": "Encrypt with TLS",
+      "state": "Presentation (OSI) / Application (TCP/IP)"
+     },
+     {
+      "step": "Port 443, reliable stream",
+      "state": "Transport (TCP)"
+     },
+     {
+      "step": "Destination 142.250.1.1",
+      "state": "Network (IP)"
+     },
+     {
+      "step": "MAC address, frames",
+      "state": "Data Link (Ethernet)"
+     },
+     {
+      "step": "Voltage on cable",
+      "state": "Physical"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Memorise the 7 OSI layers and their PDUs: Data, Segment, Packet, Frame, Bits.",
+   "TCP/IP merges OSI 5-7 and 1-2.",
+   "Routers = layer 3, switches = layer 2, hubs = layer 1."
+  ],
+  "pitfalls": [
+   "Putting TLS at the wrong layer: in OSI it is presentation, in TCP/IP it is application."
+  ]
+ },
+ {
+  "id": "encapsulation",
+  "section": "Fundamentals",
+  "emoji": "📦",
+  "title": "Encapsulation and Decapsulation",
+  "summary": "Each layer wraps the data from above with its own header (and sometimes a trailer); the receiver unwraps in reverse.",
+  "concepts": [
+   {
+    "h": "Encapsulation",
+    "p": "Going down, every layer adds its header to the PDU it received from above. The upper-layer PDU becomes the payload of the lower layer.",
+    "analogy": "Putting a letter in an envelope, then in a courier bag, then in a truck container."
+   },
+   {
+    "h": "PDU names",
+    "p": "Application: data/message. Transport: segment (TCP) or datagram (UDP). Network: packet. Data link: frame. Physical: bits."
+   },
+   {
+    "h": "Decapsulation",
+    "p": "At the destination each layer reads its own header, acts on it, removes it and passes the payload up. Only the peer layer reads a given header.",
+    "analogy": "Opening the container, then the bag, then the envelope."
+   },
+   {
+    "h": "Overhead",
+    "p": "Headers cost bytes. Ethernet 14 + 4 FCS, IPv4 20, TCP 20 = 58 bytes per frame. With 1460 bytes of data the efficiency is 1460/1518 = 96%; for a 10-byte message it is only 10/68 = 15%."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Encapsulation: headers added going down the stack",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Application layer produces DATA (e.g. an HTTP request).",
+      "cells": [
+       "DATA"
+      ],
+      "states": {
+       "0": "active"
+      }
+     },
+     {
+      "note": "Transport adds a TCP header (src/dst ports, seq number). Data + TCP header = SEGMENT.",
+      "cells": [
+       "TCP",
+       "DATA"
+      ],
+      "states": {
+       "0": "new"
+      }
+     },
+     {
+      "note": "Network adds an IP header (src/dst IP, TTL). Segment + IP header = PACKET.",
+      "cells": [
+       "IP",
+       "TCP",
+       "DATA"
+      ],
+      "states": {
+       "0": "new"
+      }
+     },
+     {
+      "note": "Data Link adds an Ethernet header (src/dst MAC) and a trailer (FCS for error check). Result = FRAME.",
+      "cells": [
+       "ETH",
+       "IP",
+       "TCP",
+       "DATA",
+       "FCS"
+      ],
+      "states": {
+       "0": "new",
+       "4": "new"
+      }
+     },
+     {
+      "note": "Physical layer sends the frame as BITS: 0101 1100 ... on the wire.",
+      "cells": [
+       "ETH",
+       "IP",
+       "TCP",
+       "DATA",
+       "FCS"
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "done"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Decapsulation at the receiver: headers removed going up",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Frame arrives. Link layer checks the FCS and that the destination MAC is its own.",
+      "cells": [
+       "ETH",
+       "IP",
+       "TCP",
+       "DATA",
+       "FCS"
+      ],
+      "states": {
+       "0": "active",
+       "4": "active"
+      }
+     },
+     {
+      "note": "Ethernet header and FCS stripped; the IP packet goes up.",
+      "cells": [
+       "IP",
+       "TCP",
+       "DATA"
+      ],
+      "states": {
+       "0": "active"
+      }
+     },
+     {
+      "note": "IP header checked (destination IP is mine) and stripped.",
+      "cells": [
+       "TCP",
+       "DATA"
+      ],
+      "states": {
+       "0": "active"
+      }
+     },
+     {
+      "note": "TCP header used (port 80 -> web server process), then stripped.",
+      "cells": [
+       "DATA"
+      ],
+      "states": {
+       "0": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Frame size arithmetic",
+    "code": {
+     "lang": "python",
+     "text": "payload = 1460          # bytes of application data\ntcp, ip, eth, fcs = 20, 20, 14, 4\nframe = payload + tcp + ip + eth + fcs\nprint('frame bytes:', frame)\nprint('efficiency: %.1f%%' % (100 * payload / frame))"
+    },
+    "dryRun": [
+     {
+      "step": "payload",
+      "state": "1460"
+     },
+     {
+      "step": "+TCP 20",
+      "state": "1480 (segment)"
+     },
+     {
+      "step": "+IP 20",
+      "state": "1500 (packet = Ethernet MTU)"
+     },
+     {
+      "step": "+ETH 14 +FCS 4",
+      "state": "1518 bytes (frame)"
+     },
+     {
+      "step": "efficiency",
+      "state": "1460/1518 = 96.2%"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Down the stack: add headers. Up the stack: remove them.",
+   "Data -> Segment -> Packet -> Frame -> Bits.",
+   "MTU 1500 bytes is the max IP packet on Ethernet."
+  ],
+  "pitfalls": [
+   "Thinking routers open the TCP header. They only read up to the IP header (layer 3)."
+  ]
+ },
+ {
+  "id": "network-devices",
+  "section": "Fundamentals",
+  "emoji": "🖧",
+  "title": "Network Devices",
+  "summary": "Hubs, switches, routers, gateways and firewalls each work at a different layer and make different decisions.",
+  "concepts": [
+   {
+    "h": "Hub and repeater (Layer 1)",
+    "p": "A hub copies incoming bits to all other ports. It is dumb, creates one big collision domain and one broadcast domain, and is obsolete. A repeater just regenerates a weak signal.",
+    "analogy": "A megaphone: everyone hears everything."
+   },
+   {
+    "h": "Switch and bridge (Layer 2)",
+    "p": "A switch learns which MAC address lives on which port and forwards frames only where needed. Each port is a separate collision domain, but all ports share one broadcast domain (unless VLANs are used).",
+    "analogy": "A receptionist who sends a letter straight to the right desk."
+   },
+   {
+    "h": "Router (Layer 3)",
+    "p": "A router connects networks, uses IP addresses and a routing table to forward packets hop by hop. It separates broadcast domains and can do NAT and DHCP at home.",
+    "analogy": "A post office sorting hub that decides which city the parcel goes to next."
+   },
+   {
+    "h": "Gateway and firewall",
+    "p": "A gateway translates between different protocols or networks (e.g. a VoIP gateway, or the default gateway = your LAN's exit router). A firewall allows or blocks traffic by rules (IP, port, state, application) and can be hardware or software.",
+    "analogy": "A security guard at the building entrance checking a list."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Hub vs switch vs router: where does a frame from A go?",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      220
+     ],
+     "nodes": [
+      {
+       "id": "Hub",
+       "x": 100,
+       "y": 60,
+       "label": "Hub (L1)",
+       "shape": "box",
+       "w": 100,
+       "h": 34
+      },
+      {
+       "id": "h1",
+       "x": 40,
+       "y": 160,
+       "label": "A",
+       "shape": "box",
+       "w": 50,
+       "h": 30
+      },
+      {
+       "id": "h2",
+       "x": 100,
+       "y": 160,
+       "label": "B",
+       "shape": "box",
+       "w": 50,
+       "h": 30
+      },
+      {
+       "id": "h3",
+       "x": 160,
+       "y": 160,
+       "label": "C",
+       "shape": "box",
+       "w": 50,
+       "h": 30
+      },
+      {
+       "id": "Sw",
+       "x": 330,
+       "y": 60,
+       "label": "Switch (L2)",
+       "shape": "box",
+       "w": 100,
+       "h": 34
+      },
+      {
+       "id": "s1",
+       "x": 270,
+       "y": 160,
+       "label": "A",
+       "shape": "box",
+       "w": 50,
+       "h": 30
+      },
+      {
+       "id": "s2",
+       "x": 330,
+       "y": 160,
+       "label": "B",
+       "shape": "box",
+       "w": 50,
+       "h": 30
+      },
+      {
+       "id": "s3",
+       "x": 390,
+       "y": 160,
+       "label": "C",
+       "shape": "box",
+       "w": 50,
+       "h": 30
+      },
+      {
+       "id": "Rt",
+       "x": 540,
+       "y": 60,
+       "label": "Router (L3)",
+       "shape": "box",
+       "w": 100,
+       "h": 34
+      },
+      {
+       "id": "n1",
+       "x": 500,
+       "y": 160,
+       "label": "Net 1",
+       "shape": "box",
+       "w": 60,
+       "h": 30
+      },
+      {
+       "id": "n2",
+       "x": 580,
+       "y": 160,
+       "label": "Net 2",
+       "shape": "box",
+       "w": 60,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "Hub",
+       "to": "h1"
+      },
+      {
+       "from": "Hub",
+       "to": "h2"
+      },
+      {
+       "from": "Hub",
+       "to": "h3"
+      },
+      {
+       "from": "Sw",
+       "to": "s1"
+      },
+      {
+       "from": "Sw",
+       "to": "s2"
+      },
+      {
+       "from": "Sw",
+       "to": "s3"
+      },
+      {
+       "from": "Rt",
+       "to": "n1"
+      },
+      {
+       "from": "Rt",
+       "to": "n2"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Three devices, three behaviours. A sends data to B in each case."
+     },
+     {
+      "note": "HUB: repeats bits out of ALL other ports. C hears it too, and collisions are possible (one collision domain).",
+      "states": {
+       "h1": "active",
+       "Hub": "current",
+       "h2": "found",
+       "h3": "mismatch"
+      },
+      "edgeStates": {
+       "Hub-h1": "active",
+       "Hub-h2": "active",
+       "Hub-h3": "active"
+      }
+     },
+     {
+      "note": "SWITCH: looks at the destination MAC, sends only to B's port. C hears nothing. Each port is its own collision domain.",
+      "states": {
+       "s1": "active",
+       "Sw": "current",
+       "s2": "found",
+       "s3": "dim"
+      },
+      "edgeStates": {
+       "Sw-s1": "active",
+       "Sw-s2": "active"
+      }
+     },
+     {
+      "note": "ROUTER: connects different networks; looks at the destination IP, picks the next hop. Each port is its own broadcast domain.",
+      "states": {
+       "Rt": "current",
+       "n1": "active",
+       "n2": "found"
+      },
+      "edgeStates": {
+       "Rt-n1": "active",
+       "Rt-n2": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Count the domains",
+    "dryRun": [
+     {
+      "step": "10 PCs on a hub",
+      "state": "1 collision domain, 1 broadcast domain"
+     },
+     {
+      "step": "10 PCs on a switch",
+      "state": "10 collision domains, 1 broadcast domain"
+     },
+     {
+      "step": "Switch + router with 2 LANs",
+      "state": "collision domains = ports; 2 broadcast domains"
+     },
+     {
+      "step": "VLANs on a switch",
+      "state": "one broadcast domain per VLAN"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Hub L1, switch L2, router L3.",
+   "Switch splits collision domains; router splits broadcast domains.",
+   "Firewall filters; gateway translates or is the exit door."
+  ],
+  "pitfalls": [
+   "Calling a home Wi-Fi box a router only: it is router + switch + access point + DHCP + NAT + firewall."
+  ]
+ }
+]

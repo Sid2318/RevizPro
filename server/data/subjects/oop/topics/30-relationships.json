@@ -1,0 +1,2450 @@
+[
+ {
+  "id": "association",
+  "section": "Relationships & Core Features",
+  "emoji": "🤝",
+  "title": "Association",
+  "summary": "A general \"uses / knows\" link between two independent classes.",
+  "concepts": [
+   {
+    "h": "Meaning",
+    "p": "Object A holds a reference to object B (or both know each other). Neither owns the other.",
+    "analogy": "A teacher and a student know each other."
+   },
+   {
+    "h": "Direction and multiplicity",
+    "p": "Can be one-way or two-way, with counts such as 1, 0..1, 1..*. A Student has many Courses and a Course has many Students."
+   },
+   {
+    "h": "In code",
+    "p": "Usually a field of the other type, set from outside through a constructor or setter."
+   },
+   {
+    "h": "UML",
+    "p": "Plain solid line, optional arrow for navigability."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Association in UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 150,
+       "y": 150,
+       "label": "Teacher",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- name"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 490,
+       "y": 150,
+       "label": "Student",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- name"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B",
+       "directed": true,
+       "label": "teaches 1..*"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two classes in a model.",
+      "states": {
+       "A": "active",
+       "B": "active"
+      }
+     },
+     {
+      "note": "The relationship: Teacher keeps references to students but they live independently.",
+      "states": {
+       "A": "found",
+       "B": "found"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Association in code",
+    "code": {
+     "lang": "java",
+     "text": "class Student { String name; }\nclass Teacher {\n    List<Student> students = new ArrayList<>();\n    void enroll(Student s) { students.add(s); }\n}"
+    },
+    "explanation": "Both can exist without the other."
+   }
+  ],
+  "takeaways": [
+   "Teacher keeps references to students but they live independently.",
+   "Both can exist without the other.",
+   "UML arrow: teaches 1..*"
+  ]
+ },
+ {
+  "id": "aggregation",
+  "section": "Relationships & Core Features",
+  "emoji": "🧺",
+  "title": "Aggregation",
+  "summary": "A weak \"has-a\": the whole holds parts that can live on their own.",
+  "concepts": [
+   {
+    "h": "Meaning",
+    "p": "Whole-part relationship where the part can exist without the whole and can be shared.",
+    "analogy": "A team and its players: disband the team, players remain."
+   },
+   {
+    "h": "Lifetime",
+    "p": "Parts are created outside and passed in. Destroying the whole does not destroy the parts."
+   },
+   {
+    "h": "In code",
+    "p": "A field set via constructor/setter from an existing object."
+   },
+   {
+    "h": "UML",
+    "p": "Solid line with an empty (hollow) diamond at the whole."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Aggregation in UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 150,
+       "y": 150,
+       "label": "Team",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- players"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 490,
+       "y": 150,
+       "label": "Player",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- name"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B",
+       "directed": true,
+       "label": "has 1..* (hollow diamond)"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two classes in a model.",
+      "states": {
+       "A": "active",
+       "B": "active"
+      }
+     },
+     {
+      "note": "The relationship: Team aggregates Players; players outlive the team.",
+      "states": {
+       "A": "found",
+       "B": "found"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "If the Team object is deleted, Player objects keep existing.",
+      "states": {
+       "B": "done",
+       "A": "remove"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Aggregation in code",
+    "code": {
+     "lang": "java",
+     "text": "class Team {\n    private final List<Player> players;\n    Team(List<Player> players) { this.players = players; }  // created elsewhere\n}"
+    },
+    "explanation": "Parts passed in from outside."
+   }
+  ],
+  "takeaways": [
+   "Team aggregates Players; players outlive the team.",
+   "Parts passed in from outside.",
+   "UML arrow: has 1..* (hollow diamond)"
+  ]
+ },
+ {
+  "id": "composition",
+  "section": "Relationships & Core Features",
+  "emoji": "🧩",
+  "title": "Composition",
+  "summary": "A strong \"has-a\": the whole owns and creates its parts, which die with it.",
+  "concepts": [
+   {
+    "h": "Meaning",
+    "p": "The part cannot exist without the whole and belongs to exactly one whole.",
+    "analogy": "A house and its rooms: demolish the house, rooms are gone."
+   },
+   {
+    "h": "Lifetime",
+    "p": "The whole creates the parts (new inside the constructor) and nothing else holds them."
+   },
+   {
+    "h": "In code",
+    "p": "Private final field initialised internally. In C++, a member object by value is composition."
+   },
+   {
+    "h": "UML",
+    "p": "Solid line with a filled (black) diamond at the whole."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Composition in UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 150,
+       "y": 150,
+       "label": "House",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- rooms"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 490,
+       "y": 150,
+       "label": "Room",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- area"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B",
+       "directed": true,
+       "label": "owns 1..* (filled diamond)"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two classes in a model.",
+      "states": {
+       "A": "active",
+       "B": "active"
+      }
+     },
+     {
+      "note": "The relationship: House creates and owns its Rooms.",
+      "states": {
+       "A": "found",
+       "B": "found"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "When House is destroyed, its Rooms go too.",
+      "states": {
+       "A": "remove",
+       "B": "remove"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Composition in code",
+    "code": {
+     "lang": "java",
+     "text": "class House {\n    private final List<Room> rooms = new ArrayList<>();\n    House() { rooms.add(new Room(20)); rooms.add(new Room(12)); }\n}"
+    },
+    "explanation": "Parts are created inside and die with the whole."
+   }
+  ],
+  "takeaways": [
+   "House creates and owns its Rooms.",
+   "Parts are created inside and die with the whole.",
+   "UML arrow: owns 1..* (filled diamond)"
+  ]
+ },
+ {
+  "id": "dependency",
+  "section": "Relationships & Core Features",
+  "emoji": "🔌",
+  "title": "Dependency",
+  "summary": "A temporary \"uses\" link: a class needs another only inside a method.",
+  "concepts": [
+   {
+    "h": "Meaning",
+    "p": "Class A uses class B as a parameter, local variable or return value, but does not keep it as a field.",
+    "analogy": "You depend on a taxi for one ride."
+   },
+   {
+    "h": "Weakest link",
+    "p": "If B changes, A may break, but the link lasts only during the call."
+   },
+   {
+    "h": "In code",
+    "p": "Method parameter, local variable, static call, or created inside a method."
+   },
+   {
+    "h": "UML",
+    "p": "Dashed line with an open arrow from A to B."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Dependency in UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 150,
+       "y": 150,
+       "label": "Report",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ print(Printer p)"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 490,
+       "y": 150,
+       "label": "Printer",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ send(text)"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B",
+       "directed": true,
+       "label": "<<use>>",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two classes in a model.",
+      "states": {
+       "A": "active",
+       "B": "active"
+      }
+     },
+     {
+      "note": "The relationship: Report uses a Printer only during print().",
+      "states": {
+       "A": "found",
+       "B": "found"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Dependency in code",
+    "code": {
+     "lang": "java",
+     "text": "class Report {\n    void print(Printer p) {   // dependency\n        p.send(\"data\");\n    }\n}"
+    },
+    "explanation": "No field is stored."
+   }
+  ],
+  "takeaways": [
+   "Report uses a Printer only during print().",
+   "No field is stored.",
+   "UML arrow: <<use>>"
+  ]
+ },
+ {
+  "id": "realization",
+  "section": "Relationships & Core Features",
+  "emoji": "📝",
+  "title": "Realization (Implements)",
+  "summary": "A class promises to fulfil an interface contract.",
+  "concepts": [
+   {
+    "h": "Meaning",
+    "p": "A class realizes (implements) an interface by providing bodies for all of its methods.",
+    "analogy": "A driving licence exam: pass it and you realise the \"Driver\" contract."
+   },
+   {
+    "h": "Benefit",
+    "p": "Callers depend on the interface; any implementation can be swapped in."
+   },
+   {
+    "h": "In code",
+    "p": "implements in Java, pure virtual base class in C++, ABC/Protocol in Python."
+   },
+   {
+    "h": "UML",
+    "p": "Dashed line with a hollow triangle pointing to the interface. (Generalisation = same triangle with a solid line.)"
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Realization (Implements) in UML",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 150,
+       "y": 150,
+       "label": "Circle",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ draw()"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 490,
+       "y": 150,
+       "label": "<<interface>> Shape",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ draw()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B",
+       "directed": true,
+       "label": "implements (hollow triangle)",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two classes in a model.",
+      "states": {
+       "A": "active",
+       "B": "active"
+      }
+     },
+     {
+      "note": "The relationship: Circle realizes Shape.",
+      "states": {
+       "A": "found",
+       "B": "found"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Realization (Implements) in code",
+    "code": {
+     "lang": "java",
+     "text": "interface Shape { void draw(); }\nclass Circle implements Shape {\n    public void draw() { System.out.println(\"O\"); }\n}"
+    },
+    "explanation": "The contract is in the interface."
+   }
+  ],
+  "takeaways": [
+   "Circle realizes Shape.",
+   "The contract is in the interface.",
+   "UML arrow: implements (hollow triangle)"
+  ]
+ },
+ {
+  "id": "composition-vs-inheritance",
+  "section": "Relationships & Core Features",
+  "emoji": "⚖️",
+  "title": "Composition vs Inheritance",
+  "summary": "Prefer \"has-a\" over \"is-a\" when you only want to reuse behaviour.",
+  "concepts": [
+   {
+    "h": "is-a",
+    "p": "Inheritance fixes the relationship at compile time and exposes the parent's whole interface. A change in the parent can break every child (fragile base class)."
+   },
+   {
+    "h": "has-a",
+    "p": "Composition holds a helper object and forwards calls. You can change the helper at run time and combine behaviours freely.",
+    "analogy": "LEGO bricks instead of a carved statue."
+   },
+   {
+    "h": "Rule",
+    "p": "Use inheritance only for a true substitutable is-a. Use composition for reuse. \"Favour composition over inheritance.\""
+   },
+   {
+    "h": "Example",
+    "p": "Instead of FlyingDuck, SwimmingDuck, FlyingSwimmingDuck, give Duck a FlyBehavior and SwimBehavior."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Inheritance explosion becomes composition",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "D",
+       "x": 320,
+       "y": 40,
+       "label": "Duck",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "F",
+       "x": 100,
+       "y": 150,
+       "label": "FlyingDuck",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "S",
+       "x": 320,
+       "y": 150,
+       "label": "SwimDuck",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "FS",
+       "x": 540,
+       "y": 150,
+       "label": "FlySwimDuck",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "D2",
+       "x": 100,
+       "y": 290,
+       "label": "Duck (new)",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- fly: FlyBehavior"
+       ]
+      },
+      {
+       "id": "FB",
+       "x": 330,
+       "y": 290,
+       "label": "<<interface>> FlyBehavior",
+       "shape": "box",
+       "w": 180,
+       "h": 40
+      },
+      {
+       "id": "FW",
+       "x": 560,
+       "y": 290,
+       "label": "FlyWings",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "F",
+       "to": "D",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "S",
+       "to": "D",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "FS",
+       "to": "D",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "D2",
+       "to": "FB",
+       "directed": true,
+       "label": "has-a"
+      },
+      {
+       "from": "FW",
+       "to": "FB",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Inheritance: one subclass for every combination.",
+      "states": {
+       "F": "error",
+       "S": "error",
+       "FS": "error"
+      },
+      "edgeStates": {
+       "F-D": "error",
+       "S-D": "error",
+       "FS-D": "error"
+      }
+     },
+     {
+      "note": "Combinations grow exponentially; behaviour is frozen at compile time.",
+      "states": {
+       "D": "error"
+      }
+     },
+     {
+      "note": "Composition: Duck holds a FlyBehavior.",
+      "states": {
+       "D2": "new",
+       "FB": "new"
+      },
+      "edgeStates": {
+       "D2-FB": "active"
+      }
+     },
+     {
+      "note": "Plug in any behaviour, even swap at run time.",
+      "states": {
+       "FW": "new",
+       "D2": "found"
+      },
+      "edgeStates": {
+       "FW-FB": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Duck with composition",
+    "code": {
+     "lang": "java",
+     "text": "interface FlyBehavior { void fly(); }\nclass FlyWings implements FlyBehavior { public void fly() { System.out.println(\"flap\"); } }\nclass NoFly implements FlyBehavior { public void fly() { } }\nclass Duck {\n    private FlyBehavior fly;\n    Duck(FlyBehavior f) { fly = f; }\n    void setFly(FlyBehavior f) { fly = f; }\n    void performFly() { fly.fly(); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Inheritance = is-a; composition = has-a.",
+   "Composition is more flexible and less coupled.",
+   "Inherit only when substitutable."
+  ],
+  "pitfalls": [
+   "Using inheritance only to reuse a few methods."
+  ]
+ },
+ {
+  "id": "coupling-cohesion",
+  "section": "Relationships & Core Features",
+  "emoji": "🔗",
+  "title": "Coupling & Cohesion",
+  "summary": "Aim for low coupling between classes and high cohesion inside each class.",
+  "concepts": [
+   {
+    "h": "Coupling",
+    "p": "How much one class depends on the details of another. Tight coupling: change one, break many. Loose coupling: depend on interfaces.",
+    "analogy": "Wired-in lamp vs plug-in lamp."
+   },
+   {
+    "h": "Cohesion",
+    "p": "How closely a class's members belong together. High cohesion: one clear purpose. Low cohesion: a \"Utils\" dumping ground."
+   },
+   {
+    "h": "How to improve",
+    "p": "Hide internals, depend on interfaces, inject dependencies, split big classes by responsibility."
+   },
+   {
+    "h": "Rule",
+    "p": "Good design = high cohesion + low coupling. They often rise together."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Tight to loose coupling",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "O",
+       "x": 100,
+       "y": 60,
+       "label": "OrderService",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "uses MySqlDb directly"
+       ]
+      },
+      {
+       "id": "M",
+       "x": 100,
+       "y": 240,
+       "label": "MySqlDb",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "I",
+       "x": 400,
+       "y": 60,
+       "label": "<<interface>> Repo",
+       "shape": "box",
+       "w": 190,
+       "h": 40
+      },
+      {
+       "id": "M2",
+       "x": 400,
+       "y": 240,
+       "label": "MySqlRepo",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "P",
+       "x": 590,
+       "y": 150,
+       "label": "MemRepo",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "O",
+       "to": "M",
+       "directed": true,
+       "label": "new"
+      },
+      {
+       "from": "O",
+       "to": "I",
+       "directed": true,
+       "label": "uses"
+      },
+      {
+       "from": "M2",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      },
+      {
+       "from": "P",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Tight: OrderService creates MySqlDb itself.",
+      "states": {
+       "O": "error",
+       "M": "error"
+      },
+      "edgeStates": {
+       "O-M": "error"
+      }
+     },
+     {
+      "note": "Switching DB means editing OrderService.",
+      "states": {
+       "O": "error"
+      }
+     },
+     {
+      "note": "Loose: depend on the Repo interface.",
+      "states": {
+       "I": "new",
+       "O": "active"
+      },
+      "edgeStates": {
+       "O-I": "active"
+      }
+     },
+     {
+      "note": "Any implementation plugs in, even a test double.",
+      "states": {
+       "M2": "found",
+       "P": "found"
+      },
+      "edgeStates": {
+       "M2-I": "active",
+       "P-I": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Decoupled via interface",
+    "code": {
+     "lang": "java",
+     "text": "interface Repo { void save(Order o); }\nclass OrderService {\n    private final Repo repo;\n    OrderService(Repo repo) { this.repo = repo; }   // injected\n    void place(Order o) { repo.save(o); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Low coupling + high cohesion.",
+   "Depend on abstractions.",
+   "One class, one clear purpose."
+  ],
+  "pitfalls": [
+   "A giant Utils class: low cohesion."
+  ]
+ },
+ {
+  "id": "law-of-demeter",
+  "section": "Relationships & Core Features",
+  "emoji": "🗣️",
+  "title": "Law of Demeter",
+  "summary": "Talk only to your immediate friends: avoid long call chains.",
+  "concepts": [
+   {
+    "h": "The rule",
+    "p": "A method should only call methods on: this, its parameters, objects it creates, and its direct fields. Not on objects returned by those calls.",
+    "analogy": "Tell the waiter your order; do not walk into the kitchen."
+   },
+   {
+    "h": "Smell",
+    "p": "a.getB().getC().doIt() exposes the structure of B and C. If they change, a breaks."
+   },
+   {
+    "h": "Fix",
+    "p": "Add a delegating method: a.doIt() calls b.doIt(). Tell, do not ask."
+   },
+   {
+    "h": "Caveat",
+    "p": "Fluent builders and streams are fine; they return the same type. Do not create hundreds of trivial wrappers."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Reaching through objects",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      600,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "C",
+       "x": 80,
+       "y": 60,
+       "label": "Customer",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "W",
+       "x": 270,
+       "y": 60,
+       "label": "Wallet",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "M",
+       "x": 460,
+       "y": 60,
+       "label": "Money",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "S",
+       "x": 80,
+       "y": 220,
+       "label": "Shop",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "W",
+       "directed": true
+      },
+      {
+       "from": "W",
+       "to": "M",
+       "directed": true
+      },
+      {
+       "from": "S",
+       "to": "C",
+       "directed": true,
+       "label": "getWallet().getMoney()"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Violation: Shop reaches into Customer, then Wallet, then Money.",
+      "states": {
+       "S": "error"
+      },
+      "edgeStates": {
+       "S-C": "error"
+      }
+     },
+     {
+      "note": "Shop now knows internals of three classes.",
+      "states": {
+       "C": "error",
+       "W": "error",
+       "M": "error"
+      }
+     },
+     {
+      "note": "Better: customer.pay(amount). Customer handles its own wallet.",
+      "states": {
+       "S": "found",
+       "C": "found"
+      },
+      "edgeStates": {
+       "S-C": "active"
+      }
+     },
+     {
+      "note": "Internals can change freely.",
+      "states": {
+       "W": "dim",
+       "M": "dim"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Train wreck vs tell-dont-ask",
+    "code": {
+     "lang": "java",
+     "text": "// Bad\nshop.charge(customer.getWallet().getMoney().getAmount());\n\n// Good\nclass Customer {\n    private Wallet wallet;\n    void pay(int amt) { wallet.spend(amt); }\n}\ncustomer.pay(50);"
+    }
+   }
+  ],
+  "takeaways": [
+   "Only talk to direct friends.",
+   "Avoid a.getB().getC().x().",
+   "Tell, do not ask."
+  ],
+  "pitfalls": [
+   "Over-wrapping everything into delegating methods."
+  ]
+ },
+ {
+  "id": "immutability",
+  "section": "Relationships & Core Features",
+  "emoji": "🧊",
+  "title": "Immutability",
+  "summary": "Objects that never change after construction are simple and thread-safe.",
+  "concepts": [
+   {
+    "h": "Definition",
+    "p": "An immutable object's state is fixed at creation. Changes produce a new object. String, Integer and LocalDate work this way.",
+    "analogy": "A printed photo: to change it, print a new one."
+   },
+   {
+    "h": "How to build one",
+    "p": "Make the class final, fields private final, no setters, defensive copies of mutable inputs and outputs."
+   },
+   {
+    "h": "Benefits",
+    "p": "Thread-safe without locks, safe as map keys, easy to reason about, cacheable."
+   },
+   {
+    "h": "Cost",
+    "p": "Each change allocates a new object. For heavy edits use a builder (StringBuilder)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Immutable Money",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "final class Money {",
+      "    private final int cents;",
+      "    Money(int c) { cents = c; }",
+      "    Money plus(int c) { return new Money(cents + c); }",
+      "    int cents() { return cents; }",
+      "}",
+      "Money a = new Money(100);",
+      "Money b = a.plus(50);",
+      "System.out.println(a.cents() + \" \" + b.cents());"
+     ]
+    },
+    "frames": [
+     {
+      "note": "a created.",
+      "line": 7,
+      "vars": {
+       "a.cents": 100
+      }
+     },
+     {
+      "note": "plus() does not modify a.",
+      "line": 8,
+      "vars": {
+       "a.cents": 100
+      }
+     },
+     {
+      "note": "It returns a brand-new object.",
+      "line": 4,
+      "vars": {
+       "a.cents": 100,
+       "new.cents": 150
+      }
+     },
+     {
+      "note": "a is unchanged; b holds the new value.",
+      "line": 9,
+      "vars": {
+       "a": 100,
+       "b": 150
+      },
+      "out": "100 150"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Defensive copy",
+    "codes": {
+     "java": "final class Schedule {\n    private final List<String> days;\n    Schedule(List<String> d) { days = List.copyOf(d); }   // copy in\n    List<String> days() { return days; }                  // already unmodifiable\n}",
+     "python": "from dataclasses import dataclass\n@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int"
+    }
+   }
+  ],
+  "takeaways": [
+   "Final class, private final fields, no setters.",
+   "Copy mutable inputs.",
+   "Immutable = thread-safe."
+  ],
+  "pitfalls": [
+   "A final field holding a mutable list is not fully immutable."
+  ]
+ },
+ {
+  "id": "equals-hashcode",
+  "section": "Relationships & Core Features",
+  "emoji": "🟰",
+  "title": "equals / hashCode Contract",
+  "summary": "Equal objects must have equal hash codes, or hash collections break.",
+  "concepts": [
+   {
+    "h": "== vs equals",
+    "p": "== compares references (identity). equals() compares logical content. The default equals is ==, so override it for value classes."
+   },
+   {
+    "h": "The contract",
+    "p": "Reflexive, symmetric, transitive, consistent. And: if a.equals(b) then a.hashCode() == b.hashCode(). The reverse need not hold.",
+    "analogy": "Same ID card = same person, and the card number must match."
+   },
+   {
+    "h": "How HashSet works",
+    "p": "It computes hashCode to pick a bucket, then uses equals inside the bucket. If you override equals but not hashCode, equal objects land in different buckets and contains() fails."
+   },
+   {
+    "h": "Tips",
+    "p": "Use the same fields in both. Use Objects.hash(...) / Objects.equals. Use records for automatic implementations. Do not use mutable fields in hashCode of keys."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "HashSet with and without hashCode",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class P {",
+      "    int x;",
+      "    P(int x) { this.x = x; }",
+      "    @Override public boolean equals(Object o) {",
+      "        return o instanceof P p && p.x == x;",
+      "    }",
+      "    @Override public int hashCode() { return Integer.hashCode(x); }",
+      "}",
+      "Set<P> s = new HashSet<>();",
+      "s.add(new P(5));",
+      "System.out.println(s.contains(new P(5)));"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Empty set.",
+      "line": 9,
+      "vars": {
+       "buckets": "[]"
+      }
+     },
+     {
+      "note": "hashCode = 5: stored in bucket 5.",
+      "line": 10,
+      "vars": {
+       "hash": 5,
+       "bucket": 5
+      }
+     },
+     {
+      "note": "A different object with x=5. hashCode again 5: look in bucket 5.",
+      "line": 11,
+      "vars": {
+       "hash of new P(5)": 5
+      }
+     },
+     {
+      "note": "equals says same content: found. Without the hashCode override the default (identity-based) hash would differ and this would print false.",
+      "line": 5,
+      "vars": {
+       "equals": true
+      },
+      "out": "true"
+     }
+    ]
+   },
+   {
+    "title": "Contract table",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Rules for equals and hashCode.",
+      "tables": [
+       {
+        "name": "Rule",
+        "columns": [
+         "Case",
+         "equals",
+         "hashCode",
+         "Legal?"
+        ],
+        "rows": [
+         [
+          "same content",
+          "true",
+          "same",
+          "yes"
+         ],
+         [
+          "same content",
+          "true",
+          "different",
+          "NO (breaks HashMap)"
+         ],
+         [
+          "different content",
+          "false",
+          "same (collision)",
+          "yes"
+         ],
+         [
+          "different content",
+          "false",
+          "different",
+          "yes"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "The red row is the common bug.",
+      "tables": [
+       {
+        "name": "Rule",
+        "columns": [
+         "Case",
+         "equals",
+         "hashCode",
+         "Legal?"
+        ],
+        "rows": [
+         [
+          "same content",
+          "true",
+          "same",
+          "yes"
+         ],
+         [
+          "same content",
+          "true",
+          "different",
+          "NO (breaks HashMap)"
+         ],
+         [
+          "different content",
+          "false",
+          "same (collision)",
+          "yes"
+         ],
+         [
+          "different content",
+          "false",
+          "different",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "1": "error"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Proper implementation",
+    "codes": {
+     "java": "@Override public boolean equals(Object o) {\n    if (this == o) return true;\n    if (!(o instanceof Point p)) return false;\n    return x == p.x && y == p.y;\n}\n@Override public int hashCode() { return Objects.hash(x, y); }",
+     "python": "class P:\n    def __eq__(self, o): return isinstance(o, P) and self.x == o.x\n    def __hash__(self): return hash(self.x)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Override both or neither.",
+   "Equal => same hash.",
+   "Records generate them for you."
+  ],
+  "pitfalls": [
+   "Overriding equals(P) instead of equals(Object): it is an overload."
+  ]
+ },
+ {
+  "id": "tostring",
+  "section": "Relationships & Core Features",
+  "emoji": "🏷️",
+  "title": "toString",
+  "summary": "Give objects a readable text form for logs and debugging.",
+  "concepts": [
+   {
+    "h": "Default",
+    "p": "Object.toString() prints ClassName@hexHash, which is rarely useful."
+   },
+   {
+    "h": "Override",
+    "p": "Return a concise, informative string with key fields. It is called automatically in string concatenation and println.",
+    "analogy": "A name tag on an object."
+   },
+   {
+    "h": "Good practice",
+    "p": "Include all important state, never secrets, never call expensive code, and keep the format stable if parsed."
+   },
+   {
+    "h": "Other languages",
+    "p": "Python: __str__ (users) and __repr__ (developers). C++: operator<<."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Printing an object",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Dog {",
+      "    String name = \"Rex\";",
+      "    public String toString() { return \"Dog(\" + name + \")\"; }",
+      "}",
+      "Dog d = new Dog();",
+      "System.out.println(d);",
+      "System.out.println(\"pet: \" + d);"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Object created.",
+      "line": 5,
+      "vars": {
+       "d": "Dog#1"
+      }
+     },
+     {
+      "note": "println calls String.valueOf(d), which calls d.toString().",
+      "line": 6,
+      "vars": {}
+     },
+     {
+      "note": "Our override runs.",
+      "line": 3,
+      "vars": {},
+      "out": "Dog(Rex)"
+     },
+     {
+      "note": "Concatenation also calls toString() implicitly.",
+      "line": 7,
+      "vars": {},
+      "out": "Dog(Rex)\npet: Dog(Rex)"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "toString in three languages",
+    "codes": {
+     "java": "@Override public String toString() { return \"Dog(\" + name + \")\"; }",
+     "cpp": "friend ostream& operator<<(ostream& o, const Dog& d) { return o << \"Dog(\" << d.name << \")\"; }",
+     "python": "def __repr__(self): return f\"Dog({self.name})\""
+    }
+   }
+  ],
+  "takeaways": [
+   "Override toString for debugging.",
+   "It is called implicitly.",
+   "Never include passwords."
+  ],
+  "pitfalls": [
+   "Infinite recursion when two objects print each other."
+  ]
+ },
+ {
+  "id": "cloning",
+  "section": "Relationships & Core Features",
+  "emoji": "🐑",
+  "title": "Cloning: Shallow vs Deep Copy",
+  "summary": "A shallow copy shares inner objects; a deep copy duplicates them too.",
+  "concepts": [
+   {
+    "h": "Shallow copy",
+    "p": "Copies the fields of the object. Primitive fields are copied; reference fields copy the address, so original and copy share the same inner objects."
+   },
+   {
+    "h": "Deep copy",
+    "p": "Recursively copies every referenced object, so the two graphs are fully independent.",
+    "analogy": "Photocopying a binder: shallow = copy only the cover page that points to the shared pages; deep = copy every page."
+   },
+   {
+    "h": "How in Java",
+    "p": "Object.clone() is shallow and awkward (Cloneable). Prefer a copy constructor or copy factory: new Person(other)."
+   },
+   {
+    "h": "When it matters",
+    "p": "Mutating a shared inner object through the copy changes the original too. Immutable fields are safe to share."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Shallow vs deep copy",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      320
+     ],
+     "nodes": [
+      {
+       "id": "O",
+       "x": 100,
+       "y": 50,
+       "label": "orig: Person",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "name = \"Ann\"",
+        "address -> ref"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 100,
+       "y": 230,
+       "label": "Address",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "city = \"Rome\""
+       ]
+      },
+      {
+       "id": "S",
+       "x": 330,
+       "y": 50,
+       "label": "shallow: Person",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "name = \"Ann\"",
+        "address -> ref"
+       ]
+      },
+      {
+       "id": "Dp",
+       "x": 560,
+       "y": 50,
+       "label": "deep: Person",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "name = \"Ann\"",
+        "address -> ref"
+       ]
+      },
+      {
+       "id": "A2",
+       "x": 560,
+       "y": 230,
+       "label": "Address (copy)",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "city = \"Rome\""
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "O",
+       "to": "A",
+       "directed": true
+      },
+      {
+       "from": "S",
+       "to": "A",
+       "directed": true
+      },
+      {
+       "from": "Dp",
+       "to": "A2",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Original Person points to one Address.",
+      "states": {
+       "O": "active",
+       "A": "active"
+      },
+      "edgeStates": {
+       "O-A": "active"
+      }
+     },
+     {
+      "note": "Shallow copy: new Person, SAME Address.",
+      "states": {
+       "S": "new",
+       "A": "found"
+      },
+      "edgeStates": {
+       "S-A": "active"
+      }
+     },
+     {
+      "note": "shallow.address.city = \"Oslo\" also changes the original.",
+      "states": {
+       "A": "swap",
+       "O": "error",
+       "S": "error"
+      }
+     },
+     {
+      "note": "Deep copy: new Person AND a new Address.",
+      "states": {
+       "Dp": "new",
+       "A2": "new"
+      },
+      "edgeStates": {
+       "Dp-A2": "active"
+      }
+     },
+     {
+      "note": "Changing the deep copy's address leaves the original alone.",
+      "states": {
+       "A2": "swap",
+       "Dp": "found",
+       "O": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Copy constructor deep copy",
+    "codes": {
+     "java": "class Address { String city; Address(Address a) { city = a.city; } }\nclass Person {\n    String name; Address address;\n    Person(Person p) {            // deep copy\n        name = p.name;             // String immutable: share OK\n        address = new Address(p.address);\n    }\n}",
+     "python": "import copy\nb = copy.copy(a)      # shallow\nc = copy.deepcopy(a)  # deep"
+    }
+   }
+  ],
+  "takeaways": [
+   "Shallow shares inner objects; deep duplicates them.",
+   "Prefer copy constructors over clone().",
+   "Immutable parts can be shared."
+  ],
+  "pitfalls": [
+   "Assuming clone() or arr.clone() is deep for nested arrays."
+  ]
+ },
+ {
+  "id": "generics",
+  "section": "Relationships & Core Features",
+  "emoji": "🧪",
+  "title": "Generics / Templates Basics",
+  "summary": "Write one class or method that works for many types, checked at compile time.",
+  "concepts": [
+   {
+    "h": "Problem",
+    "p": "Without generics a List holds Object, so you cast on the way out and errors appear at run time."
+   },
+   {
+    "h": "Type parameters",
+    "p": "class Box<T> uses T as a placeholder. Box<String> and Box<Integer> are checked by the compiler. No casts needed.",
+    "analogy": "A labelled storage box: the label says what may go in."
+   },
+   {
+    "h": "Bounds and wildcards",
+    "p": "<T extends Comparable<T>> restricts T. ? extends Number reads, ? super Integer writes. Generics are invariant: List<Dog> is not a List<Animal>."
+   },
+   {
+    "h": "Implementation",
+    "p": "Java erases types at run time (type erasure), so no new T(). C++ templates generate code per type at compile time. Python is duck typed."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Generic Box",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Box<T> {",
+      "    private T item;",
+      "    void set(T t) { item = t; }",
+      "    T get() { return item; }",
+      "}",
+      "Box<String> b = new Box<>();",
+      "b.set(\"hi\");",
+      "String s = b.get();",
+      "b.set(42);"
+     ]
+    },
+    "frames": [
+     {
+      "note": "T is bound to String.",
+      "line": 6,
+      "vars": {
+       "T": "String"
+      }
+     },
+     {
+      "note": "Accepts a String.",
+      "line": 7,
+      "vars": {
+       "item": "hi"
+      }
+     },
+     {
+      "note": "No cast needed.",
+      "line": 8,
+      "vars": {
+       "s": "hi"
+      }
+     },
+     {
+      "note": "The bug is caught before the program runs.",
+      "line": 9,
+      "vars": {},
+      "out": "COMPILE ERROR: int cannot be converted to String"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Generic method with bound",
+    "codes": {
+     "java": "static <T extends Comparable<T>> T max(T a, T b) {\n    return a.compareTo(b) >= 0 ? a : b;\n}\nSystem.out.println(max(3, 7));      // 7\nSystem.out.println(max(\"a\", \"b\"));  // b",
+     "cpp": "template <typename T>\nT maxOf(T a, T b) { return a > b ? a : b; }",
+     "python": "from typing import TypeVar\nT = TypeVar(\"T\")\ndef first(xs: list[T]) -> T: return xs[0]"
+    }
+   }
+  ],
+  "takeaways": [
+   "Generics give compile-time type safety.",
+   "T extends X bounds a type.",
+   "List<Dog> is not List<Animal>."
+  ],
+  "pitfalls": [
+   "Using raw types (List without <>)."
+  ]
+ },
+ {
+  "id": "exceptions",
+  "section": "Relationships & Core Features",
+  "emoji": "🚨",
+  "title": "Exception Handling Basics",
+  "summary": "try, catch, finally and custom exceptions separate error handling from normal logic.",
+  "concepts": [
+   {
+    "h": "Why",
+    "p": "Errors travel up the call stack until someone handles them, instead of cluttering every return value."
+   },
+   {
+    "h": "try / catch / finally",
+    "p": "try holds risky code. catch handles a specific type. finally always runs (even after return), ideal for cleanup. try-with-resources closes AutoCloseable resources for you."
+   },
+   {
+    "h": "Checked vs unchecked",
+    "p": "Checked (extends Exception) must be caught or declared with throws. Unchecked (RuntimeException, Error) need not be. Use unchecked for programming errors, checked for recoverable conditions."
+   },
+   {
+    "h": "Custom exceptions",
+    "p": "Extend Exception or RuntimeException, add a clear message and optionally fields. Catch the most specific type first; never swallow an exception silently."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "try/catch/finally flow",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class InsufficientFunds extends Exception {",
+      "    InsufficientFunds(String m) { super(m); }",
+      "}",
+      "static int test(int x) {",
+      "    try {",
+      "        if (x < 0) throw new IllegalArgumentException(\"neg\");",
+      "        System.out.println(\"ok\");",
+      "        return 1;",
+      "    } catch (IllegalArgumentException e) {",
+      "        System.out.println(\"caught \" + e.getMessage());",
+      "        return 2;",
+      "    } finally {",
+      "        System.out.println(\"finally\");",
+      "    }",
+      "}",
+      "System.out.println(test(-1));"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Call test(-1).",
+      "line": 16,
+      "vars": {
+       "x": -1
+      }
+     },
+     {
+      "note": "Enter the try block.",
+      "line": 5,
+      "vars": {
+       "x": -1
+      }
+     },
+     {
+      "note": "Condition true: throw.",
+      "line": 6,
+      "vars": {
+       "x": -1
+      }
+     },
+     {
+      "note": "Control jumps to the matching catch. \"ok\" is skipped.",
+      "line": 9,
+      "vars": {
+       "e": "neg"
+      }
+     },
+     {
+      "note": "Handler runs.",
+      "line": 10,
+      "vars": {
+       "e": "neg"
+      },
+      "out": "caught neg"
+     },
+     {
+      "note": "return value 2 is remembered.",
+      "line": 11,
+      "vars": {
+       "pending return": 2
+      },
+      "out": "caught neg"
+     },
+     {
+      "note": "finally runs before the method really returns.",
+      "line": 13,
+      "vars": {
+       "pending return": 2
+      },
+      "out": "caught neg\nfinally"
+     },
+     {
+      "note": "Caller prints 2.",
+      "line": 16,
+      "vars": {
+       "result": 2
+      },
+      "out": "caught neg\nfinally\n2"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Custom checked exception",
+    "codes": {
+     "java": "class InsufficientFunds extends Exception {\n    InsufficientFunds(String m) { super(m); }\n}\nvoid withdraw(int amt) throws InsufficientFunds {\n    if (amt > balance) throw new InsufficientFunds(\"need \" + (amt - balance));\n    balance -= amt;\n}\ntry { acct.withdraw(500); }\ncatch (InsufficientFunds e) { System.out.println(e.getMessage()); }",
+     "cpp": "try { throw runtime_error(\"bad\"); }\ncatch (const exception& e) { cout << e.what(); }",
+     "python": "class InsufficientFunds(Exception): pass\ntry:\n    raise InsufficientFunds(\"need 50\")\nexcept InsufficientFunds as e:\n    print(e)\nfinally:\n    print(\"done\")"
+    }
+   }
+  ],
+  "takeaways": [
+   "finally always runs.",
+   "Catch specific exceptions first.",
+   "Checked must be declared or caught."
+  ],
+  "pitfalls": [
+   "Empty catch blocks.",
+   "Returning inside finally: it hides exceptions."
+  ]
+ },
+ {
+  "id": "interface-vs-abstract",
+  "section": "Relationships & Core Features",
+  "emoji": "🆚",
+  "title": "Interfaces vs Abstract Classes",
+  "summary": "Pick the right abstraction tool with a side-by-side comparison.",
+  "concepts": [
+   {
+    "h": "Interface",
+    "p": "Capability contract. No instance state. Many per class. Default/static methods allowed."
+   },
+   {
+    "h": "Abstract class",
+    "p": "Partial implementation with state and constructors. One per class. Any access modifiers."
+   },
+   {
+    "h": "Rule of thumb",
+    "p": "If unrelated classes should share a capability: interface. If related classes share state or code: abstract class. Often use both: interface + abstract skeleton (List + AbstractList)."
+   },
+   {
+    "h": "Python/C++",
+    "p": "Python has ABC and Protocol; C++ uses classes with pure virtual methods for both."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Interface vs abstract class",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Compare the two.",
+      "tables": [
+       {
+        "name": "Comparison",
+        "columns": [
+         "Feature",
+         "Interface",
+         "Abstract class"
+        ],
+        "rows": [
+         [
+          "Instance fields",
+          "No (constants only)",
+          "Yes"
+         ],
+         [
+          "Constructors",
+          "No",
+          "Yes"
+         ],
+         [
+          "Multiple inheritance",
+          "Yes (implements many)",
+          "No (extends one)"
+         ],
+         [
+          "Method bodies",
+          "default / static only",
+          "Any"
+         ],
+         [
+          "Access modifiers",
+          "public (private helpers)",
+          "Any"
+         ],
+         [
+          "Typical meaning",
+          "can-do",
+          "is-a"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Fields and constructors are the key difference.",
+      "tables": [
+       {
+        "name": "Comparison",
+        "columns": [
+         "Feature",
+         "Interface",
+         "Abstract class"
+        ],
+        "rows": [
+         [
+          "Instance fields",
+          "No (constants only)",
+          "Yes"
+         ],
+         [
+          "Constructors",
+          "No",
+          "Yes"
+         ],
+         [
+          "Multiple inheritance",
+          "Yes (implements many)",
+          "No (extends one)"
+         ],
+         [
+          "Method bodies",
+          "default / static only",
+          "Any"
+         ],
+         [
+          "Access modifiers",
+          "public (private helpers)",
+          "Any"
+         ],
+         [
+          "Typical meaning",
+          "can-do",
+          "is-a"
+         ]
+        ],
+        "rowStates": {
+         "0": "active",
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Multiple inheritance is the other: only interfaces allow it.",
+      "tables": [
+       {
+        "name": "Comparison",
+        "columns": [
+         "Feature",
+         "Interface",
+         "Abstract class"
+        ],
+        "rows": [
+         [
+          "Instance fields",
+          "No (constants only)",
+          "Yes"
+         ],
+         [
+          "Constructors",
+          "No",
+          "Yes"
+         ],
+         [
+          "Multiple inheritance",
+          "Yes (implements many)",
+          "No (extends one)"
+         ],
+         [
+          "Method bodies",
+          "default / static only",
+          "Any"
+         ],
+         [
+          "Access modifiers",
+          "public (private helpers)",
+          "Any"
+         ],
+         [
+          "Typical meaning",
+          "can-do",
+          "is-a"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Both together",
+    "code": {
+     "lang": "java",
+     "text": "interface Flyer { void fly(); }\nabstract class Bird {\n    protected String name;\n    Bird(String n) { name = n; }\n    abstract void sing();\n}\nclass Sparrow extends Bird implements Flyer {\n    Sparrow() { super(\"sparrow\"); }\n    void sing() { System.out.println(\"tweet\"); }\n    public void fly() { System.out.println(\"flap\"); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Interface = capability; abstract class = shared base.",
+   "Use interfaces for flexibility.",
+   "You can combine both."
+  ],
+  "pitfalls": [
+   "Putting state in an abstract class that unrelated classes also need."
+  ]
+ },
+ {
+  "id": "final-sealed",
+  "section": "Relationships & Core Features",
+  "emoji": "🔒",
+  "title": "final and sealed",
+  "summary": "Lock variables, methods and class hierarchies against change.",
+  "concepts": [
+   {
+    "h": "final variable",
+    "p": "Can be assigned once. For references, the reference cannot change but the object may. Constants: static final."
+   },
+   {
+    "h": "final method / class",
+    "p": "A final method cannot be overridden; a final class cannot be extended (String). Helps security and immutability."
+   },
+   {
+    "h": "sealed (Java 17)",
+    "p": "sealed interface Shape permits Circle, Square limits which classes may extend. The compiler knows all cases, so switch can be exhaustive.",
+    "analogy": "A guest list: only named classes may join."
+   },
+   {
+    "h": "Other languages",
+    "p": "C++: const, final (C++11), override. C#: sealed. Kotlin: sealed class. Python: Final from typing (hint only)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Sealed hierarchy",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      340
+     ],
+     "nodes": [
+      {
+       "id": "S",
+       "x": 320,
+       "y": 50,
+       "label": "sealed Shape",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "permits Circle, Square"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 160,
+       "y": 190,
+       "label": "final Circle",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "Q",
+       "x": 480,
+       "y": 190,
+       "label": "final Square",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "X",
+       "x": 320,
+       "y": 300,
+       "label": "Triangle",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "not permitted"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "S",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "Q",
+       "to": "S",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "X",
+       "to": "S",
+       "directed": true,
+       "label": "extends",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Shape is sealed: only listed subclasses allowed.",
+      "states": {
+       "S": "active"
+      }
+     },
+     {
+      "note": "Circle and Square are permitted.",
+      "states": {
+       "C": "found",
+       "Q": "found"
+      },
+      "edgeStates": {
+       "C-S": "active",
+       "Q-S": "active"
+      }
+     },
+     {
+      "note": "Triangle tries to extend Shape: compile error.",
+      "states": {
+       "X": "error"
+      },
+      "edgeStates": {
+       "X-S": "error"
+      }
+     },
+     {
+      "note": "A switch over Shape needs only Circle and Square cases.",
+      "states": {
+       "S": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "final and sealed",
+    "code": {
+     "lang": "java",
+     "text": "final int MAX = 10;               // constant\nclass Base { final void core() {} } // cannot override\nsealed interface Shape permits Circle, Square {}\nrecord Circle(double r) implements Shape {}\nrecord Square(double s) implements Shape {}\ndouble area(Shape s) {\n    return switch (s) {\n        case Circle c -> Math.PI * c.r() * c.r();\n        case Square q -> q.s() * q.s();\n    };\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "final = no reassignment / override / extension.",
+   "sealed = closed list of subtypes.",
+   "final reference does not make the object immutable."
+  ],
+  "pitfalls": [
+   "Thinking final List means the list cannot change."
+  ]
+ },
+ {
+  "id": "nested-classes",
+  "section": "Relationships & Core Features",
+  "emoji": "🪆",
+  "title": "Inner, Nested & Anonymous Classes",
+  "summary": "Classes declared inside other classes or expressions.",
+  "concepts": [
+   {
+    "h": "Static nested class",
+    "p": "Declared static inside another class. Does not need an outer instance. Used for helpers such as Builder or Map.Entry."
+   },
+   {
+    "h": "Inner class",
+    "p": "Non-static; each instance is tied to an outer object and can read its private fields.",
+    "analogy": "A drawer built into a desk."
+   },
+   {
+    "h": "Local and anonymous",
+    "p": "A class defined inside a method; anonymous classes have no name and are created and defined in one expression: new Runnable() { ... }. Lambdas replace most anonymous classes for functional interfaces."
+   },
+   {
+    "h": "Captured variables",
+    "p": "Local/anonymous classes and lambdas can only capture effectively final locals."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Kinds of nested class",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "O",
+       "x": 320,
+       "y": 50,
+       "label": "Outer",
+       "shape": "box",
+       "w": 180,
+       "h": 40,
+       "sub": [
+        "- secret"
+       ]
+      },
+      {
+       "id": "N",
+       "x": 120,
+       "y": 200,
+       "label": "static Nested",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "no outer ref"
+       ]
+      },
+      {
+       "id": "I",
+       "x": 320,
+       "y": 200,
+       "label": "Inner",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "has outer ref"
+       ]
+      },
+      {
+       "id": "A",
+       "x": 520,
+       "y": 200,
+       "label": "new Runnable(){..}",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "anonymous"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "N",
+       "to": "O",
+       "directed": true,
+       "label": "inside",
+       "dashed": true
+      },
+      {
+       "from": "I",
+       "to": "O",
+       "directed": true,
+       "label": "inside",
+       "dashed": true
+      },
+      {
+       "from": "A",
+       "to": "O",
+       "directed": true,
+       "label": "inside",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Outer holds several kinds of nested classes.",
+      "states": {
+       "O": "active"
+      }
+     },
+     {
+      "note": "Static nested: independent of any Outer instance.",
+      "states": {
+       "N": "found"
+      },
+      "edgeStates": {
+       "N-O": "active"
+      }
+     },
+     {
+      "note": "Inner: bound to an Outer object, can read secret.",
+      "states": {
+       "I": "found"
+      },
+      "edgeStates": {
+       "I-O": "active"
+      }
+     },
+     {
+      "note": "Anonymous: one-off implementation, usually replaced by a lambda.",
+      "states": {
+       "A": "found"
+      },
+      "edgeStates": {
+       "A-O": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Nested examples",
+    "code": {
+     "lang": "java",
+     "text": "class Outer {\n    private int secret = 7;\n    static class Nested { }\n    class Inner { int peek() { return secret; } }\n}\nOuter o = new Outer();\nOuter.Inner in = o.new Inner();\nRunnable r = new Runnable() { public void run() { System.out.println(\"hi\"); } };\nRunnable r2 = () -> System.out.println(\"hi\");"
+    }
+   }
+  ],
+  "takeaways": [
+   "Static nested = no outer instance.",
+   "Inner = tied to outer instance.",
+   "Lambdas replace most anonymous classes."
+  ],
+  "pitfalls": [
+   "Inner classes leaking a reference to the outer object (memory leak)."
+  ]
+ },
+ {
+  "id": "enums",
+  "section": "Relationships & Core Features",
+  "emoji": "🎚️",
+  "title": "Enums",
+  "summary": "A fixed set of named constants that can also hold fields and methods.",
+  "concepts": [
+   {
+    "h": "Basic",
+    "p": "enum Day { MON, TUE } defines a type with exactly those instances. Safer than int or String constants."
+   },
+   {
+    "h": "Rich enums",
+    "p": "Java enums are classes: they can have fields, constructors (private), methods, and abstract methods per constant.",
+    "analogy": "A menu with a fixed list of dishes."
+   },
+   {
+    "h": "Useful APIs",
+    "p": "values(), valueOf(), ordinal(), name(), switch support, EnumMap/EnumSet."
+   },
+   {
+    "h": "Patterns",
+    "p": "A single-constant enum is the simplest thread-safe Singleton; enums also model strategies and state."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Enum with fields",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "enum Size {",
+      "    S(1), M(2), L(3);",
+      "    private final int units;",
+      "    Size(int u) { units = u; }",
+      "    int units() { return units; }",
+      "}",
+      "Size s = Size.M;",
+      "System.out.println(s + \" \" + s.units() + \" \" + s.ordinal());",
+      "System.out.println(Size.valueOf(\"L\").units());"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Three instances are built once, when the enum loads.",
+      "line": 2,
+      "vars": {
+       "S.units": 1,
+       "M.units": 2,
+       "L.units": 3
+      }
+     },
+     {
+      "note": "Pick one constant: no new, no copies.",
+      "line": 7,
+      "vars": {
+       "s": "M"
+      }
+     },
+     {
+      "note": "name M, units 2, ordinal 1.",
+      "line": 8,
+      "vars": {
+       "s": "M"
+      },
+      "out": "M 2 1"
+     },
+     {
+      "note": "valueOf finds the constant by name.",
+      "line": 9,
+      "vars": {},
+      "out": "M 2 1\n3"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Enum with abstract method",
+    "codes": {
+     "java": "enum Op {\n    ADD { int apply(int a, int b) { return a + b; } },\n    MUL { int apply(int a, int b) { return a * b; } };\n    abstract int apply(int a, int b);\n}\nSystem.out.println(Op.MUL.apply(3, 4)); // 12",
+     "cpp": "enum class Color { Red, Green, Blue };",
+     "python": "from enum import Enum\nclass Color(Enum):\n    RED = 1\n    GREEN = 2"
+    }
+   }
+  ],
+  "takeaways": [
+   "Enums are type-safe constants.",
+   "They can have state and behaviour.",
+   "Use EnumMap for enum keys."
+  ],
+  "pitfalls": [
+   "Using ordinal() for persistence: reordering breaks data."
+  ]
+ }
+]

@@ -1,0 +1,1653 @@
+[
+ {
+  "id": "procedural-vs-oop",
+  "section": "Basics",
+  "emoji": "🧭",
+  "title": "Procedural vs OOP",
+  "summary": "Why we bundle data and behaviour into objects instead of passing raw data to loose functions.",
+  "concepts": [
+   {
+    "h": "Procedural style",
+    "p": "Data and functions live apart. Functions take data in, change it, and give it back. Works well for small scripts, but any function can touch any data.",
+    "analogy": "A pile of tools and a pile of parts on one big table."
+   },
+   {
+    "h": "Object-oriented style",
+    "p": "Data (fields) and the functions that work on it (methods) are packed into one unit called an object. Outsiders talk to the object through its methods only.",
+    "analogy": "A coffee machine: you press buttons, you never touch the boiler."
+   },
+   {
+    "h": "Why OOP helps",
+    "p": "Code maps to real-world things, so it is easier to read. Changes stay local. Pieces can be reused and swapped. Large teams can work on separate classes."
+   },
+   {
+    "h": "Trade-offs",
+    "p": "OOP adds structure and a bit of overhead. For tiny scripts or pure data pipelines, plain functions can be simpler. Good design is about picking the right tool."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Procedural vs OOP structure",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "P",
+       "x": 130,
+       "y": 60,
+       "label": "Procedural",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "data: balance",
+        "withdraw(balance)",
+        "deposit(balance)",
+        "report(balance)"
+       ]
+      },
+      {
+       "id": "O",
+       "x": 480,
+       "y": 60,
+       "label": "Object: Account",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "- balance",
+        "+ withdraw()",
+        "+ deposit()",
+        "+ report()"
+       ]
+      },
+      {
+       "id": "F1",
+       "x": 70,
+       "y": 250,
+       "label": "any function",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "F2",
+       "x": 200,
+       "y": 250,
+       "label": "any function",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "M",
+       "x": 480,
+       "y": 250,
+       "label": "client code",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "F1",
+       "to": "P",
+       "directed": true,
+       "label": "reads/writes"
+      },
+      {
+       "from": "F2",
+       "to": "P",
+       "directed": true,
+       "label": "reads/writes"
+      },
+      {
+       "from": "M",
+       "to": "O",
+       "directed": true,
+       "label": "calls methods"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two ways to model a bank account.",
+      "states": {
+       "P": "active",
+       "O": "active"
+      }
+     },
+     {
+      "note": "Procedural: data is exposed; every function can change it directly.",
+      "states": {
+       "P": "error",
+       "F1": "error",
+       "F2": "error"
+      },
+      "edgeStates": {
+       "F1-P": "error",
+       "F2-P": "error"
+      }
+     },
+     {
+      "note": "OOP: data is hidden inside; only methods change it.",
+      "states": {
+       "O": "found",
+       "M": "current"
+      },
+      "edgeStates": {
+       "M-O": "active"
+      }
+     },
+     {
+      "note": "Result: OOP keeps rules (e.g. no negative balance) in one place.",
+      "states": {
+       "O": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Same task, two styles",
+    "code": {
+     "lang": "java",
+     "text": "// Procedural\nstatic double withdraw(double balance, double amt) {\n    return balance - amt;   // nothing stops a negative result\n}\n\n// OOP\nclass Account {\n    private double balance;\n    void withdraw(double amt) {\n        if (amt > balance) throw new IllegalArgumentException(\"Insufficient funds\");\n        balance -= amt;\n    }\n}"
+    },
+    "explanation": "The class guards its own data. The procedural function cannot."
+   }
+  ],
+  "takeaways": [
+   "OOP = data + behaviour in one unit.",
+   "Hiding data lets a class protect its own rules.",
+   "Not every problem needs OOP."
+  ],
+  "pitfalls": [
+   "Thinking OOP just means using the class keyword."
+  ]
+ },
+ {
+  "id": "classes-objects",
+  "section": "Basics",
+  "emoji": "📦",
+  "title": "Classes & Objects",
+  "summary": "A class is a blueprint; an object is a real thing built from it and stored on the heap.",
+  "concepts": [
+   {
+    "h": "Class = blueprint",
+    "p": "A class describes fields (state) and methods (behaviour). It uses no memory per instance by itself.",
+    "analogy": "An architect plan for a house."
+   },
+   {
+    "h": "Object = instance",
+    "p": "new Dog() builds one object on the heap. Each object has its own copy of the fields.",
+    "analogy": "The actual house built from the plan."
+   },
+   {
+    "h": "Reference variables",
+    "p": "A variable like Dog d holds a reference (an address), not the object. Copying the variable copies the address, so two names point to one object (aliasing)."
+   },
+   {
+    "h": "Identity vs state",
+    "p": "Two objects can hold equal data yet be different objects. == compares references; equals() compares content when defined."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Creating objects and aliasing",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "d1",
+       "x": 90,
+       "y": 60,
+       "label": "Stack: d1",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "d2",
+       "x": 90,
+       "y": 150,
+       "label": "Stack: d2",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "d3",
+       "x": 90,
+       "y": 260,
+       "label": "Stack: d3",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "O1",
+       "x": 400,
+       "y": 90,
+       "label": "Heap: Dog#1",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "name = \"Rex\"",
+        "age = 3"
+       ]
+      },
+      {
+       "id": "O2",
+       "x": 400,
+       "y": 260,
+       "label": "Heap: Dog#2",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "name = \"Bo\"",
+        "age = 1"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "d1",
+       "to": "O1",
+       "directed": true
+      },
+      {
+       "from": "d2",
+       "to": "O1",
+       "directed": true
+      },
+      {
+       "from": "d3",
+       "to": "O2",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Code: Dog d1 = new Dog(\"Rex\", 3); Nothing exists yet in memory."
+     },
+     {
+      "note": "new builds Dog#1 on the heap and d1 gets its address.",
+      "states": {
+       "O1": "new",
+       "d1": "new"
+      },
+      "edgeStates": {
+       "d1-O1": "active"
+      }
+     },
+     {
+      "note": "Dog d2 = d1; copies the reference. d2 and d1 now alias one object.",
+      "states": {
+       "d2": "active",
+       "O1": "active"
+      },
+      "edgeStates": {
+       "d2-O1": "active"
+      }
+     },
+     {
+      "note": "d2.age = 4 changes the same object, so d1.age is 4 as well.",
+      "states": {
+       "O1": "swap",
+       "d1": "current",
+       "d2": "current"
+      }
+     },
+     {
+      "note": "Dog d3 = new Dog(\"Bo\", 1); makes a second, separate object.",
+      "states": {
+       "O2": "new",
+       "d3": "new"
+      },
+      "edgeStates": {
+       "d3-O2": "active"
+      }
+     },
+     {
+      "note": "d1 == d3 is false: different references, different objects.",
+      "states": {
+       "O1": "found",
+       "O2": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Class and objects",
+    "codes": {
+     "java": "class Dog {\n    String name; int age;\n    Dog(String n, int a) { name = n; age = a; }\n}\nDog d1 = new Dog(\"Rex\", 3);\nDog d2 = d1;        // alias\nd2.age = 4;\nSystem.out.println(d1.age);  // 4\nDog d3 = new Dog(\"Bo\", 1);\nSystem.out.println(d1 == d3); // false",
+     "cpp": "class Dog { public: string name; int age; };\nDog* d1 = new Dog{\"Rex\", 3};\nDog* d2 = d1;   // pointer alias\nd2->age = 4;\ncout << d1->age;  // 4\ndelete d1;",
+     "python": "class Dog:\n    def __init__(self, n, a):\n        self.name, self.age = n, a\nd1 = Dog(\"Rex\", 3)\nd2 = d1\nd2.age = 4\nprint(d1.age)  # 4\nprint(d1 is Dog(\"Bo\", 1))  # False"
+    }
+   }
+  ],
+  "takeaways": [
+   "Class = type definition; object = runtime instance.",
+   "Variables hold references; assignment copies the reference.",
+   "== compares identity, equals() compares content."
+  ],
+  "pitfalls": [
+   "Believing Dog d2 = d1 makes a copy of the object."
+  ]
+ },
+ {
+  "id": "constructors",
+  "section": "Basics",
+  "emoji": "🏗️",
+  "title": "Constructors",
+  "summary": "Special methods that set up a new object: default, parameterized, copy and chained.",
+  "concepts": [
+   {
+    "h": "What a constructor does",
+    "p": "It has the class name, no return type, and runs once when new is used. Its job is to put the object in a valid starting state."
+   },
+   {
+    "h": "Default and parameterized",
+    "p": "If you write none, the compiler gives a no-argument default constructor. As soon as you write any constructor, that free default disappears. Parameterized ones take values to set fields."
+   },
+   {
+    "h": "Copy constructor",
+    "p": "Takes another object of the same class and copies its fields. Java has no automatic one; C++ does (shallow). Write your own for deep copies."
+   },
+   {
+    "h": "Chaining with this(...)",
+    "p": "One constructor can call another with this(...) as its first statement, so setup logic lives in one place. super(...) calls the parent constructor.",
+    "analogy": "Short forms funnel into the full form, like filling the one master form."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Constructor chaining trace",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Point {",
+      "    int x, y;",
+      "    Point() { this(0, 0); }",
+      "    Point(int x, int y) {",
+      "        this.x = x;",
+      "        this.y = y;",
+      "    }",
+      "    Point(Point o) { this(o.x, o.y); }",
+      "}",
+      "Point a = new Point();",
+      "Point b = new Point(3, 4);",
+      "Point c = new Point(b);"
+     ]
+    },
+    "frames": [
+     {
+      "note": "new Point() with no args picks the no-arg constructor.",
+      "line": 10,
+      "vars": {}
+     },
+     {
+      "note": "It chains to the (int,int) constructor with 0,0.",
+      "line": 3,
+      "vars": {}
+     },
+     {
+      "note": "this.x is set. The parameter x shadows the field, so this. is needed.",
+      "line": 5,
+      "vars": {
+       "this.x": 0,
+       "this.y": null
+      }
+     },
+     {
+      "note": "Fields set; object a is (0,0).",
+      "line": 6,
+      "vars": {
+       "this.x": 0,
+       "this.y": 0
+      }
+     },
+     {
+      "note": "Direct call to the full constructor.",
+      "line": 11,
+      "vars": {
+       "a": "(0,0)"
+      }
+     },
+     {
+      "note": "b is (3,4).",
+      "line": 6,
+      "vars": {
+       "a": "(0,0)",
+       "b": "(3,4)"
+      }
+     },
+     {
+      "note": "Copy constructor picked because the argument is a Point.",
+      "line": 12,
+      "vars": {
+       "a": "(0,0)",
+       "b": "(3,4)"
+      }
+     },
+     {
+      "note": "It chains to the full constructor, using b's values.",
+      "line": 8,
+      "vars": {
+       "o": "b"
+      }
+     },
+     {
+      "note": "c is a separate object with equal values.",
+      "line": 6,
+      "vars": {
+       "a": "(0,0)",
+       "b": "(3,4)",
+       "c": "(3,4)"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Constructors in three languages",
+    "codes": {
+     "java": "class Point {\n    int x, y;\n    Point() { this(0, 0); }\n    Point(int x, int y) { this.x = x; this.y = y; }\n    Point(Point o) { this(o.x, o.y); }\n}",
+     "cpp": "class Point {\npublic:\n    int x, y;\n    Point() : Point(0, 0) {}              // delegating\n    Point(int x, int y) : x(x), y(y) {}  // init list\n    Point(const Point& o) : x(o.x), y(o.y) {}\n};",
+     "python": "class Point:\n    def __init__(self, x=0, y=0):\n        self.x, self.y = x, y\n    @classmethod\n    def copy(cls, o):\n        return cls(o.x, o.y)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Constructors set a valid initial state.",
+   "Use this(...) to avoid duplicated setup code.",
+   "Writing any constructor removes the implicit default one."
+  ],
+  "pitfalls": [
+   "Forgetting this. when a parameter has the same name as a field: x = x does nothing useful."
+  ]
+ },
+ {
+  "id": "static-vs-instance",
+  "section": "Basics",
+  "emoji": "🔢",
+  "title": "Static vs Instance Members",
+  "summary": "Instance members belong to each object; static members belong to the class and are shared.",
+  "concepts": [
+   {
+    "h": "Instance members",
+    "p": "Every object gets its own copy of instance fields. Instance methods work on that object through this."
+   },
+   {
+    "h": "Static members",
+    "p": "Exactly one copy exists per class, created when the class loads. Call them with the class name: Counter.getTotal().",
+    "analogy": "Instance = your own phone number. Static = the company switchboard."
+   },
+   {
+    "h": "Rules",
+    "p": "A static method has no this, so it cannot use instance members directly. An instance method can use both. Static methods cannot be overridden (only hidden)."
+   },
+   {
+    "h": "Good uses",
+    "p": "Constants, utility methods (Math.max), counters, factory methods. Avoid mutable static state: it is global state and hurts testing."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Static counter vs instance counter",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Counter {",
+      "    static int total = 0;",
+      "    int mine = 0;",
+      "    void hit() { mine++; total++; }",
+      "    static int getTotal() { return total; }",
+      "}",
+      "Counter a = new Counter();",
+      "Counter b = new Counter();",
+      "a.hit();",
+      "a.hit();",
+      "b.hit();",
+      "System.out.println(a.mine + \" \" + b.mine + \" \" + Counter.getTotal());"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Class loads: one shared total = 0.",
+      "line": 2,
+      "vars": {
+       "Counter.total": 0
+      }
+     },
+     {
+      "note": "a has its own mine.",
+      "line": 7,
+      "vars": {
+       "Counter.total": 0,
+       "a.mine": 0
+      }
+     },
+     {
+      "note": "b has its own mine too.",
+      "line": 8,
+      "vars": {
+       "Counter.total": 0,
+       "a.mine": 0,
+       "b.mine": 0
+      }
+     },
+     {
+      "note": "a.mine and shared total both rise.",
+      "line": 9,
+      "vars": {
+       "Counter.total": 1,
+       "a.mine": 1,
+       "b.mine": 0
+      }
+     },
+     {
+      "note": "Second hit on a.",
+      "line": 9,
+      "vars": {
+       "Counter.total": 2,
+       "a.mine": 2,
+       "b.mine": 0
+      }
+     },
+     {
+      "note": "b.hit() raises b.mine and the same shared total.",
+      "line": 11,
+      "vars": {
+       "Counter.total": 3,
+       "a.mine": 2,
+       "b.mine": 1
+      }
+     },
+     {
+      "note": "Per-object values differ; total is shared.",
+      "line": 12,
+      "vars": {
+       "Counter.total": 3,
+       "a.mine": 2,
+       "b.mine": 1
+      },
+      "out": "2 1 3"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Static utility and counter",
+    "codes": {
+     "java": "class IdGen {\n    private static int next = 1;\n    final int id;\n    IdGen() { id = next++; }\n}\nnew IdGen(); new IdGen();\nSystem.out.println(new IdGen().id); // 3",
+     "cpp": "class IdGen {\n    static inline int next = 1;\npublic:\n    int id;\n    IdGen() : id(next++) {}\n};",
+     "python": "class IdGen:\n    next = 1\n    def __init__(self):\n        self.id = IdGen.next\n        IdGen.next += 1"
+    }
+   }
+  ],
+  "takeaways": [
+   "Static = one per class; instance = one per object.",
+   "Static methods have no this.",
+   "Prefer constants over mutable static state."
+  ],
+  "pitfalls": [
+   "Calling an instance method from main without creating an object."
+  ]
+ },
+ {
+  "id": "this-super",
+  "section": "Basics",
+  "emoji": "👆",
+  "title": "this and super Keywords",
+  "summary": "this means the current object; super reaches the parent part of that same object.",
+  "concepts": [
+   {
+    "h": "this",
+    "p": "Refers to the object whose method is running. Use it to tell a field from a same-named parameter, to chain constructors, or to pass the current object along."
+   },
+   {
+    "h": "super",
+    "p": "Refers to the parent class part of the current object. super(...) calls a parent constructor; super.method() calls the parent version of an overridden method.",
+    "analogy": "this = \"me\". super = \"my parent side\"."
+   },
+   {
+    "h": "Rules",
+    "p": "this(...) or super(...) must be the first statement in a constructor. If you write neither, the compiler inserts super(). Neither works in static context."
+   },
+   {
+    "h": "Field hiding",
+    "p": "A subclass field with the same name hides the parent one; both exist. Fields are not polymorphic, methods are."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Trace of this/super",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Animal {",
+      "    String name = \"animal\";",
+      "    Animal(String n) { System.out.println(\"Animal ctor\"); name = n; }",
+      "    void speak() { System.out.println(\"...\"); }",
+      "}",
+      "class Dog extends Animal {",
+      "    String name = \"dog-field\";",
+      "    Dog(String n) {",
+      "        super(n);",
+      "        System.out.println(\"Dog ctor\");",
+      "    }",
+      "    void speak() {",
+      "        super.speak();",
+      "        System.out.println(this.name + \"/\" + super.name);",
+      "    }",
+      "}",
+      "new Dog(\"Rex\").speak();"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Creating a Dog. Its constructor starts.",
+      "line": 17,
+      "vars": {}
+     },
+     {
+      "note": "First, the parent constructor runs.",
+      "line": 9,
+      "vars": {
+       "n": "Rex"
+      }
+     },
+     {
+      "note": "Parent prints, then sets Animal.name = Rex.",
+      "line": 3,
+      "vars": {
+       "n": "Rex"
+      },
+      "out": "Animal ctor"
+     },
+     {
+      "note": "Back in Dog: child setup runs after the parent.",
+      "line": 10,
+      "vars": {},
+      "out": "Animal ctor\nDog ctor"
+     },
+     {
+      "note": ".speak() starts in Dog.",
+      "line": 12,
+      "vars": {},
+      "out": "Animal ctor\nDog ctor"
+     },
+     {
+      "note": "super.speak() runs the Animal version.",
+      "line": 13,
+      "vars": {},
+      "out": "Animal ctor\nDog ctor\n..."
+     },
+     {
+      "note": "Two different fields: Dog.name hides Animal.name.",
+      "line": 14,
+      "vars": {
+       "this.name": "dog-field",
+       "super.name": "Rex"
+      },
+      "out": "Animal ctor\nDog ctor\n...\ndog-field/Rex"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "this vs super",
+    "codes": {
+     "java": "class Animal { void speak() { System.out.println(\"...\"); } }\nclass Dog extends Animal {\n    void speak() {\n        super.speak();\n        System.out.println(\"Woof\");\n    }\n}",
+     "cpp": "class Dog : public Animal {\npublic:\n    void speak() override {\n        Animal::speak();   // C++ has no super\n        cout << \"Woof\";\n    }\n};",
+     "python": "class Dog(Animal):\n    def speak(self):\n        super().speak()\n        print(\"Woof\")"
+    }
+   }
+  ],
+  "takeaways": [
+   "this = current object; super = parent view of it.",
+   "Parent constructor always runs before the child body.",
+   "C++ uses Base::method(); Python uses super()."
+  ],
+  "pitfalls": [
+   "Putting statements before super(...)."
+  ]
+ },
+ {
+  "id": "access-modifiers",
+  "section": "Basics",
+  "emoji": "🔐",
+  "title": "Access Modifiers",
+  "summary": "private, default, protected and public decide who can see a member.",
+  "concepts": [
+   {
+    "h": "Why they exist",
+    "p": "They enforce encapsulation: expose a small, stable surface and hide the rest so internals can change safely.",
+    "analogy": "A house: public = front door, private = bedroom."
+   },
+   {
+    "h": "The four levels (Java)",
+    "p": "private: same class only. default (no keyword): same package. protected: same package plus subclasses. public: everyone."
+   },
+   {
+    "h": "Rule of thumb",
+    "p": "Start with the most restrictive level and widen only when needed. Fields are almost always private."
+   },
+   {
+    "h": "Other languages",
+    "p": "C++ has private/protected/public (default private in class). Python uses naming convention: _x (internal), __x (name-mangled)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Visibility matrix (Java)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Rows are modifiers; columns say who can access.",
+      "tables": [
+       {
+        "name": "Access",
+        "columns": [
+         "Modifier",
+         "Class",
+         "Package",
+         "Subclass",
+         "World"
+        ],
+        "rows": [
+         [
+          "private",
+          "yes",
+          "no",
+          "no",
+          "no"
+         ],
+         [
+          "default",
+          "yes",
+          "yes",
+          "no",
+          "no"
+         ],
+         [
+          "protected",
+          "yes",
+          "yes",
+          "yes",
+          "no"
+         ],
+         [
+          "public",
+          "yes",
+          "yes",
+          "yes",
+          "yes"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "private is the tightest.",
+      "tables": [
+       {
+        "name": "Access",
+        "columns": [
+         "Modifier",
+         "Class",
+         "Package",
+         "Subclass",
+         "World"
+        ],
+        "rows": [
+         [
+          "private",
+          "yes",
+          "no",
+          "no",
+          "no"
+         ],
+         [
+          "default",
+          "yes",
+          "yes",
+          "no",
+          "no"
+         ],
+         [
+          "protected",
+          "yes",
+          "yes",
+          "yes",
+          "no"
+         ],
+         [
+          "public",
+          "yes",
+          "yes",
+          "yes",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "protected opens to subclasses, even in other packages.",
+      "tables": [
+       {
+        "name": "Access",
+        "columns": [
+         "Modifier",
+         "Class",
+         "Package",
+         "Subclass",
+         "World"
+        ],
+        "rows": [
+         [
+          "private",
+          "yes",
+          "no",
+          "no",
+          "no"
+         ],
+         [
+          "default",
+          "yes",
+          "yes",
+          "no",
+          "no"
+         ],
+         [
+          "protected",
+          "yes",
+          "yes",
+          "yes",
+          "no"
+         ],
+         [
+          "public",
+          "yes",
+          "yes",
+          "yes",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "public is open to all: keep it for the real API.",
+      "tables": [
+       {
+        "name": "Access",
+        "columns": [
+         "Modifier",
+         "Class",
+         "Package",
+         "Subclass",
+         "World"
+        ],
+        "rows": [
+         [
+          "private",
+          "yes",
+          "no",
+          "no",
+          "no"
+         ],
+         [
+          "default",
+          "yes",
+          "yes",
+          "no",
+          "no"
+         ],
+         [
+          "protected",
+          "yes",
+          "yes",
+          "yes",
+          "no"
+         ],
+         [
+          "public",
+          "yes",
+          "yes",
+          "yes",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Modifiers in a class",
+    "codes": {
+     "java": "public class Account {\n    private double balance;      // hidden\n    int branchCode;              // package\n    protected void audit() {}    // subclasses\n    public double getBalance() { return balance; }\n}\n// other class: acct.balance -> compile error",
+     "python": "class Account:\n    def __init__(self):\n        self._cache = 1     # internal by convention\n        self.__balance = 0  # mangled to _Account__balance"
+    }
+   }
+  ],
+  "takeaways": [
+   "Default to private.",
+   "protected = package + subclasses in Java.",
+   "Public surface = your promise to users."
+  ],
+  "pitfalls": [
+   "Making fields public for convenience."
+  ]
+ },
+ {
+  "id": "stack-vs-heap",
+  "section": "Basics",
+  "emoji": "🥞",
+  "title": "Memory: Stack vs Heap",
+  "summary": "Local variables and call frames live on the stack; objects live on the heap.",
+  "concepts": [
+   {
+    "h": "The stack",
+    "p": "Each method call pushes a frame holding its locals and parameters. When the method returns, the frame pops. Fast, automatic, small.",
+    "analogy": "A stack of plates: add and remove from the top."
+   },
+   {
+    "h": "The heap",
+    "p": "All objects created by new live here. Shared by the whole program, managed by the garbage collector (Java) or by you (C++)."
+   },
+   {
+    "h": "References link them",
+    "p": "A local reference variable sits on the stack and points to an object on the heap. Primitives (int) sit directly in the frame."
+   },
+   {
+    "h": "Typical errors",
+    "p": "StackOverflowError: too deep recursion fills the stack. OutOfMemoryError: heap is full of reachable objects."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Stack and heap during main()",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "F1",
+       "x": 100,
+       "y": 50,
+       "label": "main frame",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "int n = 5",
+        "Box b -> ref"
+       ]
+      },
+      {
+       "id": "F2",
+       "x": 100,
+       "y": 200,
+       "label": "grow() frame",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "Box x -> ref",
+        "int k = 2"
+       ]
+      },
+      {
+       "id": "H1",
+       "x": 450,
+       "y": 70,
+       "label": "Heap: Box",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "size = 5"
+       ]
+      },
+      {
+       "id": "H2",
+       "x": 450,
+       "y": 250,
+       "label": "Heap: int[]",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "[1, 2, 3]"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "F1",
+       "to": "H1",
+       "directed": true,
+       "label": "b"
+      },
+      {
+       "from": "F2",
+       "to": "H1",
+       "directed": true,
+       "label": "x"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "main starts: frame pushed with primitive n and a reference b.",
+      "states": {
+       "F1": "active"
+      }
+     },
+     {
+      "note": "new Box(5) creates an object on the heap; b points to it.",
+      "states": {
+       "H1": "new",
+       "F1": "active"
+      },
+      "edgeStates": {
+       "F1-H1": "active"
+      }
+     },
+     {
+      "note": "main calls grow(b): new frame on top of the stack.",
+      "states": {
+       "F2": "new"
+      }
+     },
+     {
+      "note": "grow gets a copy of the reference: x and b point to the same Box.",
+      "states": {
+       "F2": "active",
+       "H1": "active"
+      },
+      "edgeStates": {
+       "F2-H1": "active"
+      }
+     },
+     {
+      "note": "grow returns: its frame pops, its locals vanish. The Box stays because b still points to it.",
+      "states": {
+       "F2": "remove",
+       "H1": "found"
+      },
+      "edgeStates": {
+       "F1-H1": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Where things live",
+    "codes": {
+     "java": "void main() {\n    int n = 5;              // stack\n    Box b = new Box(5);     // b on stack, Box on heap\n    int[] arr = {1, 2, 3};  // arr on stack, array on heap\n}",
+     "cpp": "void f() {\n    int n = 5;            // stack\n    Box* p = new Box(5);  // pointer on stack, Box on heap\n    Box q(5);             // whole object on stack\n    delete p;\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Stack = frames and locals; heap = objects.",
+   "References live on the stack, objects on the heap.",
+   "Stack frames vanish on return automatically."
+  ],
+  "pitfalls": [
+   "Saying \"objects are on the stack\" in Java: they are always on the heap."
+  ]
+ },
+ {
+  "id": "garbage-collection",
+  "section": "Basics",
+  "emoji": "🗑️",
+  "title": "Garbage Collection",
+  "summary": "The runtime frees heap objects that nothing can reach any more.",
+  "concepts": [
+   {
+    "h": "Reachability",
+    "p": "An object is alive if a chain of references leads to it from a GC root (local variables, static fields, active threads). Unreachable objects are garbage."
+   },
+   {
+    "h": "Mark and sweep",
+    "p": "The collector marks everything reachable from the roots, then sweeps (frees) the unmarked objects. Modern collectors also compact and use generations.",
+    "analogy": "Tidying a room: keep what you still use, bin the rest."
+   },
+   {
+    "h": "Generations",
+    "p": "Most objects die young. Java splits the heap into young and old areas and collects the young one often and cheaply."
+   },
+   {
+    "h": "What you control",
+    "p": "You cannot force GC (System.gc() is a hint). Set references to null or let them go out of scope. Memory leaks happen when you keep references you no longer need, such as in a static list."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Mark and sweep",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "R",
+       "x": 90,
+       "y": 60,
+       "label": "Root: a",
+       "shape": "box",
+       "w": 100,
+       "h": 40
+      },
+      {
+       "id": "A",
+       "x": 300,
+       "y": 60,
+       "label": "Obj A",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "B",
+       "x": 500,
+       "y": 60,
+       "label": "Obj B",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "C",
+       "x": 300,
+       "y": 200,
+       "label": "Obj C",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "D",
+       "x": 500,
+       "y": 200,
+       "label": "Obj D",
+       "shape": "box",
+       "w": 90,
+       "h": 40
+      },
+      {
+       "id": "X",
+       "x": 90,
+       "y": 300,
+       "label": "Root: b=null",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "R",
+       "to": "A",
+       "directed": true
+      },
+      {
+       "from": "A",
+       "to": "B",
+       "directed": true
+      },
+      {
+       "from": "C",
+       "to": "D",
+       "directed": true
+      },
+      {
+       "from": "D",
+       "to": "C",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Heap holds A,B (reachable from root a) and C,D (a cycle with no root).",
+      "states": {
+       "R": "active"
+      }
+     },
+     {
+      "note": "Mark phase: follow root -> A.",
+      "states": {
+       "A": "visited"
+      },
+      "edgeStates": {
+       "R-A": "active"
+      }
+     },
+     {
+      "note": "Mark continues A -> B. Both are marked alive.",
+      "states": {
+       "A": "visited",
+       "B": "visited"
+      },
+      "edgeStates": {
+       "A-B": "active"
+      }
+     },
+     {
+      "note": "C and D point to each other but no root reaches them: unmarked.",
+      "states": {
+       "C": "error",
+       "D": "error",
+       "A": "visited",
+       "B": "visited"
+      }
+     },
+     {
+      "note": "Sweep: C and D are freed. Cycles do not keep garbage alive in tracing GCs.",
+      "states": {
+       "C": "remove",
+       "D": "remove",
+       "A": "done",
+       "B": "done",
+       "R": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Becoming garbage",
+    "codes": {
+     "java": "Node a = new Node(\"A\");\nNode b = new Node(\"B\");\na.next = b;\nb = null;      // B still reachable through a.next\na = null;      // now neither A nor B is reachable -> collectable",
+     "python": "import gc\nclass Node: pass\na = Node()\ndel a      # refcount 0 -> freed; gc.collect() handles cycles"
+    }
+   }
+  ],
+  "takeaways": [
+   "Reachable = alive; unreachable = collectable.",
+   "Java GC is automatic; C++ needs delete or smart pointers.",
+   "Leaks come from forgotten references."
+  ],
+  "pitfalls": [
+   "Assuming finalize() or System.gc() run at a predictable time."
+  ]
+ },
+ {
+  "id": "object-lifecycle",
+  "section": "Basics",
+  "emoji": "🔄",
+  "title": "Object Lifecycle",
+  "summary": "From class loading to creation, use, unreachability and collection.",
+  "concepts": [
+   {
+    "h": "Load and allocate",
+    "p": "The first use of a class loads it and initialises statics. new then allocates heap space with default values (0, null, false)."
+   },
+   {
+    "h": "Construct",
+    "p": "Constructors run from the top parent down to the child. Field initialisers and init blocks run before the constructor body."
+   },
+   {
+    "h": "Use",
+    "p": "Methods run, state changes, references are passed around. The object stays alive while reachable."
+   },
+   {
+    "h": "End of life",
+    "p": "When the last reference disappears the object becomes eligible for collection and its memory is reclaimed. In C++ the destructor runs at scope exit or delete; in Java prefer try-with-resources (AutoCloseable) for cleanup."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Lifecycle states",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "L",
+       "x": 90,
+       "y": 60,
+       "label": "Class loaded",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "A",
+       "x": 280,
+       "y": 60,
+       "label": "Allocated",
+       "shape": "box",
+       "w": 120,
+       "h": 40,
+       "sub": [
+        "fields = defaults"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 470,
+       "y": 60,
+       "label": "Constructed",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "U",
+       "x": 470,
+       "y": 200,
+       "label": "In use",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "G",
+       "x": 280,
+       "y": 200,
+       "label": "Unreachable",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "F",
+       "x": 90,
+       "y": 200,
+       "label": "Freed",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "L",
+       "to": "A",
+       "directed": true,
+       "label": "new"
+      },
+      {
+       "from": "A",
+       "to": "C",
+       "directed": true,
+       "label": "ctor"
+      },
+      {
+       "from": "C",
+       "to": "U",
+       "directed": true
+      },
+      {
+       "from": "U",
+       "to": "G",
+       "directed": true,
+       "label": "refs gone"
+      },
+      {
+       "from": "G",
+       "to": "F",
+       "directed": true,
+       "label": "GC"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Step 1: the class is loaded; statics initialised.",
+      "states": {
+       "L": "active"
+      }
+     },
+     {
+      "note": "new: heap memory reserved, fields get default values.",
+      "states": {
+       "A": "active"
+      },
+      "edgeStates": {
+       "L-A": "active"
+      }
+     },
+     {
+      "note": "Constructor runs: parent first, then child.",
+      "states": {
+       "C": "active"
+      },
+      "edgeStates": {
+       "A-C": "active"
+      }
+     },
+     {
+      "note": "Object is used while some reference reaches it.",
+      "states": {
+       "U": "found"
+      },
+      "edgeStates": {
+       "C-U": "active"
+      }
+     },
+     {
+      "note": "Last reference dropped: eligible for GC.",
+      "states": {
+       "G": "error"
+      },
+      "edgeStates": {
+       "U-G": "active"
+      }
+     },
+     {
+      "note": "GC reclaims the memory.",
+      "states": {
+       "F": "done"
+      },
+      "edgeStates": {
+       "G-F": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Lifecycle with cleanup",
+    "codes": {
+     "java": "try (Connection c = new Connection()) {  // constructed\n    c.send(\"hi\");                          // in use\n}                                          // close() called automatically\n// c unreachable now -> GC later",
+     "cpp": "{\n    File f(\"a.txt\");   // ctor\n    f.write(\"hi\");\n}                      // dtor runs here (RAII)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Parent constructors run before child ones.",
+   "Java: GC frees memory, not external resources: close them.",
+   "C++ RAII ties cleanup to scope."
+  ],
+  "pitfalls": [
+   "Relying on finalizers to close files."
+  ]
+ },
+ {
+  "id": "pass-by-value",
+  "section": "Basics",
+  "emoji": "📬",
+  "title": "Pass by Value with References",
+  "summary": "Java always copies the argument; for objects the copy is of the reference, not the object.",
+  "concepts": [
+   {
+    "h": "Primitives",
+    "p": "The method gets a copy of the number. Changing it inside never affects the caller."
+   },
+   {
+    "h": "Object references",
+    "p": "The method gets a copy of the reference. Both point to the same object, so changing the object's fields is visible to the caller.",
+    "analogy": "You photocopy a house address: visitors reach the same house."
+   },
+   {
+    "h": "Reassigning the parameter",
+    "p": "Setting d = new Dog() only changes the local copy of the address. The caller's variable still points to the old object."
+   },
+   {
+    "h": "Other languages",
+    "p": "C++ offers true pass-by-reference (T&). Python passes object references the same way as Java (call by sharing). C# has ref/out."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Trace: what changes?",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "static void change(Dog d, int n) {",
+      "    n = 99;",
+      "    d.name = \"Max\";",
+      "    d = new Dog(\"Zed\");",
+      "    System.out.println(d.name + \" \" + n);",
+      "}",
+      "Dog rex = new Dog(\"Rex\");",
+      "int num = 1;",
+      "change(rex, num);",
+      "System.out.println(rex.name + \" \" + num);"
+     ]
+    },
+    "frames": [
+     {
+      "note": "rex references Dog#1.",
+      "line": 7,
+      "vars": {
+       "rex": "->Dog#1{Rex}"
+      }
+     },
+     {
+      "note": "num is a primitive.",
+      "line": 8,
+      "vars": {
+       "rex": "->Dog#1{Rex}",
+       "num": 1
+      }
+     },
+     {
+      "note": "Call: copies of both values are made.",
+      "line": 9,
+      "vars": {
+       "rex": "->Dog#1{Rex}",
+       "num": 1
+      }
+     },
+     {
+      "note": "Only the copy n changes.",
+      "line": 2,
+      "vars": {
+       "d": "->Dog#1{Rex}",
+       "n": 99,
+       "num": 1
+      }
+     },
+     {
+      "note": "d follows the same address: Dog#1 itself is modified.",
+      "line": 3,
+      "vars": {
+       "d": "->Dog#1{Max}",
+       "n": 99
+      }
+     },
+     {
+      "note": "d now points to a brand-new object. rex is unaffected.",
+      "line": 4,
+      "vars": {
+       "d": "->Dog#2{Zed}",
+       "rex": "->Dog#1{Max}"
+      }
+     },
+     {
+      "note": "Prints the local view.",
+      "line": 5,
+      "vars": {
+       "d": "->Dog#2{Zed}",
+       "n": 99
+      },
+      "out": "Zed 99"
+     },
+     {
+      "note": "Back in the caller: name changed, num unchanged, rex not redirected.",
+      "line": 10,
+      "vars": {
+       "rex": "->Dog#1{Max}",
+       "num": 1
+      },
+      "out": "Zed 99\nMax 1"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Swap that does not work",
+    "codes": {
+     "java": "static void swap(int[] a, int[] b) {\n    int[] t = a; a = b; b = t;   // only swaps local copies\n}\nint[] x = {1}, y = {2};\nswap(x, y);\nSystem.out.println(x[0]);  // 1",
+     "cpp": "void swap(int& a, int& b) { int t = a; a = b; b = t; }  // real references work"
+    },
+    "explanation": "In Java you can mutate through a reference but never re-point the caller variable."
+   }
+  ],
+  "takeaways": [
+   "Java is always pass-by-value.",
+   "Mutating a passed object is visible to the caller.",
+   "Reassigning the parameter is not."
+  ],
+  "pitfalls": [
+   "Saying Java passes objects by reference."
+  ]
+ }
+]

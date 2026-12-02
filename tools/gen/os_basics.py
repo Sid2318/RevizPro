@@ -1,0 +1,251 @@
+from os_common import *
+
+S1 = "Basics"
+T = []
+
+# ---------- 1 what is OS
+T.append(TOPIC("what-is-os", S1, "🖥️", "What is an Operating System?",
+ "The OS is the software that manages hardware and gives programs a safe, simple way to use it.",
+ [("Goals of an OS", "An OS shares the CPU, memory and devices between programs (resource management), hides ugly hardware details (abstraction), and keeps programs from harming each other (protection). Good OSes also aim for efficiency and convenience.", "Like a hotel manager: guests (programs) get rooms (memory), shared facilities (CPU, disk) are scheduled, and nobody can walk into another room."),
+  ("Kernel", "The kernel is the core part of the OS that always stays in memory. It handles process scheduling, memory, files, devices and system calls. Everything else (shell, GUI, utilities) is built on top of it.", "The kernel is the engine room; the shell is the steering wheel."),
+  ("User mode vs kernel mode", "The CPU has a mode bit. In user mode, programs cannot run privileged instructions (touch devices, change page tables, halt the CPU). In kernel mode (supervisor), everything is allowed. A program enters kernel mode only through a system call, interrupt or trap.", "A bank: customers stay in the lobby, only staff go to the vault."),
+  ("Types of OS", "Batch (jobs run one after another), multiprogramming (several jobs in memory to keep CPU busy), time-sharing (fast switching so users feel they own the machine), real-time (deadlines matter: hard and soft), distributed and embedded OSes.")],
+ [DV("Layers: where the OS sits",
+     [N("app", 320, 40, "User applications", w=220), N("lib", 320, 110, "Libraries / Shell", w=220), N("k", 320, 180, "Kernel (kernel mode)", w=220),
+      N("hw", 320, 250, "Hardware: CPU, RAM, Disk, NIC", w=260)],
+     [E("app", "lib"), E("lib", "k", "system calls"), E("k", "hw", "drivers")],
+     [{"note": "Top layer: your programs run in user mode with limited power.", "states": {"app": "active"}},
+      {"note": "Libraries (like libc) wrap common work and prepare system calls.", "states": {"lib": "active"}},
+      {"note": "System call is the only legal door into the kernel. The CPU switches to kernel mode.", "states": {"k": "found"}, "edgeStates": {"lib-k": "active"}},
+      {"note": "The kernel talks to hardware using device drivers, then returns to user mode.", "states": {"hw": "current"}, "edgeStates": {"k-hw": "active"}}],
+     vb=(640, 300)),
+  DV("Mode bit switching",
+     [N("u", 120, 120, "User mode\n(mode bit = 1)", w=160, h=60), N("k", 480, 120, "Kernel mode\n(mode bit = 0)", w=160, h=60)],
+     [E("u", "k", "syscall / interrupt / trap"), E("k", "u", "return from kernel (iret)", dashed=True)],
+     [{"note": "Program is running normally in user mode.", "states": {"u": "active"}},
+      {"note": "A system call, interrupt or exception sets mode bit = 0 and jumps to a kernel handler.", "states": {"k": "found"}, "edgeStates": {"u-k": "active"}},
+      {"note": "When the kernel finishes it executes a return instruction that sets mode bit back to user.", "states": {"u": "active"}, "edgeStates": {"k-u": "active"}}],
+     vb=(600, 240))],
+ [EX("Which instructions are privileged?", dry=[("Instruction", "Privileged?"), ("Read a variable from RAM", "No (user mode OK)"), ("Add two registers", "No"), ("Disable interrupts (cli)", "Yes (kernel only)"), ("Write to I/O port", "Yes"), ("Load page table base register", "Yes"), ("Set timer", "Yes")],
+     expl="Any instruction that could break protection or other programs is privileged. Running it in user mode raises a trap and the OS usually kills the program.")],
+ ["OS = resource manager + abstraction + protection.", "Kernel always resident; it runs in kernel mode.", "Mode bit separates user and kernel; system calls are the safe door."],
+ ["Shell and GUI are not the kernel; they are user programs.", "An OS is not the same as the kernel plus every bundled app."]))
+
+# ---------- 2 syscalls
+T.append(TOPIC("system-calls", S1, "📞", "System Calls",
+ "The controlled doorway through which a user program asks the kernel to do privileged work.",
+ [("What is a system call?", "A system call is a request from a program to the kernel, for example open, read, write, fork, exec, exit. User code cannot touch the disk directly, so it asks the kernel politely.", "Ordering at a restaurant: you cannot cook, you ask the waiter, the kitchen (kernel) does it."),
+  ("How it works (the trap)", "The library function puts the syscall number in a register (e.g. eax) and arguments in other registers, then runs a trap instruction (int 0x80 / syscall). The CPU switches to kernel mode and jumps to the syscall handler, which looks up the number in the syscall table, does the work, puts the result in a register and returns to user mode."),
+  ("Types of system calls", "Process control (fork, exec, exit, wait), file management (open, read, write, close), device management (ioctl), information (getpid, time), communication (pipe, socket, shmget)."),
+  ("Passing parameters", "Three ways: in registers (fastest, limited count), in a block of memory with its address in a register (Linux for many args), or pushed on the stack. Kernel copies and checks them before use.")],
+ [SV("write(fd, buf, n) from user to kernel", ["User App", "libc", "Kernel", "Disk"],
+     [("User App", "libc", "write(1, buf, 5)"), ("libc", "Kernel", "TRAP: eax=4 (write)"), ("Kernel", "Disk", "driver: send data"), ("Disk", "Kernel", "done (interrupt)", True), ("Kernel", "libc", "return 5 ; mode=user", True), ("libc", "User App", "returns 5", True)],
+     ["Program calls write() which is a normal function in the C library.",
+      "libc loads syscall number and arguments into registers.",
+      "TRAP instruction: CPU switches to kernel mode and jumps to the kernel handler.",
+      "Kernel validates the arguments, then asks the device driver to do the I/O.",
+      "Device finishes and signals an interrupt.",
+      "Kernel puts the return value in a register and executes return-from-trap: back to user mode.",
+      "libc hands the value back to the caller. The program continues."],
+     [None, {"User App": "user mode"}, {"Kernel": "kernel mode"}, {"Kernel": "kernel mode"}, {"Kernel": "kernel mode"}, {"Kernel": "back to user"}, {"User App": "user mode"}])],
+ [EX("Calling a syscall in C and via strace", code="#include <unistd.h>\nint main() {\n    write(1, \"hello\\n\", 6);   // syscall number 1 on x86-64\n    return 0;\n}\n/* strace ./a.out shows:  write(1, \"hello\\n\", 6) = 6 */", lang="c",
+     dry=[("1 call", "write(1,\"hello\\n\",6)"), ("2 trap", "rax=1, rdi=1, rsi=buf, rdx=6, run 'syscall'"), ("3 kernel", "sys_write checks fd 1, copies 6 bytes to terminal driver"), ("4 return", "rax=6 and CPU back in user mode")])],
+ ["System calls are the only legal way to get kernel services.", "A trap switches mode and jumps through the syscall table.", "API (printf) is not the same as syscall (write)."],
+ ["A system call is more expensive than a normal function call (mode switch).", "printf may buffer and not call write immediately."]))
+
+# ---------- 3 structures
+T.append(TOPIC("os-structures", S1, "🏗️", "OS Structures",
+ "How the pieces of an OS are organised: monolithic, layered, microkernel, hybrid.",
+ [("Monolithic kernel", "All OS services (file system, drivers, memory, scheduling) run in one big program in kernel space. Calls between parts are plain function calls, so it is fast, but a bug in a driver can crash the whole system. Examples: Linux, classic UNIX.", "One big open-plan office: fast talking, but a fire spreads everywhere."),
+  ("Layered", "OS is split into layers; layer N only uses layer N-1. Easy to debug and verify, but hard to define layers and each call passes through many layers (slower).", "A stack of pancakes."),
+  ("Microkernel", "Only the bare minimum (IPC, basic scheduling, memory) is in the kernel. File systems, drivers and networking run as user-space servers. More secure and stable, but message passing costs performance. Examples: Mach, MINIX, QNX.", "A small head office delegating to independent shops."),
+  ("Hybrid", "Mix of both: microkernel-like design with many services kept in kernel for speed. Examples: Windows NT, macOS (XNU).")],
+ [DV("Monolithic vs Microkernel",
+     [N("a1", 120, 40, "App", w=80), N("a2", 220, 40, "App", w=80),
+      N("big", 170, 140, "Kernel space", w=230, h=110, sub=["FS + drivers + memory", "+ scheduler + net"]),
+      N("b1", 450, 40, "App", w=70), N("b2", 540, 40, "FS server", w=90), N("b3", 540, 100, "Driver", w=90), N("mk", 480, 190, "Microkernel", w=170, h=50, sub=["IPC, sched, memory"])],
+     [E("a1", "big"), E("a2", "big"), E("b1", "mk"), E("b2", "mk", directed=False), E("b3", "mk", directed=False)],
+     [{"note": "Left: monolithic. One big kernel contains everything. Fast function calls, but one bug can crash all."},
+      {"note": "Right: microkernel. Servers run in user space and talk through the tiny kernel with messages.", "states": {"mk": "found", "b2": "active", "b3": "active"}},
+      {"note": "Trade-off: monolithic is faster, microkernel is safer and easier to extend.", "states": {"big": "current", "mk": "found"}}],
+     vb=(640, 260)),
+  DV("Layered approach (Layer N uses layer N-1)",
+     [N("l5", 320, 35, "5: User programs", w=240), N("l4", 320, 90, "4: Buffering for I/O", w=240), N("l3", 320, 145, "3: Operator console", w=240), N("l2", 320, 200, "2: Memory management", w=240), N("l1", 320, 255, "1: CPU scheduling", w=240), N("l0", 320, 310, "0: Hardware", w=240)],
+     [E("l5", "l4"), E("l4", "l3"), E("l3", "l2"), E("l2", "l1"), E("l1", "l0")],
+     [{"note": "Each layer is built on the one below and hides details from the one above.", "states": {"l5": "active"}},
+      {"note": "A request from the top passes down through every layer: simple to verify, but slower.", "states": {"l5": "visited", "l4": "visited", "l3": "visited", "l2": "visited", "l1": "visited", "l0": "found"}}],
+     vb=(640, 350))],
+ [EX("Compare structures", dry=[("Monolithic", "Fast, big, less safe (Linux)"), ("Layered", "Clean, slow, hard to design (THE OS)"), ("Microkernel", "Small, safe, IPC overhead (MINIX, QNX)"), ("Hybrid", "Compromise (Windows NT, macOS XNU)")],
+     expl="Linux is monolithic but supports loadable kernel modules, which gives some flexibility.")],
+ ["Monolithic: speed. Microkernel: reliability and modularity.", "Hybrid kernels mix both.", "Loadable modules let a monolithic kernel grow at run time."],
+ ["Linux is not a microkernel."]))
+
+# ---------- 4 interrupts + context switch
+T.append(TOPIC("interrupts-context-switch", S1, "⚡", "Interrupts & Context Switch",
+ "How hardware gets the CPU's attention and how the OS switches from one process to another.",
+ [("Interrupt", "An interrupt is a signal that makes the CPU stop what it is doing and run an interrupt handler (ISR). Hardware interrupts come from devices (keyboard, disk, timer). Software interrupts (traps) come from instructions or errors (divide by zero, syscall, page fault).", "Someone knocks at your door while you read: you bookmark the page, answer, then resume."),
+  ("Interrupt handling steps", "CPU finishes the current instruction, saves PC and flags, looks up the handler address in the interrupt vector table, switches to kernel mode, runs the ISR, then restores state and resumes. Interrupts can be masked (disabled) briefly."),
+  ("Context switch", "Switching the CPU from process A to B: save A's registers, program counter and so on into A's PCB, then load B's saved values from B's PCB. It is pure overhead; no useful work happens during it. Cost depends on hardware and number of registers, and also flushes caches/TLB.", "Putting a bookmark in one book and opening another at its bookmark."),
+  ("When does it happen?", "Timer interrupt (time slice over), process blocks for I/O, higher priority process becomes ready, process exits or yields.")],
+ [SV("Timer interrupt causes a context switch A -> B", ["Process A", "CPU/Timer", "Kernel", "Process B"],
+     [("CPU/Timer", "Process A", "timer interrupt!"), ("Process A", "Kernel", "save PC, flags; go kernel mode"), ("Kernel", "Kernel", "save regs -> PCB(A); pick B"), ("Kernel", "Kernel", "load regs <- PCB(B)"), ("Kernel", "Process B", "return from interrupt")],
+     ["A is running on the CPU.", "Time quantum expires: timer hardware raises an interrupt.", "Hardware saves A's PC and flags, switches to kernel mode, jumps to the ISR.", "Scheduler code saves all A's registers into A's PCB (state becomes Ready) and chooses B.", "Kernel loads B's saved registers and page table from PCB(B).", "Return from interrupt: B continues exactly where it stopped. B is now Running."],
+     [{"Process A": "running"}, {"Process A": "running"}, {"Process A": "ready"}, {"Process B": "loading"}, {"Process B": "loading"}, {"Process B": "running"}])],
+ [EX("Context switch pseudo-code", lang="c", code="void schedule() {            // called from timer ISR\n    save_registers(&current->pcb);\n    current->state = READY;\n    enqueue(&ready_queue, current);\n    next = dequeue(&ready_queue);\n    next->state = RUNNING;\n    load_registers(&next->pcb);   // CPU now runs 'next'\n    current = next;\n}",
+     dry=[("1", "A running, PC=100, R1=5"), ("2 interrupt", "PCB(A) = {PC:100, R1:5}, state=Ready"), ("3 pick B", "PCB(B) = {PC:40, R1:9}"), ("4 load", "CPU: PC=40, R1=9"), ("5 resume", "B runs; A waits in ready queue")])],
+ ["Interrupt = asynchronous signal; trap = synchronous (caused by instruction).", "Context switch saves/restores state via the PCB and is pure overhead.", "Short time quantum = more switches = more overhead."],
+ ["Context switch is not the same as mode switch: a syscall switches mode but not necessarily process."]))
+
+# ---------- 5 booting
+T.append(TOPIC("booting", S1, "🔌", "Booting Process",
+ "From pressing the power button to a running OS.",
+ [("Power-on and firmware", "When power arrives, the CPU starts at a fixed address in ROM where firmware (BIOS or UEFI) lives. Firmware runs POST (Power-On Self Test) to check RAM, keyboard and devices."),
+  ("Bootloader", "Firmware finds a boot device and loads the first stage bootloader (MBR: the first 512-byte sector, or an EFI partition in UEFI). The bootloader (GRUB, Windows Boot Manager) can show a menu and loads the kernel image into RAM.", "A relay race: each stage is small and only loads the next bigger one (bootstrapping)."),
+  ("Kernel start", "The kernel initialises memory management, device drivers, mounts the root file system, then starts the first user process: init / systemd (PID 1).", "PID 1 is the ancestor of all other processes."),
+  ("User space", "init starts services (network, login, GUI). Finally you get a login prompt or desktop.")],
+ [DV("Boot sequence",
+     [N("p", 70, 60, "Power on", w=100), N("f", 210, 60, "BIOS / UEFI\nPOST", w=110), N("b", 360, 60, "Bootloader\n(GRUB)", w=110), N("k", 510, 60, "Kernel loads", w=110),
+      N("i", 360, 170, "init / systemd\n(PID 1)", w=130), N("s", 510, 170, "Services,\nlogin / GUI", w=110)],
+     [E("p", "f"), E("f", "b", "find boot device"), E("b", "k", "load kernel"), E("k", "i", "start first process"), E("i", "s")],
+     [{"note": "Power on: CPU jumps to a fixed ROM address (reset vector).", "states": {"p": "active"}},
+      {"note": "Firmware runs POST and detects hardware.", "states": {"p": "done", "f": "active"}},
+      {"note": "Firmware loads the bootloader from MBR/EFI partition.", "states": {"f": "done", "b": "active"}, "edgeStates": {"f-b": "active"}},
+      {"note": "Bootloader loads the kernel and passes control to it.", "states": {"b": "done", "k": "active"}, "edgeStates": {"b-k": "active"}},
+      {"note": "Kernel sets up memory and drivers, mounts root, starts PID 1.", "states": {"k": "done", "i": "active"}},
+      {"note": "init starts services; the system is ready to use.", "states": {"i": "done", "s": "found"}}],
+     vb=(640, 240))],
+ [EX("Boot stages table", dry=[("1 BIOS/UEFI", "POST, select boot device"), ("2 MBR / EFI", "first-stage loader (446 bytes of code in MBR)"), ("3 GRUB", "menu, load kernel + initramfs"), ("4 Kernel", "init hardware, mount /"), ("5 systemd", "start services, login")],
+     expl="MBR is 512 bytes: 446 bytes code + 64 bytes partition table + 2 bytes signature 0x55AA.")],
+ ["Boot is a chain: firmware -> bootloader -> kernel -> init.", "Each stage is bigger and smarter than the previous (bootstrapping).", "PID 1 starts all user space."],
+ ["BIOS is not the OS; it only starts the boot chain."]))
+
+save("10-basics.json", T)
+
+# =================================================== PROCESSES & THREADS
+S2 = "Processes & Threads"
+P = []
+
+P.append(TOPIC("process-concept", S2, "📦", "Process Concept & Memory Layout",
+ "A process is a program in execution with its own address space.",
+ [("Program vs process", "A program is a passive file on disk. A process is that program running: it has a program counter, registers, memory and open files. Run the same program twice and you get two processes.", "Recipe (program) vs cooking it right now (process)."),
+  ("Memory layout", "Text: machine code (read-only). Data: initialised globals; BSS: uninitialised globals. Heap: dynamic memory (malloc), grows up. Stack: function frames, locals, return addresses, grows down. Free space between heap and stack.", "Heap and stack grow toward each other like two people sharing a bed."),
+  ("Stack frames", "Each function call pushes a frame holding arguments, return address and local variables. Return pops it. Deep recursion can overflow the stack."),
+  ("Heap", "Memory from malloc/new stays until you free it. Forgetting to free causes a leak. Heap is slower to manage but flexible in size.")],
+ [DV("Process address space (high to low)",
+     [N("st", 320, 35, "Stack (grows down)", w=260), N("gap", 320, 90, "... free space ...", w=260), N("hp", 320, 145, "Heap (grows up)", w=260), N("bss", 320, 200, "BSS (uninit globals)", w=260), N("dt", 320, 255, "Data (init globals)", w=260), N("tx", 320, 310, "Text (code)", w=260)],
+     [],
+     [{"note": "Layout of a process in virtual memory. High addresses at the top, low at the bottom."},
+      {"note": "int g = 5; (global with value) is stored in Data.", "states": {"dt": "active"}},
+      {"note": "int z; (global no value) lives in BSS and starts as zero.", "states": {"bss": "active"}},
+      {"note": "int *p = malloc(40); the 40 bytes come from the Heap; p itself is a local on the stack.", "states": {"hp": "active", "st": "current"}},
+      {"note": "Local variables and function call frames live on the Stack.", "states": {"st": "active"}},
+      {"note": "main's machine instructions live in Text (read-only, shareable).", "states": {"tx": "found"}}],
+     vb=(640, 350))],
+ [EX("Where does each variable live?", lang="c", code="int g = 5;          // Data\nint z;              // BSS\nconst char *s = \"hi\"; // s: Data, \"hi\": read-only data/text\nint main() {\n    int a = 3;      // Stack\n    int *p = malloc(40);  // p: Stack, 40 bytes: Heap\n    static int c = 1;     // Data\n    return 0;\n}",
+     dry=[("g", "Data"), ("z", "BSS"), ("a", "Stack"), ("p", "Stack (pointer) -> Heap (target)"), ("c (static)", "Data"), ("main code", "Text")])],
+ ["Process = program + state + own address space.", "Text, Data, BSS, Heap, Stack are the five regions.", "Heap grows up, stack grows down."],
+ ["Pointers live where declared; the memory they point to may be elsewhere."]))
+
+# state machine
+st_nodes = [N("new", 70, 100, "New", shape='circle'), N("ready", 230, 100, "Ready", shape='circle'), N("run", 420, 100, "Running", shape='circle'),
+            N("term", 570, 100, "Terminated", shape='circle', w=90), N("wait", 320, 240, "Waiting", shape='circle')]
+st_edges = [E("new", "ready", "admitted"), E("ready", "run", "scheduler dispatch"), E("run", "ready", "interrupt (timeout)", dashed=True), E("run", "wait", "I/O or event wait"), E("wait", "ready", "I/O done"), E("run", "term", "exit")]
+def stf(note, st, ed=None):
+    d = {"note": note, "states": st}
+    if ed: d["edgeStates"] = ed
+    return d
+P.append(TOPIC("process-states-pcb", S2, "🔄", "Process States & PCB",
+ "The five states a process moves through, and the PCB that records everything about it.",
+ [("Five-state model", "New (being created), Ready (waiting for CPU), Running (on CPU), Waiting/Blocked (waiting for I/O or an event), Terminated (finished). Only one process per core is Running; many can be Ready or Waiting.", "Queue at a bank: ready = in line, running = at the counter, waiting = went to fetch a document."),
+  ("PCB: Process Control Block", "The kernel's record for each process: PID, state, program counter, CPU registers, scheduling info (priority), memory info (page table), open files, accounting. It is saved/restored during context switches.", "The PCB is the process's ID card plus bookmark."),
+  ("Queues", "Job queue (all processes), ready queue (in memory, ready to run), device queues (waiting for each device). The scheduler moves PCBs between queues."),
+  ("Schedulers", "Long-term (admits jobs, controls degree of multiprogramming), short-term (picks next from ready queue, runs very often), medium-term (swaps processes out/in).")],
+ [DV("Process state machine", st_nodes, st_edges, [
+     stf("A new process is being created.", {"new": "active"}),
+     stf("Admitted: it joins the ready queue.", {"new": "done", "ready": "active"}, {"new-ready": "active"}),
+     stf("Scheduler dispatches it: Running.", {"ready": "done", "run": "found"}, {"ready-run": "active"}),
+     stf("Timer interrupt: back to Ready (preempted).", {"run": "done", "ready": "active"}, {"run-ready": "active"}),
+     stf("Dispatched again.", {"ready": "done", "run": "found"}, {"ready-run": "active"}),
+     stf("It calls read(): must wait for the disk, so it becomes Waiting.", {"run": "done", "wait": "active"}, {"run-wait": "active"}),
+     stf("Disk interrupt: I/O done. Process goes to Ready (not directly to Running).", {"wait": "done", "ready": "active"}, {"wait-ready": "active"}),
+     stf("Dispatched once more.", {"ready": "done", "run": "found"}, {"ready-run": "active"}),
+     stf("Process calls exit(): Terminated.", {"run": "done", "term": "error"}, {"run-term": "active"})], vb=(640, 310)),
+  TV("PCB of process 42 as it changes", [
+     {"note": "PCB while Running on CPU.", "tables": [tab("PCB (PID 42)", ["Field", "Value"], [["PID", 42], ["State", "Running"], ["PC", "0x4005a0"], ["Registers", "R0=7 R1=3 SP=0x7ff0"], ["Priority", 2], ["Page table", "0x9000"], ["Open files", "0,1,2"]], rs={1: "found"})]},
+     {"note": "Interrupt: kernel copies CPU registers/PC into the PCB, state = Ready.", "tables": [tab("PCB (PID 42)", ["Field", "Value"], [["PID", 42], ["State", "Ready"], ["PC", "0x4005b4"], ["Registers", "R0=9 R1=3 SP=0x7fe8"], ["Priority", 2], ["Page table", "0x9000"], ["Open files", "0,1,2"]], rs={1: "active", 2: "swap", 3: "swap"})]},
+     {"note": "Later, scheduler picks it: values copied back into CPU; state = Running.", "tables": [tab("PCB (PID 42)", ["Field", "Value"], [["PID", 42], ["State", "Running"], ["PC", "0x4005b4"], ["Registers", "R0=9 R1=3 SP=0x7fe8"], ["Priority", 2], ["Page table", "0x9000"], ["Open files", "0,1,2"]], rs={1: "found"})]}])],
+ [EX("State transitions of a process", dry=[("admit", "New -> Ready"), ("dispatch", "Ready -> Running"), ("time slice ends", "Running -> Ready"), ("scanf() waits for keyboard", "Running -> Waiting"), ("key pressed", "Waiting -> Ready"), ("return from main", "Running -> Terminated")],
+     expl="Illegal transitions: Waiting -> Running (must go through Ready) and Ready -> Waiting.")],
+ ["Five states: New, Ready, Running, Waiting, Terminated.", "PCB stores everything needed to resume a process.", "Waiting -> Ready after I/O, never straight to Running."],
+ ["Preemption moves Running -> Ready, blocking moves Running -> Waiting."]))
+
+fork_lines = ["int main() {", "  printf(\"A\\n\");", "  pid_t pid = fork();", "  if (pid == 0) {", "    printf(\"child\\n\");", "    exit(0);", "  } else {", "    wait(NULL);", "    printf(\"parent, child=%d\\n\", pid);", "  }", "}"]
+P.append(TOPIC("fork-exec-wait", S2, "🍴", "Process Creation: fork, exec, wait",
+ "How Unix creates processes and what zombies and orphans are.",
+ [("fork()", "fork() creates a near-identical copy of the calling process. It returns 0 in the child and the child's PID in the parent (-1 on error). After fork both run the same code from the next line, with separate copies of memory (copy-on-write makes it cheap).", "Photocopying a worker: the copy gets the same notes, but works independently."),
+  ("exec()", "exec() replaces the current process image with a new program. PID stays the same; code, data, heap and stack are replaced. It only returns if it fails. Shells do fork then exec in the child.", "The copy quits his job and takes a completely different one."),
+  ("wait() and exit()", "Parent calls wait() to block until a child finishes and to collect its exit status. exit() ends a process and frees its resources, except the PCB entry holding the exit status."),
+  ("Zombie and orphan", "Zombie: child has exited but parent has not called wait yet; its PCB entry stays (shows as Z in ps). Orphan: parent exits first; init (PID 1) adopts the child and reaps it. Many zombies waste PID slots.", "Zombie: dead body awaiting a death certificate. Orphan: child whose parent left; a guardian adopts it.")],
+ [CV("fork + wait trace", fork_lines, [
+     (2, "Only one process so far (call it P, pid 100). It prints A.", {"pid": "?"}, "A", [{"name": "Processes", "items": ["P(100)"], "kind": "list"}]),
+     (3, "fork() runs. The kernel clones P into C (pid 101).", {"P.pid": 101, "C.pid": 0}, "A", [{"name": "Processes", "items": ["P(100)", "C(101)"], "kind": "list"}]),
+     (4, "In parent: pid=101 so the condition is false. In child: pid=0 so true.", {"P.pid": 101, "C.pid": 0}, "A"),
+     (8, "Parent goes to else and calls wait(): it blocks until child finishes.", {"P": "waiting"}, "A"),
+     (5, "Child prints child.", {"C": "running"}, "A\nchild"),
+     (6, "Child exits. Status goes to its PCB; parent is woken.", {"C": "terminated"}, "A\nchild", [{"name": "Processes", "items": ["P(100)", "C(101) zombie"], "kind": "list"}]),
+     (9, "wait() returns (zombie reaped). Parent prints with pid=101.", {"P.pid": 101}, "A\nchild\nparent, child=101", [{"name": "Processes", "items": ["P(100)"], "kind": "list"}]),
+     (11, "Parent ends. Total output: A printed once (before fork), then child, then parent line.", None, "A\nchild\nparent, child=101")]),
+  SV("Zombie vs orphan", ["Parent", "Child", "init (PID 1)"],
+     [("Child", "Parent", "exit(0)  [becomes zombie]", True), ("Parent", "Child", "wait() reaps zombie"), ("Parent", "Parent", "exit() first"), ("Child", "init (PID 1)", "adopted as orphan"), ("init (PID 1)", "Child", "wait() when it exits")],
+     ["Two situations to compare.", "Zombie case: child exits but parent has not called wait yet. PCB stays with the exit status.", "Parent finally calls wait(): the zombie entry is removed.", "Orphan case: parent terminates while child is still running.", "Kernel re-parents the child to init.", "init regularly calls wait, so the orphan never becomes a permanent zombie."])],
+ [EX("Shell running ls", lang="c", code="pid_t pid = fork();\nif (pid == 0) {\n    execlp(\"ls\", \"ls\", \"-l\", NULL);  // child becomes 'ls'\n    perror(\"exec failed\");           // only if exec fails\n    exit(1);\n} else {\n    int status;\n    waitpid(pid, &status, 0);      // shell waits\n}",
+     dry=[("fork", "2 processes, both shell"), ("child: exec ls", "child memory replaced by ls; PID same"), ("child: ls finishes", "exit; becomes zombie"), ("parent: waitpid", "reaps child, prompt shown")]),
+  EX("How many processes? fork() fork() fork()", problem="main() { fork(); fork(); fork(); printf(\"X\"); } How many X are printed?", lang="c", code="fork();  // 1 -> 2 processes\nfork();  // 2 -> 4\nfork();  // 4 -> 8\nprintf(\"X\");", dry=[("after 1st fork", "2 processes"), ("after 2nd", "4"), ("after 3rd", "8"), ("answer", "8 times X (2^n for n forks)")])],
+ ["fork returns 0 in child, child PID in parent.", "exec replaces the program; PID stays.", "wait reaps children; zombies = unreaped, orphans adopted by init.", "n unconditional forks give 2^n processes."],
+ ["Code after exec() runs only if exec failed.", "Do not assume the order of parent/child output unless wait is used."]))
+
+P.append(TOPIC("threads", S2, "🧵", "Threads vs Processes",
+ "Lightweight units of execution inside a process; user vs kernel threads and mapping models.",
+ [("What is a thread?", "A thread is one flow of control inside a process. Threads of the same process share code, data, heap and open files, but each thread has its own stack, registers and program counter. Creation and switching are cheaper than for processes.", "A kitchen (process) with several cooks (threads) sharing ingredients but each holding their own recipe step."),
+  ("Process vs thread", "Processes are isolated: a crash stays inside one. Threads share memory, so communication is easy and fast, but a bug or race in one thread can corrupt all. Context switch between threads of one process does not change the address space."),
+  ("User vs kernel threads", "User-level threads are managed by a library; kernel does not know about them (fast, but one blocking call blocks all, no multicore use). Kernel-level threads are managed by the OS (true parallelism, slower to create).", ""),
+  ("Multithreading models", "Many-to-One: many user threads on one kernel thread. One-to-One: each user thread has a kernel thread (Linux, Windows). Many-to-Many: multiplexes many user threads on a smaller number of kernel threads. Benefits: responsiveness, resource sharing, economy, scalability.")],
+ [DV("What threads share and what they own",
+     [N("proc", 320, 25, "One process", w=520, h=30),
+      N("sh", 320, 90, "Shared: Code | Data | Heap | Open files", w=440, h=44),
+      N("t1", 130, 210, "Thread 1", w=130, h=70, sub=["own stack", "own registers/PC"]), N("t2", 320, 210, "Thread 2", w=130, h=70, sub=["own stack", "own registers/PC"]), N("t3", 510, 210, "Thread 3", w=130, h=70, sub=["own stack", "own registers/PC"])],
+     [E("t1", "sh", directed=False), E("t2", "sh", directed=False), E("t3", "sh", directed=False)],
+     [{"note": "A single process containing three threads."},
+      {"note": "All threads see the same code, global data, heap and open files.", "states": {"sh": "found"}},
+      {"note": "Each thread has a private stack and register set (its own execution context).", "states": {"t1": "active", "t2": "active", "t3": "active"}}],
+     vb=(640, 280)),
+  DV("Threading models",
+     [N("u1", 80, 40, "U1", shape='circle'), N("u2", 150, 40, "U2", shape='circle'), N("u3", 220, 40, "U3", shape='circle'), N("k1", 150, 140, "K1", shape='circle'),
+      N("v1", 380, 40, "U1", shape='circle'), N("v2", 450, 40, "U2", shape='circle'), N("w1", 380, 140, "K1", shape='circle'), N("w2", 450, 140, "K2", shape='circle')],
+     [E("u1", "k1", directed=False), E("u2", "k1", directed=False), E("u3", "k1", directed=False), E("v1", "w1", directed=False), E("v2", "w2", directed=False)],
+     [{"note": "Left: many-to-one. Three user threads share one kernel thread: if one blocks, all block; no multicore."},
+      {"note": "Right: one-to-one. Each user thread maps to its own kernel thread: real parallelism, higher cost.", "states": {"w1": "found", "w2": "found"}}],
+     vb=(540, 190))],
+ [EX("Threads sharing a global (pthreads)", lang="c", code="int shared = 0;                 // shared by all threads\nvoid* work(void* arg) {\n    int local = 5;              // private (own stack)\n    shared += local;\n    return NULL;\n}\nint main() {\n    pthread_t t1, t2;\n    pthread_create(&t1, NULL, work, NULL);\n    pthread_create(&t2, NULL, work, NULL);\n    pthread_join(t1, NULL);\n    pthread_join(t2, NULL);\n    printf(\"%d\", shared);      // 10 (if no race)\n}",
+     dry=[("global shared", "one copy for both threads"), ("local", "each thread has its own copy on its stack"), ("result", "shared = 10 if updates do not interleave badly")])],
+ ["Threads share code/data/heap/files; own stack and registers.", "Thread switch is cheaper than process switch.", "One-to-one is used by Linux and Windows."],
+ ["A thread crash can kill the entire process.", "Shared data needs synchronisation."]))
+
+P.append(TOPIC("ipc", S2, "📬", "Inter-Process Communication",
+ "How separate processes exchange data: pipes, shared memory, message queues, sockets.",
+ [("Two basic models", "Shared memory: processes map the same region and read/write it directly; fast, but you must synchronise. Message passing: processes send/receive messages through the kernel; slower, but simpler and works across machines.", "Shared memory is a shared whiteboard. Message passing is sending letters."),
+  ("Pipes", "A pipe is a one-way byte channel in kernel memory. An unnamed pipe connects related processes (parent and child, like 'ls | wc'). A named pipe (FIFO) has a file name and works between unrelated processes. Reading from an empty pipe blocks."),
+  ("Message queues and shared memory", "Message queue: kernel-held list of typed messages that processes put in and take out (msgsnd/msgrcv). Shared memory (shmget/shmat or mmap): fastest IPC since no kernel copy per access; needs semaphores or mutexes."),
+  ("Sockets and signals", "Sockets give two-way communication, locally (UNIX domain) or over the network (TCP/UDP). Signals are tiny asynchronous notifications (SIGINT, SIGKILL, SIGCHLD); they carry no data.")],
+ [SV("Unnamed pipe: parent writes, child reads", ["Parent", "Pipe (kernel)", "Child"],
+     [("Parent", "Pipe (kernel)", "pipe(fd) creates it"), ("Parent", "Child", "fork(): child inherits fd"), ("Parent", "Pipe (kernel)", "write(fd[1], \"hi\")"), ("Pipe (kernel)", "Child", "read(fd[0]) -> \"hi\"")],
+     ["Two processes want to communicate.", "pipe() returns two file descriptors: fd[0] read end, fd[1] write end.", "fork() duplicates the descriptors, so both processes hold both ends.", "Parent writes bytes into the pipe buffer (kernel memory).", "Child reads them. If empty, read would block. Each side should close its unused end."]),
+  TV("IPC mechanisms compared", [
+     {"note": "Quick comparison of the four main IPC tools.", "tables": [tab("IPC", ["Mechanism", "Direction", "Speed", "Needs sync?", "Scope"], [["Pipe", "one-way", "medium", "built-in blocking", "related procs"], ["FIFO", "one-way", "medium", "built-in", "same machine"], ["Message queue", "any", "medium", "built-in", "same machine"], ["Shared memory", "any", "fastest", "YES (you do it)", "same machine"], ["Socket", "two-way", "slower", "built-in", "network too"]])]},
+     {"note": "Shared memory is fastest because after setup the kernel is not involved, but you must prevent races yourself.", "tables": [tab("IPC", ["Mechanism", "Direction", "Speed", "Needs sync?", "Scope"], [["Pipe", "one-way", "medium", "built-in blocking", "related procs"], ["FIFO", "one-way", "medium", "built-in", "same machine"], ["Message queue", "any", "medium", "built-in", "same machine"], ["Shared memory", "any", "fastest", "YES (you do it)", "same machine"], ["Socket", "two-way", "slower", "built-in", "network too"]], rs={3: "found"})]}])],
+ [EX("pipe + fork in C", lang="c", code="int fd[2]; char buf[10];\npipe(fd);\nif (fork() == 0) {          // child\n    close(fd[1]);\n    read(fd[0], buf, 10);\n    printf(\"got %s\\n\", buf);\n} else {                    // parent\n    close(fd[0]);\n    write(fd[1], \"hello\", 6);\n    wait(NULL);\n}",
+     dry=[("pipe", "fd[0]=3 (read), fd[1]=4 (write)"), ("fork", "both processes have 3 and 4"), ("parent write", "pipe buffer = hello"), ("child read", "buf = hello, prints: got hello")])],
+ ["Two models: shared memory (fast, needs sync) and message passing (simple).", "Pipe = one-way byte stream; FIFO = named pipe; socket = network-capable.", "Shared memory is the fastest IPC."],
+ ["Unnamed pipes only work between related processes.", "Forgetting to close unused pipe ends can hang readers forever."]))
+
+save("20-processes.json", P)

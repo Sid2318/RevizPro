@@ -1,0 +1,183 @@
+[
+  {
+    "id": "url-shortener", "emoji": "🔗", "title": "URL Shortener", "tagline": "Design bit.ly / TinyURL", "viz": "base62",
+    "requirements": {"functional": ["Create a short URL from a long URL", "Redirect short URL to the original", "Optional expiry and custom alias"], "nonfunctional": ["Very high availability and low redirect latency", "Short links must be unguessable enough and unique", "Read-heavy (about 100:1)"]},
+    "estimation": ["100M new URLs/day gives ~1,160 writes/sec", "Reads 100:1 gives ~116,000 redirects/sec", "10 years x 365 x 100M = 365B URLs", "At ~100 bytes each, about 36.5 TB of storage"],
+    "steps": [
+      {"h": "1. Basic API", "p": "POST /shorten {longUrl} returns shortUrl. GET /{code} returns HTTP 301 (permanent, cacheable) or 302 (temporary, lets you count clicks) with Location header.", "flow": ["Client", "POST /shorten", "App server", "DB", "short code"]},
+      {"h": "2. Generate the short code", "p": "Use base62 [0-9a-zA-Z]. 7 characters gives 62^7 = 3.5 trillion codes, enough for 365B URLs. Two approaches: hash the URL and take 7 chars (collisions need handling), or encode a unique ID from an ID generator in base62 (no collisions).", "flow": ["Unique ID (counter/Snowflake)", "base62 encode", "7-char code"]},
+      {"h": "3. Redirect path (the hot path)", "p": "Look up code to long URL. Put a cache in front (Redis) since popular links dominate. Cache miss falls back to DB.", "flow": ["GET /abc123", "Load balancer", "Cache", "(miss) DB", "302 redirect"]},
+      {"h": "4. Scale storage", "p": "Table: code (PK), long_url, created_at, expires_at. A key-value or sharded SQL store works. Shard by code hash. Replicas serve reads.", "flow": ["App", "Shard router", "Shard 0 / 1 / 2"]}
+    ],
+    "deepDive": [
+      {"h": "Hash vs counter", "p": "Hashing + truncation is stateless but needs a collision check and retry (append salt). A counter or ID generator gives zero collisions but needs a distributed ID service; codes are guessable unless you shuffle bits."},
+      {"h": "Analytics", "p": "Emit click events to a queue (Kafka) and aggregate asynchronously so redirects stay fast."},
+      {"h": "Abuse", "p": "Rate limit creation, scan for malicious URLs, and expire unused links."}
+    ],
+    "tradeoffs": ["301 saves server load but hides click counts; 302 enables analytics.", "Custom aliases need uniqueness checks.", "Cache TTL vs link deletion freshness."],
+    "followups": ["How to handle expiring links?", "How to avoid guessable codes?", "How would you add per-user analytics?"]
+  },
+  {
+    "id": "id-generator", "emoji": "🔢", "title": "Unique ID Generator", "tagline": "Distributed IDs like Twitter Snowflake", "viz": "snowflake",
+    "requirements": {"functional": ["Generate globally unique IDs", "IDs should be roughly time-sortable", "64-bit numeric"], "nonfunctional": ["Thousands to millions of IDs/sec", "No coordination on the hot path", "Highly available"]},
+    "estimation": ["10,000 IDs/sec per machine is a modest target", "Snowflake allows 4,096 IDs per millisecond per machine (12 bits)"],
+    "steps": [
+      {"h": "1. Why auto-increment fails", "p": "A single DB counter is a bottleneck and single point of failure. Multiple DBs with step sizes do not scale well when servers are added and IDs are not time-ordered across servers.", "flow": ["Many app servers", "One DB counter", "Bottleneck / SPOF"]},
+      {"h": "2. UUID option", "p": "128-bit random IDs, no coordination, collision chance negligible. But large, not sortable, and bad for index locality.", "flow": ["Server", "UUID v4", "No coordination"]},
+      {"h": "3. Snowflake layout (64 bits)", "p": "1 sign bit + 41 bits timestamp (ms since custom epoch, ~69 years) + 5 bits datacenter + 5 bits machine + 12 bits sequence. Each machine builds IDs locally with no network call.", "flow": ["timestamp 41", "datacenter 5", "machine 5", "sequence 12"]},
+      {"h": "4. Operation", "p": "On each request: take current ms; if same ms as last, increment sequence (wait for next ms if overflow); else reset sequence to 0.", "flow": ["Get time", "Same ms?", "seq++ / seq=0", "Compose 64-bit ID"]}
+    ],
+    "deepDive": [
+      {"h": "Clock problems", "p": "If the clock goes backward, refuse to generate (or wait) until it catches up; use NTP carefully. Clock sync is the main weakness."},
+      {"h": "Machine IDs", "p": "Assign datacenter/machine bits at startup via ZooKeeper or config so no two machines share one."},
+      {"h": "Alternatives", "p": "Ticket servers (Flickr), ULID, or DB sequences in blocks (each app reserves a range of 1000)."}
+    ],
+    "tradeoffs": ["Snowflake: sortable, compact, but depends on clocks.", "UUID: no coordination but larger and unordered.", "Ticket server: simple but centralised."],
+    "followups": ["What if a machine restarts in the same millisecond?", "How would you extend to more machines?"]
+  },
+  {
+    "id": "key-value-store", "emoji": "🔑", "title": "Key-Value Store", "tagline": "Design a Dynamo-style distributed store", "viz": null,
+    "requirements": {"functional": ["put(key, value) and get(key)", "Values up to ~10 KB"], "nonfunctional": ["High availability, even during failures", "Horizontal scalability", "Tunable consistency", "Low latency"]},
+    "estimation": ["Billions of keys, sharded across hundreds of nodes", "Replication factor 3 triples raw storage"],
+    "steps": [
+      {"h": "1. Partition data", "p": "Use consistent hashing so adding/removing nodes moves little data. Virtual nodes balance load.", "flow": ["key", "hash", "Ring", "Coordinator node"]},
+      {"h": "2. Replicate", "p": "Store each key on N nodes (next N clockwise, in different racks/zones). Any node can act as coordinator for a request.", "flow": ["Client", "Coordinator", "Replica 1 / 2 / 3"]},
+      {"h": "3. Tunable consistency", "p": "N replicas, write quorum W, read quorum R. If R + W > N you get strong consistency. W=1,R=1 gives fastest, eventually consistent.", "flow": ["N=3", "W=2", "R=2", "2+2 > 3 strong"]},
+      {"h": "4. Resolve conflicts", "p": "Concurrent writes may diverge. Use vector clocks to detect conflicts and let the client or last-write-wins merge them.", "flow": ["Write on A", "Write on B", "Conflict detected", "Merge"]},
+      {"h": "5. Failure handling", "p": "Gossip protocol detects dead nodes. Sloppy quorum + hinted handoff keeps writes available by parking data on another node until the owner returns. Merkle trees compare replicas to repair differences (anti-entropy).", "flow": ["Node down", "Hinted handoff", "Node back", "Data returned"]}
+    ],
+    "deepDive": [
+      {"h": "Write path", "p": "Write to commit log (durability), then memtable in memory, flush to SSTables on disk (LSM tree), compact in background."},
+      {"h": "Read path", "p": "Check memtable, then Bloom filter to skip SSTables that do not contain the key, then read the SSTable."}
+    ],
+    "tradeoffs": ["Availability vs consistency (CAP): choose via W and R.", "Last-write-wins is simple but can lose data; vector clocks are accurate but complex."],
+    "followups": ["How do you add a node without downtime?", "How do you detect and repair stale replicas?"]
+  },
+  {
+    "id": "web-crawler", "emoji": "🕷️", "title": "Web Crawler", "tagline": "Design a search-engine crawler", "viz": null,
+    "requirements": {"functional": ["Start from seed URLs and fetch pages", "Extract new links and keep crawling", "Store content for indexing"], "nonfunctional": ["Scalable: billions of pages", "Polite: respect robots.txt and rate limits", "Robust against traps and bad HTML", "Extensible to new content types"]},
+    "estimation": ["1B pages/month is ~400 pages/sec", "Avg page 500 KB gives 500 TB/month of raw HTML"],
+    "steps": [
+      {"h": "1. Core loop", "p": "Seed URLs go into a URL frontier. Fetchers download, parse content and extract links, new links go back into the frontier.", "flow": ["Seed URLs", "URL Frontier", "Fetcher", "Parser", "New URLs", "Frontier"]},
+      {"h": "2. Components", "p": "DNS resolver (cached), content-seen check (hash of page), URL filter (blocked types/domains), URL-seen check (Bloom filter or set), storage.", "flow": ["Fetch", "Content seen?", "Extract links", "URL filter", "URL seen?", "Frontier"]},
+      {"h": "3. Frontier design", "p": "Needs priority (important pages first), politeness (one queue per host with delay between hits), and freshness (recrawl changing pages).", "flow": ["Priority queues", "Router", "Per-host queues", "Workers"]},
+      {"h": "4. Distribute", "p": "Partition URLs by host hash across many crawler nodes so politeness per host stays local.", "flow": ["Hash(host)", "Crawler node N", "Own host queues"]}
+    ],
+    "deepDive": [
+      {"h": "Spider traps", "p": "Infinite link chains (calendars, generated URLs). Limit depth and URL length, detect repeating patterns."},
+      {"h": "Duplicate content", "p": "Hash or simhash the content to skip near-duplicates."},
+      {"h": "Dynamic pages", "p": "JavaScript-rendered pages need a headless browser (expensive), used selectively."}
+    ],
+    "tradeoffs": ["BFS crawl is simple but may flood one site; mix with priority.", "Bloom filter saves memory but has false positives (may skip a few new URLs)."],
+    "followups": ["How do you recrawl efficiently?", "How do you avoid overloading one domain?"]
+  },
+  {
+    "id": "notification", "emoji": "🔔", "title": "Notification System", "tagline": "Push, SMS and email at scale", "viz": null,
+    "requirements": {"functional": ["Send push (iOS/Android), SMS and email", "Soft real-time", "User opt-out and preferences"], "nonfunctional": ["Millions per day, bursty", "Reliable: do not lose important notifications", "Avoid duplicates"]},
+    "estimation": ["10M push + 1M SMS + 5M email per day", "Peak bursts (flash sale) 50x average, so buffering is required"],
+    "steps": [
+      {"h": "1. Providers", "p": "Use third parties: APNs (iOS), FCM (Android), Twilio/Nexmo (SMS), SendGrid/SES (email). Design for each being swappable.", "flow": ["Notification service", "APNs / FCM / SMS / Email providers", "Devices"]},
+      {"h": "2. Decouple with queues", "p": "Services call a notification API, which validates, checks user settings, builds the message from a template, then enqueues. One queue per channel isolates failures (SMS outage does not block email).", "flow": ["Services", "Notification API", "Per-channel queues", "Workers", "Providers"]},
+      {"h": "3. Reliability", "p": "Persist every notification in a log DB. Workers retry with backoff. Failed messages go to a dead-letter queue.", "flow": ["Worker", "Provider fails", "Retry + backoff", "DLQ"]},
+      {"h": "4. Avoid duplicates", "p": "At-least-once delivery means duplicates are possible. Attach an event ID and check a dedupe store before sending.", "flow": ["Event ID", "Seen before?", "Skip / Send"]}
+    ],
+    "deepDive": [
+      {"h": "User preferences", "p": "Check opt-out, quiet hours, and per-channel settings before sending. Cache them."},
+      {"h": "Rate limiting", "p": "Cap notifications per user per day to avoid spam and respect provider limits."},
+      {"h": "Analytics", "p": "Track sent, delivered, opened, clicked via events."}
+    ],
+    "tradeoffs": ["At-least-once plus dedupe vs exactly-once complexity.", "Priority queue for OTP/security alerts vs marketing."],
+    "followups": ["How to prioritise OTPs over promotions?", "How to schedule a notification for later?"]
+  },
+  {
+    "id": "news-feed", "emoji": "📰", "title": "News Feed", "tagline": "Design a Facebook / Twitter timeline", "viz": null,
+    "requirements": {"functional": ["Publish posts", "See a feed of friends' posts, newest first (ranked)"], "nonfunctional": ["Feed loads in under ~200 ms", "Handle users with millions of followers", "Highly available"]},
+    "estimation": ["300M DAU, each opens feed 5x/day gives ~17,000 feed reads/sec", "Reads far exceed writes, so optimise for reads"],
+    "steps": [
+      {"h": "1. Two flows", "p": "Publishing: save post, then distribute to followers. Feed retrieval: build the feed from precomputed or computed data.", "flow": ["Post", "Post service", "Fanout", "Feed cache", "Followers read"]},
+      {"h": "2. Fanout on write (push)", "p": "On posting, push the post ID into every follower's feed cache. Reads are instant. Problem: a celebrity with 10M followers causes a huge write burst, and inactive users waste work.", "flow": ["New post", "Fanout workers", "Follower 1..N feed lists"]},
+      {"h": "3. Fanout on read (pull)", "p": "Compute the feed at read time by fetching recent posts from followees. No wasted writes but slow reads.", "flow": ["Read feed", "Get followees", "Fetch recent posts", "Merge + rank"]},
+      {"h": "4. Hybrid", "p": "Push for normal users, pull for celebrities. At read time merge the precomputed feed with celebrity posts.", "flow": ["Feed cache (push)", "+ Celebrity posts (pull)", "Merge + rank", "Response"]}
+    ],
+    "deepDive": [
+      {"h": "Cache layers", "p": "News feed cache (post IDs per user), content cache (post bodies, hot posts), social graph cache, counters."},
+      {"h": "Ranking", "p": "Start chronological, then rank by recency, affinity and engagement via an ML model."},
+      {"h": "Storage", "p": "Posts in sharded DB or wide-column; graph in graph store or sharded SQL; media in object storage plus CDN."}
+    ],
+    "tradeoffs": ["Push: fast reads, expensive for celebrities.", "Pull: cheap writes, slow reads.", "Hybrid: best, but more complex."],
+    "followups": ["How to handle deleted posts?", "How to rank the feed?"]
+  },
+  {
+    "id": "chat", "emoji": "💭", "title": "Chat System", "tagline": "Design WhatsApp / Messenger", "viz": null,
+    "requirements": {"functional": ["1-on-1 and group chat", "Online presence", "Multi-device sync", "Text and media; offline push"], "nonfunctional": ["Low latency delivery", "Messages never lost", "50M DAU"]},
+    "estimation": ["50M DAU x 40 messages = 2B messages/day, ~23,000 msg/sec", "100 bytes per message gives ~200 GB/day of text"],
+    "steps": [
+      {"h": "1. Protocol", "p": "Clients keep a WebSocket to a chat server for send/receive. Normal features (login, profile, groups) use HTTP APIs.", "flow": ["Client", "WebSocket", "Chat server"]},
+      {"h": "2. Service split", "p": "Stateless services (auth, profile, service discovery) behind a load balancer. Stateful chat servers hold the connections. Presence servers track online status.", "flow": ["Client", "LB", "API services", "Chat servers", "Presence"]},
+      {"h": "3. 1-on-1 message flow", "p": "Alice sends to her chat server, which assigns a message ID, stores it in the message DB, then looks up Bob's server and forwards via message queue/pub-sub. If Bob is offline, send a push notification.", "flow": ["Alice", "Chat server 1", "ID gen + store", "Queue", "Chat server 2", "Bob"]},
+      {"h": "4. Storage", "p": "Chat history is huge and append-heavy, with recent messages read most. Use a key-value or wide-column store keyed by (channel_id, message_id) so messages are time-ordered.", "flow": ["Messages", "Wide-column store", "Key: channel_id + message_id"]},
+      {"h": "5. Group chat and sync", "p": "For small groups, fan out a copy to each member inbox queue. Each device tracks last_seen message ID to sync missed messages.", "flow": ["Group msg", "Per-member queues", "Devices pull since last_seen_id"]}
+    ],
+    "deepDive": [
+      {"h": "Presence", "p": "Heartbeat from client every few seconds; mark offline after timeout. Fan out status only to friends who are viewing."},
+      {"h": "Message IDs", "p": "Need ordering within a channel: use a Snowflake-style sortable ID."},
+      {"h": "Scaling connections", "p": "One server holds ~tens/hundreds of thousands of sockets. Use a service discovery layer to pick a server (consistent hashing)."}
+    ],
+    "tradeoffs": ["WebSocket servers are stateful, so deploys and failover need care.", "Per-member fanout is fine for small groups, not for huge channels."],
+    "followups": ["How to support read receipts?", "How to add end-to-end encryption?"]
+  },
+  {
+    "id": "autocomplete", "emoji": "⌨️", "title": "Search Autocomplete", "tagline": "Top suggestions as you type", "viz": "trie",
+    "requirements": {"functional": ["Return top 5 suggestions for a prefix", "Ranked by popularity"], "nonfunctional": ["Very fast: under 100 ms", "Scalable and highly available", "Suggestions refresh over time (not necessarily instantly)"]},
+    "estimation": ["10M DAU x 10 searches x 20 chars typed gives ~24,000 QPS average, ~48,000 peak"],
+    "steps": [
+      {"h": "1. Data gathering service", "p": "Log every search query. Aggregate counts (daily or hourly) offline with batch jobs (Spark/MapReduce) into a table of query to frequency.", "flow": ["Search logs", "Aggregators", "Query frequency table"]},
+      {"h": "2. Trie with top-K cache", "p": "Build a trie of queries. At each node store the top K suggestions for that prefix, so a lookup is O(length of prefix) with no subtree search.", "flow": ["Prefix 'sy'", "Walk trie", "Node's top-5 list", "Return"]},
+      {"h": "3. Serving path", "p": "Client sends each keystroke (debounced) to query service. Serve from in-memory trie replicas. Cache popular prefixes in CDN/browser.", "flow": ["Browser", "LB", "Suggest servers (trie in RAM)", "Top 5"]},
+      {"h": "4. Updates", "p": "Rebuild the trie weekly or daily offline, then swap it in. Real-time updates are costly; trending queries can use a small separate layer.", "flow": ["Workers rebuild trie", "Trie DB / snapshot", "Servers load"]}
+    ],
+    "deepDive": [
+      {"h": "Storage and sharding", "p": "Shard trie by first letter(s), balanced by traffic, because s has far more queries than x."},
+      {"h": "Filtering", "p": "Remove offensive or illegal suggestions with a filter layer after top-K."},
+      {"h": "Latency tricks", "p": "Debounce typing, prefetch, browser caching with Cache-Control, and send only top results."}
+    ],
+    "tradeoffs": ["Storing top-K at nodes uses more memory but makes reads very fast.", "Offline rebuild is simple but slightly stale."],
+    "followups": ["How to support multiple languages?", "How to show trending searches in real time?"]
+  },
+  {
+    "id": "youtube", "emoji": "🎬", "title": "Video Streaming", "tagline": "Design YouTube / Netflix", "viz": null,
+    "requirements": {"functional": ["Upload videos", "Watch/stream smoothly on any device and network"], "nonfunctional": ["Fast, adaptive playback", "High availability, global", "Cost-efficient storage and bandwidth"]},
+    "estimation": ["5M DAU x 5 videos/day, avg 300 MB: huge egress, so CDN cost dominates", "Uploads: 500K videos/day x 300 MB = ~150 TB/day of raw storage"],
+    "steps": [
+      {"h": "1. Upload flow", "p": "Client uploads original video to object storage (resumable, chunked). Metadata (title, owner) goes to a metadata DB/cache.", "flow": ["Client", "Upload service", "Original storage (S3)", "Metadata DB"]},
+      {"h": "2. Transcoding pipeline", "p": "A DAG of tasks: split into chunks, transcode to many resolutions and bitrates/codecs, create thumbnails, watermark, audio extraction. Run as parallel workers fed by queues.", "flow": ["Original", "Split chunks", "Parallel encoders", "Merge", "Transcoded storage"]},
+      {"h": "3. Streaming", "p": "Use adaptive bitrate protocols (HLS/DASH): video is cut into few-second segments at multiple qualities, and the player switches quality based on bandwidth.", "flow": ["Player", "Manifest file", "Pick quality", "Fetch segments from CDN"]},
+      {"h": "4. CDN strategy", "p": "Serve popular videos from CDN edges; long-tail content from origin or regional caches. This is the main cost lever.", "flow": ["User", "CDN edge", "(miss) Regional cache", "Origin storage"]}
+    ],
+    "deepDive": [
+      {"h": "Speed up uploads", "p": "Parallel chunk upload, upload to nearest data center, presigned URLs."},
+      {"h": "Safety and cost", "p": "Pre-signed URLs, DRM/watermarks, copyright detection. Cut cost by serving only popular videos from CDN and encoding rare ones on demand."},
+      {"h": "Failure handling", "p": "Retry failed transcoding tasks; idempotent tasks; dead-letter queue for bad videos."}
+    ],
+    "tradeoffs": ["More encodings give better playback but cost storage and compute.", "CDN for everything is fast but expensive."],
+    "followups": ["How would you add live streaming?", "How to resume partial uploads?"]
+  },
+  {
+    "id": "google-drive", "emoji": "📁", "title": "File Storage & Sync", "tagline": "Design Google Drive / Dropbox", "viz": null,
+    "requirements": {"functional": ["Upload/download files", "Sync across devices", "Share files", "Version history and notifications"], "nonfunctional": ["Reliable: never lose data", "Fast sync with low bandwidth", "Scalable storage"]},
+    "estimation": ["50M users x 10 GB = 500 PB if everyone fills it; use dedupe and tiering", "10M DAU uploading 2 files/day gives ~230 uploads/sec"],
+    "steps": [
+      {"h": "1. Architecture", "p": "Block servers split and encrypt files and upload blocks to cloud object storage. Metadata DB stores file tree, versions, and block lists. A notification service tells other devices about changes.", "flow": ["Client", "Block servers", "Object storage", "Metadata DB", "Notification service"]},
+      {"h": "2. Block-level sync", "p": "Split files into ~4 MB blocks, hash each block. When a file changes, upload only the changed blocks (delta sync), saving bandwidth. Compress and encrypt blocks.", "flow": ["File", "Split 4MB blocks", "Hash blocks", "Upload only changed"]},
+      {"h": "3. Consistency", "p": "Metadata needs strong consistency (use an ACID relational DB). Conflicts (two devices edit offline): keep first write, save the second as a conflicted copy for the user.", "flow": ["Device A edit", "Device B edit", "Conflict", "Keep both versions"]},
+      {"h": "4. Change propagation", "p": "Clients keep a long-poll or WebSocket to the notification service; on change they fetch metadata and the needed blocks.", "flow": ["Device A uploads", "Metadata updated", "Notify device B", "B downloads blocks"]}
+    ],
+    "deepDive": [
+      {"h": "Deduplication", "p": "Identical blocks (same hash) are stored once across versions and even users, saving a lot of storage."},
+      {"h": "Versioning", "p": "Each version is a list of block hashes, so storing a new version only adds changed blocks. Cap versions and move old data to cold storage (e.g. Glacier)."},
+      {"h": "Reliability", "p": "Replicate blocks across regions, verify checksums."}
+    ],
+    "tradeoffs": ["Smaller blocks: better dedupe and delta sync but more metadata.", "Cross-user dedupe saves space but has privacy implications."],
+    "followups": ["How to implement sharing permissions?", "How to move cold files to cheaper storage?"]
+  }
+]

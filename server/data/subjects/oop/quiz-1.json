@@ -1,0 +1,1142 @@
+[
+ {
+  "topic": "Procedural vs OOP",
+  "q": "Which statement best separates OOP from procedural programming?",
+  "options": [
+   "OOP never uses functions",
+   "Data and the functions that operate on it are bundled into objects",
+   "Procedural code cannot use variables",
+   "OOP programs always run faster"
+  ],
+  "answer": 1,
+  "explain": "OOP groups state with behaviour; procedural code keeps data and functions separate."
+ },
+ {
+  "topic": "Classes & Objects",
+  "q": "What is the relationship between a class and an object?",
+  "options": [
+   "A class is a blueprint; an object is an instance created from it",
+   "An object is a blueprint; a class is its instance",
+   "They are the same thing",
+   "A class exists only at runtime"
+  ],
+  "answer": 0,
+  "explain": "new Class() creates an object (instance) following the class definition."
+ },
+ {
+  "topic": "Constructors",
+  "q": "class A { A(int x) { } }\nnew A();\nWhat happens in Java?",
+  "options": [
+   "It compiles; x defaults to 0",
+   "It throws NullPointerException at runtime",
+   "It calls Object constructor only",
+   "Compile error: no no-arg constructor exists"
+  ],
+  "answer": 3,
+  "explain": "Declaring any constructor removes the default no-arg one, so new A() does not compile."
+ },
+ {
+  "topic": "Static vs Instance",
+  "q": "class C { static int n = 0; C() { n++; } }\nnew C(); new C(); new C();\nWhat is C.n?",
+  "options": [
+   "0",
+   "1",
+   "3",
+   "It is different per object"
+  ],
+  "answer": 2,
+  "explain": "A static field is shared by all instances; each constructor call increments the same variable."
+ },
+ {
+  "topic": "this and super",
+  "q": "In a subclass constructor, super(...) must be...",
+  "options": [
+   "The last statement",
+   "The first statement of the constructor (before this-class initialisation)",
+   "Optional and allowed anywhere",
+   "Called only from static methods"
+  ],
+  "answer": 1,
+  "explain": "The parent must be initialised first; Java requires super(...) or this(...) as the first statement (here the compiler inserts super() if missing)."
+ },
+ {
+  "topic": "Access Modifiers",
+  "q": "Which Java modifier allows access from the same package and from subclasses in other packages?",
+  "options": [
+   "protected",
+   "private",
+   "default (package-private)",
+   "public final"
+  ],
+  "answer": 0,
+  "explain": "protected = package + subclasses. Default allows the package only."
+ },
+ {
+  "topic": "Stack vs Heap",
+  "q": "Where do local primitive variables and method call frames live in the JVM?",
+  "options": [
+   "On the heap",
+   "In the method area only",
+   "In the garbage collector",
+   "On the thread stack"
+  ],
+  "answer": 3,
+  "explain": "Each thread has a stack of frames holding locals; objects live on the heap (a local reference lives on the stack)."
+ },
+ {
+  "topic": "Garbage Collection",
+  "q": "When is a Java object eligible for garbage collection?",
+  "options": [
+   "When its method returns",
+   "When you call System.gc()",
+   "When it is no longer reachable from any live reference",
+   "When its reference is set to final"
+  ],
+  "answer": 2,
+  "explain": "Reachability decides. System.gc() is only a hint."
+ },
+ {
+  "topic": "Object Lifecycle",
+  "q": "Which is the correct order for creating an object of a subclass?",
+  "options": [
+   "Child body first, then parent",
+   "Parent constructor runs first, then child constructor body",
+   "Only the child constructor runs",
+   "Static blocks run per object"
+  ],
+  "answer": 1,
+  "explain": "Memory allocated, fields defaulted, parent constructor chain runs, then the child initialisers and body."
+ },
+ {
+  "topic": "Pass by Value",
+  "q": "void f(StringBuilder sb) { sb = new StringBuilder(\"x\"); }\nStringBuilder s = new StringBuilder(\"a\");\nf(s);\nWhat is s?",
+  "options": [
+   "\"a\"",
+   "\"x\"",
+   "null",
+   "Compile error"
+  ],
+  "answer": 0,
+  "explain": "Java passes the reference by value. Reassigning the parameter does not change the caller variable."
+ },
+ {
+  "topic": "Pass by Value",
+  "q": "void g(StringBuilder sb) { sb.append(\"z\"); }\nStringBuilder s = new StringBuilder(\"a\");\ng(s);\nWhat is s?",
+  "options": [
+   "\"a\"",
+   "\"z\"",
+   "null",
+   "\"az\""
+  ],
+  "answer": 3,
+  "explain": "The copied reference points to the same object, so mutation is visible."
+ },
+ {
+  "topic": "Encapsulation",
+  "q": "What is the main benefit of private fields with getters/setters?",
+  "options": [
+   "Faster field access",
+   "Fields can be shared across classes",
+   "The class controls and validates how its state changes",
+   "It removes the need for constructors"
+  ],
+  "answer": 2,
+  "explain": "Encapsulation hides representation and lets a class keep invariants."
+ },
+ {
+  "topic": "Abstraction",
+  "q": "Abstraction is best described as...",
+  "options": [
+   "Hiding fields with private",
+   "Exposing what an object does while hiding how it does it",
+   "Copying code into subclasses",
+   "Creating many objects"
+  ],
+  "answer": 1,
+  "explain": "Abstraction defines a simple contract; encapsulation is about protecting state. They are related but different."
+ },
+ {
+  "topic": "Inheritance",
+  "q": "In Java, a class can...",
+  "options": [
+   "Extend one class and implement many interfaces",
+   "Extend many classes",
+   "Extend no classes",
+   "Implement only one interface"
+  ],
+  "answer": 0,
+  "explain": "Java has single class inheritance and multiple interface implementation."
+ },
+ {
+  "topic": "Diamond Problem",
+  "q": "How does Java handle two interfaces that both provide the same default method?",
+  "options": [
+   "The first interface wins",
+   "It picks one at random",
+   "The code compiles with no change",
+   "The implementing class must override it (and may call I.super.m())"
+  ],
+  "answer": 3,
+  "explain": "An explicit override resolves the ambiguity."
+ },
+ {
+  "topic": "Polymorphism",
+  "q": "Animal a = new Dog();\na.speak();\nDog overrides speak(). Which version runs?",
+  "options": [
+   "Animal's speak()",
+   "Compile error",
+   "Dog's speak()",
+   "Both run"
+  ],
+  "answer": 2,
+  "explain": "Instance methods are chosen by the runtime type (dynamic dispatch)."
+ },
+ {
+  "topic": "Dynamic Dispatch",
+  "q": "class A { static String f() { return \"A\"; } }\nclass B extends A { static String f() { return \"B\"; } }\nA x = new B();\nSystem.out.println(x.f());",
+  "options": [
+   "B",
+   "A",
+   "Compile error",
+   "AB"
+  ],
+  "answer": 1,
+  "explain": "Static methods are hidden, not overridden; they are bound by the declared type A."
+ },
+ {
+  "topic": "Dynamic Dispatch",
+  "q": "Which is resolved at compile time in Java?",
+  "options": [
+   "Method overloading",
+   "Method overriding",
+   "Interface default call",
+   "Virtual call on a parent reference"
+  ],
+  "answer": 0,
+  "explain": "Overloads are chosen by the static argument types; overrides are chosen at runtime."
+ },
+ {
+  "topic": "Casting",
+  "q": "Animal a = new Animal();\nDog d = (Dog) a;\nWhat happens?",
+  "options": [
+   "Compile error",
+   "It works; d is a Dog",
+   "d becomes null",
+   "ClassCastException at runtime"
+  ],
+  "answer": 3,
+  "explain": "The cast compiles because Dog is a subtype, but the actual object is not a Dog."
+ },
+ {
+  "topic": "Association",
+  "q": "A Teacher and Student know each other but neither owns the other. This is...",
+  "options": [
+   "Composition",
+   "Inheritance",
+   "Association",
+   "Realization"
+  ],
+  "answer": 2,
+  "explain": "A plain \"uses/knows\" link with independent lifetimes is association."
+ },
+ {
+  "topic": "Aggregation",
+  "q": "Which describes aggregation?",
+  "options": [
+   "Part is destroyed with the whole",
+   "Whole-part where the part can exist without the whole (Team has Players)",
+   "Child extends parent",
+   "Class implements an interface"
+  ],
+  "answer": 1,
+  "explain": "Aggregation is a weak has-a (hollow diamond)."
+ },
+ {
+  "topic": "Composition",
+  "q": "A House creates its Rooms and they die with it. This is...",
+  "options": [
+   "Composition",
+   "Aggregation",
+   "Dependency",
+   "Realization"
+  ],
+  "answer": 0,
+  "explain": "Composition is a strong has-a with the same lifetime (filled diamond)."
+ },
+ {
+  "topic": "Dependency",
+  "q": "Which is a dependency (and not a stored field)?",
+  "options": [
+   "A field holding a Logger",
+   "A class extending Logger",
+   "A class owning a list of Loggers",
+   "A method that takes a Logger parameter and uses it only inside"
+  ],
+  "answer": 3,
+  "explain": "Dependency is a short-lived \"uses\" relation: parameter, local or return type."
+ },
+ {
+  "topic": "Realization",
+  "q": "In UML, a class implementing an interface is shown as...",
+  "options": [
+   "A solid line with a filled diamond",
+   "A solid line with a hollow triangle",
+   "A dashed line with a hollow triangle",
+   "A dashed open arrow"
+  ],
+  "answer": 2,
+  "explain": "Realization = dashed + hollow triangle. Solid + hollow triangle is inheritance."
+ },
+ {
+  "topic": "Composition vs Inheritance",
+  "q": "\"Favor composition over inheritance\" mainly because...",
+  "options": [
+   "Inheritance is not allowed in modern Java",
+   "Composition is more flexible and avoids tight coupling to a parent",
+   "Composition is always faster",
+   "Interfaces cannot be used with inheritance"
+  ],
+  "answer": 1,
+  "explain": "Composition allows swapping behaviour at runtime and avoids fragile base classes."
+ },
+ {
+  "topic": "Coupling & Cohesion",
+  "q": "The best design goal is...",
+  "options": [
+   "Low coupling and high cohesion",
+   "High coupling and high cohesion",
+   "Low coupling and low cohesion",
+   "High coupling and low cohesion"
+  ],
+  "answer": 0,
+  "explain": "Classes should do one focused job (cohesion) and depend little on each other (coupling)."
+ },
+ {
+  "topic": "Law of Demeter",
+  "q": "Which line violates the Law of Demeter?",
+  "options": [
+   "order.total()",
+   "customer.getName()",
+   "list.add(item)",
+   "order.getCustomer().getAddress().getCity()"
+  ],
+  "answer": 3,
+  "explain": "Reaching through a chain of objects exposes their structure; ask the nearest object instead."
+ },
+ {
+  "topic": "Immutability",
+  "q": "Which is needed for a class to be properly immutable?",
+  "options": [
+   "Only private fields",
+   "A public clone method",
+   "Final fields, no setters, and defensive copies of mutable inputs",
+   "Synchronized getters"
+  ],
+  "answer": 2,
+  "explain": "Immutable objects cannot change after construction, which makes them thread-safe."
+ },
+ {
+  "topic": "equals & hashCode",
+  "q": "If you override equals() you should also override hashCode() because...",
+  "options": [
+   "hashCode is faster than equals",
+   "Equal objects must return the same hash code or hash collections break",
+   "The compiler requires both",
+   "equals calls hashCode internally"
+  ],
+  "answer": 1,
+  "explain": "HashMap/HashSet find buckets via hashCode; unequal hashes for equal objects lose entries."
+ },
+ {
+  "topic": "equals & hashCode",
+  "q": "String a = new String(\"hi\");\nString b = new String(\"hi\");\na == b and a.equals(b) give...",
+  "options": [
+   "false and true",
+   "true and true",
+   "true and false",
+   "false and false"
+  ],
+  "answer": 0,
+  "explain": "== compares references; equals compares content."
+ },
+ {
+  "topic": "toString",
+  "q": "What does System.out.println(obj) print if toString() is not overridden?",
+  "options": [
+   "The field values",
+   "null",
+   "Nothing",
+   "ClassName@hexHashCode"
+  ],
+  "answer": 3,
+  "explain": "Object.toString returns getClass().getName() + \"@\" + Integer.toHexString(hashCode())."
+ },
+ {
+  "topic": "Cloning",
+  "q": "A shallow copy of an object with a List field...",
+  "options": [
+   "Creates an independent List",
+   "Is impossible in Java",
+   "Shares the same List instance between original and copy",
+   "Copies only primitives"
+  ],
+  "answer": 2,
+  "explain": "Shallow copies copy references; a deep copy duplicates the referenced objects too."
+ },
+ {
+  "topic": "Generics",
+  "q": "List<Integer> li = new ArrayList<>();\nList<Number> ln = li;\nDoes this compile?",
+  "options": [
+   "Yes, Integer is a Number",
+   "No, generics are invariant",
+   "Yes with a warning",
+   "Only at runtime"
+  ],
+  "answer": 1,
+  "explain": "List<Integer> is not a List<Number>; use List<? extends Number> for read-only covariance."
+ },
+ {
+  "topic": "Generics",
+  "q": "What is type erasure?",
+  "options": [
+   "Generic type parameters are removed by the compiler and replaced by bounds/Object",
+   "Generics are kept at runtime",
+   "Primitive types are erased",
+   "Interfaces are erased"
+  ],
+  "answer": 0,
+  "explain": "At runtime a List<String> and List<Integer> are both just List."
+ },
+ {
+  "topic": "Exceptions",
+  "q": "Which is a checked exception in Java?",
+  "options": [
+   "NullPointerException",
+   "IllegalArgumentException",
+   "ArrayIndexOutOfBoundsException",
+   "IOException"
+  ],
+  "answer": 3,
+  "explain": "Checked exceptions must be caught or declared; RuntimeExceptions and Errors are unchecked."
+ },
+ {
+  "topic": "Exceptions",
+  "q": "try { return 1; } finally { System.out.println(\"f\"); }\nWhat happens?",
+  "options": [
+   "Returns 1 without printing",
+   "Prints f and returns nothing",
+   "Prints f, then returns 1",
+   "Compile error"
+  ],
+  "answer": 2,
+  "explain": "finally runs before the method actually returns."
+ },
+ {
+  "topic": "Interface vs Abstract",
+  "q": "Which can hold instance state (fields per object)?",
+  "options": [
+   "An interface",
+   "An abstract class",
+   "Both equally",
+   "Neither"
+  ],
+  "answer": 1,
+  "explain": "Interfaces have only constants (static final); abstract classes can have instance fields and constructors."
+ },
+ {
+  "topic": "final & sealed",
+  "q": "What does `final class X` mean?",
+  "options": [
+   "X cannot be subclassed",
+   "X cannot be instantiated",
+   "X has only static members",
+   "X cannot have fields"
+  ],
+  "answer": 0,
+  "explain": "final blocks inheritance; sealed allows only a listed set of subclasses."
+ },
+ {
+  "topic": "Nested Classes",
+  "q": "A non-static inner class instance...",
+  "options": [
+   "Cannot access outer fields",
+   "Exists without an outer instance",
+   "Is always static",
+   "Holds an implicit reference to its enclosing outer object"
+  ],
+  "answer": 3,
+  "explain": "Use a static nested class if you do not need the outer reference."
+ },
+ {
+  "topic": "Enums",
+  "q": "Which is true about Java enums?",
+  "options": [
+   "They can be extended by classes",
+   "They cannot implement interfaces",
+   "They can have fields, constructors and methods, and are effectively singletons per constant",
+   "Constants are created with new"
+  ],
+  "answer": 2,
+  "explain": "Enums are special classes with a fixed set of instances; they may implement interfaces."
+ },
+ {
+  "topic": "SRP",
+  "q": "A class that validates orders, saves them to a DB and emails receipts violates...",
+  "options": [
+   "Liskov Substitution Principle",
+   "Single Responsibility Principle",
+   "Interface Segregation Principle",
+   "Dependency Inversion Principle"
+  ],
+  "answer": 1,
+  "explain": "It has several reasons to change; split into focused classes."
+ },
+ {
+  "topic": "OCP",
+  "q": "Adding a new discount type without editing existing code is best done by...",
+  "options": [
+   "Defining a Discount interface and adding a new implementation",
+   "Adding another if/else branch",
+   "Making the method static",
+   "Copying the class"
+  ],
+  "answer": 0,
+  "explain": "Open for extension, closed for modification."
+ },
+ {
+  "topic": "LSP",
+  "q": "class Rectangle { setW(); setH(); }\nclass Square extends Rectangle {}\nWhy is this a classic Liskov violation?",
+  "options": [
+   "Square has no constructor",
+   "Rectangle is abstract",
+   "Inheritance is forbidden for shapes",
+   "Square cannot honour independent width/height behaviour clients expect"
+  ],
+  "answer": 3,
+  "explain": "Substitutes must keep the parent contract; setting width on a Square changes height too."
+ },
+ {
+  "topic": "ISP",
+  "q": "A Robot class forced to implement eat() from a Worker interface hints at...",
+  "options": [
+   "Open/Closed violation",
+   "A composition problem",
+   "Interface Segregation violation: split the fat interface",
+   "A good design"
+  ],
+  "answer": 2,
+  "explain": "Clients should not depend on methods they do not use."
+ },
+ {
+  "topic": "DIP",
+  "q": "Which follows the Dependency Inversion Principle?",
+  "options": [
+   "OrderService calls new StripeGateway() inside",
+   "OrderService depends on a PaymentGateway interface injected from outside",
+   "OrderService extends StripeGateway",
+   "OrderService uses static Stripe calls"
+  ],
+  "answer": 1,
+  "explain": "High-level modules depend on abstractions, not concrete low-level classes."
+ },
+ {
+  "topic": "DRY/KISS/YAGNI",
+  "q": "YAGNI warns against...",
+  "options": [
+   "Building features you do not need yet",
+   "Writing tests",
+   "Reusing code",
+   "Using interfaces at all"
+  ],
+  "answer": 0,
+  "explain": "You Are not Gonna Need It: avoid speculative generality."
+ },
+ {
+  "topic": "Patterns Intro",
+  "q": "Which is NOT one of the three GoF pattern families?",
+  "options": [
+   "Creational",
+   "Structural",
+   "Behavioral",
+   "Concurrency"
+  ],
+  "answer": 3,
+  "explain": "GoF families are creational, structural and behavioral."
+ },
+ {
+  "topic": "Singleton",
+  "q": "What makes double-checked locking safe in Java?",
+  "options": [
+   "Making the getter static",
+   "Using two synchronized blocks",
+   "Declaring the instance field volatile",
+   "Using a final method"
+  ],
+  "answer": 2,
+  "explain": "volatile prevents another thread from seeing a partially constructed object."
+ },
+ {
+  "topic": "Singleton",
+  "q": "Which is generally the simplest thread-safe singleton in Java?",
+  "options": [
+   "A public static field with lazy init",
+   "A single-element enum",
+   "A synchronized constructor",
+   "A cloned prototype"
+  ],
+  "answer": 1,
+  "explain": "Enum singletons are thread-safe and resist reflection and serialization attacks."
+ },
+ {
+  "topic": "Factory Method",
+  "q": "In Factory Method, who decides which concrete product is created?",
+  "options": [
+   "A subclass of the creator overriding the factory method",
+   "The client with a switch",
+   "The product itself",
+   "The garbage collector"
+  ],
+  "answer": 0,
+  "explain": "The creator defers instantiation to subclasses."
+ },
+ {
+  "topic": "Abstract Factory",
+  "q": "Abstract Factory is best when you need...",
+  "options": [
+   "One object with many optional fields",
+   "A copy of an existing object",
+   "Exactly one instance",
+   "Families of related objects that must be used together"
+  ],
+  "answer": 3,
+  "explain": "E.g. a Dark theme factory yields dark buttons and dark checkboxes."
+ },
+ {
+  "topic": "Builder",
+  "q": "Pizza p = new Pizza.Builder().size(12).cheese(true).build();\nWhich problem does this solve?",
+  "options": [
+   "Sharing one instance",
+   "Adapting interfaces",
+   "Telescoping constructors with many optional parameters",
+   "Undoing actions"
+  ],
+  "answer": 2,
+  "explain": "Builder constructs complex objects step by step with readable calls."
+ },
+ {
+  "topic": "Prototype",
+  "q": "Prototype creates new objects by...",
+  "options": [
+   "Calling a factory subclass",
+   "Cloning an existing instance",
+   "Using a private constructor",
+   "Wrapping another object"
+  ],
+  "answer": 1,
+  "explain": "Useful when construction is expensive and copies are cheaper."
+ },
+ {
+  "topic": "Adapter",
+  "q": "You have a legacy class with method fetch() but your code expects load(). Use...",
+  "options": [
+   "Adapter",
+   "Decorator",
+   "Singleton",
+   "Observer"
+  ],
+  "answer": 0,
+  "explain": "Adapter converts one interface into another that clients expect."
+ },
+ {
+  "topic": "Decorator",
+  "q": "new BufferedReader(new InputStreamReader(System.in)) is an example of...",
+  "options": [
+   "Singleton",
+   "Factory Method",
+   "Prototype",
+   "Decorator (wrapping to add behaviour)"
+  ],
+  "answer": 3,
+  "explain": "Each wrapper implements the same abstraction and adds behaviour dynamically."
+ },
+ {
+  "topic": "Facade",
+  "q": "A Facade...",
+  "options": [
+   "Copies objects",
+   "Adds behaviour to one object",
+   "Offers a simple interface to a complex subsystem",
+   "Makes one instance"
+  ],
+  "answer": 2,
+  "explain": "Clients call one method instead of orchestrating many subsystem classes."
+ },
+ {
+  "topic": "Proxy",
+  "q": "A lazy-loading image wrapper that has the same interface as the real image is a...",
+  "options": [
+   "Adapter",
+   "Proxy",
+   "Builder",
+   "Mediator"
+  ],
+  "answer": 1,
+  "explain": "A proxy controls access (lazy, remote, protection) with the same interface as the real subject."
+ },
+ {
+  "topic": "Composite",
+  "q": "Composite lets clients treat...",
+  "options": [
+   "Single objects and groups of objects uniformly",
+   "Many objects as one global instance",
+   "Classes as functions",
+   "Objects as strings"
+  ],
+  "answer": 0,
+  "explain": "File and Folder both implement FileSystemItem; a Folder holds children items."
+ },
+ {
+  "topic": "Observer",
+  "q": "In Observer, when the subject changes it...",
+  "options": [
+   "Deletes its observers",
+   "Waits for observers to call it",
+   "Creates new observers",
+   "Notifies all registered observers"
+  ],
+  "answer": 3,
+  "explain": "Subject keeps a list of observers and calls update() on each."
+ },
+ {
+  "topic": "Strategy",
+  "q": "Replacing a big if/else on payment type with interchangeable classes is...",
+  "options": [
+   "Singleton",
+   "Facade",
+   "Strategy",
+   "Memento"
+  ],
+  "answer": 2,
+  "explain": "Strategy encapsulates algorithms behind one interface so they can be swapped at runtime."
+ },
+ {
+  "topic": "Command",
+  "q": "Which pattern makes undo/redo and job queues natural?",
+  "options": [
+   "Flyweight",
+   "Command",
+   "Adapter",
+   "Singleton"
+  ],
+  "answer": 1,
+  "explain": "A command object stores the action (and how to undo it) as data."
+ },
+ {
+  "topic": "State",
+  "q": "State differs from Strategy mainly because...",
+  "options": [
+   "The object changes its own state object, so behaviour changes as it transitions",
+   "State uses no interfaces",
+   "State is creational",
+   "Strategy cannot be swapped"
+  ],
+  "answer": 0,
+  "explain": "In State, states usually trigger transitions; strategies are chosen by the client."
+ },
+ {
+  "topic": "Template Method",
+  "q": "Template Method fixes the skeleton of an algorithm in...",
+  "options": [
+   "A static factory",
+   "An interface with no methods",
+   "A decorator chain",
+   "A base-class method, with steps overridden by subclasses"
+  ],
+  "answer": 3,
+  "explain": "It inverts control: the base class calls the subclass hooks."
+ },
+ {
+  "topic": "Iterator",
+  "q": "Iterator lets you...",
+  "options": [
+   "Sort a collection",
+   "Copy a collection",
+   "Traverse a collection without exposing its internal structure",
+   "Lock a collection"
+  ],
+  "answer": 2,
+  "explain": "hasNext()/next() hide arrays, trees or linked lists from clients."
+ },
+ {
+  "topic": "Chain of Responsibility",
+  "q": "Servlet filters and middleware stacks are examples of...",
+  "options": [
+   "Flyweight",
+   "Chain of Responsibility",
+   "Prototype",
+   "Visitor"
+  ],
+  "answer": 1,
+  "explain": "Each handler processes or passes the request along the chain."
+ },
+ {
+  "topic": "Mediator",
+  "q": "Mediator reduces coupling by...",
+  "options": [
+   "Making objects talk through a central object instead of directly",
+   "Cloning objects",
+   "Making objects immutable",
+   "Using inheritance only"
+  ],
+  "answer": 0,
+  "explain": "It replaces many-to-many references with one-to-many."
+ },
+ {
+  "topic": "Memento",
+  "q": "In Memento, the caretaker...",
+  "options": [
+   "Creates the snapshot internals",
+   "Modifies saved state",
+   "Is the object being saved",
+   "Stores snapshots but does not inspect their contents"
+  ],
+  "answer": 3,
+  "explain": "The originator creates and reads the memento; the caretaker only holds it."
+ },
+ {
+  "topic": "Visitor",
+  "q": "Visitor is a good fit when...",
+  "options": [
+   "New element classes are added often",
+   "You need one instance",
+   "The class hierarchy is stable but new operations are added often",
+   "You want lazy loading"
+  ],
+  "answer": 2,
+  "explain": "Adding an element class forces every visitor to change; adding a visitor requires no element change."
+ },
+ {
+  "topic": "Interpreter",
+  "q": "Interpreter pattern represents a grammar as...",
+  "options": [
+   "A single giant switch",
+   "A tree of expression objects with an evaluate method",
+   "A database table",
+   "A singleton parser"
+  ],
+  "answer": 1,
+  "explain": "Terminal and non-terminal expression classes compose like Composite."
+ },
+ {
+  "topic": "Null Object",
+  "q": "Null Object helps by...",
+  "options": [
+   "Replacing null checks with an object that does nothing",
+   "Throwing an exception on null",
+   "Caching null values",
+   "Making fields final"
+  ],
+  "answer": 0,
+  "explain": "Callers use the interface uniformly; the null object provides neutral behaviour."
+ },
+ {
+  "topic": "Bridge",
+  "q": "Bridge avoids a class explosion when a design varies along...",
+  "options": [
+   "One dimension only",
+   "Zero dimensions",
+   "Memory size",
+   "Two independent dimensions (e.g. shape and renderer)"
+  ],
+  "answer": 3,
+  "explain": "M abstractions x N implementations needs M+N classes instead of M*N."
+ },
+ {
+  "topic": "Flyweight",
+  "q": "What must be true of the shared state in Flyweight?",
+  "options": [
+   "It is unique per object",
+   "It is stored in a database",
+   "It is intrinsic and immutable",
+   "It is always static mutable"
+  ],
+  "answer": 2,
+  "explain": "Mutable shared state would let one user change everyone else; extrinsic state is passed in."
+ },
+ {
+  "topic": "Object Pool",
+  "q": "Which is a typical object pool?",
+  "options": [
+   "String concatenation",
+   "A database connection pool",
+   "An enum",
+   "A lambda"
+  ],
+  "answer": 1,
+  "explain": "Connections are expensive to create, so they are borrowed and returned."
+ },
+ {
+  "topic": "Dependency Injection",
+  "q": "Constructor injection is generally preferred because...",
+  "options": [
+   "Dependencies are explicit and can be final, so the object is always valid",
+   "It is the only way to inject",
+   "It avoids interfaces",
+   "It makes classes static"
+  ],
+  "answer": 0,
+  "explain": "Setter injection allows half-built objects."
+ },
+ {
+  "topic": "UML Class Diagrams",
+  "q": "In a UML class box, \"- balance: int\" means...",
+  "options": [
+   "A public method",
+   "A protected static field",
+   "An abstract class",
+   "A private attribute balance of type int"
+  ],
+  "answer": 3,
+  "explain": "- is private, + public, # protected, ~ package."
+ },
+ {
+  "topic": "UML Class Diagrams",
+  "q": "A filled diamond at the Order end of the line to OrderLine means...",
+  "options": [
+   "Aggregation",
+   "Inheritance",
+   "Composition: lines die with the order",
+   "Dependency"
+  ],
+  "answer": 2,
+  "explain": "Filled diamond = composition; hollow diamond = aggregation."
+ },
+ {
+  "topic": "Concurrency Basics",
+  "q": "class Counter { int c; void inc() { c++; } }\nTwo threads each call inc() 1000 times. The final value is...",
+  "options": [
+   "Always exactly 2000",
+   "Possibly less than 2000 (lost updates)",
+   "Always 1000",
+   "Always more than 2000"
+  ],
+  "answer": 1,
+  "explain": "c++ is read-modify-write and is not atomic. Use synchronized or AtomicInteger."
+ },
+ {
+  "topic": "Concurrency Basics",
+  "q": "volatile on a field guarantees...",
+  "options": [
+   "Visibility of writes across threads, but not atomic compound actions",
+   "Atomic increments",
+   "Mutual exclusion",
+   "Deadlock freedom"
+  ],
+  "answer": 0,
+  "explain": "volatile int count; count++ is still racy."
+ },
+ {
+  "topic": "Vending Machine",
+  "q": "Which pattern best models a vending machine whose reaction to \"select\" depends on whether money was inserted?",
+  "options": [
+   "Prototype",
+   "Flyweight",
+   "Visitor",
+   "State"
+  ],
+  "answer": 3,
+  "explain": "Each state class handles every action in its own way."
+ },
+ {
+  "topic": "Snake and Ladder",
+  "q": "A clean way to model snakes and ladders on the board is...",
+  "options": [
+   "Two unrelated hierarchies with duplicated logic",
+   "Hardcoding each cell in an if chain",
+   "A single Jump(start, end) concept stored in a map",
+   "A Singleton per snake"
+  ],
+  "answer": 2,
+  "explain": "A snake and a ladder differ only by direction, so one Jump class suffices."
+ },
+ {
+  "topic": "Splitwise",
+  "q": "Why should money be kept in integer cents or BigDecimal, not double?",
+  "options": [
+   "double is slower than int",
+   "Binary floating point cannot represent most decimals exactly",
+   "double cannot be negative",
+   "Java forbids double in classes"
+  ],
+  "answer": 1,
+  "explain": "0.1 + 0.2 != 0.3 in double; rounding errors accumulate in balances."
+ },
+ {
+  "topic": "LRU Cache",
+  "q": "Which structures give O(1) get and put for an LRU cache?",
+  "options": [
+   "HashMap plus doubly linked list",
+   "ArrayList only",
+   "TreeMap only",
+   "Stack plus queue"
+  ],
+  "answer": 0,
+  "explain": "The map finds the node; the DLL lets you move/evict nodes in O(1)."
+ },
+ {
+  "topic": "Rate Limiter",
+  "q": "Which algorithm allows short bursts while enforcing an average rate?",
+  "options": [
+   "Fixed delay between requests",
+   "Random drop",
+   "Round robin",
+   "Token bucket"
+  ],
+  "answer": 3,
+  "explain": "Tokens accumulate up to capacity, so bursts consume stored tokens."
+ },
+ {
+  "topic": "Notification System",
+  "q": "To add a new WhatsApp channel without changing NotificationService you rely on...",
+  "options": [
+   "Copying EmailChannel",
+   "A bigger switch statement",
+   "Programming to a Channel interface (Strategy and OCP)",
+   "Static methods"
+  ],
+  "answer": 2,
+  "explain": "A new class implementing Channel is plugged in."
+ },
+ {
+  "topic": "BookMyShow",
+  "q": "To prevent two users booking the same seat at once you need...",
+  "options": [
+   "A faster UI",
+   "An atomic check-and-set lock on the seat state",
+   "Two separate seat tables",
+   "Only client-side validation"
+  ],
+  "answer": 1,
+  "explain": "Check and update must happen atomically (synchronized, DB row lock, or CAS)."
+ },
+ {
+  "topic": "Parking Lot",
+  "q": "In a parking lot design, fee calculation by hourly vs flat rate is best a...",
+  "options": [
+   "Strategy",
+   "Singleton",
+   "Prototype",
+   "Iterator"
+  ],
+  "answer": 0,
+  "explain": "FeeStrategy implementations are swapped without touching ParkingLot."
+ },
+ {
+  "topic": "Library Management",
+  "q": "Which is a sensible relation in a library design?",
+  "options": [
+   "Book extends Member",
+   "Member extends Library",
+   "Loan is a Singleton",
+   "Library has Books (aggregation); a Loan links Member and BookItem (association class)"
+  ],
+  "answer": 3,
+  "explain": "Model entities and their relationships; loans are a record connecting members and copies."
+ },
+ {
+  "topic": "Elevator",
+  "q": "Why is State pattern a good fit for an elevator?",
+  "options": [
+   "An elevator has one behaviour",
+   "It needs cloning",
+   "Behaviour depends on state: idle, moving up, moving down, door open",
+   "It needs a mediator only"
+  ],
+  "answer": 2,
+  "explain": "Each state defines how requests are handled."
+ },
+ {
+  "topic": "Tic-Tac-Toe",
+  "q": "To make a Tic-Tac-Toe win check O(1) per move you can...",
+  "options": [
+   "Re-scan the board with DFS",
+   "Keep row, column and diagonal counters per player",
+   "Sort the cells",
+   "Store moves in a heap"
+  ],
+  "answer": 1,
+  "explain": "Increment counters; a counter reaching n means a win."
+ },
+ {
+  "topic": "ATM",
+  "q": "Which pattern suits ATM cash dispensing across 500/200/100 notes?",
+  "options": [
+   "Chain of Responsibility",
+   "Prototype",
+   "Flyweight",
+   "Memento"
+  ],
+  "answer": 0,
+  "explain": "Each dispenser handles what it can and passes the remainder on."
+ },
+ {
+  "topic": "Interview Questions",
+  "q": "Can an abstract class have a constructor?",
+  "options": [
+   "No, never",
+   "Only if it is final",
+   "Only static ones",
+   "Yes, it runs when a subclass is constructed"
+  ],
+  "answer": 3,
+  "explain": "It initialises the abstract class fields via super(...)."
+ },
+ {
+  "topic": "Interview Questions",
+  "q": "What is the difference between overloading and overriding?",
+  "options": [
+   "They are the same",
+   "Overloading needs inheritance; overriding does not",
+   "Overloading: same name, different parameters (compile time); overriding: subclass redefines a method (runtime)",
+   "Overriding changes the parameter list"
+  ],
+  "answer": 2,
+  "explain": "This is the classic polymorphism question."
+ },
+ {
+  "topic": "Interview Questions",
+  "q": "Can you override a private or static method?",
+  "options": [
+   "Yes, both",
+   "No: private methods are not inherited and static methods are hidden",
+   "Only static",
+   "Only private"
+  ],
+  "answer": 1,
+  "explain": "Overriding applies to inherited instance methods."
+ },
+ {
+  "topic": "Interview Questions",
+  "q": "class P { void f() throws IOException {} }\nclass C extends P { void f() throws Exception {} }\nResult?",
+  "options": [
+   "Compile error: an override cannot throw broader checked exceptions",
+   "Compiles fine",
+   "Runtime error",
+   "Warning only"
+  ],
+  "answer": 0,
+  "explain": "An overriding method may throw the same, narrower or no checked exceptions."
+ },
+ {
+  "topic": "Interview Questions",
+  "q": "Which is true about the default (package-private) access on interface methods?",
+  "options": [
+   "They are package-private",
+   "They are protected",
+   "They are private",
+   "Interface methods are implicitly public"
+  ],
+  "answer": 3,
+  "explain": "Implementations must therefore be declared public."
+ }
+]

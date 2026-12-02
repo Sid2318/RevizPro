@@ -1,0 +1,9159 @@
+[
+ {
+  "id": "contiguous-allocation",
+  "section": "Memory Management",
+  "emoji": "🧱",
+  "title": "Contiguous Allocation & Fragmentation",
+  "summary": "Each process gets one unbroken block of memory; first, best and worst fit choose the hole.",
+  "concepts": [
+   {
+    "h": "Logical vs physical address",
+    "p": "The CPU generates logical (virtual) addresses. The MMU adds the relocation (base) register and checks the limit register: physical = base + logical, trap if logical >= limit. This gives protection and lets the OS relocate a process.",
+    "analogy": "A hotel room number (logical) mapped to a real door (physical)."
+   },
+   {
+    "h": "Variable partitions",
+    "p": "Memory is split into holes. A new process is placed in a hole big enough for it; the rest of the hole stays free. When a process ends, adjacent holes merge."
+   },
+   {
+    "h": "Placement strategies",
+    "p": "First fit: first hole that is big enough (fast). Best fit: smallest hole that is big enough (leaves tiny leftovers, must search all). Worst fit: largest hole (leftover stays big, usually performs worst). First and best fit are better than worst fit in speed and utilisation."
+   },
+   {
+    "h": "Fragmentation",
+    "p": "External: enough total free memory exists but not in one piece (cured by compaction or paging). Internal: a process gets more than it needs (fixed partitions, or the last page of a paged process). 50-percent rule: with first fit, about one third of memory may be lost to external fragmentation."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "First fit",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Free holes (KB), in address order: [100, 500, 200, 300, 600]. Requests arrive in order: [212, 417, 112, 426]. Policy: first-fit.",
+      "cells": [
+       100,
+       500,
+       200,
+       300,
+       600
+      ],
+      "pointers": {},
+      "states": {},
+      "out": "waiting: none"
+     },
+     {
+      "note": "Request 212 KB: holes that are big enough are marked ([500, 300, 600]).",
+      "cells": [
+       100,
+       500,
+       200,
+       300,
+       600
+      ],
+      "states": {
+       "1": "compare",
+       "3": "compare",
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "First-fit picks hole #1 (500 KB). Allocate 212 KB, leftover 288 KB.",
+      "cells": [
+       100,
+       288,
+       200,
+       300,
+       600
+      ],
+      "states": {
+       "1": "found"
+      },
+      "pointers": {
+       "alloc": 1
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 417 KB: holes that are big enough are marked ([600]).",
+      "cells": [
+       100,
+       288,
+       200,
+       300,
+       600
+      ],
+      "states": {
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "First-fit picks hole #4 (600 KB). Allocate 417 KB, leftover 183 KB.",
+      "cells": [
+       100,
+       288,
+       200,
+       300,
+       183
+      ],
+      "states": {
+       "4": "found"
+      },
+      "pointers": {
+       "alloc": 4
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 112 KB: holes that are big enough are marked ([288, 200, 300, 183]).",
+      "cells": [
+       100,
+       288,
+       200,
+       300,
+       183
+      ],
+      "states": {
+       "1": "compare",
+       "2": "compare",
+       "3": "compare",
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "First-fit picks hole #1 (288 KB). Allocate 112 KB, leftover 176 KB.",
+      "cells": [
+       100,
+       176,
+       200,
+       300,
+       183
+      ],
+      "states": {
+       "1": "found"
+      },
+      "pointers": {
+       "alloc": 1
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 426 KB: holes that are big enough are marked (none).",
+      "cells": [
+       100,
+       176,
+       200,
+       300,
+       183
+      ],
+      "states": {},
+      "out": "waiting: []"
+     },
+     {
+      "note": "No hole is >= 426 KB. Total free = 959 KB but it is scattered: external fragmentation. The request waits.",
+      "cells": [
+       100,
+       176,
+       200,
+       300,
+       183
+      ],
+      "states": {
+       "0": "error",
+       "1": "error",
+       "2": "error",
+       "3": "error",
+       "4": "error"
+      },
+      "out": "waiting: [426]"
+     }
+    ]
+   },
+   {
+    "title": "Best fit",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Free holes (KB), in address order: [100, 500, 200, 300, 600]. Requests arrive in order: [212, 417, 112, 426]. Policy: best-fit.",
+      "cells": [
+       100,
+       500,
+       200,
+       300,
+       600
+      ],
+      "pointers": {},
+      "states": {},
+      "out": "waiting: none"
+     },
+     {
+      "note": "Request 212 KB: holes that are big enough are marked ([500, 300, 600]).",
+      "cells": [
+       100,
+       500,
+       200,
+       300,
+       600
+      ],
+      "states": {
+       "1": "compare",
+       "3": "compare",
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Best-fit picks hole #3 (300 KB). Allocate 212 KB, leftover 88 KB.",
+      "cells": [
+       100,
+       500,
+       200,
+       88,
+       600
+      ],
+      "states": {
+       "3": "found"
+      },
+      "pointers": {
+       "alloc": 3
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 417 KB: holes that are big enough are marked ([500, 600]).",
+      "cells": [
+       100,
+       500,
+       200,
+       88,
+       600
+      ],
+      "states": {
+       "1": "compare",
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Best-fit picks hole #1 (500 KB). Allocate 417 KB, leftover 83 KB.",
+      "cells": [
+       100,
+       83,
+       200,
+       88,
+       600
+      ],
+      "states": {
+       "1": "found"
+      },
+      "pointers": {
+       "alloc": 1
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 112 KB: holes that are big enough are marked ([200, 600]).",
+      "cells": [
+       100,
+       83,
+       200,
+       88,
+       600
+      ],
+      "states": {
+       "2": "compare",
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Best-fit picks hole #2 (200 KB). Allocate 112 KB, leftover 88 KB.",
+      "cells": [
+       100,
+       83,
+       88,
+       88,
+       600
+      ],
+      "states": {
+       "2": "found"
+      },
+      "pointers": {
+       "alloc": 2
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 426 KB: holes that are big enough are marked ([600]).",
+      "cells": [
+       100,
+       83,
+       88,
+       88,
+       600
+      ],
+      "states": {
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Best-fit picks hole #4 (600 KB). Allocate 426 KB, leftover 174 KB.",
+      "cells": [
+       100,
+       83,
+       88,
+       88,
+       174
+      ],
+      "states": {
+       "4": "found"
+      },
+      "pointers": {
+       "alloc": 4
+      },
+      "out": "waiting: []"
+     }
+    ]
+   },
+   {
+    "title": "Worst fit",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Free holes (KB), in address order: [100, 500, 200, 300, 600]. Requests arrive in order: [212, 417, 112, 426]. Policy: worst-fit.",
+      "cells": [
+       100,
+       500,
+       200,
+       300,
+       600
+      ],
+      "pointers": {},
+      "states": {},
+      "out": "waiting: none"
+     },
+     {
+      "note": "Request 212 KB: holes that are big enough are marked ([500, 300, 600]).",
+      "cells": [
+       100,
+       500,
+       200,
+       300,
+       600
+      ],
+      "states": {
+       "1": "compare",
+       "3": "compare",
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Worst-fit picks hole #4 (600 KB). Allocate 212 KB, leftover 388 KB.",
+      "cells": [
+       100,
+       500,
+       200,
+       300,
+       388
+      ],
+      "states": {
+       "4": "found"
+      },
+      "pointers": {
+       "alloc": 4
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 417 KB: holes that are big enough are marked ([500]).",
+      "cells": [
+       100,
+       500,
+       200,
+       300,
+       388
+      ],
+      "states": {
+       "1": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Worst-fit picks hole #1 (500 KB). Allocate 417 KB, leftover 83 KB.",
+      "cells": [
+       100,
+       83,
+       200,
+       300,
+       388
+      ],
+      "states": {
+       "1": "found"
+      },
+      "pointers": {
+       "alloc": 1
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 112 KB: holes that are big enough are marked ([200, 300, 388]).",
+      "cells": [
+       100,
+       83,
+       200,
+       300,
+       388
+      ],
+      "states": {
+       "2": "compare",
+       "3": "compare",
+       "4": "compare"
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Worst-fit picks hole #4 (388 KB). Allocate 112 KB, leftover 276 KB.",
+      "cells": [
+       100,
+       83,
+       200,
+       300,
+       276
+      ],
+      "states": {
+       "4": "found"
+      },
+      "pointers": {
+       "alloc": 4
+      },
+      "out": "waiting: []"
+     },
+     {
+      "note": "Request 426 KB: holes that are big enough are marked (none).",
+      "cells": [
+       100,
+       83,
+       200,
+       300,
+       276
+      ],
+      "states": {},
+      "out": "waiting: []"
+     },
+     {
+      "note": "No hole is >= 426 KB. Total free = 959 KB but it is scattered: external fragmentation. The request waits.",
+      "cells": [
+       100,
+       83,
+       200,
+       300,
+       276
+      ],
+      "states": {
+       "0": "error",
+       "1": "error",
+       "2": "error",
+       "3": "error",
+       "4": "error"
+      },
+      "out": "waiting: [426]"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Placement code",
+    "code": {
+     "lang": "python",
+     "text": "def place(holes, size, policy):\n    cand = [i for i, h in enumerate(holes) if h >= size]\n    if not cand: return None          # must wait\n    if policy == 'first': return cand[0]\n    if policy == 'best':  return min(cand, key=lambda i: holes[i])\n    return max(cand, key=lambda i: holes[i])   # worst"
+    },
+    "dryRun": [
+     {
+      "step": "Holes",
+      "state": "[100, 500, 200, 300, 600]"
+     },
+     {
+      "step": "Requests",
+      "state": "[212, 417, 112, 426]"
+     },
+     {
+      "step": "First fit result",
+      "state": "holes [100, 176, 200, 300, 183], waiting [426]"
+     },
+     {
+      "step": "Best fit result",
+      "state": "holes [100, 83, 88, 88, 174], waiting []"
+     },
+     {
+      "step": "Worst fit result",
+      "state": "holes [100, 83, 200, 300, 276], waiting [426]"
+     }
+    ],
+    "explanation": "Best fit places all four requests here; first and worst fit leave 426 KB waiting."
+   }
+  ],
+  "takeaways": [
+   "physical = base + logical, with limit check.",
+   "First/best fit beat worst fit.",
+   "Paging removes external fragmentation."
+  ],
+  "pitfalls": [
+   "Compaction is expensive and only possible with dynamic relocation."
+  ]
+ },
+ {
+  "id": "paging",
+  "section": "Memory Management",
+  "emoji": "📄",
+  "title": "Paging & Page Tables",
+  "summary": "Split memory into fixed-size frames and processes into pages; no external fragmentation.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Physical memory is divided into fixed-size frames; the logical address space is divided into pages of the same size (power of two, e.g. 4 KB). Any page can go in any frame, so no contiguous hole is needed.",
+    "analogy": "A book split into pages stored in random shelves, with an index telling where each page is."
+   },
+   {
+    "h": "Address split",
+    "p": "A logical address of m bits with page size 2^n splits into page number p (top m-n bits) and offset d (low n bits). The page table gives frame f for p; physical address = f * pagesize + d."
+   },
+   {
+    "h": "Page table",
+    "p": "One per process, kept in memory; the PTBR register points to it. Entries also hold valid/invalid, protection (r/w/x), dirty and referenced bits. Page table size = number of pages * entry size."
+   },
+   {
+    "h": "Costs",
+    "p": "Internal fragmentation: on average half a page per process. Every memory access needs two accesses (page table + data) unless a TLB is used. Small pages: less waste, bigger tables."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Address translation through the page table",
+    "kind": "grid",
+    "frames": [
+     {
+      "note": "Page size 1024 bytes (10 offset bits). Logical memory has 8 pages; physical memory has 8 frames. The page table maps page -> frame.",
+      "grid": [
+       [
+        0,
+        5
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        1
+       ],
+       [
+        7,
+        3
+       ]
+      ]
+     },
+     {
+      "note": "Logical address 3000: page = 3000 // 1024 = 2, offset = 3000 % 1024 = 952.",
+      "grid": [
+       [
+        0,
+        5
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        1
+       ],
+       [
+        7,
+        3
+       ]
+      ],
+      "states": {
+       "2,0": "active"
+      },
+      "vars": {
+       "page p": 2,
+       "offset d": 952
+      }
+     },
+     {
+      "note": "Page table[2] = frame 7. Physical address = 7 * 1024 + 952 = 8120.",
+      "grid": [
+       [
+        0,
+        5
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        1
+       ],
+       [
+        7,
+        3
+       ]
+      ],
+      "states": {
+       "2,0": "found",
+       "2,1": "found"
+      },
+      "vars": {
+       "page p": 2,
+       "offset d": 952,
+       "frame f": 7
+      },
+      "out": "physical = 8120"
+     },
+     {
+      "note": "Logical address 100: page = 100 // 1024 = 0, offset = 100 % 1024 = 100.",
+      "grid": [
+       [
+        0,
+        5
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        1
+       ],
+       [
+        7,
+        3
+       ]
+      ],
+      "states": {
+       "0,0": "active"
+      },
+      "vars": {
+       "page p": 0,
+       "offset d": 100
+      }
+     },
+     {
+      "note": "Page table[0] = frame 5. Physical address = 5 * 1024 + 100 = 5220.",
+      "grid": [
+       [
+        0,
+        5
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        1
+       ],
+       [
+        7,
+        3
+       ]
+      ],
+      "states": {
+       "0,0": "found",
+       "0,1": "found"
+      },
+      "vars": {
+       "page p": 0,
+       "offset d": 100,
+       "frame f": 5
+      },
+      "out": "physical = 5220"
+     },
+     {
+      "note": "Logical address 5200: page = 5200 // 1024 = 5, offset = 5200 % 1024 = 80.",
+      "grid": [
+       [
+        0,
+        5
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        1
+       ],
+       [
+        7,
+        3
+       ]
+      ],
+      "states": {
+       "5,0": "active"
+      },
+      "vars": {
+       "page p": 5,
+       "offset d": 80
+      }
+     },
+     {
+      "note": "Page table[5] = frame 6. Physical address = 6 * 1024 + 80 = 6224.",
+      "grid": [
+       [
+        0,
+        5
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        1
+       ],
+       [
+        7,
+        3
+       ]
+      ],
+      "states": {
+       "5,0": "found",
+       "5,1": "found"
+      },
+      "vars": {
+       "page p": 5,
+       "offset d": 80,
+       "frame f": 6
+      },
+      "out": "physical = 6224"
+     }
+    ],
+    "colLabels": [
+     "Page",
+     "Frame"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Compute address translation",
+    "code": {
+     "lang": "python",
+     "text": "PAGE = 1024\ntable = [5, 2, 7, 0, 4, 6, 1, 3]\ndef translate(addr):\n    p, d = divmod(addr, PAGE)\n    return table[p] * PAGE + d\nprint(translate(3000))"
+    },
+    "dryRun": [
+     {
+      "step": "addr 3000",
+      "state": "page 2, offset 952, frame 7 -> 8120"
+     },
+     {
+      "step": "addr 100",
+      "state": "page 0, offset 100, frame 5 -> 5220"
+     },
+     {
+      "step": "addr 5200",
+      "state": "page 5, offset 80, frame 6 -> 6224"
+     }
+    ],
+    "explanation": "Page table size example: 32-bit address, 4 KB pages: 2^20 pages; with 4-byte entries = 4 MB per process. Logical space 4 GB, frames needed for a 10 KB process = 3 (waste 2 KB)."
+   }
+  ],
+  "takeaways": [
+   "Address = (page number, offset).",
+   "No external fragmentation; internal fragmentation in last page.",
+   "Page table lookup costs an extra memory access."
+  ],
+  "pitfalls": [
+   "Page size and frame size are equal; the offset is not translated."
+  ]
+ },
+ {
+  "id": "tlb-eat",
+  "section": "Memory Management",
+  "emoji": "⚡",
+  "title": "TLB & Effective Access Time",
+  "summary": "A small fast cache of page-table entries; EAT shows how much it saves.",
+  "concepts": [
+   {
+    "h": "Why a TLB?",
+    "p": "Without help each memory access costs two accesses (page table, then data). The Translation Lookaside Buffer is a small associative hardware cache of recent page -> frame mappings (typically 64-1024 entries). It is searched in parallel.",
+    "analogy": "Keeping the phone numbers you call often on speed dial."
+   },
+   {
+    "h": "Hit and miss",
+    "p": "TLB hit: translation found, 1 memory access. TLB miss: walk the page table (extra memory accesses), then cache the entry. Context switch: flush the TLB, or tag entries with an address-space id (ASID) so no flush is needed."
+   },
+   {
+    "h": "Effective access time",
+    "p": "EAT = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + t_mem + t_mem) for a one-level table, where h is the hit ratio. For a k-level table a miss costs t_tlb + (k+1) * t_mem. Some textbooks ignore t_tlb or write t_tlb as 0."
+   },
+   {
+    "h": "Locality",
+    "p": "High hit ratios (over 95%) come from locality of reference: programs reuse recent pages."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Hit versus miss",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "TLB hit: the (page, frame) pair is already cached. Cost = TLB time + one memory access.",
+      "tables": [
+       {
+        "name": "Path",
+        "columns": [
+         "Step",
+         "Time"
+        ],
+        "rows": [
+         [
+          "TLB lookup",
+          "20 ns"
+         ],
+         [
+          "Memory access (data)",
+          "100 ns"
+         ],
+         [
+          "Total",
+          "120 ns"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "TLB miss: also read the page table entry from memory, then (usually) load it into the TLB.",
+      "tables": [
+       {
+        "name": "Path",
+        "columns": [
+         "Step",
+         "Time"
+        ],
+        "rows": [
+         [
+          "TLB lookup",
+          "20 ns"
+         ],
+         [
+          "Page table access",
+          "100 ns"
+         ],
+         [
+          "Memory access (data)",
+          "100 ns"
+         ],
+         [
+          "Total",
+          "220 ns"
+         ]
+        ],
+        "rowStates": {
+         "3": "error"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "EAT versus hit ratio",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Assume TLB lookup = 20 ns and memory access = 100 ns. Hit: TLB + 1 memory access. Miss: TLB + page table access + data access.",
+      "tables": [
+       {
+        "name": "EAT",
+        "columns": [
+         "Hit ratio",
+         "EAT (ns)"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 0%: EAT = 0.0 * (20+100) + 1.0 * (20+100+100) = 220.0 ns.",
+      "tables": [
+       {
+        "name": "EAT (TLB 20 ns, memory 100 ns)",
+        "columns": [
+         "Hit ratio",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "220.0"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 80%: EAT = 0.8 * (20+100) + 0.2 * (20+100+100) = 140.0 ns.",
+      "tables": [
+       {
+        "name": "EAT (TLB 20 ns, memory 100 ns)",
+        "columns": [
+         "Hit ratio",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "220.0"
+         ],
+         [
+          "80%",
+          "140.0"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 90%: EAT = 0.9 * (20+100) + 0.1 * (20+100+100) = 130.0 ns.",
+      "tables": [
+       {
+        "name": "EAT (TLB 20 ns, memory 100 ns)",
+        "columns": [
+         "Hit ratio",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "220.0"
+         ],
+         [
+          "80%",
+          "140.0"
+         ],
+         [
+          "90%",
+          "130.0"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 98%: EAT = 0.98 * (20+100) + 0.02 * (20+100+100) = 122.0 ns.",
+      "tables": [
+       {
+        "name": "EAT (TLB 20 ns, memory 100 ns)",
+        "columns": [
+         "Hit ratio",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "220.0"
+         ],
+         [
+          "80%",
+          "140.0"
+         ],
+         [
+          "90%",
+          "130.0"
+         ],
+         [
+          "98%",
+          "122.0"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 100%: EAT = 1.0 * (20+100) + 0.0 * (20+100+100) = 120.0 ns.",
+      "tables": [
+       {
+        "name": "EAT (TLB 20 ns, memory 100 ns)",
+        "columns": [
+         "Hit ratio",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "220.0"
+         ],
+         [
+          "80%",
+          "140.0"
+         ],
+         [
+          "90%",
+          "130.0"
+         ],
+         [
+          "98%",
+          "122.0"
+         ],
+         [
+          "100%",
+          "120.0"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "EAT numerical",
+    "code": {
+     "lang": "python",
+     "text": "def eat(h, tlb, mem, levels=1):\n    hit  = tlb + mem\n    miss = tlb + levels*mem + mem\n    return h*hit + (1-h)*miss\nprint(eat(0.9, 20, 100))        # 130.0\nprint(eat(0.9, 20, 100, 2))     # 150.0"
+    },
+    "dryRun": [
+     {
+      "step": "h=0.9, 1-level",
+      "state": "130.0 ns"
+     },
+     {
+      "step": "h=0.9, 2-level",
+      "state": "140.0 ns"
+     },
+     {
+      "step": "h=0.98, 1-level",
+      "state": "122.0 ns"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "EAT = h*(hit time) + (1-h)*(miss time).",
+   "TLB works because of locality.",
+   "ASIDs avoid TLB flush on context switch."
+  ],
+  "pitfalls": [
+   "Do not forget the final data access in the miss case."
+  ]
+ },
+ {
+  "id": "multilevel-paging",
+  "section": "Memory Management",
+  "emoji": "🗂️",
+  "title": "Multilevel & Inverted Page Tables",
+  "summary": "How to keep page tables small for huge address spaces.",
+  "concepts": [
+   {
+    "h": "The problem",
+    "p": "A flat table for a 32-bit space with 4 KB pages has 2^20 entries (4 MB per process); for 64-bit it is impossible. Most of a process's address space is unused, so most entries are wasted."
+   },
+   {
+    "h": "Multilevel (hierarchical)",
+    "p": "Page the page table. The top bits index an outer table whose entries point to inner tables; inner tables are created only when used. Each level costs one more memory access on a TLB miss. x86-64 uses 4 levels."
+   },
+   {
+    "h": "Hashed page table",
+    "p": "The page number is hashed to a chain of (page, frame) entries. Good for sparse 64-bit spaces."
+   },
+   {
+    "h": "Inverted page table",
+    "p": "One entry per physical FRAME (frame -> (pid, page)). Table size depends on RAM, not on address space, but lookup needs a search (use a hash). Sharing pages is hard."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Two-level split of a 32-bit address",
+    "kind": "code",
+    "code": {
+     "lang": "text",
+     "lines": [
+      "[ p1 : 10 bits ][ p2 : 10 bits ][ d : 12 bits ]",
+      "outer[p1] -> inner table",
+      "inner[p2] -> frame number",
+      "physical = frame * 4096 + d"
+     ]
+    },
+    "frames": [
+     {
+      "note": "32-bit address 0x00403A7C = 00000000010000000011101001111100. Split as 10 bits (outer) | 10 bits (inner) | 12 bits (offset).",
+      "vars": {
+       "outer p1": 1,
+       "inner p2": 3,
+       "offset d": 2684
+      },
+      "line": 1
+     },
+     {
+      "note": "Outer page table entry p1 = 1 points to one inner page table (only needed inner tables exist, saving memory).",
+      "vars": {
+       "outer p1": 1
+      },
+      "line": 2
+     },
+     {
+      "note": "Inner page table entry p2 = 3 gives the frame number. Offset 2684 (0xA7C) is appended unchanged.",
+      "vars": {
+       "outer p1": 1,
+       "inner p2": 3,
+       "offset d": 2684
+      },
+      "line": [
+       3,
+       4
+      ]
+     },
+     {
+      "note": "Cost: 2 table accesses + 1 data access per TLB miss, but a sparse address space needs few inner tables.",
+      "line": 4
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Split an address",
+    "code": {
+     "lang": "python",
+     "text": "a = 0x00403A7C\np1 = a >> 22\np2 = (a >> 12) & 0x3FF\nd  = a & 0xFFF\nprint(p1, p2, d)"
+    },
+    "dryRun": [
+     {
+      "step": "p1",
+      "state": "1"
+     },
+     {
+      "step": "p2",
+      "state": "3"
+     },
+     {
+      "step": "d",
+      "state": "2684"
+     },
+     {
+      "step": "Table size",
+      "state": "outer 1024 entries; each inner 1024 entries; 4 KB each with 4-byte entries"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Multilevel paging saves memory for sparse spaces.",
+   "More levels = more accesses on a TLB miss.",
+   "Inverted table size follows physical memory."
+  ],
+  "pitfalls": [
+   "Inverted tables need a search or hash on every lookup."
+  ]
+ },
+ {
+  "id": "segmentation",
+  "section": "Memory Management",
+  "emoji": "🧩",
+  "title": "Segmentation",
+  "summary": "Memory split by meaning (code, stack, heap), each segment with its own base and limit.",
+  "concepts": [
+   {
+    "h": "Programmer's view",
+    "p": "A program is a set of segments: main code, functions, stack, heap, symbol table. Segmentation keeps this view: an address is a pair (segment number, offset).",
+    "analogy": "A building divided into departments of different sizes."
+   },
+   {
+    "h": "Translation",
+    "p": "The segment table holds base and limit per segment. If offset < limit, physical = base + offset; otherwise trap. STBR points to the table and STLR gives its length."
+   },
+   {
+    "h": "Properties",
+    "p": "Segments have different sizes, so external fragmentation returns. Sharing and protection are easy (a segment is a logical unit: code segment read-only). No internal fragmentation."
+   },
+   {
+    "h": "Segmentation with paging",
+    "p": "Each segment is paged (Intel x86 originally, MULTICS): the segment table gives a page table base, which removes external fragmentation."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Segment translation",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Segment table: each segment has a base (start) and limit (length). Logical address = (segment, offset).",
+      "tables": [
+       {
+        "name": "Segment table",
+        "columns": [
+         "Seg",
+         "Base",
+         "Limit"
+        ],
+        "rows": [
+         [
+          0,
+          1400,
+          1000
+         ],
+         [
+          1,
+          6300,
+          400
+         ],
+         [
+          2,
+          4300,
+          400
+         ],
+         [
+          3,
+          3200,
+          1100
+         ],
+         [
+          4,
+          4700,
+          1000
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Address (2,53): 53 < limit 400, so physical = base 4300 + 53 = 4353.",
+      "tables": [
+       {
+        "name": "Segment table",
+        "columns": [
+         "Seg",
+         "Base",
+         "Limit"
+        ],
+        "rows": [
+         [
+          0,
+          1400,
+          1000
+         ],
+         [
+          1,
+          6300,
+          400
+         ],
+         [
+          2,
+          4300,
+          400
+         ],
+         [
+          3,
+          3200,
+          1100
+         ],
+         [
+          4,
+          4700,
+          1000
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ],
+      "out": "physical = 4353"
+     },
+     {
+      "note": "Address (3,852): 852 < limit 1100, so physical = base 3200 + 852 = 4052.",
+      "tables": [
+       {
+        "name": "Segment table",
+        "columns": [
+         "Seg",
+         "Base",
+         "Limit"
+        ],
+        "rows": [
+         [
+          0,
+          1400,
+          1000
+         ],
+         [
+          1,
+          6300,
+          400
+         ],
+         [
+          2,
+          4300,
+          400
+         ],
+         [
+          3,
+          3200,
+          1100
+         ],
+         [
+          4,
+          4700,
+          1000
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ],
+      "out": "physical = 4052"
+     },
+     {
+      "note": "Address (0,1222): offset 1222 >= limit 1000 -> addressing error (trap to OS).",
+      "tables": [
+       {
+        "name": "Segment table",
+        "columns": [
+         "Seg",
+         "Base",
+         "Limit"
+        ],
+        "rows": [
+         [
+          0,
+          1400,
+          1000
+         ],
+         [
+          1,
+          6300,
+          400
+         ],
+         [
+          2,
+          4300,
+          400
+         ],
+         [
+          3,
+          3200,
+          1100
+         ],
+         [
+          4,
+          4700,
+          1000
+         ]
+        ],
+        "rowStates": {
+         "0": "error"
+        }
+       }
+      ],
+      "out": "TRAP"
+     },
+     {
+      "note": "Address (1,399): 399 < limit 400, so physical = base 6300 + 399 = 6699.",
+      "tables": [
+       {
+        "name": "Segment table",
+        "columns": [
+         "Seg",
+         "Base",
+         "Limit"
+        ],
+        "rows": [
+         [
+          0,
+          1400,
+          1000
+         ],
+         [
+          1,
+          6300,
+          400
+         ],
+         [
+          2,
+          4300,
+          400
+         ],
+         [
+          3,
+          3200,
+          1100
+         ],
+         [
+          4,
+          4700,
+          1000
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ],
+      "out": "physical = 6699"
+     },
+     {
+      "note": "Address (4,0): 0 < limit 1000, so physical = base 4700 + 0 = 4700.",
+      "tables": [
+       {
+        "name": "Segment table",
+        "columns": [
+         "Seg",
+         "Base",
+         "Limit"
+        ],
+        "rows": [
+         [
+          0,
+          1400,
+          1000
+         ],
+         [
+          1,
+          6300,
+          400
+         ],
+         [
+          2,
+          4300,
+          400
+         ],
+         [
+          3,
+          3200,
+          1100
+         ],
+         [
+          4,
+          4700,
+          1000
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ],
+      "out": "physical = 4700"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Translate (segment, offset)",
+    "code": {
+     "lang": "python",
+     "text": "seg = {0:(1400,1000), 1:(6300,400), 2:(4300,400)}\ndef translate(s, d):\n    base, limit = seg[s]\n    if d >= limit: raise MemoryError('trap')\n    return base + d"
+    },
+    "dryRun": [
+     {
+      "step": "(2,53)",
+      "state": "4353"
+     },
+     {
+      "step": "(3,852)",
+      "state": "4052"
+     },
+     {
+      "step": "(0,1222)",
+      "state": "trap, limit 1000"
+     },
+     {
+      "step": "(1,399)",
+      "state": "6699"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Address = (segment, offset); check offset < limit.",
+   "Segmentation: external fragmentation; paging: internal.",
+   "Segments match logical units, so sharing/protection are natural."
+  ],
+  "pitfalls": [
+   "Paging is invisible to the programmer; segmentation is visible."
+  ]
+ },
+ {
+  "id": "demand-paging",
+  "section": "Memory Management",
+  "emoji": "🪄",
+  "title": "Virtual Memory & Demand Paging",
+  "summary": "Run programs bigger than RAM by loading pages only when they are touched.",
+  "concepts": [
+   {
+    "h": "Virtual memory",
+    "p": "A process sees a large private address space; only the pages in use sit in RAM, the rest live on disk (swap). This allows more processes at once, programs larger than memory, and faster start-up.",
+    "analogy": "Keep only the books you are reading on your desk, the rest in the library."
+   },
+   {
+    "h": "Demand paging (lazy loader)",
+    "p": "A page is brought in only on first use. Each page-table entry has a valid bit: 1 = in memory, 0 = not in memory (or illegal). Touching an invalid page causes a page fault."
+   },
+   {
+    "h": "Page-fault steps",
+    "p": "1) trap to OS; 2) check the address is legal (else kill process); 3) find a free frame, or run page replacement; 4) read the page from disk; 5) update page table; 6) restart the instruction."
+   },
+   {
+    "h": "Effective access time",
+    "p": "EAT = (1 - p) * t_mem + p * t_fault, p = page-fault rate. A fault costs milliseconds against nanoseconds for memory, so p must be tiny: with 200 ns memory and 8 ms service, keeping the slowdown under 10 percent needs p < about 0.0000025."
+   },
+   {
+    "h": "Extras",
+    "p": "Copy-on-write (fork shares pages until one writes), pre-paging, dirty bit (write back only modified victims), memory-mapped files."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Servicing a page fault",
+    "kind": "sequence",
+    "actors": [
+     "CPU",
+     "MMU",
+     "OS",
+     "Disk"
+    ],
+    "messages": [
+     {
+      "from": "CPU",
+      "to": "MMU",
+      "label": "access page 7",
+      "dashed": false
+     },
+     {
+      "from": "MMU",
+      "to": "OS",
+      "label": "page fault trap (valid bit = 0)",
+      "dashed": false
+     },
+     {
+      "from": "OS",
+      "to": "Disk",
+      "label": "read page 7 from swap",
+      "dashed": false
+     },
+     {
+      "from": "Disk",
+      "to": "OS",
+      "label": "page data (DMA)",
+      "dashed": true
+     },
+     {
+      "from": "OS",
+      "to": "MMU",
+      "label": "update page table, valid = 1",
+      "dashed": false
+     },
+     {
+      "from": "OS",
+      "to": "CPU",
+      "label": "restart instruction",
+      "dashed": false
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "A process runs; page 7 is not in RAM (valid bit 0)."
+     },
+     {
+      "step": 1,
+      "note": "The CPU executes an instruction that touches page 7."
+     },
+     {
+      "step": 2,
+      "note": "The MMU finds the valid bit 0 and raises a page-fault trap; the OS takes over."
+     },
+     {
+      "step": 3,
+      "note": "The OS checks the access is legal, finds a free frame (or evicts a victim) and starts a disk read."
+     },
+     {
+      "step": 4,
+      "note": "The disk transfers the page into the frame; meanwhile the CPU runs another process."
+     },
+     {
+      "step": 5,
+      "note": "The page table entry now holds the frame number with valid = 1 (the TLB is updated)."
+     },
+     {
+      "step": 6,
+      "note": "The faulting instruction restarts and this time succeeds."
+     }
+    ]
+   },
+   {
+    "title": "Page-fault rate versus EAT",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Memory access 200 ns, page fault service time 8 ms = 8,000,000 ns. EAT = (1-p)*200 + p*8,000,000 where p = page fault rate.",
+      "tables": [
+       {
+        "name": "EAT",
+        "columns": [
+         "p",
+         "EAT (ns)"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "p = 0: EAT = 200.0 ns.",
+      "tables": [
+       {
+        "name": "EAT",
+        "columns": [
+         "p",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0",
+          "200.0"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "p = 1e-06: EAT = 208.0 ns.",
+      "tables": [
+       {
+        "name": "EAT",
+        "columns": [
+         "p",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0",
+          "200.0"
+         ],
+         [
+          "1e-06",
+          "208.0"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "p = 1e-05: EAT = 280.0 ns.",
+      "tables": [
+       {
+        "name": "EAT",
+        "columns": [
+         "p",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0",
+          "200.0"
+         ],
+         [
+          "1e-06",
+          "208.0"
+         ],
+         [
+          "1e-05",
+          "280.0"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "p = 0.0001: EAT = 1,000.0 ns.",
+      "tables": [
+       {
+        "name": "EAT",
+        "columns": [
+         "p",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0",
+          "200.0"
+         ],
+         [
+          "1e-06",
+          "208.0"
+         ],
+         [
+          "1e-05",
+          "280.0"
+         ],
+         [
+          "0.0001",
+          "1,000.0"
+         ]
+        ],
+        "rowStates": {
+         "3": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "p = 0.001: EAT = 8,199.8 ns.",
+      "tables": [
+       {
+        "name": "EAT",
+        "columns": [
+         "p",
+         "EAT (ns)"
+        ],
+        "rows": [
+         [
+          "0",
+          "200.0"
+         ],
+         [
+          "1e-06",
+          "208.0"
+         ],
+         [
+          "1e-05",
+          "280.0"
+         ],
+         [
+          "0.0001",
+          "1,000.0"
+         ],
+         [
+          "0.001",
+          "8,199.8"
+         ]
+        ],
+        "rowStates": {
+         "4": "error"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "EAT with page faults",
+    "code": {
+     "lang": "python",
+     "text": "def eat(p, mem=200, fault=8_000_000):\n    return (1-p)*mem + p*fault\nprint(eat(0.001))   # about 8199.8 ns"
+    },
+    "dryRun": [
+     {
+      "step": "p = 0.001",
+      "state": "8,199.8 ns, slowdown 41.0x"
+     },
+     {
+      "step": "10% slowdown limit",
+      "state": "p < 2.50e-06"
+     }
+    ],
+    "explanation": "Even one fault in a thousand accesses makes memory about 40 times slower."
+   }
+  ],
+  "takeaways": [
+   "Valid bit tells whether a page is in RAM.",
+   "Page fault = trap + disk read + restart.",
+   "EAT is dominated by p * fault time."
+  ],
+  "pitfalls": [
+   "A page fault is not an error unless the address is illegal."
+  ]
+ },
+ {
+  "id": "page-fifo-belady",
+  "section": "Memory Management",
+  "emoji": "🚪",
+  "title": "FIFO Page Replacement & Belady's Anomaly",
+  "summary": "Evict the page that has been in memory longest; more frames can paradoxically cause more faults.",
+  "concepts": [
+   {
+    "h": "Page replacement",
+    "p": "When a fault happens and no frame is free, the OS picks a victim page. If the victim is dirty it is written to disk first. A good algorithm minimises page faults. Algorithms are compared on a reference string."
+   },
+   {
+    "h": "FIFO",
+    "p": "Evict the page that was loaded first, using a queue. Easy to implement but ignores usage: a heavily used page may be evicted just because it is old."
+   },
+   {
+    "h": "Belady's anomaly",
+    "p": "For FIFO, giving a process more frames can INCREASE faults. On the classic string [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]: 3 frames give 9 faults, 4 frames give 10. Stack algorithms (LRU, Optimal) never show the anomaly because the set of pages in n frames is always a subset of that in n+1 frames."
+   },
+   {
+    "h": "Second chance (clock)",
+    "p": "FIFO plus a reference bit: when the oldest page has bit 1, clear it and give it a second chance; evict the first page with bit 0. Approximates LRU cheaply."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "FIFO, 3 frames",
+    "kind": "grid",
+    "frames": [
+     {
+      "note": "Reference string [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 3 frames, policy FIFO. Each column is one reference.",
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     {
+      "note": "Ref 1: not in memory: PAGE FAULT. Load into free frame 1. Faults so far: 1.",
+      "grid": [
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,0": "error",
+       "0,0": "new"
+      },
+      "vars": {
+       "faults": 1,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Load into free frame 2. Faults so far: 2.",
+      "grid": [
+       [
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "error",
+       "1,1": "new"
+      },
+      "vars": {
+       "faults": 2,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Load into free frame 3. Faults so far: 3.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "error",
+       "2,2": "new"
+      },
+      "vars": {
+       "faults": 3,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Evict page 1 (oldest loaded), load 4 into frame 1. Faults so far: 4.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "error",
+       "0,3": "new"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         2,
+         3,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: not in memory: PAGE FAULT. Evict page 2 (oldest loaded), load 1 into frame 2. Faults so far: 5.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,4": "error",
+       "1,4": "new"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         3,
+         4,
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Evict page 3 (oldest loaded), load 2 into frame 3. Faults so far: 6.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,5": "error",
+       "2,5": "new"
+      },
+      "vars": {
+       "faults": 6,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         4,
+         1,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 5: not in memory: PAGE FAULT. Evict page 4 (oldest loaded), load 5 into frame 1. Faults so far: 7.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        5,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,6": "error",
+       "0,6": "new"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: already in frame 2: HIT. Faults so far: 7.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        5,
+        5,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,7": "found",
+       "1,7": "found"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: already in frame 3: HIT. Faults so far: 7.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,8": "found",
+       "2,8": "found"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Evict page 1 (oldest loaded), load 3 into frame 2. Faults so far: 8.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,9": "error",
+       "1,9": "new"
+      },
+      "vars": {
+       "faults": 8,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         2,
+         5,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Evict page 2 (oldest loaded), load 4 into frame 3. Faults so far: 9.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        ""
+       ]
+      ],
+      "states": {
+       "3,10": "error",
+       "2,10": "new"
+      },
+      "vars": {
+       "faults": 9,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         5,
+         3,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 5: already in frame 1: HIT. Faults so far: 9. Done: 9 faults, 3 hits, fault rate 9/12.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "hit"
+       ]
+      ],
+      "states": {
+       "3,11": "found",
+       "0,11": "found"
+      },
+      "vars": {
+       "faults": 9,
+       "hits": 3
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         5,
+         3,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     }
+    ],
+    "rowLabels": [
+     "Frame 1",
+     "Frame 2",
+     "Frame 3",
+     "Fault?"
+    ],
+    "colLabels": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "1",
+     "2",
+     "5",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   {
+    "title": "FIFO, 4 frames (MORE frames, MORE faults)",
+    "kind": "grid",
+    "frames": [
+     {
+      "note": "Reference string [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 4 frames, policy FIFO. Each column is one reference.",
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     {
+      "note": "Ref 1: not in memory: PAGE FAULT. Load into free frame 1. Faults so far: 1.",
+      "grid": [
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,0": "error",
+       "0,0": "new"
+      },
+      "vars": {
+       "faults": 1,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Load into free frame 2. Faults so far: 2.",
+      "grid": [
+       [
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,1": "error",
+       "1,1": "new"
+      },
+      "vars": {
+       "faults": 2,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Load into free frame 3. Faults so far: 3.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,2": "error",
+       "2,2": "new"
+      },
+      "vars": {
+       "faults": 3,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Load into free frame 4. Faults so far: 4.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,3": "error",
+       "3,3": "new"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: already in frame 1: HIT. Faults so far: 4.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,4": "found",
+       "0,4": "found"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: already in frame 2: HIT. Faults so far: 4.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        4,
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,5": "found",
+       "1,5": "found"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 5: not in memory: PAGE FAULT. Evict page 1 (oldest loaded), load 5 into frame 1. Faults so far: 5.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        4,
+        4,
+        4,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,6": "error",
+       "0,6": "new"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         2,
+         3,
+         4,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: not in memory: PAGE FAULT. Evict page 2 (oldest loaded), load 1 into frame 2. Faults so far: 6.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        5,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        4,
+        4,
+        4,
+        4,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,7": "error",
+       "1,7": "new"
+      },
+      "vars": {
+       "faults": 6,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         3,
+         4,
+         5,
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Evict page 3 (oldest loaded), load 2 into frame 3. Faults so far: 7.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        5,
+        5,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,8": "error",
+       "2,8": "new"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         4,
+         5,
+         1,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Evict page 4 (oldest loaded), load 3 into frame 4. Faults so far: 8.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        5,
+        5,
+        5,
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "4,9": "error",
+       "3,9": "new"
+      },
+      "vars": {
+       "faults": 8,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         5,
+         1,
+         2,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Evict page 5 (oldest loaded), load 4 into frame 1. Faults so far: 9.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        5,
+        5,
+        5,
+        4,
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3,
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        ""
+       ]
+      ],
+      "states": {
+       "4,10": "error",
+       "0,10": "new"
+      },
+      "vars": {
+       "faults": 9,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 5: not in memory: PAGE FAULT. Evict page 1 (oldest loaded), load 5 into frame 2. Faults so far: 10. Done: 10 faults, 2 hits, fault rate 10/12.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        5
+       ],
+       [
+        "-",
+        "-",
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+       ],
+       [
+        "-",
+        "-",
+        "-",
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3,
+        3
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT"
+       ]
+      ],
+      "states": {
+       "4,11": "error",
+       "1,11": "new"
+      },
+      "vars": {
+       "faults": 10,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         2,
+         3,
+         4,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     }
+    ],
+    "rowLabels": [
+     "Frame 1",
+     "Frame 2",
+     "Frame 3",
+     "Frame 4",
+     "Fault?"
+    ],
+    "colLabels": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "1",
+     "2",
+     "5",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "FIFO simulator",
+    "code": {
+     "lang": "python",
+     "text": "def fifo(refs, nframes):\n    mem, q, faults = set(), [], 0\n    for r in refs:\n        if r not in mem:\n            faults += 1\n            if len(mem) == nframes:\n                mem.remove(q.pop(0))\n            mem.add(r); q.append(r)\n    return faults\nrefs = [1,2,3,4,1,2,5,1,2,3,4,5]\nprint(fifo(refs, 3), fifo(refs, 4))   # 9 10"
+    },
+    "dryRun": [
+     {
+      "step": "FIFO, 3 frames",
+      "state": "9 faults"
+     },
+     {
+      "step": "FIFO, 4 frames",
+      "state": "10 faults (anomaly)"
+     },
+     {
+      "step": "LRU, 3 frames",
+      "state": "10 faults"
+     },
+     {
+      "step": "LRU, 4 frames",
+      "state": "8 faults (no anomaly)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "FIFO evicts the oldest loaded page.",
+   "Belady's anomaly: more frames, more faults (FIFO only among the usual algorithms).",
+   "Stack algorithms are immune."
+  ],
+  "pitfalls": [
+   "Hit/fault counts: count the initial loads as faults too."
+  ]
+ },
+ {
+  "id": "page-lru",
+  "section": "Memory Management",
+  "emoji": "🕰️",
+  "title": "LRU Page Replacement",
+  "summary": "Evict the page unused for the longest time; good approximation of the future using the past.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Locality suggests that a page not used for a long time will probably not be used soon. LRU evicts the page whose last use is oldest. It does not suffer from Belady's anomaly."
+   },
+   {
+    "h": "Implementation",
+    "p": "Exact LRU needs hardware help: a counter/timestamp per page (search for the smallest on eviction) or a stack/linked list with the most recent page on top (update on every access). Both are costly, so real systems approximate: reference bit, additional-reference-bits (aging), clock algorithm."
+   },
+   {
+    "h": "Compare",
+    "p": "On [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3] with 3 frames LRU has 9 faults and FIFO has 10. LRU is usually close to Optimal in practice."
+   },
+   {
+    "h": "Counting methods",
+    "p": "LFU evicts the least frequently used page; MFU the most frequently used (assuming the least-used page was just loaded). Neither is common."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "LRU, 3 frames",
+    "kind": "grid",
+    "frames": [
+     {
+      "note": "Reference string [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3], 3 frames, policy LRU. Each column is one reference.",
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     {
+      "note": "Ref 7: not in memory: PAGE FAULT. Load into free frame 1. Faults so far: 1.",
+      "grid": [
+       [
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,0": "error",
+       "0,0": "new"
+      },
+      "vars": {
+       "faults": 1,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         7
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: not in memory: PAGE FAULT. Load into free frame 2. Faults so far: 2.",
+      "grid": [
+       [
+        7,
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "error",
+       "1,1": "new"
+      },
+      "vars": {
+       "faults": 2,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         7,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: not in memory: PAGE FAULT. Load into free frame 3. Faults so far: 3.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "error",
+       "2,2": "new"
+      },
+      "vars": {
+       "faults": 3,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         7,
+         0,
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Evict page 7 (least recently used), load 2 into frame 1. Faults so far: 4.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "error",
+       "0,3": "new"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         0,
+         1,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: already in frame 2: HIT. Faults so far: 4.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,4": "found",
+       "1,4": "found"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         1,
+         2,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Evict page 1 (least recently used), load 3 into frame 3. Faults so far: 5.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,5": "error",
+       "2,5": "new"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         2,
+         0,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: already in frame 2: HIT. Faults so far: 5.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,6": "found",
+       "1,6": "found"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         2,
+         3,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Evict page 2 (least recently used), load 4 into frame 1. Faults so far: 6.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,7": "error",
+       "0,7": "new"
+      },
+      "vars": {
+       "faults": 6,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         3,
+         0,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Evict page 3 (least recently used), load 2 into frame 3. Faults so far: 7.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,8": "error",
+       "2,8": "new"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         0,
+         4,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Evict page 0 (least recently used), load 3 into frame 2. Faults so far: 8.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,9": "error",
+       "1,9": "new"
+      },
+      "vars": {
+       "faults": 8,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         4,
+         2,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: not in memory: PAGE FAULT. Evict page 4 (least recently used), load 0 into frame 1. Faults so far: 9.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        0,
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        ""
+       ]
+      ],
+      "states": {
+       "3,10": "error",
+       "0,10": "new"
+      },
+      "vars": {
+       "faults": 9,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         2,
+         3,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: already in frame 2: HIT. Faults so far: 9. Done: 9 faults, 3 hits, fault rate 9/12.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        0,
+        0
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit"
+       ]
+      ],
+      "states": {
+       "3,11": "found",
+       "1,11": "found"
+      },
+      "vars": {
+       "faults": 9,
+       "hits": 3
+      },
+      "lists": [
+       {
+        "name": "Recency (least recent first)",
+        "items": [
+         2,
+         0,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     }
+    ],
+    "rowLabels": [
+     "Frame 1",
+     "Frame 2",
+     "Frame 3",
+     "Fault?"
+    ],
+    "colLabels": [
+     "7",
+     "0",
+     "1",
+     "2",
+     "0",
+     "3",
+     "0",
+     "4",
+     "2",
+     "3",
+     "0",
+     "3"
+    ]
+   },
+   {
+    "title": "FIFO on the same string, for comparison",
+    "kind": "grid",
+    "frames": [
+     {
+      "note": "Reference string [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3], 3 frames, policy FIFO. Each column is one reference.",
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     {
+      "note": "Ref 7: not in memory: PAGE FAULT. Load into free frame 1. Faults so far: 1.",
+      "grid": [
+       [
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,0": "error",
+       "0,0": "new"
+      },
+      "vars": {
+       "faults": 1,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         7
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: not in memory: PAGE FAULT. Load into free frame 2. Faults so far: 2.",
+      "grid": [
+       [
+        7,
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "error",
+       "1,1": "new"
+      },
+      "vars": {
+       "faults": 2,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         7,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: not in memory: PAGE FAULT. Load into free frame 3. Faults so far: 3.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "error",
+       "2,2": "new"
+      },
+      "vars": {
+       "faults": 3,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         7,
+         0,
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Evict page 7 (oldest loaded), load 2 into frame 1. Faults so far: 4.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "error",
+       "0,3": "new"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         0,
+         1,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: already in frame 2: HIT. Faults so far: 4.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,4": "found",
+       "1,4": "found"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         0,
+         1,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Evict page 0 (oldest loaded), load 3 into frame 2. Faults so far: 5.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,5": "error",
+       "1,5": "new"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: not in memory: PAGE FAULT. Evict page 1 (oldest loaded), load 0 into frame 3. Faults so far: 6.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        1,
+        0,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,6": "error",
+       "2,6": "new"
+      },
+      "vars": {
+       "faults": 6,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         2,
+         3,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Evict page 2 (oldest loaded), load 4 into frame 1. Faults so far: 7.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,7": "error",
+       "0,7": "new"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         3,
+         0,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Evict page 3 (oldest loaded), load 2 into frame 2. Faults so far: 8.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,8": "error",
+       "1,8": "new"
+      },
+      "vars": {
+       "faults": 8,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         0,
+         4,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Evict page 0 (oldest loaded), load 3 into frame 3. Faults so far: 9.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        3,
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,9": "error",
+       "2,9": "new"
+      },
+      "vars": {
+       "faults": 9,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         4,
+         2,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: not in memory: PAGE FAULT. Evict page 4 (oldest loaded), load 0 into frame 1. Faults so far: 10.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        0,
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        3,
+        3,
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        ""
+       ]
+      ],
+      "states": {
+       "3,10": "error",
+       "0,10": "new"
+      },
+      "vars": {
+       "faults": 10,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         2,
+         3,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: already in frame 3: HIT. Faults so far: 10. Done: 10 faults, 2 hits, fault rate 10/12.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        0,
+        0
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit"
+       ]
+      ],
+      "states": {
+       "3,11": "found",
+       "2,11": "found"
+      },
+      "vars": {
+       "faults": 10,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "FIFO queue (oldest first)",
+        "items": [
+         2,
+         3,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     }
+    ],
+    "rowLabels": [
+     "Frame 1",
+     "Frame 2",
+     "Frame 3",
+     "Fault?"
+    ],
+    "colLabels": [
+     "7",
+     "0",
+     "1",
+     "2",
+     "0",
+     "3",
+     "0",
+     "4",
+     "2",
+     "3",
+     "0",
+     "3"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "LRU with an ordered list",
+    "code": {
+     "lang": "python",
+     "text": "def lru(refs, nframes):\n    mem, faults = [], 0         # mem[0] = least recently used\n    for r in refs:\n        if r in mem:\n            mem.remove(r)       # refresh recency\n        else:\n            faults += 1\n            if len(mem) == nframes: mem.pop(0)\n        mem.append(r)\n    return faults"
+    },
+    "dryRun": [
+     {
+      "step": "String",
+      "state": "[7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3]"
+     },
+     {
+      "step": "LRU faults",
+      "state": "9"
+     },
+     {
+      "step": "FIFO faults",
+      "state": "10"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "LRU = evict least recently used.",
+   "Needs per-access bookkeeping, so approximated with reference bits.",
+   "Stack algorithm: no Belady anomaly."
+  ],
+  "pitfalls": [
+   "A hit must refresh the page's recency; forgetting this gives FIFO."
+  ]
+ },
+ {
+  "id": "page-optimal",
+  "section": "Memory Management",
+  "emoji": "🔮",
+  "title": "Optimal Page Replacement",
+  "summary": "Evict the page that will not be used for the longest time: the best possible, but needs the future.",
+  "concepts": [
+   {
+    "h": "Idea (OPT / MIN)",
+    "p": "Replace the page whose next use is farthest in the future (or never). It gives the minimum possible number of page faults for a string and never has Belady's anomaly."
+   },
+   {
+    "h": "Why study it?",
+    "p": "It cannot be implemented (the OS cannot see future references), but it is the benchmark against which FIFO and LRU are measured. It can be used offline when the whole trace is known."
+   },
+   {
+    "h": "How to compute by hand",
+    "p": "At each fault with full memory, look ahead in the string for the next occurrence of every resident page; evict the one with the latest next use. If several are never used again, any of them may go (ties are broken by frame order here)."
+   },
+   {
+    "h": "Comparison",
+    "p": "On [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3] (3 frames): OPT 7 faults, LRU 9, FIFO 10. On the Belady string with 3 frames: OPT 7, LRU 10, FIFO 9. Always OPT <= LRU and OPT <= FIFO."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Optimal, 3 frames",
+    "kind": "grid",
+    "frames": [
+     {
+      "note": "Reference string [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3], 3 frames, policy OPT. Each column is one reference.",
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     {
+      "note": "Ref 7: not in memory: PAGE FAULT. Load into free frame 1. Faults so far: 1.",
+      "grid": [
+       [
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,0": "error",
+       "0,0": "new"
+      },
+      "vars": {
+       "faults": 1,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         7
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: not in memory: PAGE FAULT. Load into free frame 2. Faults so far: 2.",
+      "grid": [
+       [
+        7,
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "error",
+       "1,1": "new"
+      },
+      "vars": {
+       "faults": 2,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         7,
+         0
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: not in memory: PAGE FAULT. Load into free frame 3. Faults so far: 3.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "error",
+       "2,2": "new"
+      },
+      "vars": {
+       "faults": 3,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         7,
+         0,
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Evict page 7 (used farthest in the future / never again), load 2 into frame 1. Faults so far: 4.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "error",
+       "0,3": "new"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         2,
+         0,
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: already in frame 2: HIT. Faults so far: 4.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,4": "found",
+       "1,4": "found"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         2,
+         0,
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Evict page 1 (used farthest in the future / never again), load 3 into frame 3. Faults so far: 5.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,5": "error",
+       "2,5": "new"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         2,
+         0,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: already in frame 2: HIT. Faults so far: 5.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,6": "found",
+       "1,6": "found"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         2,
+         0,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Evict page 0 (used farthest in the future / never again), load 4 into frame 2. Faults so far: 6.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,7": "error",
+       "1,7": "new"
+      },
+      "vars": {
+       "faults": 6,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         2,
+         4,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: already in frame 1: HIT. Faults so far: 6.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,8": "found",
+       "0,8": "found"
+      },
+      "vars": {
+       "faults": 6,
+       "hits": 3
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         2,
+         4,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: already in frame 3: HIT. Faults so far: 6.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "hit",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,9": "found",
+       "2,9": "found"
+      },
+      "vars": {
+       "faults": 6,
+       "hits": 4
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         2,
+         4,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 0: not in memory: PAGE FAULT. Evict page 2 (used farthest in the future / never again), load 0 into frame 1. Faults so far: 7.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        ""
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        ""
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        ""
+       ]
+      ],
+      "states": {
+       "3,10": "error",
+       "0,10": "new"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 4
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         0,
+         4,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: already in frame 3: HIT. Faults so far: 7. Done: 7 faults, 5 hits, fault rate 7/12.",
+      "grid": [
+       [
+        7,
+        7,
+        7,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0
+       ],
+       [
+        "-",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        4
+       ],
+       [
+        "-",
+        "-",
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "hit"
+       ]
+      ],
+      "states": {
+       "3,11": "found",
+       "2,11": "found"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 5
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         0,
+         4,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     }
+    ],
+    "rowLabels": [
+     "Frame 1",
+     "Frame 2",
+     "Frame 3",
+     "Fault?"
+    ],
+    "colLabels": [
+     "7",
+     "0",
+     "1",
+     "2",
+     "0",
+     "3",
+     "0",
+     "4",
+     "2",
+     "3",
+     "0",
+     "3"
+    ]
+   },
+   {
+    "title": "Optimal on the Belady string, 3 frames",
+    "kind": "grid",
+    "frames": [
+     {
+      "note": "Reference string [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 3 frames, policy OPT. Each column is one reference.",
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     {
+      "note": "Ref 1: not in memory: PAGE FAULT. Load into free frame 1. Faults so far: 1.",
+      "grid": [
+       [
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,0": "error",
+       "0,0": "new"
+      },
+      "vars": {
+       "faults": 1,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: not in memory: PAGE FAULT. Load into free frame 2. Faults so far: 2.",
+      "grid": [
+       [
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,1": "error",
+       "1,1": "new"
+      },
+      "vars": {
+       "faults": 2,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Load into free frame 3. Faults so far: 3.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,2": "error",
+       "2,2": "new"
+      },
+      "vars": {
+       "faults": 3,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Evict page 3 (used farthest in the future / never again), load 4 into frame 3. Faults so far: 4.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,3": "error",
+       "2,3": "new"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 0
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1,
+         2,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: already in frame 1: HIT. Faults so far: 4.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,4": "found",
+       "0,4": "found"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 1
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1,
+         2,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: already in frame 2: HIT. Faults so far: 4.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        4,
+        4,
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,5": "found",
+       "1,5": "found"
+      },
+      "vars": {
+       "faults": 4,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1,
+         2,
+         4
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 5: not in memory: PAGE FAULT. Evict page 4 (used farthest in the future / never again), load 5 into frame 3. Faults so far: 5.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        4,
+        4,
+        5,
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,6": "error",
+       "2,6": "new"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 2
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 1: already in frame 1: HIT. Faults so far: 5.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "hit",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,7": "found",
+       "0,7": "found"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 3
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 2: already in frame 2: HIT. Faults so far: 5.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        "",
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "hit",
+        "hit",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,8": "found",
+       "1,8": "found"
+      },
+      "vars": {
+       "faults": 5,
+       "hits": 4
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         1,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 3: not in memory: PAGE FAULT. Evict page 1 (used farthest in the future / never again), load 3 into frame 1. Faults so far: 6.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        "",
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        "",
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        "",
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "3,9": "error",
+       "0,9": "new"
+      },
+      "vars": {
+       "faults": 6,
+       "hits": 4
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         3,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 4: not in memory: PAGE FAULT. Evict page 3 (used farthest in the future / never again), load 4 into frame 1. Faults so far: 7.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        ""
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        ""
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        ""
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        ""
+       ]
+      ],
+      "states": {
+       "3,10": "error",
+       "0,10": "new"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 4
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         4,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     },
+     {
+      "note": "Ref 5: already in frame 3: HIT. Faults so far: 7. Done: 7 faults, 5 hits, fault rate 7/12.",
+      "grid": [
+       [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        4
+       ],
+       [
+        "-",
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+       ],
+       [
+        "-",
+        "-",
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+       ],
+       [
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "hit",
+        "hit",
+        "FAULT",
+        "FAULT",
+        "hit"
+       ]
+      ],
+      "states": {
+       "3,11": "found",
+       "2,11": "found"
+      },
+      "vars": {
+       "faults": 7,
+       "hits": 5
+      },
+      "lists": [
+       {
+        "name": "Resident pages",
+        "items": [
+         4,
+         2,
+         5
+        ],
+        "kind": "queue"
+       }
+      ]
+     }
+    ],
+    "rowLabels": [
+     "Frame 1",
+     "Frame 2",
+     "Frame 3",
+     "Fault?"
+    ],
+    "colLabels": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "1",
+     "2",
+     "5",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Optimal simulator",
+    "code": {
+     "lang": "python",
+     "text": "def opt(refs, nframes):\n    mem, faults = [], 0\n    for t, r in enumerate(refs):\n        if r in mem: continue\n        faults += 1\n        if len(mem) == nframes:\n            def nxt(p):\n                rest = refs[t+1:]\n                return rest.index(p) if p in rest else 10**9\n            mem.remove(max(mem, key=nxt))\n        mem.append(r)\n    return faults"
+    },
+    "dryRun": [
+     {
+      "step": "OPT on first string",
+      "state": "7"
+     },
+     {
+      "step": "OPT on Belady string",
+      "state": "7"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "OPT is the lower bound on faults.",
+   "Not implementable online; used as a benchmark.",
+   "Stack algorithm: no anomaly."
+  ],
+  "pitfalls": [
+   "Ties (pages never used again) may be broken arbitrarily; the fault count stays the same."
+  ]
+ },
+ {
+  "id": "thrashing-working-set",
+  "section": "Memory Management",
+  "emoji": "🌪️",
+  "title": "Thrashing & Working Set",
+  "summary": "When processes spend more time paging than computing, and how the working-set model prevents it.",
+  "concepts": [
+   {
+    "h": "Thrashing",
+    "p": "If a process does not have enough frames for its active pages, it faults constantly, replacing pages it needs again right away. The CPU idles while processes wait for the disk, utilisation falls; a naive OS then ADMITS more processes, which makes it worse.",
+    "analogy": "Studying with a desk so small you keep swapping books and never read."
+   },
+   {
+    "h": "Locality model",
+    "p": "Programs move through localities (a function and its data). If total memory is at least the sum of the current localities, faults are few; otherwise thrashing."
+   },
+   {
+    "h": "Working-set model",
+    "p": "The working set WS(t, delta) is the set of pages used in the last delta references. WSS = size of the working set. If the sum of all WSS exceeds the frames available (D > m), the OS suspends a process. On our string with delta = 4 the WSS varies between 1 and 4."
+   },
+   {
+    "h": "Page-fault frequency (PFF)",
+    "p": "Measure fault rate per process: above an upper bound, give it more frames; below a lower bound, take frames away; if none are free, suspend a process. Remedies: add RAM, lower multiprogramming, use local replacement."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Working set with window delta = 4",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Time 0: window of last 4 references = [1], so working set WS = [1], size 1.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "0": "window"
+      },
+      "pointers": {
+       "t": 0
+      },
+      "vars": {
+       "WSS": 1
+      },
+      "out": "WS = [1]"
+     },
+     {
+      "note": "Time 1: window of last 4 references = [1, 2], so working set WS = [1, 2], size 2.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "0": "window",
+       "1": "window"
+      },
+      "pointers": {
+       "t": 1
+      },
+      "vars": {
+       "WSS": 2
+      },
+      "out": "WS = [1, 2]"
+     },
+     {
+      "note": "Time 2: window of last 4 references = [1, 2, 1], so working set WS = [1, 2], size 2.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "0": "window",
+       "1": "window",
+       "2": "window"
+      },
+      "pointers": {
+       "t": 2
+      },
+      "vars": {
+       "WSS": 2
+      },
+      "out": "WS = [1, 2]"
+     },
+     {
+      "note": "Time 3: window of last 4 references = [1, 2, 1, 3], so working set WS = [1, 2, 3], size 3.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "0": "window",
+       "1": "window",
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "t": 3
+      },
+      "vars": {
+       "WSS": 3
+      },
+      "out": "WS = [1, 2, 3]"
+     },
+     {
+      "note": "Time 4: window of last 4 references = [2, 1, 3, 2], so working set WS = [1, 2, 3], size 3.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "1": "window",
+       "2": "window",
+       "3": "window",
+       "4": "window"
+      },
+      "pointers": {
+       "t": 4
+      },
+      "vars": {
+       "WSS": 3
+      },
+      "out": "WS = [1, 2, 3]"
+     },
+     {
+      "note": "Time 5: window of last 4 references = [1, 3, 2, 1], so working set WS = [1, 2, 3], size 3.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "2": "window",
+       "3": "window",
+       "4": "window",
+       "5": "window"
+      },
+      "pointers": {
+       "t": 5
+      },
+      "vars": {
+       "WSS": 3
+      },
+      "out": "WS = [1, 2, 3]"
+     },
+     {
+      "note": "Time 6: window of last 4 references = [3, 2, 1, 4], so working set WS = [1, 2, 3, 4], size 4.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "3": "window",
+       "4": "window",
+       "5": "window",
+       "6": "window"
+      },
+      "pointers": {
+       "t": 6
+      },
+      "vars": {
+       "WSS": 4
+      },
+      "out": "WS = [1, 2, 3, 4]"
+     },
+     {
+      "note": "Time 7: window of last 4 references = [2, 1, 4, 4], so working set WS = [1, 2, 4], size 3.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window"
+      },
+      "pointers": {
+       "t": 7
+      },
+      "vars": {
+       "WSS": 3
+      },
+      "out": "WS = [1, 2, 4]"
+     },
+     {
+      "note": "Time 8: window of last 4 references = [1, 4, 4, 4], so working set WS = [1, 4], size 2.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window"
+      },
+      "pointers": {
+       "t": 8
+      },
+      "vars": {
+       "WSS": 2
+      },
+      "out": "WS = [1, 4]"
+     },
+     {
+      "note": "Time 9: window of last 4 references = [4, 4, 4, 5], so working set WS = [4, 5], size 2.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "6": "window",
+       "7": "window",
+       "8": "window",
+       "9": "window"
+      },
+      "pointers": {
+       "t": 9
+      },
+      "vars": {
+       "WSS": 2
+      },
+      "out": "WS = [4, 5]"
+     },
+     {
+      "note": "Time 10: window of last 4 references = [4, 4, 5, 6], so working set WS = [4, 5, 6], size 3.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "7": "window",
+       "8": "window",
+       "9": "window",
+       "10": "window"
+      },
+      "pointers": {
+       "t": 10
+      },
+      "vars": {
+       "WSS": 3
+      },
+      "out": "WS = [4, 5, 6]"
+     },
+     {
+      "note": "Time 11: window of last 4 references = [4, 5, 6, 5], so working set WS = [4, 5, 6], size 3.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "8": "window",
+       "9": "window",
+       "10": "window",
+       "11": "window"
+      },
+      "pointers": {
+       "t": 11
+      },
+      "vars": {
+       "WSS": 3
+      },
+      "out": "WS = [4, 5, 6]"
+     },
+     {
+      "note": "Time 12: window of last 4 references = [5, 6, 5, 6], so working set WS = [5, 6], size 2.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "9": "window",
+       "10": "window",
+       "11": "window",
+       "12": "window"
+      },
+      "pointers": {
+       "t": 12
+      },
+      "vars": {
+       "WSS": 2
+      },
+      "out": "WS = [5, 6]"
+     },
+     {
+      "note": "Time 13: window of last 4 references = [6, 5, 6, 6], so working set WS = [5, 6], size 2.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "10": "window",
+       "11": "window",
+       "12": "window",
+       "13": "window"
+      },
+      "pointers": {
+       "t": 13
+      },
+      "vars": {
+       "WSS": 2
+      },
+      "out": "WS = [5, 6]"
+     },
+     {
+      "note": "Time 14: window of last 4 references = [5, 6, 6, 5], so working set WS = [5, 6], size 2.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "11": "window",
+       "12": "window",
+       "13": "window",
+       "14": "window"
+      },
+      "pointers": {
+       "t": 14
+      },
+      "vars": {
+       "WSS": 2
+      },
+      "out": "WS = [5, 6]"
+     },
+     {
+      "note": "Time 15: window of last 4 references = [6, 6, 5, 6], so working set WS = [5, 6], size 2.",
+      "cells": [
+       1,
+       2,
+       1,
+       3,
+       2,
+       1,
+       4,
+       4,
+       4,
+       5,
+       6,
+       5,
+       6,
+       6,
+       5,
+       6
+      ],
+      "states": {
+       "12": "window",
+       "13": "window",
+       "14": "window",
+       "15": "window"
+      },
+      "pointers": {
+       "t": 15
+      },
+      "vars": {
+       "WSS": 2
+      },
+      "out": "WS = [5, 6]"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Working-set size",
+    "code": {
+     "lang": "python",
+     "text": "refs = [1, 2, 1, 3, 2, 1, 4, 4, 4, 5, 6, 5, 6, 6, 5, 6]\ndelta = 4\nfor t in range(len(refs)):\n    ws = set(refs[max(0, t-delta+1):t+1])\n    print(t, sorted(ws), len(ws))"
+    },
+    "dryRun": [
+     {
+      "step": "t=3",
+      "state": "WS=[1, 2, 3], WSS=3"
+     },
+     {
+      "step": "t=6",
+      "state": "WS=[1, 2, 3, 4], WSS=4"
+     },
+     {
+      "step": "t=9",
+      "state": "WS=[4, 5], WSS=2"
+     },
+     {
+      "step": "t=15",
+      "state": "WS=[5, 6], WSS=2"
+     }
+    ],
+    "explanation": "If 3 processes have WSS 5, 6 and 7 the total demand is 18 frames. With only 15 frames available, thrashing begins unless one process is suspended."
+   }
+  ],
+  "takeaways": [
+   "Thrashing: more time paging than executing.",
+   "Working set = pages referenced in the last delta references.",
+   "Fix by limiting multiprogramming, working-set or PFF control."
+  ],
+  "pitfalls": [
+   "Raising multiprogramming when CPU utilisation is low can worsen thrashing."
+  ]
+ }
+]

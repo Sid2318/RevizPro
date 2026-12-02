@@ -1,0 +1,1213 @@
+[
+ {
+  "id": "encapsulation",
+  "section": "Four Pillars",
+  "emoji": "💊",
+  "title": "Encapsulation",
+  "summary": "Hide the data, expose safe methods, and protect the object's invariants.",
+  "concepts": [
+   {
+    "h": "Definition",
+    "p": "Bundle data and the methods that use it in one class, and hide the data behind private fields. Outsiders use public methods only.",
+    "analogy": "A capsule pill: the medicine is inside, you swallow the shell."
+   },
+   {
+    "h": "Getters and setters",
+    "p": "Accessors give controlled read/write access. A setter can validate; a getter can return a copy or computed value. Do not add them blindly: every setter weakens control."
+   },
+   {
+    "h": "Invariants",
+    "p": "An invariant is a rule that must always hold (balance >= 0). Because only the class modifies its fields, it can guarantee the rule at every method boundary."
+   },
+   {
+    "h": "Benefits",
+    "p": "Internals can change (store cents as long) without breaking callers. Bugs have fewer places to hide."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Guarding an invariant",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Account {",
+      "    private double balance;",
+      "    public void deposit(double amt) {",
+      "        if (amt <= 0) throw new IllegalArgumentException(\"bad amount\");",
+      "        balance += amt;",
+      "    }",
+      "    public double getBalance() { return balance; }",
+      "}",
+      "Account a = new Account();",
+      "a.deposit(50);",
+      "a.deposit(-5);"
+     ]
+    },
+    "frames": [
+     {
+      "note": "New account, balance 0.",
+      "line": 9,
+      "vars": {
+       "a.balance": 0.0
+      }
+     },
+     {
+      "note": "Call goes through the public method.",
+      "line": 10,
+      "vars": {
+       "amt": 50
+      }
+     },
+     {
+      "note": "Validation: 50 is fine.",
+      "line": 4,
+      "vars": {
+       "amt": 50
+      }
+     },
+     {
+      "note": "Private field updated safely.",
+      "line": 5,
+      "vars": {
+       "balance": 50.0
+      }
+     },
+     {
+      "note": "Now an invalid call.",
+      "line": 11,
+      "vars": {
+       "amt": -5
+      }
+     },
+     {
+      "note": "Rejected: balance stays 50. The invariant survives.",
+      "line": 4,
+      "vars": {
+       "amt": -5
+      },
+      "out": "IllegalArgumentException: bad amount"
+     }
+    ]
+   },
+   {
+    "title": "Capsule around the data",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "C",
+       "x": 140,
+       "y": 80,
+       "label": "Client",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "P",
+       "x": 400,
+       "y": 80,
+       "label": "Account (public)",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ deposit()",
+        "+ getBalance()"
+       ]
+      },
+      {
+       "id": "V",
+       "x": 400,
+       "y": 250,
+       "label": "Account (private)",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- balance"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "P",
+       "directed": true,
+       "label": "calls"
+      },
+      {
+       "from": "P",
+       "to": "V",
+       "directed": true,
+       "label": "guards"
+      },
+      {
+       "from": "C",
+       "to": "V",
+       "directed": true,
+       "label": "blocked",
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Clients see only the public part.",
+      "states": {
+       "C": "active",
+       "P": "active"
+      }
+     },
+     {
+      "note": "Direct access to the private data is blocked.",
+      "states": {
+       "V": "error",
+       "C": "error"
+      },
+      "edgeStates": {
+       "C-V": "error"
+      }
+     },
+     {
+      "note": "Public methods validate, then touch the data.",
+      "states": {
+       "P": "found",
+       "V": "found"
+      },
+      "edgeStates": {
+       "P-V": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Encapsulated class",
+    "codes": {
+     "java": "class Temperature {\n    private double celsius;\n    public void setCelsius(double c) {\n        if (c < -273.15) throw new IllegalArgumentException();\n        celsius = c;\n    }\n    public double getFahrenheit() { return celsius * 9 / 5 + 32; }\n}",
+     "cpp": "class Temperature {\n    double celsius;\npublic:\n    void setCelsius(double c) { if (c < -273.15) throw invalid_argument(\"low\"); celsius = c; }\n    double fahrenheit() const { return celsius * 9 / 5 + 32; }\n};",
+     "python": "class Temperature:\n    def __init__(self): self._c = 0\n    @property\n    def celsius(self): return self._c\n    @celsius.setter\n    def celsius(self, v):\n        if v < -273.15: raise ValueError\n        self._c = v"
+    }
+   }
+  ],
+  "takeaways": [
+   "Private data + public behaviour.",
+   "Methods enforce invariants.",
+   "Expose behaviour, not raw fields."
+  ],
+  "pitfalls": [
+   "Generating a getter and setter for every field: that is just public fields with extra steps."
+  ]
+ },
+ {
+  "id": "abstraction",
+  "section": "Four Pillars",
+  "emoji": "🎭",
+  "title": "Abstraction: Abstract Classes & Interfaces",
+  "summary": "Show what an object does, hide how it does it.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Abstraction exposes essential operations and hides details. Callers depend on \"what\", not \"how\".",
+    "analogy": "A car pedal: you know it speeds up the car, not how fuel is injected."
+   },
+   {
+    "h": "Abstract class",
+    "p": "Cannot be instantiated. May hold fields, constructors, concrete and abstract methods. Subclasses fill in the abstract parts. A class extends only one."
+   },
+   {
+    "h": "Interface",
+    "p": "A pure contract of method signatures. A class can implement many. Since Java 8, default methods give optional shared behaviour and static methods give helpers."
+   },
+   {
+    "h": "Choosing",
+    "p": "Use an abstract class for a family sharing state and partial code (\"is-a\"). Use an interface for a capability that unrelated classes can offer (\"can-do\")."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Abstract class and interface",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "I",
+       "x": 120,
+       "y": 50,
+       "label": "<<interface>> Drawable",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "+ draw()",
+        "+ default describe()"
+       ]
+      },
+      {
+       "id": "S",
+       "x": 420,
+       "y": 50,
+       "label": "<<abstract>> Shape",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "# name",
+        "+ area() abstract",
+        "+ info()"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 120,
+       "y": 250,
+       "label": "Icon",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "+ draw()"
+       ]
+      },
+      {
+       "id": "Ci",
+       "x": 420,
+       "y": 250,
+       "label": "Circle",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "- r",
+        "+ area()",
+        "+ draw()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "C",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      },
+      {
+       "from": "Ci",
+       "to": "I",
+       "directed": true,
+       "label": "implements",
+       "dashed": true
+      },
+      {
+       "from": "Ci",
+       "to": "S",
+       "directed": true,
+       "label": "extends"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Two kinds of abstraction.",
+      "states": {
+       "I": "active",
+       "S": "active"
+      }
+     },
+     {
+      "note": "Drawable is a contract; any class may implement it.",
+      "states": {
+       "I": "found"
+      }
+     },
+     {
+      "note": "Icon implements only the contract.",
+      "states": {
+       "C": "new"
+      },
+      "edgeStates": {
+       "C-I": "active"
+      }
+     },
+     {
+      "note": "Circle extends Shape (shared state, one parent) and implements Drawable.",
+      "states": {
+       "Ci": "new"
+      },
+      "edgeStates": {
+       "Ci-S": "active",
+       "Ci-I": "active"
+      }
+     },
+     {
+      "note": "Code depending on Shape or Drawable never needs to know Circle.",
+      "states": {
+       "Ci": "done",
+       "S": "done",
+       "I": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Abstract class + interface with default method",
+    "codes": {
+     "java": "interface Drawable {\n    void draw();\n    default void describe() { System.out.println(\"I can be drawn\"); }\n}\nabstract class Shape {\n    protected String name;\n    Shape(String n) { name = n; }\n    abstract double area();\n    void info() { System.out.println(name + \" \" + area()); }\n}\nclass Circle extends Shape implements Drawable {\n    double r;\n    Circle(double r) { super(\"circle\"); this.r = r; }\n    double area() { return Math.PI * r * r; }\n    public void draw() { System.out.println(\"O\"); }\n}",
+     "cpp": "class Shape {\npublic:\n    virtual double area() const = 0;   // pure virtual => abstract\n    virtual ~Shape() = default;\n};",
+     "python": "from abc import ABC, abstractmethod\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ..."
+    }
+   }
+  ],
+  "takeaways": [
+   "Abstract = incomplete class; interface = contract.",
+   "A class extends one class but implements many interfaces.",
+   "Default methods add behaviour to interfaces without breaking implementers."
+  ],
+  "pitfalls": [
+   "Creating a deep abstract hierarchy where an interface would do."
+  ]
+ },
+ {
+  "id": "inheritance",
+  "section": "Four Pillars",
+  "emoji": "🧬",
+  "title": "Inheritance",
+  "summary": "A subclass reuses and extends a parent class: single, multilevel and hierarchical.",
+  "concepts": [
+   {
+    "h": "Is-a relationship",
+    "p": "class Dog extends Animal means a Dog IS an Animal. It inherits non-private fields and methods, and can add or override.",
+    "analogy": "A child inherits eye colour from a parent but adds its own skills."
+   },
+   {
+    "h": "Shapes of hierarchy",
+    "p": "Single: B extends A. Multilevel: C extends B extends A. Hierarchical: B and C both extend A. Java allows one parent class; multiple inheritance of classes is not allowed."
+   },
+   {
+    "h": "Constructor order",
+    "p": "Parent constructors run first (top down), then the child. super(...) selects the parent constructor; otherwise super() is inserted."
+   },
+   {
+    "h": "Use with care",
+    "p": "Inheritance couples the child tightly to the parent. Only use it for true is-a relationships; otherwise prefer composition."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Hierarchy shapes",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 320,
+       "y": 40,
+       "label": "Animal",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "+ eat()"
+       ]
+      },
+      {
+       "id": "M",
+       "x": 150,
+       "y": 150,
+       "label": "Mammal",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "+ walk()"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 490,
+       "y": 150,
+       "label": "Bird",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "+ fly()"
+       ]
+      },
+      {
+       "id": "D",
+       "x": 150,
+       "y": 270,
+       "label": "Dog",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "+ bark()"
+       ]
+      },
+      {
+       "id": "Ca",
+       "x": 490,
+       "y": 270,
+       "label": "Cat",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "M",
+       "to": "A",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "D",
+       "to": "M",
+       "directed": true,
+       "label": "extends"
+      },
+      {
+       "from": "Ca",
+       "to": "M",
+       "directed": true,
+       "label": "extends"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Animal is the root (base) class.",
+      "states": {
+       "A": "active"
+      }
+     },
+     {
+      "note": "Single inheritance: Mammal extends Animal.",
+      "states": {
+       "M": "new"
+      },
+      "edgeStates": {
+       "M-A": "active"
+      }
+     },
+     {
+      "note": "Hierarchical: Bird also extends Animal.",
+      "states": {
+       "B": "new"
+      },
+      "edgeStates": {
+       "B-A": "active"
+      }
+     },
+     {
+      "note": "Multilevel: Dog extends Mammal extends Animal. Dog has eat, walk, bark.",
+      "states": {
+       "D": "found",
+       "M": "visited",
+       "A": "visited"
+      },
+      "edgeStates": {
+       "D-M": "active",
+       "M-A": "active"
+      }
+     },
+     {
+      "note": "Cat also reuses everything above it.",
+      "states": {
+       "Ca": "new"
+      },
+      "edgeStates": {
+       "Ca-M": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Constructor order",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class A { A() { System.out.println(\"A\"); } }",
+      "class B extends A { B() { System.out.println(\"B\"); } }",
+      "class C extends B { C() { System.out.println(\"C\"); } }",
+      "new C();"
+     ]
+    },
+    "frames": [
+     {
+      "note": "C() starts; its first action is an implicit super().",
+      "line": 4,
+      "vars": {}
+     },
+     {
+      "note": "B() starts; it also calls super() first.",
+      "line": 2,
+      "vars": {}
+     },
+     {
+      "note": "A() has no parent (besides Object); runs its body first.",
+      "line": 1,
+      "vars": {},
+      "out": "A"
+     },
+     {
+      "note": "Then B body.",
+      "line": 2,
+      "vars": {},
+      "out": "A\nB"
+     },
+     {
+      "note": "Finally C body: output A B C.",
+      "line": 3,
+      "vars": {},
+      "out": "A\nB\nC"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Multilevel inheritance",
+    "codes": {
+     "java": "class Animal { void eat() { System.out.println(\"eat\"); } }\nclass Mammal extends Animal { void walk() { System.out.println(\"walk\"); } }\nclass Dog extends Mammal { void bark() { System.out.println(\"woof\"); } }\nDog d = new Dog();\nd.eat(); d.walk(); d.bark();",
+     "cpp": "class Animal { public: void eat() {} };\nclass Mammal : public Animal { public: void walk() {} };\nclass Dog : public Mammal { public: void bark() {} };",
+     "python": "class Animal:\n    def eat(self): print(\"eat\")\nclass Mammal(Animal):\n    def walk(self): print(\"walk\")\nclass Dog(Mammal):\n    def bark(self): print(\"woof\")"
+    }
+   }
+  ],
+  "takeaways": [
+   "Inheritance models is-a and reuses code.",
+   "Parent constructor runs first.",
+   "Java: single class inheritance, many interfaces."
+  ],
+  "pitfalls": [
+   "Inheriting just to reuse code when the relationship is not is-a (a Stack is not a Vector)."
+  ]
+ },
+ {
+  "id": "diamond-problem",
+  "section": "Four Pillars",
+  "emoji": "💎",
+  "title": "Diamond Problem (Java vs C++)",
+  "summary": "When one class inherits the same member from two paths, which one wins?",
+  "concepts": [
+   {
+    "h": "The problem",
+    "p": "D inherits from B and C, which both inherit from A. If B and C both override A.foo(), D.foo() is ambiguous. In C++ with plain inheritance D even holds two copies of A.",
+    "analogy": "Two parents give conflicting house rules."
+   },
+   {
+    "h": "C++ solution",
+    "p": "Virtual inheritance (class B : virtual public A) makes B and C share one A subobject. Ambiguous overrides must be resolved in D explicitly."
+   },
+   {
+    "h": "Java solution",
+    "p": "Classes cannot have multiple parents, so no state diamond. For interfaces with conflicting default methods, the class must override and may pick one with B.super.foo()."
+   },
+   {
+    "h": "Python",
+    "p": "Multiple inheritance is allowed; the MRO (C3 linearisation) gives a deterministic order, and super() follows it."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "The diamond",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      360
+     ],
+     "nodes": [
+      {
+       "id": "A",
+       "x": 320,
+       "y": 40,
+       "label": "A",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "+ foo()"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 150,
+       "y": 150,
+       "label": "B",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "+ foo()"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 490,
+       "y": 150,
+       "label": "C",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "+ foo()"
+       ]
+      },
+      {
+       "id": "D",
+       "x": 320,
+       "y": 270,
+       "label": "D",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "+ foo() ???"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "B",
+       "to": "A",
+       "directed": true
+      },
+      {
+       "from": "C",
+       "to": "A",
+       "directed": true
+      },
+      {
+       "from": "D",
+       "to": "B",
+       "directed": true
+      },
+      {
+       "from": "D",
+       "to": "C",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "A is the shared grandparent.",
+      "states": {
+       "A": "active"
+      }
+     },
+     {
+      "note": "B and C each override foo().",
+      "states": {
+       "B": "visited",
+       "C": "visited"
+      },
+      "edgeStates": {
+       "B-A": "active",
+       "C-A": "active"
+      }
+     },
+     {
+      "note": "D inherits both: which foo()? Ambiguous.",
+      "states": {
+       "D": "error"
+      },
+      "edgeStates": {
+       "D-B": "error",
+       "D-C": "error"
+      }
+     },
+     {
+      "note": "Java: D must override and choose, e.g. B.super.foo() (interfaces) - classes cannot do this at all.",
+      "states": {
+       "D": "found",
+       "B": "found"
+      },
+      "edgeStates": {
+       "D-B": "active"
+      }
+     },
+     {
+      "note": "C++: virtual inheritance shares one A; D overrides foo() to resolve.",
+      "states": {
+       "D": "done",
+       "A": "done"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Resolving in Java and C++",
+    "codes": {
+     "java": "interface B { default void foo() { System.out.println(\"B\"); } }\ninterface C { default void foo() { System.out.println(\"C\"); } }\nclass D implements B, C {\n    public void foo() { B.super.foo(); }  // must resolve\n}",
+     "cpp": "struct A { int x; virtual void foo() {} };\nstruct B : virtual A { void foo() override {} };\nstruct C : virtual A { void foo() override {} };\nstruct D : B, C { void foo() override { B::foo(); } };  // one shared A",
+     "python": "class A:\n    def foo(self): print(\"A\")\nclass B(A):\n    def foo(self): print(\"B\"); super().foo()\nclass C(A):\n    def foo(self): print(\"C\"); super().foo()\nclass D(B, C): pass\nD().foo()  # B C A  (MRO)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Diamond = ambiguity from two inheritance paths.",
+   "Java dodges it for classes; interface defaults must be resolved manually.",
+   "C++ uses virtual inheritance."
+  ],
+  "pitfalls": [
+   "Forgetting the virtual keyword in C++ and getting two copies of A."
+  ]
+ },
+ {
+  "id": "polymorphism",
+  "section": "Four Pillars",
+  "emoji": "🦎",
+  "title": "Polymorphism: Overloading vs Overriding",
+  "summary": "One name, many forms: chosen at compile time (overload) or run time (override).",
+  "concepts": [
+   {
+    "h": "Compile-time (overloading)",
+    "p": "Same method name, different parameter lists in one class. The compiler picks the version from the argument types. Return type alone does not distinguish.",
+    "analogy": "A \"print\" button that handles photos or documents."
+   },
+   {
+    "h": "Run-time (overriding)",
+    "p": "A subclass redefines an inherited method with the same signature. The JVM chooses the version from the actual object type, not the variable type."
+   },
+   {
+    "h": "Rules",
+    "p": "Overriding: same name and parameters, return type same or narrower, access not weaker, cannot override static/final/private. Use @Override so the compiler checks you."
+   },
+   {
+    "h": "Why it matters",
+    "p": "You can write code against Animal and it works for every present and future subclass. That is the basis of most design patterns."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Overload vs override",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Calc {",
+      "    int add(int a, int b) { return a + b; }",
+      "    double add(double a, double b) { return a + b; }",
+      "}",
+      "class Animal { String sound() { return \"...\"; } }",
+      "class Dog extends Animal { String sound() { return \"Woof\"; } }",
+      "Calc c = new Calc();",
+      "System.out.println(c.add(1, 2));",
+      "System.out.println(c.add(1.5, 2));",
+      "Animal a = new Dog();",
+      "System.out.println(a.sound());"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Create a Calc.",
+      "line": 7,
+      "vars": {}
+     },
+     {
+      "note": "Compiler chooses add(int,int) from the argument types.",
+      "line": 8,
+      "vars": {
+       "arg types": "int,int"
+      }
+     },
+     {
+      "note": "Result 3.",
+      "line": 2,
+      "vars": {
+       "a": 1,
+       "b": 2
+      },
+      "out": "3"
+     },
+     {
+      "note": "1.5 is a double; 2 widens to double: add(double,double).",
+      "line": 9,
+      "vars": {
+       "arg types": "double,int"
+      },
+      "out": "3"
+     },
+     {
+      "note": "Result 3.5.",
+      "line": 3,
+      "vars": {
+       "a": 1.5,
+       "b": 2.0
+      },
+      "out": "3\n3.5"
+     },
+     {
+      "note": "Variable type Animal, object type Dog.",
+      "line": 10,
+      "vars": {
+       "static type": "Animal",
+       "runtime type": "Dog"
+      },
+      "out": "3\n3.5"
+     },
+     {
+      "note": "The JVM looks at the actual object.",
+      "line": 11,
+      "vars": {
+       "static type": "Animal",
+       "runtime type": "Dog"
+      },
+      "out": "3\n3.5"
+     },
+     {
+      "note": "Dog.sound() runs: overriding resolved at run time.",
+      "line": 6,
+      "vars": {},
+      "out": "3\n3.5\nWoof"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Overriding with output",
+    "codes": {
+     "java": "class Animal { void speak() { System.out.println(\"...\"); } }\nclass Dog extends Animal { @Override void speak() { System.out.println(\"Woof\"); } }\nclass Cat extends Animal { @Override void speak() { System.out.println(\"Meow\"); } }\nAnimal[] zoo = { new Dog(), new Cat(), new Animal() };\nfor (Animal a : zoo) a.speak();   // Woof Meow ...",
+     "cpp": "struct Animal { virtual void speak() { cout << \"...\"; } };\nstruct Dog : Animal { void speak() override { cout << \"Woof\"; } };\nAnimal* a = new Dog(); a->speak();  // Woof (needs virtual)",
+     "python": "class Animal:\n    def speak(self): print(\"...\")\nclass Dog(Animal):\n    def speak(self): print(\"Woof\")\nfor a in [Dog(), Animal()]: a.speak()"
+    }
+   }
+  ],
+  "takeaways": [
+   "Overloading = compile time; overriding = run time.",
+   "Dispatch uses the object's real type.",
+   "Always add @Override."
+  ],
+  "pitfalls": [
+   "Thinking you overrode a method but changed the parameter type: that is an overload."
+  ]
+ },
+ {
+  "id": "dynamic-dispatch",
+  "section": "Four Pillars",
+  "emoji": "📞",
+  "title": "Dynamic Dispatch & vtable",
+  "summary": "How the runtime finds the right overridden method.",
+  "concepts": [
+   {
+    "h": "Virtual method table",
+    "p": "Each class has a table of method addresses. Each object stores a hidden pointer to its class table. A virtual call follows the object -> table -> slot.",
+    "analogy": "A phone book per class; the object knows which book is its own."
+   },
+   {
+    "h": "Slots stay the same",
+    "p": "A subclass copies its parent table, then replaces slots for overridden methods and appends new ones. So slot 0 always means sound(), whatever the class."
+   },
+   {
+    "h": "Cost",
+    "p": "One extra pointer hop per call: tiny. Java methods are virtual by default (final/private/static are not). C++ needs the virtual keyword."
+   },
+   {
+    "h": "Static vs dynamic",
+    "p": "Overloads are resolved by the compiler using the declared types. Overrides are resolved at run time using the actual type."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Dispatch via vtable: a.sound()",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      680,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "a",
+       "x": 80,
+       "y": 60,
+       "label": "Animal a",
+       "shape": "box",
+       "w": 120,
+       "h": 40,
+       "sub": [
+        "-> Dog object"
+       ]
+      },
+      {
+       "id": "O",
+       "x": 80,
+       "y": 220,
+       "label": "Dog object",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "vptr",
+        "name = \"Rex\""
+       ]
+      },
+      {
+       "id": "VD",
+       "x": 340,
+       "y": 220,
+       "label": "Dog vtable",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "0: Dog.sound",
+        "1: Animal.eat"
+       ]
+      },
+      {
+       "id": "VA",
+       "x": 340,
+       "y": 60,
+       "label": "Animal vtable",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "0: Animal.sound",
+        "1: Animal.eat"
+       ]
+      },
+      {
+       "id": "M1",
+       "x": 560,
+       "y": 220,
+       "label": "Dog.sound()",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "\"Woof\""
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "O",
+       "directed": true,
+       "label": "ref"
+      },
+      {
+       "from": "O",
+       "to": "VD",
+       "directed": true,
+       "label": "vptr"
+      },
+      {
+       "from": "VD",
+       "to": "M1",
+       "directed": true,
+       "label": "slot 0"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Animal a = new Dog(); the variable type is Animal, the object is Dog.",
+      "states": {
+       "a": "active",
+       "O": "active"
+      },
+      "edgeStates": {
+       "a-O": "active"
+      }
+     },
+     {
+      "note": "a.sound() compiles to: call slot 0 of the object's table.",
+      "states": {
+       "a": "current"
+      }
+     },
+     {
+      "note": "Follow the hidden pointer from the object to its class table.",
+      "states": {
+       "VD": "active",
+       "O": "active"
+      },
+      "edgeStates": {
+       "O-VD": "active"
+      }
+     },
+     {
+      "note": "Dog table slot 0 was replaced by Dog.sound (Animal table says Animal.sound).",
+      "states": {
+       "VD": "found",
+       "VA": "dim"
+      }
+     },
+     {
+      "note": "Jump to Dog.sound(): prints Woof.",
+      "states": {
+       "M1": "done",
+       "VD": "done"
+      },
+      "edgeStates": {
+       "VD-M1": "active"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Same call, different targets",
+    "codes": {
+     "java": "Animal x = new Dog();\nAnimal y = new Cat();\nSystem.out.println(x.sound());  // Woof\nSystem.out.println(y.sound());  // Meow",
+     "cpp": "struct Animal { virtual string sound() { return \"...\"; } };\nstruct Dog : Animal { string sound() override { return \"Woof\"; } };\nAnimal* x = new Dog;\ncout << x->sound();   // Woof; without virtual => \"...\""
+    }
+   }
+  ],
+  "takeaways": [
+   "vtable: object -> class table -> method slot.",
+   "Overriding replaces slots.",
+   "C++: no virtual means static binding."
+  ],
+  "pitfalls": [
+   "Calling an overridden method from a C++ constructor expecting the child version."
+  ]
+ },
+ {
+  "id": "casting",
+  "section": "Four Pillars",
+  "emoji": "🔀",
+  "title": "Upcasting & Downcasting",
+  "summary": "Treat a subclass object as its parent (safe) or back as the child (checked).",
+  "concepts": [
+   {
+    "h": "Upcasting",
+    "p": "Assigning a Dog to an Animal variable. Always safe and implicit. You can then call only Animal members, but overridden methods still run Dog code."
+   },
+   {
+    "h": "Downcasting",
+    "p": "Converting an Animal reference back to Dog needs an explicit cast. It is checked at run time: if the object is not really a Dog you get ClassCastException."
+   },
+   {
+    "h": "instanceof",
+    "p": "Test the real type before downcasting. Java 16+ allows if (b instanceof Dog d) { d.bark(); }."
+   },
+   {
+    "h": "Design smell",
+    "p": "Lots of instanceof chains mean polymorphism is missing. Prefer a virtual method or visitor."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Cast trace",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Animal { }",
+      "class Dog extends Animal { void bark() { System.out.println(\"Woof\"); } }",
+      "class Cat extends Animal { }",
+      "Animal a = new Dog();",
+      "Dog d = (Dog) a;",
+      "d.bark();",
+      "Animal b = new Cat();",
+      "if (b instanceof Dog) { ((Dog) b).bark(); }",
+      "Dog bad = (Dog) b;"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Implicit upcast.",
+      "line": 4,
+      "vars": {
+       "a": "Dog object (typed Animal)"
+      }
+     },
+     {
+      "note": "Explicit downcast; the JVM checks the object really is a Dog: OK.",
+      "line": 5,
+      "vars": {
+       "a": "Dog",
+       "d": "Dog"
+      }
+     },
+     {
+      "note": "Dog methods are available through d.",
+      "line": 6,
+      "vars": {},
+      "out": "Woof"
+     },
+     {
+      "note": "Another upcast.",
+      "line": 7,
+      "vars": {
+       "b": "Cat object (typed Animal)"
+      },
+      "out": "Woof"
+     },
+     {
+      "note": "Check is false, so the body is skipped.",
+      "line": 8,
+      "vars": {
+       "b instanceof Dog": false
+      },
+      "out": "Woof"
+     },
+     {
+      "note": "Unchecked downcast fails at run time.",
+      "line": 9,
+      "vars": {
+       "b": "Cat"
+      },
+      "out": "Woof\nClassCastException: Cat cannot be cast to Dog"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Safe downcast",
+    "codes": {
+     "java": "void handle(Animal a) {\n    if (a instanceof Dog d) {   // pattern matching\n        d.bark();\n    }\n}",
+     "cpp": "Animal* a = new Cat;\nDog* d = dynamic_cast<Dog*>(a);   // nullptr if not a Dog\nif (d) d->bark();"
+    }
+   }
+  ],
+  "takeaways": [
+   "Upcast is implicit and safe; downcast is explicit and checked.",
+   "Use instanceof first.",
+   "Prefer polymorphism over casts."
+  ],
+  "pitfalls": [
+   "Downcasting without checking, causing ClassCastException."
+  ]
+ }
+]

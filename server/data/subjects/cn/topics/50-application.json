@@ -1,0 +1,3315 @@
+[
+ {
+  "id": "app-layer-models",
+  "section": "Application Layer",
+  "emoji": "🧩",
+  "title": "Application Layer Models",
+  "summary": "Application protocols define message formats and rules between processes; they run over TCP or UDP.",
+  "concepts": [
+   {
+    "h": "What the layer does",
+    "p": "Application protocols (HTTP, DNS, SMTP, FTP) define message types, syntax, semantics and rules for when to send. The app uses a transport service through sockets."
+   },
+   {
+    "h": "Client-server vs P2P",
+    "p": "Client-server: an always-on server with a fixed address serves many clients (web). Peer-to-peer: peers are both clients and servers, scale by themselves, but are harder to manage (BitTorrent).",
+    "analogy": "Restaurant vs potluck."
+   },
+   {
+    "h": "What apps need from transport",
+    "p": "Reliability, throughput, timing, security. Web, email and file transfer need reliable TCP. Voice, games and DNS queries prefer UDP's low delay. TLS adds security on top of TCP."
+   },
+   {
+    "h": "Stateless vs stateful",
+    "p": "HTTP servers keep no memory between requests (stateless), which makes them scale. State is added with cookies. FTP keeps session state."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Which transport for which protocol?",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Each application protocol picks the transport that fits its needs.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Protocol",
+         "Port",
+         "Transport",
+         "Why"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "HTTP/1.1, HTTP/2 uses TCP: needs reliable ordered delivery.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Protocol",
+         "Port",
+         "Transport",
+         "Why"
+        ],
+        "rows": [
+         [
+          "HTTP/1.1, HTTP/2",
+          80,
+          "TCP",
+          "needs reliable ordered delivery"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "HTTPS uses TCP + TLS: reliable plus encryption.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Protocol",
+         "Port",
+         "Transport",
+         "Why"
+        ],
+        "rows": [
+         [
+          "HTTP/1.1, HTTP/2",
+          80,
+          "TCP",
+          "needs reliable ordered delivery"
+         ],
+         [
+          "HTTPS",
+          443,
+          "TCP + TLS",
+          "reliable plus encryption"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "HTTP/3 uses UDP (QUIC): avoids TCP head-of-line blocking.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Protocol",
+         "Port",
+         "Transport",
+         "Why"
+        ],
+        "rows": [
+         [
+          "HTTP/1.1, HTTP/2",
+          80,
+          "TCP",
+          "needs reliable ordered delivery"
+         ],
+         [
+          "HTTPS",
+          443,
+          "TCP + TLS",
+          "reliable plus encryption"
+         ],
+         [
+          "HTTP/3",
+          443,
+          "UDP (QUIC)",
+          "avoids TCP head-of-line blocking"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DNS uses UDP (TCP for big answers): one small request/response, low delay.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Protocol",
+         "Port",
+         "Transport",
+         "Why"
+        ],
+        "rows": [
+         [
+          "HTTP/1.1, HTTP/2",
+          80,
+          "TCP",
+          "needs reliable ordered delivery"
+         ],
+         [
+          "HTTPS",
+          443,
+          "TCP + TLS",
+          "reliable plus encryption"
+         ],
+         [
+          "HTTP/3",
+          443,
+          "UDP (QUIC)",
+          "avoids TCP head-of-line blocking"
+         ],
+         [
+          "DNS",
+          53,
+          "UDP (TCP for big answers)",
+          "one small request/response, low delay"
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "SMTP uses TCP: mail must not be lost.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Protocol",
+         "Port",
+         "Transport",
+         "Why"
+        ],
+        "rows": [
+         [
+          "HTTP/1.1, HTTP/2",
+          80,
+          "TCP",
+          "needs reliable ordered delivery"
+         ],
+         [
+          "HTTPS",
+          443,
+          "TCP + TLS",
+          "reliable plus encryption"
+         ],
+         [
+          "HTTP/3",
+          443,
+          "UDP (QUIC)",
+          "avoids TCP head-of-line blocking"
+         ],
+         [
+          "DNS",
+          53,
+          "UDP (TCP for big answers)",
+          "one small request/response, low delay"
+         ],
+         [
+          "SMTP",
+          25,
+          "TCP",
+          "mail must not be lost"
+         ]
+        ],
+        "rowStates": {
+         "4": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "DHCP uses UDP: client has no IP yet, broadcast.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Protocol",
+         "Port",
+         "Transport",
+         "Why"
+        ],
+        "rows": [
+         [
+          "HTTP/1.1, HTTP/2",
+          80,
+          "TCP",
+          "needs reliable ordered delivery"
+         ],
+         [
+          "HTTPS",
+          443,
+          "TCP + TLS",
+          "reliable plus encryption"
+         ],
+         [
+          "HTTP/3",
+          443,
+          "UDP (QUIC)",
+          "avoids TCP head-of-line blocking"
+         ],
+         [
+          "DNS",
+          53,
+          "UDP (TCP for big answers)",
+          "one small request/response, low delay"
+         ],
+         [
+          "SMTP",
+          25,
+          "TCP",
+          "mail must not be lost"
+         ],
+         [
+          "DHCP",
+          "67/68",
+          "UDP",
+          "client has no IP yet, broadcast"
+         ]
+        ],
+        "rowStates": {
+         "5": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "RTP/VoIP uses UDP: late packets are useless.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Protocol",
+         "Port",
+         "Transport",
+         "Why"
+        ],
+        "rows": [
+         [
+          "HTTP/1.1, HTTP/2",
+          80,
+          "TCP",
+          "needs reliable ordered delivery"
+         ],
+         [
+          "HTTPS",
+          443,
+          "TCP + TLS",
+          "reliable plus encryption"
+         ],
+         [
+          "HTTP/3",
+          443,
+          "UDP (QUIC)",
+          "avoids TCP head-of-line blocking"
+         ],
+         [
+          "DNS",
+          53,
+          "UDP (TCP for big answers)",
+          "one small request/response, low delay"
+         ],
+         [
+          "SMTP",
+          25,
+          "TCP",
+          "mail must not be lost"
+         ],
+         [
+          "DHCP",
+          "67/68",
+          "UDP",
+          "client has no IP yet, broadcast"
+         ],
+         [
+          "RTP/VoIP",
+          "dynamic",
+          "UDP",
+          "late packets are useless"
+         ]
+        ],
+        "rowStates": {
+         "6": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Choosing a transport in code",
+    "code": {
+     "lang": "python",
+     "text": "import socket\ntcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)   # reliable stream: HTTP, SMTP\nudp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)    # datagrams: DNS, VoIP"
+    }
+   }
+  ],
+  "takeaways": [
+   "Applications use TCP for reliability, UDP for speed.",
+   "Client-server is centralised, P2P is distributed.",
+   "HTTP is stateless."
+  ],
+  "pitfalls": [
+   "Thinking applications are the programs: the protocol is the part inside the layer."
+  ]
+ },
+ {
+  "id": "http-basics",
+  "section": "Application Layer",
+  "emoji": "🌐",
+  "title": "HTTP Basics: Methods, Status Codes, Cookies",
+  "summary": "HTTP is the request/response protocol of the web: text messages over TCP port 80 (443 with TLS).",
+  "concepts": [
+   {
+    "h": "Request and response",
+    "p": "Request: method + URL + version, headers, optional body. Response: version + status code + reason, headers, optional body. HTTP is stateless: each request stands alone.",
+    "analogy": "Ordering at a counter: each order is independent."
+   },
+   {
+    "h": "Methods",
+    "p": "GET reads, POST submits, PUT replaces, PATCH changes part, DELETE removes, HEAD gets headers only, OPTIONS asks what is allowed. GET/HEAD/OPTIONS are safe; GET/PUT/DELETE are idempotent."
+   },
+   {
+    "h": "Status codes",
+    "p": "2xx success, 3xx redirect, 4xx client error, 5xx server error. Remember 200, 301, 302, 304, 400, 401, 403, 404, 500, 502, 503."
+   },
+   {
+    "h": "Cookies and headers",
+    "p": "Set-Cookie in a response makes the browser send Cookie in later requests: sessions, login, tracking. Attributes: Secure, HttpOnly, SameSite, Max-Age. Other key headers: Host, User-Agent, Content-Type, Content-Length, Authorization."
+   },
+   {
+    "h": "Persistent connections",
+    "p": "HTTP/1.0 opened one TCP connection per object. HTTP/1.1 keeps it open (keep-alive) and allows pipelining, saving handshakes. Non-persistent time per object = 2 RTT + transmit; persistent saves 1 RTT per object."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "HTTP/1.1 request and response",
+    "kind": "sequence",
+    "actors": [
+     "Browser",
+     "Web Server"
+    ],
+    "messages": [
+     {
+      "from": "Browser",
+      "to": "Web Server",
+      "label": "GET /index.html HTTP/1.1 | Host: example.com"
+     },
+     {
+      "from": "Web Server",
+      "to": "Browser",
+      "label": "200 OK | Content-Type: text/html | body"
+     },
+     {
+      "from": "Browser",
+      "to": "Web Server",
+      "label": "GET /logo.png HTTP/1.1 (same connection)"
+     },
+     {
+      "from": "Web Server",
+      "to": "Browser",
+      "label": "200 OK | image/png"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Browser": "TCP connected"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The request line has method, path and version; headers follow; Host is mandatory in 1.1.",
+      "vars": {
+       "Browser": "TCP connected"
+      }
+     },
+     {
+      "step": 2,
+      "note": "Status line: version, code, reason; then headers and the body.",
+      "vars": {
+       "Browser": "TCP connected"
+      }
+     },
+     {
+      "step": 3,
+      "note": "Persistent connection: the same TCP connection is reused for the next request (default in 1.1).",
+      "vars": {
+       "Browser": "TCP connected"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The second object arrives; no new handshake was needed.",
+      "vars": {
+       "Browser": "TCP connected"
+      }
+     }
+    ]
+   },
+   {
+    "title": "HTTP methods",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Safe = does not change server state. Idempotent = repeating gives the same result as doing it once.",
+      "tables": [
+       {
+        "name": "Methods",
+        "columns": [
+         "Method",
+         "Purpose",
+         "Safe",
+         "Idempotent"
+        ],
+        "rows": [
+         [
+          "GET",
+          "read a resource",
+          "yes",
+          "yes"
+         ],
+         [
+          "HEAD",
+          "like GET without body",
+          "yes",
+          "yes"
+         ],
+         [
+          "POST",
+          "send data / create",
+          "no",
+          "no"
+         ],
+         [
+          "PUT",
+          "replace a resource",
+          "no",
+          "yes"
+         ],
+         [
+          "PATCH",
+          "partial update",
+          "no",
+          "no"
+         ],
+         [
+          "DELETE",
+          "remove",
+          "no",
+          "yes"
+         ],
+         [
+          "OPTIONS",
+          "list allowed methods",
+          "yes",
+          "yes"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "GET: read a resource. Safe=yes, idempotent=yes.",
+      "tables": [
+       {
+        "name": "Methods",
+        "columns": [
+         "Method",
+         "Purpose",
+         "Safe",
+         "Idempotent"
+        ],
+        "rows": [
+         [
+          "GET",
+          "read a resource",
+          "yes",
+          "yes"
+         ],
+         [
+          "HEAD",
+          "like GET without body",
+          "yes",
+          "yes"
+         ],
+         [
+          "POST",
+          "send data / create",
+          "no",
+          "no"
+         ],
+         [
+          "PUT",
+          "replace a resource",
+          "no",
+          "yes"
+         ],
+         [
+          "PATCH",
+          "partial update",
+          "no",
+          "no"
+         ],
+         [
+          "DELETE",
+          "remove",
+          "no",
+          "yes"
+         ],
+         [
+          "OPTIONS",
+          "list allowed methods",
+          "yes",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "POST: send data / create. Safe=no, idempotent=no.",
+      "tables": [
+       {
+        "name": "Methods",
+        "columns": [
+         "Method",
+         "Purpose",
+         "Safe",
+         "Idempotent"
+        ],
+        "rows": [
+         [
+          "GET",
+          "read a resource",
+          "yes",
+          "yes"
+         ],
+         [
+          "HEAD",
+          "like GET without body",
+          "yes",
+          "yes"
+         ],
+         [
+          "POST",
+          "send data / create",
+          "no",
+          "no"
+         ],
+         [
+          "PUT",
+          "replace a resource",
+          "no",
+          "yes"
+         ],
+         [
+          "PATCH",
+          "partial update",
+          "no",
+          "no"
+         ],
+         [
+          "DELETE",
+          "remove",
+          "no",
+          "yes"
+         ],
+         [
+          "OPTIONS",
+          "list allowed methods",
+          "yes",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "PUT: replace a resource. Safe=no, idempotent=yes.",
+      "tables": [
+       {
+        "name": "Methods",
+        "columns": [
+         "Method",
+         "Purpose",
+         "Safe",
+         "Idempotent"
+        ],
+        "rows": [
+         [
+          "GET",
+          "read a resource",
+          "yes",
+          "yes"
+         ],
+         [
+          "HEAD",
+          "like GET without body",
+          "yes",
+          "yes"
+         ],
+         [
+          "POST",
+          "send data / create",
+          "no",
+          "no"
+         ],
+         [
+          "PUT",
+          "replace a resource",
+          "no",
+          "yes"
+         ],
+         [
+          "PATCH",
+          "partial update",
+          "no",
+          "no"
+         ],
+         [
+          "DELETE",
+          "remove",
+          "no",
+          "yes"
+         ],
+         [
+          "OPTIONS",
+          "list allowed methods",
+          "yes",
+          "yes"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Status code classes",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "The first digit of the status code gives the class.",
+      "tables": [
+       {
+        "name": "Status",
+        "columns": [
+         "Class",
+         "Meaning",
+         "Examples"
+        ],
+        "rows": [
+         [
+          "1xx",
+          "Informational",
+          "100 Continue, 101 Switching Protocols"
+         ],
+         [
+          "2xx",
+          "Success",
+          "200 OK, 201 Created, 204 No Content"
+         ],
+         [
+          "3xx",
+          "Redirection",
+          "301 Moved Permanently, 302 Found, 304 Not Modified"
+         ],
+         [
+          "4xx",
+          "Client error",
+          "400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests"
+         ],
+         [
+          "5xx",
+          "Server error",
+          "500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "1xx: Informational.",
+      "tables": [
+       {
+        "name": "Status",
+        "columns": [
+         "Class",
+         "Meaning",
+         "Examples"
+        ],
+        "rows": [
+         [
+          "1xx",
+          "Informational",
+          "100 Continue, 101 Switching Protocols"
+         ],
+         [
+          "2xx",
+          "Success",
+          "200 OK, 201 Created, 204 No Content"
+         ],
+         [
+          "3xx",
+          "Redirection",
+          "301 Moved Permanently, 302 Found, 304 Not Modified"
+         ],
+         [
+          "4xx",
+          "Client error",
+          "400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests"
+         ],
+         [
+          "5xx",
+          "Server error",
+          "500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable"
+         ]
+        ],
+        "rowStates": {
+         "0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "2xx: Success.",
+      "tables": [
+       {
+        "name": "Status",
+        "columns": [
+         "Class",
+         "Meaning",
+         "Examples"
+        ],
+        "rows": [
+         [
+          "1xx",
+          "Informational",
+          "100 Continue, 101 Switching Protocols"
+         ],
+         [
+          "2xx",
+          "Success",
+          "200 OK, 201 Created, 204 No Content"
+         ],
+         [
+          "3xx",
+          "Redirection",
+          "301 Moved Permanently, 302 Found, 304 Not Modified"
+         ],
+         [
+          "4xx",
+          "Client error",
+          "400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests"
+         ],
+         [
+          "5xx",
+          "Server error",
+          "500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "3xx: Redirection.",
+      "tables": [
+       {
+        "name": "Status",
+        "columns": [
+         "Class",
+         "Meaning",
+         "Examples"
+        ],
+        "rows": [
+         [
+          "1xx",
+          "Informational",
+          "100 Continue, 101 Switching Protocols"
+         ],
+         [
+          "2xx",
+          "Success",
+          "200 OK, 201 Created, 204 No Content"
+         ],
+         [
+          "3xx",
+          "Redirection",
+          "301 Moved Permanently, 302 Found, 304 Not Modified"
+         ],
+         [
+          "4xx",
+          "Client error",
+          "400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests"
+         ],
+         [
+          "5xx",
+          "Server error",
+          "500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable"
+         ]
+        ],
+        "rowStates": {
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "4xx: Client error.",
+      "tables": [
+       {
+        "name": "Status",
+        "columns": [
+         "Class",
+         "Meaning",
+         "Examples"
+        ],
+        "rows": [
+         [
+          "1xx",
+          "Informational",
+          "100 Continue, 101 Switching Protocols"
+         ],
+         [
+          "2xx",
+          "Success",
+          "200 OK, 201 Created, 204 No Content"
+         ],
+         [
+          "3xx",
+          "Redirection",
+          "301 Moved Permanently, 302 Found, 304 Not Modified"
+         ],
+         [
+          "4xx",
+          "Client error",
+          "400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests"
+         ],
+         [
+          "5xx",
+          "Server error",
+          "500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable"
+         ]
+        ],
+        "rowStates": {
+         "3": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "5xx: Server error.",
+      "tables": [
+       {
+        "name": "Status",
+        "columns": [
+         "Class",
+         "Meaning",
+         "Examples"
+        ],
+        "rows": [
+         [
+          "1xx",
+          "Informational",
+          "100 Continue, 101 Switching Protocols"
+         ],
+         [
+          "2xx",
+          "Success",
+          "200 OK, 201 Created, 204 No Content"
+         ],
+         [
+          "3xx",
+          "Redirection",
+          "301 Moved Permanently, 302 Found, 304 Not Modified"
+         ],
+         [
+          "4xx",
+          "Client error",
+          "400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests"
+         ],
+         [
+          "5xx",
+          "Server error",
+          "500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable"
+         ]
+        ],
+        "rowStates": {
+         "4": "active"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Cookies add state to stateless HTTP",
+    "kind": "sequence",
+    "actors": [
+     "Browser",
+     "Server"
+    ],
+    "messages": [
+     {
+      "from": "Browser",
+      "to": "Server",
+      "label": "POST /login user=ann&pw=***"
+     },
+     {
+      "from": "Server",
+      "to": "Browser",
+      "label": "200 OK | Set-Cookie: sid=abc123; HttpOnly; Secure"
+     },
+     {
+      "from": "Browser",
+      "to": "Server",
+      "label": "GET /cart | Cookie: sid=abc123"
+     },
+     {
+      "from": "Server",
+      "to": "Browser",
+      "label": "200 OK (Ann's cart)"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Server": "no sessions"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The user logs in.",
+      "vars": {
+       "Server": "no sessions"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The server creates a session record keyed by a random id and sends it as a cookie.",
+      "vars": {
+       "Server": "sessions: abc123=Ann"
+      }
+     },
+     {
+      "step": 3,
+      "note": "The browser attaches the cookie to every later request to that site.",
+      "vars": {
+       "Server": "sessions: abc123=Ann"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The server looks up the session and knows it is Ann. The state lives on the server; the cookie is only the key.",
+      "vars": {
+       "Server": "sessions: abc123=Ann"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Raw HTTP exchange",
+    "code": {
+     "lang": "text",
+     "text": "GET /index.html HTTP/1.1\nHost: example.com\nAccept: text/html\n\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nContent-Length: 1256\nSet-Cookie: sid=abc123; HttpOnly\n\n<html>..."
+    },
+    "explanation": "Blank line separates headers from the body."
+   },
+   {
+    "title": "Python request",
+    "code": {
+     "lang": "python",
+     "text": "import http.client\nc = http.client.HTTPSConnection('example.com')\nc.request('GET', '/')\nr = c.getresponse()\nprint(r.status, r.reason)\nprint(r.getheader('Content-Type'))"
+    }
+   },
+   {
+    "title": "Page load time (RTT arithmetic)",
+    "dryRun": [
+     {
+      "step": "Page: 1 HTML + 5 images, RTT = 50 ms, ignore transmit time",
+      "state": ""
+     },
+     {
+      "step": "Non-persistent, no parallel",
+      "state": "6 objects x 2 RTT = 12 RTT = 600 ms"
+     },
+     {
+      "step": "Persistent, no pipelining",
+      "state": "1 handshake RTT + 6 x 1 RTT... = 7 RTT = 350 ms"
+     },
+     {
+      "step": "Persistent with pipelining",
+      "state": "about 3 RTT = 150 ms"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "HTTP is stateless; cookies add sessions.",
+   "GET safe+idempotent, POST neither, PUT idempotent.",
+   "Status: 2xx ok, 3xx redirect, 4xx client, 5xx server."
+  ],
+  "pitfalls": [
+   "Using GET for actions that change data."
+  ]
+ },
+ {
+  "id": "http-versions",
+  "section": "Application Layer",
+  "emoji": "🚀",
+  "title": "HTTP/1.1, HTTP/2 and HTTP/3",
+  "summary": "Each HTTP version cut latency further: persistent connections, multiplexing, and finally QUIC over UDP.",
+  "concepts": [
+   {
+    "h": "HTTP/1.1 problems",
+    "p": "One request at a time per connection (head-of-line blocking at the HTTP level), so browsers open ~6 parallel connections. Verbose repeated headers. Text parsing."
+   },
+   {
+    "h": "HTTP/2",
+    "p": "Binary framing, many streams multiplexed over ONE TCP connection, header compression (HPACK), server push (rarely used now), stream priorities. But a single lost TCP segment stalls all streams (TCP head-of-line blocking)."
+   },
+   {
+    "h": "HTTP/3",
+    "p": "Runs over QUIC, built on UDP: streams are independent in the transport, so loss on one stream does not block others. TLS 1.3 is built in (1-RTT, 0-RTT resumption). Connection IDs let a phone keep its connection when it changes Wi-Fi to 4G."
+   },
+   {
+    "h": "Which to use",
+    "p": "Servers negotiate with ALPN in TLS (h2, h3) or the Alt-Svc header. HTTP semantics (methods, status codes, headers) are the same in all versions; only the wire format and transport differ."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "HTTP versions compared",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Row by row: how HTTP evolved to cut latency.",
+      "tables": [
+       {
+        "name": "HTTP",
+        "columns": [
+         "Feature",
+         "HTTP/1.1",
+         "HTTP/2",
+         "HTTP/3"
+        ],
+        "rows": [
+         [
+          "Transport",
+          "TCP",
+          "TCP",
+          "QUIC over UDP"
+         ],
+         [
+          "Format",
+          "text",
+          "binary frames",
+          "binary frames"
+         ],
+         [
+          "Requests per connection",
+          "serial (pipelining rarely used)",
+          "multiplexed streams",
+          "multiplexed streams"
+         ],
+         [
+          "Head-of-line blocking",
+          "HTTP level",
+          "TCP level",
+          "none across streams"
+         ],
+         [
+          "Header compression",
+          "no",
+          "HPACK",
+          "QPACK"
+         ],
+         [
+          "Encryption",
+          "optional",
+          "practically TLS",
+          "always (TLS 1.3 built-in)"
+         ],
+         [
+          "Handshake",
+          "TCP + TLS (2-3 RTT)",
+          "TCP + TLS",
+          "1 RTT, 0-RTT resume"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Transport: 1.1 = TCP; 2 = TCP; 3 = QUIC over UDP.",
+      "tables": [
+       {
+        "name": "HTTP",
+        "columns": [
+         "Feature",
+         "HTTP/1.1",
+         "HTTP/2",
+         "HTTP/3"
+        ],
+        "rows": [
+         [
+          "Transport",
+          "TCP",
+          "TCP",
+          "QUIC over UDP"
+         ],
+         [
+          "Format",
+          "text",
+          "binary frames",
+          "binary frames"
+         ],
+         [
+          "Requests per connection",
+          "serial (pipelining rarely used)",
+          "multiplexed streams",
+          "multiplexed streams"
+         ],
+         [
+          "Head-of-line blocking",
+          "HTTP level",
+          "TCP level",
+          "none across streams"
+         ],
+         [
+          "Header compression",
+          "no",
+          "HPACK",
+          "QPACK"
+         ],
+         [
+          "Encryption",
+          "optional",
+          "practically TLS",
+          "always (TLS 1.3 built-in)"
+         ],
+         [
+          "Handshake",
+          "TCP + TLS (2-3 RTT)",
+          "TCP + TLS",
+          "1 RTT, 0-RTT resume"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Format: 1.1 = text; 2 = binary frames; 3 = binary frames.",
+      "tables": [
+       {
+        "name": "HTTP",
+        "columns": [
+         "Feature",
+         "HTTP/1.1",
+         "HTTP/2",
+         "HTTP/3"
+        ],
+        "rows": [
+         [
+          "Transport",
+          "TCP",
+          "TCP",
+          "QUIC over UDP"
+         ],
+         [
+          "Format",
+          "text",
+          "binary frames",
+          "binary frames"
+         ],
+         [
+          "Requests per connection",
+          "serial (pipelining rarely used)",
+          "multiplexed streams",
+          "multiplexed streams"
+         ],
+         [
+          "Head-of-line blocking",
+          "HTTP level",
+          "TCP level",
+          "none across streams"
+         ],
+         [
+          "Header compression",
+          "no",
+          "HPACK",
+          "QPACK"
+         ],
+         [
+          "Encryption",
+          "optional",
+          "practically TLS",
+          "always (TLS 1.3 built-in)"
+         ],
+         [
+          "Handshake",
+          "TCP + TLS (2-3 RTT)",
+          "TCP + TLS",
+          "1 RTT, 0-RTT resume"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Requests per connection: 1.1 = serial (pipelining rarely used); 2 = multiplexed streams; 3 = multiplexed streams.",
+      "tables": [
+       {
+        "name": "HTTP",
+        "columns": [
+         "Feature",
+         "HTTP/1.1",
+         "HTTP/2",
+         "HTTP/3"
+        ],
+        "rows": [
+         [
+          "Transport",
+          "TCP",
+          "TCP",
+          "QUIC over UDP"
+         ],
+         [
+          "Format",
+          "text",
+          "binary frames",
+          "binary frames"
+         ],
+         [
+          "Requests per connection",
+          "serial (pipelining rarely used)",
+          "multiplexed streams",
+          "multiplexed streams"
+         ],
+         [
+          "Head-of-line blocking",
+          "HTTP level",
+          "TCP level",
+          "none across streams"
+         ],
+         [
+          "Header compression",
+          "no",
+          "HPACK",
+          "QPACK"
+         ],
+         [
+          "Encryption",
+          "optional",
+          "practically TLS",
+          "always (TLS 1.3 built-in)"
+         ],
+         [
+          "Handshake",
+          "TCP + TLS (2-3 RTT)",
+          "TCP + TLS",
+          "1 RTT, 0-RTT resume"
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Head-of-line blocking: 1.1 = HTTP level; 2 = TCP level; 3 = none across streams.",
+      "tables": [
+       {
+        "name": "HTTP",
+        "columns": [
+         "Feature",
+         "HTTP/1.1",
+         "HTTP/2",
+         "HTTP/3"
+        ],
+        "rows": [
+         [
+          "Transport",
+          "TCP",
+          "TCP",
+          "QUIC over UDP"
+         ],
+         [
+          "Format",
+          "text",
+          "binary frames",
+          "binary frames"
+         ],
+         [
+          "Requests per connection",
+          "serial (pipelining rarely used)",
+          "multiplexed streams",
+          "multiplexed streams"
+         ],
+         [
+          "Head-of-line blocking",
+          "HTTP level",
+          "TCP level",
+          "none across streams"
+         ],
+         [
+          "Header compression",
+          "no",
+          "HPACK",
+          "QPACK"
+         ],
+         [
+          "Encryption",
+          "optional",
+          "practically TLS",
+          "always (TLS 1.3 built-in)"
+         ],
+         [
+          "Handshake",
+          "TCP + TLS (2-3 RTT)",
+          "TCP + TLS",
+          "1 RTT, 0-RTT resume"
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Header compression: 1.1 = no; 2 = HPACK; 3 = QPACK.",
+      "tables": [
+       {
+        "name": "HTTP",
+        "columns": [
+         "Feature",
+         "HTTP/1.1",
+         "HTTP/2",
+         "HTTP/3"
+        ],
+        "rows": [
+         [
+          "Transport",
+          "TCP",
+          "TCP",
+          "QUIC over UDP"
+         ],
+         [
+          "Format",
+          "text",
+          "binary frames",
+          "binary frames"
+         ],
+         [
+          "Requests per connection",
+          "serial (pipelining rarely used)",
+          "multiplexed streams",
+          "multiplexed streams"
+         ],
+         [
+          "Head-of-line blocking",
+          "HTTP level",
+          "TCP level",
+          "none across streams"
+         ],
+         [
+          "Header compression",
+          "no",
+          "HPACK",
+          "QPACK"
+         ],
+         [
+          "Encryption",
+          "optional",
+          "practically TLS",
+          "always (TLS 1.3 built-in)"
+         ],
+         [
+          "Handshake",
+          "TCP + TLS (2-3 RTT)",
+          "TCP + TLS",
+          "1 RTT, 0-RTT resume"
+         ]
+        ],
+        "rowStates": {
+         "4": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Encryption: 1.1 = optional; 2 = practically TLS; 3 = always (TLS 1.3 built-in).",
+      "tables": [
+       {
+        "name": "HTTP",
+        "columns": [
+         "Feature",
+         "HTTP/1.1",
+         "HTTP/2",
+         "HTTP/3"
+        ],
+        "rows": [
+         [
+          "Transport",
+          "TCP",
+          "TCP",
+          "QUIC over UDP"
+         ],
+         [
+          "Format",
+          "text",
+          "binary frames",
+          "binary frames"
+         ],
+         [
+          "Requests per connection",
+          "serial (pipelining rarely used)",
+          "multiplexed streams",
+          "multiplexed streams"
+         ],
+         [
+          "Head-of-line blocking",
+          "HTTP level",
+          "TCP level",
+          "none across streams"
+         ],
+         [
+          "Header compression",
+          "no",
+          "HPACK",
+          "QPACK"
+         ],
+         [
+          "Encryption",
+          "optional",
+          "practically TLS",
+          "always (TLS 1.3 built-in)"
+         ],
+         [
+          "Handshake",
+          "TCP + TLS (2-3 RTT)",
+          "TCP + TLS",
+          "1 RTT, 0-RTT resume"
+         ]
+        ],
+        "rowStates": {
+         "5": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Handshake: 1.1 = TCP + TLS (2-3 RTT); 2 = TCP + TLS; 3 = 1 RTT, 0-RTT resume.",
+      "tables": [
+       {
+        "name": "HTTP",
+        "columns": [
+         "Feature",
+         "HTTP/1.1",
+         "HTTP/2",
+         "HTTP/3"
+        ],
+        "rows": [
+         [
+          "Transport",
+          "TCP",
+          "TCP",
+          "QUIC over UDP"
+         ],
+         [
+          "Format",
+          "text",
+          "binary frames",
+          "binary frames"
+         ],
+         [
+          "Requests per connection",
+          "serial (pipelining rarely used)",
+          "multiplexed streams",
+          "multiplexed streams"
+         ],
+         [
+          "Head-of-line blocking",
+          "HTTP level",
+          "TCP level",
+          "none across streams"
+         ],
+         [
+          "Header compression",
+          "no",
+          "HPACK",
+          "QPACK"
+         ],
+         [
+          "Encryption",
+          "optional",
+          "practically TLS",
+          "always (TLS 1.3 built-in)"
+         ],
+         [
+          "Handshake",
+          "TCP + TLS (2-3 RTT)",
+          "TCP + TLS",
+          "1 RTT, 0-RTT resume"
+         ]
+        ],
+        "rowStates": {
+         "6": "found"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Three objects: HTTP/1.1 serial vs HTTP/2 multiplexed (bar = time on the wire)",
+    "kind": "timeline",
+    "rows": [
+     "HTTP/1.1 conn",
+     "HTTP/2 conn"
+    ],
+    "bars": [
+     {
+      "row": "HTTP/1.1 conn",
+      "start": 0,
+      "end": 4,
+      "label": "big.js",
+      "color": 0
+     },
+     {
+      "row": "HTTP/1.1 conn",
+      "start": 4,
+      "end": 5,
+      "label": "a.css",
+      "color": 1
+     },
+     {
+      "row": "HTTP/1.1 conn",
+      "start": 5,
+      "end": 6,
+      "label": "b.png",
+      "color": 2
+     },
+     {
+      "row": "HTTP/2 conn",
+      "start": 0,
+      "end": 1,
+      "label": "js",
+      "color": 0
+     },
+     {
+      "row": "HTTP/2 conn",
+      "start": 1,
+      "end": 2,
+      "label": "css",
+      "color": 1
+     },
+     {
+      "row": "HTTP/2 conn",
+      "start": 2,
+      "end": 3,
+      "label": "png",
+      "color": 2
+     },
+     {
+      "row": "HTTP/2 conn",
+      "start": 3,
+      "end": 4,
+      "label": "js",
+      "color": 0
+     },
+     {
+      "row": "HTTP/2 conn",
+      "start": 4,
+      "end": 5,
+      "label": "js",
+      "color": 0
+     },
+     {
+      "row": "HTTP/2 conn",
+      "start": 5,
+      "end": 6,
+      "label": "js",
+      "color": 0
+     }
+    ],
+    "frames": [
+     {
+      "time": 0,
+      "note": "On one HTTP/1.1 connection responses come in order: the small CSS and PNG must wait behind big.js (head-of-line blocking)."
+     },
+     {
+      "time": 4,
+      "note": "At t=4 big.js is finished; only now does a.css start."
+     },
+     {
+      "time": 6,
+      "note": "HTTP/1.1 finished all three at t=6, but the small files were delayed."
+     },
+     {
+      "time": 3,
+      "note": "HTTP/2 interleaves frames from several streams on one connection: the small css and png complete at t=2 and t=3."
+     },
+     {
+      "time": 6,
+      "note": "Total bytes are the same, but small resources arrive early, so the page renders sooner. (TCP loss still stalls ALL streams: HTTP/3 fixes this with QUIC.)"
+     }
+    ],
+    "maxTime": 6
+   },
+   {
+    "title": "QUIC (HTTP/3) connection set-up vs TCP+TLS",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "Server"
+    ],
+    "messages": [
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "QUIC Initial + TLS ClientHello"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "Initial + Handshake (ServerHello, cert, finished)"
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "Handshake finished + HTTP/3 request"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "QUIC runs over UDP and merges transport and TLS 1.3 handshakes into the first flight."
+     },
+     {
+      "step": 2,
+      "note": "The server answers with its keys and certificate in one round trip."
+     },
+     {
+      "step": 3,
+      "note": "After only 1 RTT the client sends the first request. TCP + TLS 1.2 would need 3 RTT (TCP 1, TLS 2) before the request, TCP + TLS 1.3 needs 2. With a resumed session QUIC can send data in the first flight (0-RTT)."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Checking the version",
+    "code": {
+     "lang": "bash",
+     "text": "$ curl -sI --http2 https://example.com | head -1\nHTTP/2 200\n$ curl -sI --http3 https://example.com | head -1\nHTTP/3 200"
+    }
+   }
+  ],
+  "takeaways": [
+   "HTTP/2 = multiplexing over one TCP connection.",
+   "HTTP/3 = QUIC over UDP, no TCP HOL blocking.",
+   "Same semantics, different transport and framing."
+  ],
+  "pitfalls": [
+   "Saying HTTP/2 removes all head-of-line blocking: only HTTP-level, TCP-level remains."
+  ]
+ },
+ {
+  "id": "http-caching",
+  "section": "Application Layer",
+  "emoji": "🗄️",
+  "title": "HTTP Caching and Proxies",
+  "summary": "Caches reuse earlier responses to save latency and bandwidth; validators let a stale copy be checked cheaply.",
+  "concepts": [
+   {
+    "h": "Why cache",
+    "p": "Most resources do not change between requests. Reusing them removes network delay and server load. Caches live in the browser, in proxies, and in CDNs."
+   },
+   {
+    "h": "Freshness",
+    "p": "Cache-Control: max-age=N (seconds) says how long a response is fresh; no-store forbids caching, no-cache means always revalidate, public/private say who may store it. Older: Expires."
+   },
+   {
+    "h": "Validation",
+    "p": "When stale, the cache sends a conditional GET with If-None-Match (ETag) or If-Modified-Since. If unchanged the server answers 304 Not Modified with no body."
+   },
+   {
+    "h": "Proxies",
+    "p": "A forward proxy sits near clients (company, school) and caches shared content. A reverse proxy sits in front of servers (load balancing, TLS termination, caching). Effective delay with hit rate h: h x d_cache + (1-h) x d_origin."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Browser cache decision (Cache-Control: max-age=60, ETag)",
+    "kind": "code",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def get(url, now):",
+      "    entry = cache.get(url)",
+      "    if entry and now - entry.time < entry.max_age:",
+      "        return entry.body            # fresh: no request",
+      "    req = conditional_request(url, entry.etag)   # If-None-Match",
+      "    resp = send(req)",
+      "    if resp.status == 304:",
+      "        entry.time = now; return entry.body",
+      "    cache[url] = resp; return resp.body"
+     ]
+    },
+    "frames": [
+     {
+      "line": [
+       2,
+       5,
+       6,
+       9
+      ],
+      "note": "t=0, empty cache: miss: fetch full response (200, ETag \"v1\", max-age 60).",
+      "vars": {
+       "cached": "no",
+       "age": 0
+      }
+     },
+     {
+      "line": [
+       3,
+       4
+      ],
+      "note": "t=30 s: age 30 < 60: fresh, served from cache.",
+      "vars": {
+       "cached": "v1",
+       "age": 30
+      }
+     },
+     {
+      "line": [
+       5,
+       6,
+       7,
+       8
+      ],
+      "note": "t=90 s, file unchanged: stale: send If-None-Match: \"v1\"; server answers 304 (no body), cache is refreshed.",
+      "vars": {
+       "cached": "v1",
+       "age": 90
+      }
+     },
+     {
+      "line": [
+       5,
+       6,
+       9
+      ],
+      "note": "t=200 s, file changed: stale: validator \"v1\" mismatches; server sends 200 with new body and ETag \"v2\".",
+      "vars": {
+       "cached": "v1",
+       "age": 110
+      }
+     }
+    ]
+   },
+   {
+    "title": "Conditional GET",
+    "kind": "sequence",
+    "actors": [
+     "Browser",
+     "Server"
+    ],
+    "messages": [
+     {
+      "from": "Browser",
+      "to": "Server",
+      "label": "GET /app.js | If-None-Match: \"v1\""
+     },
+     {
+      "from": "Server",
+      "to": "Browser",
+      "label": "304 Not Modified (no body)"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "Cached copy is stale, so the browser asks if it is still valid, sending its validator."
+     },
+     {
+      "step": 2,
+      "note": "The ETag matches: the server sends only headers. The body bytes are saved, but the RTT is still paid."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Cache headers",
+    "code": {
+     "lang": "text",
+     "text": "HTTP/1.1 200 OK\nCache-Control: public, max-age=3600\nETag: \"v1\"\nLast-Modified: Mon, 02 Jun 2025 10:00:00 GMT\n\n(later, after expiry)\nGET /app.js\nIf-None-Match: \"v1\"\n-> 304 Not Modified"
+    }
+   },
+   {
+    "title": "Hit-rate arithmetic",
+    "dryRun": [
+     {
+      "step": "cache delay 5 ms, origin delay 100 ms, hit rate 0.6",
+      "state": ""
+     },
+     {
+      "step": "average",
+      "state": "0.6 x 5 + 0.4 x 100 = 43 ms"
+     },
+     {
+      "step": "hit rate 0.9",
+      "state": "0.9 x 5 + 0.1 x 100 = 14.5 ms"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "max-age = freshness; ETag + 304 = validation.",
+   "no-store forbids caching, no-cache = revalidate.",
+   "Reverse proxy fronts servers; forward proxy fronts clients."
+  ],
+  "pitfalls": [
+   "Confusing no-cache (may store, must revalidate) with no-store (never store)."
+  ]
+ },
+ {
+  "id": "dns",
+  "section": "Application Layer",
+  "emoji": "📖",
+  "title": "DNS",
+  "summary": "The Domain Name System translates names like www.example.com into IP addresses with a distributed, cached hierarchy.",
+  "concepts": [
+   {
+    "h": "Why DNS",
+    "p": "People remember names, routers need IP addresses. DNS is a distributed database: no single server holds everything, which gives scale and robustness. It runs on UDP port 53 (TCP for large answers and zone transfers).",
+    "analogy": "The Internet's phone book, split by region."
+   },
+   {
+    "h": "Hierarchy",
+    "p": "Root (.) -> TLD (.com, .org, .in) -> authoritative servers of the domain (example.com) -> hostnames (www). A name is read right to left. There are 13 root server identities (A-M) with hundreds of anycast instances."
+   },
+   {
+    "h": "Resolution",
+    "p": "A stub resolver in the OS asks a recursive resolver (ISP, 8.8.8.8). The recursive resolver walks the hierarchy iteratively using referrals, caches every answer for its TTL, and returns the result."
+   },
+   {
+    "h": "Records",
+    "p": "A, AAAA, CNAME, MX, NS, PTR, TXT, SOA. TTL controls cache life: long TTL = fewer lookups but slow changes."
+   },
+   {
+    "h": "Security and performance",
+    "p": "Caching makes most lookups fast. Attacks: cache poisoning, DDoS on DNS. DNSSEC adds signatures; DoH/DoT encrypt queries. Query time = RTTs to each server contacted (0 if cached)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Iterative resolution of www.example.com",
+    "kind": "sequence",
+    "actors": [
+     "Stub (PC)",
+     "Resolver",
+     "Root",
+     ".com TLD",
+     "Authoritative"
+    ],
+    "messages": [
+     {
+      "from": "Stub (PC)",
+      "to": "Resolver",
+      "label": "www.example.com A? (recursive)"
+     },
+     {
+      "from": "Resolver",
+      "to": "Root",
+      "label": "www.example.com A?"
+     },
+     {
+      "from": "Root",
+      "to": "Resolver",
+      "label": "Ask .com TLD server (referral)"
+     },
+     {
+      "from": "Resolver",
+      "to": ".com TLD",
+      "label": "www.example.com A?"
+     },
+     {
+      "from": ".com TLD",
+      "to": "Resolver",
+      "label": "Ask ns1.example.com (referral)"
+     },
+     {
+      "from": "Resolver",
+      "to": "Authoritative",
+      "label": "www.example.com A?"
+     },
+     {
+      "from": "Authoritative",
+      "to": "Resolver",
+      "label": "A 93.184.216.34 TTL 300"
+     },
+     {
+      "from": "Resolver",
+      "to": "Stub (PC)",
+      "label": "93.184.216.34"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Resolver": "cache empty"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The PC (stub resolver) asks its configured recursive resolver and waits for the final answer.",
+      "vars": {
+       "Resolver": "cache empty"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The resolver asks a root server (it knows the 13 root server addresses).",
+      "vars": {
+       "Resolver": "cache empty"
+      }
+     },
+     {
+      "step": 3,
+      "note": "Root does not know the name but refers the resolver to the .com servers.",
+      "vars": {
+       "Resolver": "cache empty"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The resolver asks the .com TLD server.",
+      "vars": {
+       "Resolver": "cache empty"
+      }
+     },
+     {
+      "step": 5,
+      "note": "TLD refers to the authoritative name server of example.com.",
+      "vars": {
+       "Resolver": "cache empty"
+      }
+     },
+     {
+      "step": 6,
+      "note": "The resolver asks the authoritative server.",
+      "vars": {
+       "Resolver": "cache empty"
+      }
+     },
+     {
+      "step": 7,
+      "note": "It answers with the A record and TTL 300: the resolver caches it for 300 s.",
+      "vars": {
+       "Resolver": "cached 300 s"
+      }
+     },
+     {
+      "step": 8,
+      "note": "The resolver returns the address to the PC. The next query for this name within 300 s is answered from cache.",
+      "vars": {
+       "Resolver": "cached 300 s"
+      }
+     }
+    ]
+   },
+   {
+    "title": "DNS record types",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "A zone file is a list of resource records (name, type, TTL, value).",
+      "tables": [
+       {
+        "name": "Records",
+        "columns": [
+         "Type",
+         "Meaning",
+         "Example"
+        ],
+        "rows": [
+         [
+          "A",
+          "name -> IPv4",
+          "example.com A 93.184.216.34"
+         ],
+         [
+          "AAAA",
+          "name -> IPv6",
+          "example.com AAAA 2606:2800::1"
+         ],
+         [
+          "CNAME",
+          "alias -> canonical name",
+          "www CNAME example.com"
+         ],
+         [
+          "MX",
+          "mail server (with priority)",
+          "example.com MX 10 mail.example.com"
+         ],
+         [
+          "NS",
+          "authoritative server",
+          "example.com NS ns1.example.com"
+         ],
+         [
+          "PTR",
+          "IP -> name (reverse)",
+          "34.216.184.93.in-addr.arpa PTR ..."
+         ],
+         [
+          "TXT",
+          "free text (SPF, verification)",
+          "\"v=spf1 include:...\""
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "A: name -> IPv4.",
+      "tables": [
+       {
+        "name": "Records",
+        "columns": [
+         "Type",
+         "Meaning",
+         "Example"
+        ],
+        "rows": [
+         [
+          "A",
+          "name -> IPv4",
+          "example.com A 93.184.216.34"
+         ],
+         [
+          "AAAA",
+          "name -> IPv6",
+          "example.com AAAA 2606:2800::1"
+         ],
+         [
+          "CNAME",
+          "alias -> canonical name",
+          "www CNAME example.com"
+         ],
+         [
+          "MX",
+          "mail server (with priority)",
+          "example.com MX 10 mail.example.com"
+         ],
+         [
+          "NS",
+          "authoritative server",
+          "example.com NS ns1.example.com"
+         ],
+         [
+          "PTR",
+          "IP -> name (reverse)",
+          "34.216.184.93.in-addr.arpa PTR ..."
+         ],
+         [
+          "TXT",
+          "free text (SPF, verification)",
+          "\"v=spf1 include:...\""
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "CNAME: alias -> canonical name.",
+      "tables": [
+       {
+        "name": "Records",
+        "columns": [
+         "Type",
+         "Meaning",
+         "Example"
+        ],
+        "rows": [
+         [
+          "A",
+          "name -> IPv4",
+          "example.com A 93.184.216.34"
+         ],
+         [
+          "AAAA",
+          "name -> IPv6",
+          "example.com AAAA 2606:2800::1"
+         ],
+         [
+          "CNAME",
+          "alias -> canonical name",
+          "www CNAME example.com"
+         ],
+         [
+          "MX",
+          "mail server (with priority)",
+          "example.com MX 10 mail.example.com"
+         ],
+         [
+          "NS",
+          "authoritative server",
+          "example.com NS ns1.example.com"
+         ],
+         [
+          "PTR",
+          "IP -> name (reverse)",
+          "34.216.184.93.in-addr.arpa PTR ..."
+         ],
+         [
+          "TXT",
+          "free text (SPF, verification)",
+          "\"v=spf1 include:...\""
+         ]
+        ],
+        "rowStates": {
+         "2": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "MX: mail server (with priority).",
+      "tables": [
+       {
+        "name": "Records",
+        "columns": [
+         "Type",
+         "Meaning",
+         "Example"
+        ],
+        "rows": [
+         [
+          "A",
+          "name -> IPv4",
+          "example.com A 93.184.216.34"
+         ],
+         [
+          "AAAA",
+          "name -> IPv6",
+          "example.com AAAA 2606:2800::1"
+         ],
+         [
+          "CNAME",
+          "alias -> canonical name",
+          "www CNAME example.com"
+         ],
+         [
+          "MX",
+          "mail server (with priority)",
+          "example.com MX 10 mail.example.com"
+         ],
+         [
+          "NS",
+          "authoritative server",
+          "example.com NS ns1.example.com"
+         ],
+         [
+          "PTR",
+          "IP -> name (reverse)",
+          "34.216.184.93.in-addr.arpa PTR ..."
+         ],
+         [
+          "TXT",
+          "free text (SPF, verification)",
+          "\"v=spf1 include:...\""
+         ]
+        ],
+        "rowStates": {
+         "3": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Lookups with dig / Python",
+    "code": {
+     "lang": "bash",
+     "text": "$ dig +short www.example.com A\n93.184.216.34\n$ dig example.com MX +short\n10 mail.example.com.\n$ dig +trace www.example.com    # shows root -> TLD -> authoritative\n\nimport socket\nprint(socket.gethostbyname('www.example.com'))"
+    }
+   },
+   {
+    "title": "DNS lookup time",
+    "dryRun": [
+     {
+      "step": "RTT to resolver 10 ms, root 30 ms, TLD 40 ms, auth 50 ms",
+      "state": ""
+     },
+     {
+      "step": "Cold cache",
+      "state": "10 + 30 + 40 + 50 = 130 ms"
+     },
+     {
+      "step": "TLD servers cached",
+      "state": "10 + 50 = 60 ms"
+     },
+     {
+      "step": "Name cached",
+      "state": "10 ms (stub to resolver only)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "DNS = hierarchical, distributed, cached; UDP/TCP 53.",
+   "Resolver iterates root -> TLD -> authoritative.",
+   "TTL controls caching."
+  ],
+  "pitfalls": [
+   "Thinking the root servers know every domain: they only refer to TLD servers."
+  ]
+ },
+ {
+  "id": "email",
+  "section": "Application Layer",
+  "emoji": "✉️",
+  "title": "Email: SMTP, POP3, IMAP",
+  "summary": "SMTP pushes mail between servers; POP3 and IMAP let users pull it from their mailbox.",
+  "concepts": [
+   {
+    "h": "Components",
+    "p": "User agents (Outlook, Gmail app), mail servers with mailboxes and outgoing queues, and SMTP between servers."
+   },
+   {
+    "h": "SMTP",
+    "p": "Text protocol on TCP 25 (server to server), 587 submission, 465 SMTPS. Commands: HELO/EHLO, MAIL FROM, RCPT TO, DATA, QUIT. Replies are 3-digit codes (2xx ok, 3xx continue, 4xx temporary fail, 5xx permanent fail). Push protocol; the sender's server connects directly to the recipient's server found via the MX record."
+   },
+   {
+    "h": "POP3 and IMAP",
+    "p": "POP3 (TCP 110, 995 secure): download and delete, simple, single device. IMAP (TCP 143, 993 secure): mail stays on the server, folders and flags sync across devices."
+   },
+   {
+    "h": "MIME and security",
+    "p": "SMTP bodies are 7-bit ASCII; MIME encodes attachments (base64) and types. Spam/phishing defences: SPF, DKIM, DMARC, STARTTLS."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Sending and reading an email",
+    "kind": "sequence",
+    "actors": [
+     "Alice's MUA",
+     "Alice's server",
+     "Bob's server",
+     "Bob's MUA"
+    ],
+    "messages": [
+     {
+      "from": "Alice's MUA",
+      "to": "Alice's server",
+      "label": "SMTP: submit message (587)"
+     },
+     {
+      "from": "Alice's server",
+      "to": "Bob's server",
+      "label": "SMTP: deliver (port 25)"
+     },
+     {
+      "from": "Bob's MUA",
+      "to": "Bob's server",
+      "label": "IMAP/POP3: fetch mail"
+     },
+     {
+      "from": "Bob's server",
+      "to": "Bob's MUA",
+      "label": "message / mailbox"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "SMTP is a PUSH protocol: the mail client hands the message to its own outgoing server."
+     },
+     {
+      "step": 2,
+      "note": "Alice's server finds Bob's server through an MX lookup and pushes the message with SMTP over TCP 25."
+     },
+     {
+      "step": 3,
+      "note": "Bob later PULLS the mail with IMAP (stays on server, synced) or POP3 (download)."
+     },
+     {
+      "step": 4,
+      "note": "The message is shown in Bob's mail client."
+     }
+    ]
+   },
+   {
+    "title": "SMTP dialogue",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "SMTP Server"
+    ],
+    "messages": [
+     {
+      "from": "SMTP Server",
+      "to": "Client",
+      "label": "220 mail.bob.com ready"
+     },
+     {
+      "from": "Client",
+      "to": "SMTP Server",
+      "label": "HELO alice.com"
+     },
+     {
+      "from": "SMTP Server",
+      "to": "Client",
+      "label": "250 Hello"
+     },
+     {
+      "from": "Client",
+      "to": "SMTP Server",
+      "label": "MAIL FROM:<a@alice.com>"
+     },
+     {
+      "from": "SMTP Server",
+      "to": "Client",
+      "label": "250 OK"
+     },
+     {
+      "from": "Client",
+      "to": "SMTP Server",
+      "label": "RCPT TO:<b@bob.com>"
+     },
+     {
+      "from": "SMTP Server",
+      "to": "Client",
+      "label": "250 OK"
+     },
+     {
+      "from": "Client",
+      "to": "SMTP Server",
+      "label": "DATA"
+     },
+     {
+      "from": "SMTP Server",
+      "to": "Client",
+      "label": "354 End with <CRLF>.<CRLF>"
+     },
+     {
+      "from": "Client",
+      "to": "SMTP Server",
+      "label": "Subject: Hi ... body ... ."
+     },
+     {
+      "from": "SMTP Server",
+      "to": "Client",
+      "label": "250 Queued"
+     },
+     {
+      "from": "Client",
+      "to": "SMTP Server",
+      "label": "QUIT"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "After the TCP connection the server greets."
+     },
+     {
+      "step": 2,
+      "note": "The client introduces itself."
+     },
+     {
+      "step": 3,
+      "note": "Server acknowledges."
+     },
+     {
+      "step": 4,
+      "note": "Envelope sender."
+     },
+     {
+      "step": 5,
+      "note": "OK."
+     },
+     {
+      "step": 6,
+      "note": "Envelope recipient."
+     },
+     {
+      "step": 7,
+      "note": "OK."
+     },
+     {
+      "step": 8,
+      "note": "Client asks to send the message content."
+     },
+     {
+      "step": 9,
+      "note": "Server says go ahead; a line with only '.' ends the data."
+     },
+     {
+      "step": 10,
+      "note": "Headers, blank line, body, then a line with a single dot."
+     },
+     {
+      "step": 11,
+      "note": "Server accepted the message for delivery."
+     },
+     {
+      "step": 12,
+      "note": "Client closes the session."
+     }
+    ]
+   },
+   {
+    "title": "POP3 vs IMAP",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Both are used to READ mail (SMTP only sends).",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Feature",
+         "POP3 (110/995)",
+         "IMAP (143/993)"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Where mail lives.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Feature",
+         "POP3 (110/995)",
+         "IMAP (143/993)"
+        ],
+        "rows": [
+         [
+          "Mail storage",
+          "downloaded, usually deleted from server",
+          "stays on server"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Multiple devices.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Feature",
+         "POP3 (110/995)",
+         "IMAP (143/993)"
+        ],
+        "rows": [
+         [
+          "Mail storage",
+          "downloaded, usually deleted from server",
+          "stays on server"
+         ],
+         [
+          "Multiple devices",
+          "poor",
+          "synchronised"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Folders and search.",
+      "tables": [
+       {
+        "name": "Protocols",
+        "columns": [
+         "Feature",
+         "POP3 (110/995)",
+         "IMAP (143/993)"
+        ],
+        "rows": [
+         [
+          "Mail storage",
+          "downloaded, usually deleted from server",
+          "stays on server"
+         ],
+         [
+          "Multiple devices",
+          "poor",
+          "synchronised"
+         ],
+         [
+          "Folders / server search",
+          "no",
+          "yes"
+         ],
+         [
+          "Offline use",
+          "good",
+          "needs cache"
+         ]
+        ],
+        "rowStates": {
+         "2": "new",
+         "3": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Talking SMTP by hand (Python)",
+    "code": {
+     "lang": "python",
+     "text": "import smtplib\nfrom email.message import EmailMessage\nm = EmailMessage()\nm['From'] = 'a@alice.com'; m['To'] = 'b@bob.com'; m['Subject'] = 'Hi'\nm.set_content('Hello Bob')\nwith smtplib.SMTP('mail.bob.com', 587) as s:\n    s.starttls()\n    s.send_message(m)"
+    }
+   }
+  ],
+  "takeaways": [
+   "SMTP sends (push), POP3/IMAP read (pull).",
+   "IMAP keeps mail on server; POP3 downloads.",
+   "MX records locate the recipient's server."
+  ],
+  "pitfalls": [
+   "Saying SMTP is used to read mail."
+  ]
+ },
+ {
+  "id": "ftp",
+  "section": "Application Layer",
+  "emoji": "📁",
+  "title": "FTP",
+  "summary": "FTP transfers files using two TCP connections: control (port 21) and data (port 20 or dynamic).",
+  "concepts": [
+   {
+    "h": "Out-of-band control",
+    "p": "FTP separates control (commands and replies on port 21, stays open) from data (one new connection per file). Control info is 'out of band'; HTTP, in contrast, is in-band."
+   },
+   {
+    "h": "Active vs passive",
+    "p": "Active: the SERVER connects to the client's data port (from port 20). Fails through client NAT/firewalls. Passive (PASV): the CLIENT opens the data connection to a port the server announces; this is the default today."
+   },
+   {
+    "h": "Commands",
+    "p": "USER, PASS, LIST, RETR (download), STOR (upload), CWD, PWD, QUIT. Replies like HTTP: 220 ready, 230 logged in, 226 transfer done, 550 file unavailable."
+   },
+   {
+    "h": "Alternatives",
+    "p": "FTP is stateful and sends passwords in clear text. FTPS = FTP over TLS. SFTP (SSH File Transfer) is a different protocol over SSH port 22. TFTP is a tiny UDP version (port 69)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "FTP: control connection and data connection (active mode)",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "FTP Server"
+    ],
+    "messages": [
+     {
+      "from": "Client",
+      "to": "FTP Server",
+      "label": "control: connect to port 21"
+     },
+     {
+      "from": "Client",
+      "to": "FTP Server",
+      "label": "USER ann / PASS ***"
+     },
+     {
+      "from": "Client",
+      "to": "FTP Server",
+      "label": "PORT 10,0,0,5,200,10 (client listens)"
+     },
+     {
+      "from": "Client",
+      "to": "FTP Server",
+      "label": "RETR file.txt"
+     },
+     {
+      "from": "FTP Server",
+      "to": "Client",
+      "label": "data: server port 20 connects back to client"
+     },
+     {
+      "from": "FTP Server",
+      "to": "Client",
+      "label": "file bytes, then data connection closes"
+     },
+     {
+      "from": "FTP Server",
+      "to": "Client",
+      "label": "226 Transfer complete"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "FTP uses a persistent control connection on TCP 21 for commands."
+     },
+     {
+      "step": 2,
+      "note": "Authentication is sent in clear text (use FTPS/SFTP instead)."
+     },
+     {
+      "step": 3,
+      "note": "In active mode the client tells the server which IP:port to connect to. 200*256+10 = 51210."
+     },
+     {
+      "step": 4,
+      "note": "The client requests a file."
+     },
+     {
+      "step": 5,
+      "note": "The server opens the DATA connection from port 20 to the client port. (Firewalls and NAT dislike this.)"
+     },
+     {
+      "step": 6,
+      "note": "The file travels on the data connection, which closes after every file."
+     },
+     {
+      "step": 7,
+      "note": "The control connection reports the result and stays open."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "FTP session",
+    "code": {
+     "lang": "bash",
+     "text": "$ ftp ftp.example.com\n220 Welcome\nName: ann\n331 Password required\n230 Login ok\nftp> get notes.txt\n200 PORT command successful\n150 Opening data connection\n226 Transfer complete\nftp> bye\n221 Goodbye"
+    }
+   }
+  ],
+  "takeaways": [
+   "Two connections: control 21 + data 20/ephemeral.",
+   "Passive mode is firewall friendly.",
+   "Plain FTP is insecure: use SFTP/FTPS."
+  ],
+  "pitfalls": [
+   "Thinking SFTP is FTP over TLS: that is FTPS."
+  ]
+ },
+ {
+  "id": "tls-https",
+  "section": "Application Layer",
+  "emoji": "🔒",
+  "title": "TLS and HTTPS",
+  "summary": "TLS gives confidentiality, integrity and server authentication on top of TCP; HTTPS is HTTP inside TLS.",
+  "concepts": [
+   {
+    "h": "Goals",
+    "p": "Confidentiality (encryption), integrity (MAC/AEAD: tampering is detected), authentication (the certificate proves the server's identity). HTTPS = HTTP over TLS on port 443.",
+    "analogy": "A sealed, signed envelope inside an armoured van."
+   },
+   {
+    "h": "Handshake",
+    "p": "Agree on version and cipher suite, run an (EC)Diffie-Hellman key exchange to get a shared secret, authenticate the server with a certificate, derive symmetric session keys. Asymmetric crypto is used only here; bulk data uses fast symmetric crypto."
+   },
+   {
+    "h": "Certificates",
+    "p": "An X.509 certificate binds a public key to a name and is signed by a Certificate Authority. Browsers trust root CAs; verification follows the chain. Let's Encrypt gives free certificates."
+   },
+   {
+    "h": "Versions and cost",
+    "p": "TLS 1.3 (2018): 1-RTT handshake, forward secrecy always, removes weak ciphers. TLS 1.2 needs 2 RTT. Total time before the first HTTP request: TCP 1 RTT + TLS 1.3 1 RTT = 2 RTT."
+   },
+   {
+    "h": "Forward secrecy",
+    "p": "Session keys come from ephemeral DH values that are thrown away, so a later theft of the server's private key cannot decrypt recorded traffic."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "TLS 1.3 handshake (simplified)",
+    "kind": "sequence",
+    "actors": [
+     "Client",
+     "Server"
+    ],
+    "messages": [
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "ClientHello (versions, ciphers, key share, SNI)"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "ServerHello (chosen cipher, key share)"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "Certificate + CertificateVerify + Finished"
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "Finished (client verified the certificate)"
+     },
+     {
+      "from": "Client",
+      "to": "Server",
+      "label": "Application data (encrypted HTTP request)"
+     },
+     {
+      "from": "Server",
+      "to": "Client",
+      "label": "Application data (encrypted response)"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Client": "no keys"
+      }
+     },
+     {
+      "step": 1,
+      "note": "The client offers supported cipher suites and sends its half of a Diffie-Hellman key exchange. SNI says which host name it wants.",
+      "vars": {
+       "Client": "no keys"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The server picks the cipher and returns its DH half. Both sides can now compute the same shared secret and derive session keys; everything after this is encrypted.",
+      "vars": {
+       "Client": "session keys derived",
+       "Server": "session keys derived"
+      }
+     },
+     {
+      "step": 3,
+      "note": "The server proves its identity with its certificate (signed by a CA that the browser trusts) and signs the handshake with its private key.",
+      "vars": {
+       "Client": "session keys derived",
+       "Server": "session keys derived"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The client validates the certificate chain, name and dates, checks the signature and confirms the handshake. 1 RTT in total.",
+      "vars": {
+       "Client": "session keys derived",
+       "Server": "session keys derived"
+      }
+     },
+     {
+      "step": 5,
+      "note": "From now on HTTP travels inside TLS with fast symmetric encryption (AES-GCM or ChaCha20).",
+      "vars": {
+       "Client": "session keys derived",
+       "Server": "session keys derived"
+      }
+     },
+     {
+      "step": 6,
+      "note": "The server's response is encrypted too. TLS 1.2 needed 2 RTT for the handshake.",
+      "vars": {
+       "Client": "session keys derived",
+       "Server": "session keys derived"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Certificate chain of trust",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      300
+     ],
+     "nodes": [
+      {
+       "id": "Root",
+       "x": 320,
+       "y": 40,
+       "label": "Root CA (in browser store)",
+       "shape": "box",
+       "w": 200,
+       "h": 36
+      },
+      {
+       "id": "Inter",
+       "x": 320,
+       "y": 140,
+       "label": "Intermediate CA",
+       "shape": "box",
+       "w": 200,
+       "h": 36
+      },
+      {
+       "id": "Site",
+       "x": 320,
+       "y": 240,
+       "label": "www.example.com certificate",
+       "shape": "box",
+       "w": 240,
+       "h": 36
+      }
+     ],
+     "edges": [
+      {
+       "from": "Root",
+       "to": "Inter",
+       "label": "signs",
+       "directed": true
+      },
+      {
+       "from": "Inter",
+       "to": "Site",
+       "label": "signs",
+       "directed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "The browser trusts a small set of root CAs preinstalled in the OS or browser.",
+      "states": {
+       "Root": "found"
+      }
+     },
+     {
+      "note": "A root CA signs intermediate CA certificates (so the root key can stay offline).",
+      "states": {
+       "Root": "found",
+       "Inter": "active"
+      },
+      "edgeStates": {
+       "Root-Inter": "active"
+      }
+     },
+     {
+      "note": "The intermediate signs the site's certificate, which holds its name, public key, validity and issuer.",
+      "states": {
+       "Root": "found",
+       "Inter": "found",
+       "Site": "active"
+      },
+      "edgeStates": {
+       "Root-Inter": "found",
+       "Inter-Site": "active"
+      }
+     },
+     {
+      "note": "The browser verifies each signature up to a trusted root, checks that the host name matches and the dates are valid, and that the certificate is not revoked (OCSP/CRL). Any failure shows a warning.",
+      "states": {
+       "Root": "found",
+       "Inter": "found",
+       "Site": "found"
+      },
+      "edgeStates": {
+       "Root-Inter": "found",
+       "Inter-Site": "found"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Inspect a TLS connection",
+    "code": {
+     "lang": "bash",
+     "text": "$ openssl s_client -connect example.com:443 -servername example.com </dev/null | head\nCONNECTED(00000003)\nProtocol  : TLSv1.3\nCipher    : TLS_AES_256_GCM_SHA384\nVerification: OK\n\nimport ssl, socket\nctx = ssl.create_default_context()\nwith ctx.wrap_socket(socket.create_connection(('example.com', 443)), server_hostname='example.com') as s:\n    print(s.version(), s.cipher())"
+    }
+   },
+   {
+    "title": "Time to first byte",
+    "dryRun": [
+     {
+      "step": "RTT = 50 ms",
+      "state": ""
+     },
+     {
+      "step": "HTTP over TCP",
+      "state": "1 RTT handshake + 1 RTT request = 100 ms"
+     },
+     {
+      "step": "HTTPS, TLS 1.2",
+      "state": "TCP 1 + TLS 2 + request 1 = 4 RTT = 200 ms"
+     },
+     {
+      "step": "HTTPS, TLS 1.3",
+      "state": "TCP 1 + TLS 1 + request 1 = 3 RTT = 150 ms"
+     },
+     {
+      "step": "HTTP/3 (QUIC)",
+      "state": "1 + 1 = 2 RTT = 100 ms"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "HTTPS = HTTP + TLS (port 443).",
+   "Asymmetric for key exchange/authentication, symmetric for data.",
+   "Certificate chain ends at a trusted root CA."
+  ],
+  "pitfalls": [
+   "Thinking HTTPS hides which site you visit: SNI and IP address are visible unless ECH is used."
+  ]
+ },
+ {
+  "id": "cdn",
+  "section": "Application Layer",
+  "emoji": "🛰️",
+  "title": "CDN Basics",
+  "summary": "A Content Delivery Network caches content on servers near users to cut latency and offload the origin.",
+  "concepts": [
+   {
+    "h": "Problem",
+    "p": "One distant origin server means high RTT, congestion and a single point of failure. Popular content is requested millions of times."
+   },
+   {
+    "h": "Idea",
+    "p": "Replicate content on edge servers in many cities (Akamai, Cloudflare, CloudFront). Users are directed to a nearby edge by DNS (CNAME + geo-aware answers) or by anycast routing.",
+    "analogy": "Neighbourhood branches of a library instead of one central one."
+   },
+   {
+    "h": "Behaviour",
+    "p": "Pull CDN: the edge fetches from the origin on the first miss and caches according to Cache-Control. Push CDN: the owner uploads content in advance. Cache invalidation and TTLs control freshness."
+   },
+   {
+    "h": "Benefits",
+    "p": "Lower latency, higher throughput, load off the origin, protection against DDoS (absorbed at the edge), TLS termination near the user."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "CDN: cache hit vs miss",
+    "kind": "sequence",
+    "actors": [
+     "User",
+     "Edge server (CDN)",
+     "Origin server"
+    ],
+    "messages": [
+     {
+      "from": "User",
+      "to": "Edge server (CDN)",
+      "label": "GET /video.mp4"
+     },
+     {
+      "from": "Edge server (CDN)",
+      "to": "Origin server",
+      "label": "GET /video.mp4 (cache miss)"
+     },
+     {
+      "from": "Origin server",
+      "to": "Edge server (CDN)",
+      "label": "200 + file (Cache-Control: max-age)"
+     },
+     {
+      "from": "Edge server (CDN)",
+      "to": "User",
+      "label": "200 + file (cached now)"
+     },
+     {
+      "from": "User",
+      "to": "Edge server (CDN)",
+      "label": "second user: GET /video.mp4"
+     },
+     {
+      "from": "Edge server (CDN)",
+      "to": "User",
+      "label": "200 + file (cache hit)"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Edge server (CDN)": "empty"
+      }
+     },
+     {
+      "step": 1,
+      "note": "DNS (CNAME to the CDN) or anycast sent the user to the nearest edge server. The request arrives there.",
+      "vars": {
+       "Edge server (CDN)": "empty"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The edge has no copy, so it fetches from the origin (slow, far).",
+      "vars": {
+       "Edge server (CDN)": "empty"
+      }
+     },
+     {
+      "step": 3,
+      "note": "The origin sends the file and caching headers.",
+      "vars": {
+       "Edge server (CDN)": "empty"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The edge stores it and serves the first user.",
+      "vars": {
+       "Edge server (CDN)": "has video.mp4"
+      }
+     },
+     {
+      "step": 5,
+      "note": "Next user nearby asks for the same file.",
+      "vars": {
+       "Edge server (CDN)": "has video.mp4"
+      }
+     },
+     {
+      "step": 6,
+      "note": "Served directly from the edge: fast, and the origin is not touched.",
+      "vars": {
+       "Edge server (CDN)": "has video.mp4"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Average latency with a CDN (edge 20 ms, origin path 140 ms)",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Average latency = hit x 20 + (1 - hit) x 140. The cache hit ratio is what matters.",
+      "tables": [
+       {
+        "name": "CDN",
+        "columns": [
+         "hit ratio",
+         "average latency (ms)"
+        ],
+        "rows": []
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 0%: average = 0% x 20 + 100% x 140 = 140 ms.",
+      "tables": [
+       {
+        "name": "CDN",
+        "columns": [
+         "hit ratio",
+         "average latency (ms)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "140"
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 50%: average = 50% x 20 + 50% x 140 = 80 ms.",
+      "tables": [
+       {
+        "name": "CDN",
+        "columns": [
+         "hit ratio",
+         "average latency (ms)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "140"
+         ],
+         [
+          "50%",
+          "80"
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 90%: average = 90% x 20 + 10% x 140 = 32 ms.",
+      "tables": [
+       {
+        "name": "CDN",
+        "columns": [
+         "hit ratio",
+         "average latency (ms)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "140"
+         ],
+         [
+          "50%",
+          "80"
+         ],
+         [
+          "90%",
+          "32"
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Hit ratio 99%: average = 99% x 20 + 1% x 140 = 21 ms.",
+      "tables": [
+       {
+        "name": "CDN",
+        "columns": [
+         "hit ratio",
+         "average latency (ms)"
+        ],
+        "rows": [
+         [
+          "0%",
+          "140"
+         ],
+         [
+          "50%",
+          "80"
+         ],
+         [
+          "90%",
+          "32"
+         ],
+         [
+          "99%",
+          "21"
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Seeing a CDN",
+    "code": {
+     "lang": "bash",
+     "text": "$ dig +short www.example-cdn-site.com\nwww.example-cdn-site.com.cdn.cloudflare.net.\n104.18.20.1\n$ curl -sI https://www.example-cdn-site.com | grep -i -E 'cf-cache-status|age'\ncf-cache-status: HIT\nage: 312"
+    },
+    "explanation": "CNAME to the CDN domain, and a HIT with an age header show the answer came from an edge cache."
+   }
+  ],
+  "takeaways": [
+   "CDN = edge caches near users, reached via DNS or anycast.",
+   "Pull CDN fills on first miss.",
+   "Average latency depends on hit ratio."
+  ],
+  "pitfalls": [
+   "Thinking a CDN only matters for video: it also helps images, scripts and APIs."
+  ]
+ }
+]

@@ -1,0 +1,272 @@
+[
+ {
+  "id": "security-protection",
+  "section": "Security & Protection",
+  "emoji": "🔐",
+  "title": "Protection & Security Basics",
+  "summary": "Who may do what to which resource, and what attackers try.",
+  "concepts": [
+   {
+    "h": "Protection vs security",
+    "p": "Protection is the internal mechanism controlling access of processes/users to resources (policy + mechanism). Security defends against external and internal attack. Goals: confidentiality, integrity, availability (CIA)."
+   },
+   {
+    "h": "Access matrix",
+    "p": "A matrix of domains x objects with rights. Stored by column as an Access Control List (per object: who may do what, e.g. Unix permissions) or by row as capabilities (per subject: tickets it holds). Principle of least privilege: give only the rights needed."
+   },
+   {
+    "h": "Unix permissions",
+    "p": "Nine bits: owner, group, other, each r(4) w(2) x(1). chmod 754 means rwxr-xr--: owner rwx, group r-x, other r--. The setuid bit runs a program with the owner's rights (risky)."
+   },
+   {
+    "h": "Authentication",
+    "p": "Passwords should be stored salted and hashed (never plain). Multi-factor authentication combines something you know, have and are. Modes: user mode vs kernel mode and hardware rings enforce that user code cannot touch kernel memory directly."
+   },
+   {
+    "h": "Common threats",
+    "p": "Buffer overflow (overwrite a return address; defences: stack canaries, NX bit, ASLR, bounds checking), malware (virus, worm, trojan, ransomware), privilege escalation, denial of service, phishing and social engineering. Defences: patching, firewalls, least privilege, logging, encryption."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Access matrix checks",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Access matrix: rows are domains (users), columns are objects, cells are rights (r, w, p = print).",
+      "tables": [
+       {
+        "name": "Access matrix",
+        "columns": [
+         "Domain",
+         "file1",
+         "file2",
+         "printer"
+        ],
+        "rows": [
+         [
+          "alice",
+          "rw",
+          "r",
+          "-"
+         ],
+         [
+          "bob",
+          "-",
+          "rw",
+          "p"
+         ],
+         [
+          "guest",
+          "-",
+          "r",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "alice requests 'w' on file1: cell holds 'rw' -> ALLOWED.",
+      "tables": [
+       {
+        "name": "Access matrix",
+        "columns": [
+         "Domain",
+         "file1",
+         "file2",
+         "printer"
+        ],
+        "rows": [
+         [
+          "alice",
+          "rw",
+          "r",
+          "-"
+         ],
+         [
+          "bob",
+          "-",
+          "rw",
+          "p"
+         ],
+         [
+          "guest",
+          "-",
+          "r",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "0": "found"
+        },
+        "cellStates": {
+         "0,1": "found"
+        }
+       }
+      ],
+      "out": "allowed"
+     },
+     {
+      "note": "guest requests 'r' on file1: cell holds '-' -> DENIED (trap/permission error).",
+      "tables": [
+       {
+        "name": "Access matrix",
+        "columns": [
+         "Domain",
+         "file1",
+         "file2",
+         "printer"
+        ],
+        "rows": [
+         [
+          "alice",
+          "rw",
+          "r",
+          "-"
+         ],
+         [
+          "bob",
+          "-",
+          "rw",
+          "p"
+         ],
+         [
+          "guest",
+          "-",
+          "r",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "2": "error"
+        },
+        "cellStates": {
+         "2,1": "error"
+        }
+       }
+      ],
+      "out": "denied"
+     },
+     {
+      "note": "bob requests 'p' on printer: cell holds 'p' -> ALLOWED.",
+      "tables": [
+       {
+        "name": "Access matrix",
+        "columns": [
+         "Domain",
+         "file1",
+         "file2",
+         "printer"
+        ],
+        "rows": [
+         [
+          "alice",
+          "rw",
+          "r",
+          "-"
+         ],
+         [
+          "bob",
+          "-",
+          "rw",
+          "p"
+         ],
+         [
+          "guest",
+          "-",
+          "r",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        },
+        "cellStates": {
+         "1,3": "found"
+        }
+       }
+      ],
+      "out": "allowed"
+     },
+     {
+      "note": "guest requests 'w' on file2: cell holds 'r' -> DENIED (trap/permission error).",
+      "tables": [
+       {
+        "name": "Access matrix",
+        "columns": [
+         "Domain",
+         "file1",
+         "file2",
+         "printer"
+        ],
+        "rows": [
+         [
+          "alice",
+          "rw",
+          "r",
+          "-"
+         ],
+         [
+          "bob",
+          "-",
+          "rw",
+          "p"
+         ],
+         [
+          "guest",
+          "-",
+          "r",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "2": "error"
+        },
+        "cellStates": {
+         "2,2": "error"
+        }
+       }
+      ],
+      "out": "denied"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Permission arithmetic",
+    "code": {
+     "lang": "bash",
+     "text": "chmod 754 report.sh\nls -l report.sh\n# -rwxr-xr-- 1 amy staff 120 report.sh"
+    },
+    "dryRun": [
+     {
+      "step": "7 = 4+2+1",
+      "state": "owner: rwx"
+     },
+     {
+      "step": "5 = 4+0+1",
+      "state": "group: r-x"
+     },
+     {
+      "step": "4 = 4+0+0",
+      "state": "other: r--"
+     },
+     {
+      "step": "umask 022 on new file 666",
+      "state": "644 = rw-r--r--"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Protection = mechanism, security = defence against attack.",
+   "ACL = column of access matrix, capability = row.",
+   "Least privilege and salted password hashing."
+  ],
+  "pitfalls": [
+   "Storing passwords in plain text or with unsalted fast hashes."
+  ]
+ }
+]

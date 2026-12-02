@@ -1,0 +1,2121 @@
+[
+ {
+  "id": "vending-machine",
+  "section": "More Practice Designs",
+  "emoji": "🥤",
+  "title": "Vending Machine",
+  "summary": "Model a machine whose behaviour depends on its state: idle, has money, dispensing.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "Insert coins, select a product, dispense and return change, handle sold out and cancel."
+   },
+   {
+    "h": "Classes",
+    "p": "VendingMachine (context), State interface with Idle, HasMoney, Dispensing, Inventory with Slots, Product, Coin."
+   },
+   {
+    "h": "Pattern",
+    "p": "State pattern removes giant if/else on a status flag: each state class handles every action in its own way."
+   },
+   {
+    "h": "Extras",
+    "p": "Add OutOfService state, refund on cancel, and a Strategy for payment (coin, card)."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Vending Machine class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "M",
+       "x": 330,
+       "y": 40,
+       "label": "VendingMachine",
+       "shape": "box",
+       "w": 230,
+       "h": 40,
+       "sub": [
+        "- state: State",
+        "- credit: int",
+        "+ insert(c)",
+        "+ select(code)"
+       ]
+      },
+      {
+       "id": "S",
+       "x": 330,
+       "y": 170,
+       "label": "<<interface>> State",
+       "shape": "box",
+       "w": 200,
+       "h": 40,
+       "sub": [
+        "+ insert()",
+        "+ select()"
+       ]
+      },
+      {
+       "id": "I",
+       "x": 100,
+       "y": 300,
+       "label": "Idle",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "H",
+       "x": 330,
+       "y": 300,
+       "label": "HasMoney",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "D",
+       "x": 560,
+       "y": 300,
+       "label": "Dispensing",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "In",
+       "x": 100,
+       "y": 110,
+       "label": "Inventory",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "- slots"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "M",
+       "to": "S",
+       "directed": true,
+       "label": "state"
+      },
+      {
+       "from": "I",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "H",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "D",
+       "to": "S",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "M",
+       "to": "In",
+       "directed": true,
+       "label": "has"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Machine delegates every action to its current State.",
+      "states": {
+       "M": "active",
+       "S": "active"
+      },
+      "edgeStates": {
+       "M-S": "active"
+      }
+     },
+     {
+      "note": "Idle: waits for coins.",
+      "states": {
+       "I": "found"
+      }
+     },
+     {
+      "note": "HasMoney: allows select.",
+      "states": {
+       "H": "found"
+      }
+     },
+     {
+      "note": "Dispensing: releases item, then back to Idle.",
+      "states": {
+       "D": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Vending machine scenario",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class VendingMachine {",
+      "    State state = new Idle();",
+      "    void insertCoin(int c) { state.insert(this, c); }",
+      "    void select(String code) { state.select(this, code); }",
+      "}",
+      "class Idle implements State {",
+      "    public void insert(VendingMachine m, int c) { m.credit += c; m.setState(new HasMoney()); }",
+      "    public void select(VendingMachine m, String code) { /* ignore */ }",
+      "}",
+      "class HasMoney implements State {",
+      "    public void select(VendingMachine m, String code) {",
+      "        if (m.credit >= price(code)) m.dispense(code);",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Machine starts Idle.",
+      "line": 2,
+      "vars": {
+       "state": "Idle",
+       "credit": 0
+      }
+     },
+     {
+      "note": "Pressing select in Idle does nothing: the state object decides.",
+      "line": 8,
+      "vars": {
+       "state": "Idle",
+       "credit": 0
+      },
+      "out": "select ignored"
+     },
+     {
+      "note": "Insert 20: credit 20, state changes to HasMoney.",
+      "line": 7,
+      "vars": {
+       "state": "HasMoney",
+       "credit": 20
+      },
+      "out": "select ignored"
+     },
+     {
+      "note": "Price is 30 but credit is 20: not enough, stay in HasMoney.",
+      "line": 12,
+      "vars": {
+       "state": "HasMoney",
+       "credit": 20
+      },
+      "out": "select ignored\nselect A1 -> need 10 more"
+     },
+     {
+      "note": "Insert 20 more: credit 40.",
+      "line": 7,
+      "vars": {
+       "state": "HasMoney",
+       "credit": 40
+      },
+      "out": "select ignored\nselect A1 -> need 10 more"
+     },
+     {
+      "note": "Credit 40 >= 30: dispense, return change 10, back to Idle.",
+      "line": 12,
+      "vars": {
+       "state": "Idle",
+       "credit": 0,
+       "stock A1": 1
+      },
+      "out": "select ignored\nselect A1 -> need 10 more\nselect A1 -> dispensed A1, change 10"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Vending Machine skeleton",
+    "code": {
+     "lang": "java",
+     "text": "interface State { void insert(VendingMachine m, int c); void select(VendingMachine m, String code); }\nclass VendingMachine {\n    State state = new Idle(); int credit; Inventory inv;\n    void setState(State s) { state = s; }\n    void dispense(String code) { inv.take(code); credit -= price(code); /* return change */ setState(new Idle()); }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Keep the dry run in mind: trace one scenario end to end."
+  ]
+ },
+ {
+  "id": "snake-and-ladder",
+  "section": "More Practice Designs",
+  "emoji": "🐍",
+  "title": "Snake and Ladder",
+  "summary": "Design the board game with players, dice and jumps; the win rule is reaching the last square.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "N players, board of 100 cells (20 in the demo), snakes move down, ladders move up, dice 1..6, first to land exactly on the last cell wins."
+   },
+   {
+    "h": "Classes",
+    "p": "Game, Board (jump map), Player, Dice (strategy: one die, two dice, loaded for tests), Snake and Ladder can both be a Jump(start, end)."
+   },
+   {
+    "h": "Design tip",
+    "p": "Treat snakes and ladders as one concept: a Jump. Inject Dice so tests are deterministic."
+   },
+   {
+    "h": "Flow",
+    "p": "Take turn, roll, compute target, apply overshoot rule, apply jump, check win, next player."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Snake and Ladder class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "G",
+       "x": 330,
+       "y": 40,
+       "label": "Game",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- players: Queue",
+        "+ play()"
+       ]
+      },
+      {
+       "id": "B",
+       "x": 120,
+       "y": 180,
+       "label": "Board",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- size",
+        "- jumps: Map",
+        "+ next(pos, d)"
+       ]
+      },
+      {
+       "id": "P",
+       "x": 540,
+       "y": 180,
+       "label": "Player",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "- name",
+        "- pos"
+       ]
+      },
+      {
+       "id": "Di",
+       "x": 330,
+       "y": 180,
+       "label": "<<interface>> Dice",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "+ roll()"
+       ]
+      },
+      {
+       "id": "J",
+       "x": 120,
+       "y": 320,
+       "label": "Jump",
+       "shape": "box",
+       "w": 130,
+       "h": 40,
+       "sub": [
+        "start, end"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "G",
+       "to": "B",
+       "directed": true,
+       "label": "has"
+      },
+      {
+       "from": "G",
+       "to": "P",
+       "directed": true,
+       "label": "1..*"
+      },
+      {
+       "from": "G",
+       "to": "Di",
+       "directed": true,
+       "label": "uses",
+       "dashed": true
+      },
+      {
+       "from": "B",
+       "to": "J",
+       "directed": true,
+       "label": "*"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Game owns the loop.",
+      "states": {
+       "G": "active"
+      }
+     },
+     {
+      "note": "Board decides where a move ends.",
+      "states": {
+       "B": "found",
+       "J": "found"
+      },
+      "edgeStates": {
+       "B-J": "active"
+      }
+     },
+     {
+      "note": "Dice is injectable.",
+      "states": {
+       "Di": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "One player, fixed dice (board 20; snakes 14->4, 19->8; ladders 3->12, 9->18)",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class Board {",
+      "    int size = 20;",
+      "    Map<Integer,Integer> jumps = new HashMap<>();   // snakes and ladders",
+      "    int next(int pos, int dice) {",
+      "        int n = pos + dice;",
+      "        if (n > size) return pos;",
+      "        return jumps.getOrDefault(n, n);",
+      "    }",
+      "}",
+      "class Player { String name; int pos = 1; }",
+      "// loop: p.pos = board.next(p.pos, dice.roll());"
+     ]
+    },
+    "frames": [
+     {
+      "note": "1 + 2 lands on a ladder base: climb to 12.",
+      "line": 5,
+      "vars": {
+       "dice": 2,
+       "from": 1,
+       "to": 12,
+       "event": "ladder"
+      },
+      "out": "1 + 2 -> 12 (ladder)"
+     },
+     {
+      "note": "Move 12 + 1 lands on 13, a normal square.",
+      "line": 5,
+      "vars": {
+       "dice": 1,
+       "from": 12,
+       "to": 13,
+       "event": "move"
+      },
+      "out": "1 + 2 -> 12 (ladder)\n12 + 1 -> 13 (move)"
+     },
+     {
+      "note": "Move 13 + 5 lands on 18, a normal square.",
+      "line": 5,
+      "vars": {
+       "dice": 5,
+       "from": 13,
+       "to": 18,
+       "event": "move"
+      },
+      "out": "1 + 2 -> 12 (ladder)\n12 + 1 -> 13 (move)\n13 + 5 -> 18 (move)"
+     },
+     {
+      "note": "18 + 6 is past 20: stay on 18.",
+      "line": 5,
+      "vars": {
+       "dice": 6,
+       "from": 18,
+       "to": 18,
+       "event": "overshoot"
+      },
+      "out": "1 + 2 -> 12 (ladder)\n12 + 1 -> 13 (move)\n13 + 5 -> 18 (move)\n18 + 6 -> 18 (overshoot)"
+     },
+     {
+      "note": "18 + 5 is past 20: stay on 18.",
+      "line": 5,
+      "vars": {
+       "dice": 5,
+       "from": 18,
+       "to": 18,
+       "event": "overshoot"
+      },
+      "out": "1 + 2 -> 12 (ladder)\n12 + 1 -> 13 (move)\n13 + 5 -> 18 (move)\n18 + 6 -> 18 (overshoot)\n18 + 5 -> 18 (overshoot)"
+     },
+     {
+      "note": "18 + 6 is past 20: stay on 18.",
+      "line": 5,
+      "vars": {
+       "dice": 6,
+       "from": 18,
+       "to": 18,
+       "event": "overshoot"
+      },
+      "out": "1 + 2 -> 12 (ladder)\n12 + 1 -> 13 (move)\n13 + 5 -> 18 (move)\n18 + 6 -> 18 (overshoot)\n18 + 5 -> 18 (overshoot)\n18 + 6 -> 18 (overshoot)"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Snake and Ladder skeleton",
+    "code": {
+     "lang": "java",
+     "text": "interface Dice { int roll(); }\nclass Game {\n    Deque<Player> q; Board board; Dice dice;\n    Player play() {\n        while (true) {\n            Player p = q.poll();\n            p.pos = board.next(p.pos, dice.roll());\n            if (p.pos == board.size) return p;\n            q.add(p);\n        }\n    }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Keep the dry run in mind: trace one scenario end to end."
+  ]
+ },
+ {
+  "id": "splitwise",
+  "section": "More Practice Designs",
+  "emoji": "💸",
+  "title": "Splitwise (Expense Sharing)",
+  "summary": "Track shared expenses, keep a balance per person, and simplify debts.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "Users, groups, expenses with a payer and participants, split types (equal, exact, percent), per-user balances, simplify debts."
+   },
+   {
+    "h": "Classes",
+    "p": "User, Group, Expense (abstract) with EqualExpense, ExactExpense, PercentExpense; Split; BalanceSheet; ExpenseService."
+   },
+   {
+    "h": "Pattern",
+    "p": "Strategy or Factory for split types: each computes the amount owed by each participant. Validate that shares sum to the total."
+   },
+   {
+    "h": "Balances",
+    "p": "Keep one net number per user: paid minus owed. Simplify by repeatedly matching the largest debtor with the largest creditor (greedy, at most n-1 transfers). Use integer cents or BigDecimal, never double."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Splitwise (Expense Sharing) class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "S",
+       "x": 330,
+       "y": 40,
+       "label": "ExpenseService",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "+ addExpense(e)",
+        "+ balances()",
+        "+ simplify()"
+       ]
+      },
+      {
+       "id": "E",
+       "x": 130,
+       "y": 180,
+       "label": "Expense",
+       "shape": "box",
+       "w": 180,
+       "h": 40,
+       "sub": [
+        "- payer",
+        "- amount",
+        "- splits"
+       ]
+      },
+      {
+       "id": "Sp",
+       "x": 530,
+       "y": 180,
+       "label": "<<interface>> SplitStrategy",
+       "shape": "box",
+       "w": 230,
+       "h": 40,
+       "sub": [
+        "+ compute(amt, users)"
+       ]
+      },
+      {
+       "id": "U",
+       "x": 130,
+       "y": 320,
+       "label": "User",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "- id, name"
+       ]
+      },
+      {
+       "id": "Eq",
+       "x": 440,
+       "y": 320,
+       "label": "EqualSplit",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      },
+      {
+       "id": "Pc",
+       "x": 610,
+       "y": 320,
+       "label": "PercentSplit",
+       "shape": "box",
+       "w": 120,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "S",
+       "to": "E",
+       "directed": true,
+       "label": "*"
+      },
+      {
+       "from": "E",
+       "to": "Sp",
+       "directed": true,
+       "label": "uses"
+      },
+      {
+       "from": "E",
+       "to": "U",
+       "directed": true,
+       "label": "payer, *"
+      },
+      {
+       "from": "Eq",
+       "to": "Sp",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Pc",
+       "to": "Sp",
+       "directed": true,
+       "dashed": true
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Service stores expenses.",
+      "states": {
+       "S": "active",
+       "E": "found"
+      }
+     },
+     {
+      "note": "Each expense picks a split strategy.",
+      "states": {
+       "Sp": "found"
+      },
+      "edgeStates": {
+       "E-Sp": "active"
+      }
+     },
+     {
+      "note": "Equal or percent implement it.",
+      "states": {
+       "Eq": "new",
+       "Pc": "new"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Balances after two expenses",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Start: nobody owes anything.",
+      "tables": [
+       {
+        "name": "Balances (+ is owed to you)",
+        "columns": [
+         "Person",
+         "Net"
+        ],
+        "rows": [
+         [
+          "Ann",
+          0
+         ],
+         [
+          "Bob",
+          0
+         ],
+         [
+          "Cy",
+          0
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Ann paid 90 split equally among 3: each owes 30. Ann gets +90, every participant gets -30.",
+      "tables": [
+       {
+        "name": "Balances (+ is owed to you)",
+        "columns": [
+         "Person",
+         "Net"
+        ],
+        "rows": [
+         [
+          "Ann",
+          60
+         ],
+         [
+          "Bob",
+          -30
+         ],
+         [
+          "Cy",
+          -30
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "error",
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Bob paid 30 split equally among 2: each owes 15. Bob gets +30, every participant gets -15.",
+      "tables": [
+       {
+        "name": "Balances (+ is owed to you)",
+        "columns": [
+         "Person",
+         "Net"
+        ],
+        "rows": [
+         [
+          "Ann",
+          60
+         ],
+         [
+          "Bob",
+          -15
+         ],
+         [
+          "Cy",
+          -45
+         ]
+        ],
+        "rowStates": {
+         "0": "found",
+         "1": "error",
+         "2": "error"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Simplify: match biggest debtor with biggest creditor. Cy pays Ann 45; Bob pays Ann 15. Fewer transactions than the raw expenses.",
+      "tables": [
+       {
+        "name": "Balances",
+        "columns": [
+         "Person",
+         "Net"
+        ],
+        "rows": [
+         [
+          "Ann",
+          60
+         ],
+         [
+          "Bob",
+          -15
+         ],
+         [
+          "Cy",
+          -45
+         ]
+        ]
+       },
+       {
+        "name": "Settlements",
+        "columns": [
+         "From",
+         "To",
+         "Amount"
+        ],
+        "rows": [
+         [
+          "Cy",
+          "Ann",
+          45
+         ],
+         [
+          "Bob",
+          "Ann",
+          15
+         ]
+        ],
+        "rowStates": {
+         "0": "done",
+         "1": "done"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Splitwise (Expense Sharing) skeleton",
+    "codes": {
+     "java": "class ExpenseService {\n    Map<User, Long> net = new HashMap<>();   // cents\n    void add(Expense e) {\n        net.merge(e.payer, e.amount, Long::sum);\n        e.splitStrategy.compute(e.amount, e.users)\n            .forEach((u, owed) -> net.merge(u, -owed, Long::sum));\n    }\n}",
+     "python": "def add(net, payer, amt, users):\n    share = amt // len(users)\n    net[payer] += amt\n    for u in users: net[u] -= share"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Keep the dry run in mind: trace one scenario end to end."
+  ]
+ },
+ {
+  "id": "lru-cache",
+  "section": "More Practice Designs",
+  "emoji": "🗃️",
+  "title": "LRU Cache",
+  "summary": "Fixed-size cache that evicts the Least Recently Used entry, with O(1) get and put.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "get(key) and put(key, value) in O(1); when full, evict the entry unused for the longest time."
+   },
+   {
+    "h": "Data structures",
+    "p": "HashMap for O(1) lookup plus a doubly linked list ordering entries by recency. Map values point at list nodes, so removal and move-to-front are O(1)."
+   },
+   {
+    "h": "OOP design",
+    "p": "Generic Cache<K,V> interface; LRUCache implements it; EvictionPolicy as a Strategy (LRU, LFU, FIFO) for flexibility; make it thread-safe with a lock if shared."
+   },
+   {
+    "h": "Shortcut",
+    "p": "In Java, extend LinkedHashMap with accessOrder=true and override removeEldestEntry."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "LRU Cache class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "I",
+       "x": 330,
+       "y": 40,
+       "label": "<<interface>> Cache<K,V>",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "+ get(k)",
+        "+ put(k,v)"
+       ]
+      },
+      {
+       "id": "L",
+       "x": 330,
+       "y": 170,
+       "label": "LRUCache<K,V>",
+       "shape": "box",
+       "w": 210,
+       "h": 40,
+       "sub": [
+        "- cap",
+        "- map: HashMap",
+        "- list: DLL"
+       ]
+      },
+      {
+       "id": "N",
+       "x": 120,
+       "y": 300,
+       "label": "Node",
+       "shape": "box",
+       "w": 140,
+       "h": 40,
+       "sub": [
+        "key, val",
+        "prev, next"
+       ]
+      },
+      {
+       "id": "Ep",
+       "x": 540,
+       "y": 300,
+       "label": "<<interface>> EvictionPolicy",
+       "shape": "box",
+       "w": 210,
+       "h": 40,
+       "sub": [
+        "+ victim()"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "L",
+       "to": "I",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "L",
+       "to": "N",
+       "directed": true,
+       "label": "*"
+      },
+      {
+       "from": "L",
+       "to": "Ep",
+       "directed": true,
+       "label": "uses"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "LRUCache implements Cache.",
+      "states": {
+       "L": "active",
+       "I": "active"
+      },
+      "edgeStates": {
+       "L-I": "active"
+      }
+     },
+     {
+      "note": "Nodes form the recency list; map indexes them.",
+      "states": {
+       "N": "found"
+      }
+     },
+     {
+      "note": "Eviction can be a pluggable policy.",
+      "states": {
+       "Ep": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Capacity 2 trace",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class LRUCache {",
+      "    int cap; Map<Integer, Node> map = new HashMap<>();",
+      "    Node head, tail;                       // dummy ends of a doubly linked list",
+      "    int get(int k) {",
+      "        Node n = map.get(k);",
+      "        if (n == null) return -1;",
+      "        moveToFront(n);                    // most recent",
+      "        return n.val;",
+      "    }",
+      "    void put(int k, int v) {",
+      "        if (map.containsKey(k)) { update(k, v); moveToFront(map.get(k)); return; }",
+      "        if (map.size() == cap) map.remove(removeLast().key);   // evict LRU",
+      "        addFront(new Node(k, v));",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "put(1,A): room available, add at front.",
+      "line": 13,
+      "vars": {
+       "op": "put(1,A)",
+       "evicted": null
+      },
+      "lists": [
+       {
+        "name": "Recency (front=newest)",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "put(2,B): room available, add at front.",
+      "line": 13,
+      "vars": {
+       "op": "put(2,B)",
+       "evicted": null
+      },
+      "lists": [
+       {
+        "name": "Recency (front=newest)",
+        "items": [
+         2,
+         1
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "get(1): hit, move to front (now most recent).",
+      "line": 7,
+      "vars": {
+       "op": "get(1)",
+       "result": "A"
+      },
+      "out": "get(1) = A",
+      "lists": [
+       {
+        "name": "Recency (front=newest)",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "put(3,C): cache full, evict least recent key 2, then add front.",
+      "line": 12,
+      "vars": {
+       "op": "put(3,C)",
+       "evicted": 2
+      },
+      "out": "get(1) = A",
+      "lists": [
+       {
+        "name": "Recency (front=newest)",
+        "items": [
+         3,
+         1
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "get(2): miss, return -1.",
+      "line": 6,
+      "vars": {
+       "op": "get(2)",
+       "result": -1
+      },
+      "out": "get(1) = A\nget(2) = -1",
+      "lists": [
+       {
+        "name": "Recency (front=newest)",
+        "items": [
+         3,
+         1
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "put(4,D): cache full, evict least recent key 1, then add front.",
+      "line": 12,
+      "vars": {
+       "op": "put(4,D)",
+       "evicted": 1
+      },
+      "out": "get(1) = A\nget(2) = -1",
+      "lists": [
+       {
+        "name": "Recency (front=newest)",
+        "items": [
+         4,
+         3
+        ],
+        "kind": "list"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "LRU Cache skeleton",
+    "codes": {
+     "java": "class LRU<K,V> extends LinkedHashMap<K,V> {\n    private final int cap;\n    LRU(int cap) { super(16, 0.75f, true); this.cap = cap; }   // true = access order\n    protected boolean removeEldestEntry(Map.Entry<K,V> e) { return size() > cap; }\n}",
+     "python": "from collections import OrderedDict\nclass LRU:\n    def __init__(s, cap): s.cap, s.d = cap, OrderedDict()\n    def get(s, k):\n        if k not in s.d: return -1\n        s.d.move_to_end(k); return s.d[k]\n    def put(s, k, v):\n        s.d[k] = v; s.d.move_to_end(k)\n        if len(s.d) > s.cap: s.d.popitem(last=False)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Keep the dry run in mind: trace one scenario end to end."
+  ]
+ },
+ {
+  "id": "rate-limiter",
+  "section": "More Practice Designs",
+  "emoji": "🚦",
+  "title": "Rate Limiter",
+  "summary": "Limit how many requests a client can make per time window.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "allow(clientId) returns true or false; configurable limits per client; thread-safe; low overhead."
+   },
+   {
+    "h": "Algorithms",
+    "p": "Fixed window counter (simple, bursts at the edges), sliding window log (accurate, memory heavy), sliding window counter (compromise), token bucket (allows bursts up to capacity, steady refill rate), leaky bucket (smooth output)."
+   },
+   {
+    "h": "OOP design",
+    "p": "RateLimiter interface; TokenBucket, FixedWindow implement it (Strategy); a factory or registry keeps one limiter per client in a ConcurrentHashMap."
+   },
+   {
+    "h": "Demo",
+    "p": "Token bucket: capacity 3, refill 1 token/s. Three quick requests pass, the fourth is rejected, then tokens return over time."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Rate Limiter class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "R",
+       "x": 330,
+       "y": 40,
+       "label": "<<interface>> RateLimiter",
+       "shape": "box",
+       "w": 230,
+       "h": 40,
+       "sub": [
+        "+ allow(clientId): bool"
+       ]
+      },
+      {
+       "id": "T",
+       "x": 140,
+       "y": 190,
+       "label": "TokenBucket",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- tokens, cap, rate",
+        "- last"
+       ]
+      },
+      {
+       "id": "F",
+       "x": 520,
+       "y": 190,
+       "label": "FixedWindow",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "- count, windowStart"
+       ]
+      },
+      {
+       "id": "Rg",
+       "x": 330,
+       "y": 320,
+       "label": "LimiterRegistry",
+       "shape": "box",
+       "w": 230,
+       "h": 40,
+       "sub": [
+        "Map<clientId, RateLimiter>"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "T",
+       "to": "R",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "F",
+       "to": "R",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "Rg",
+       "to": "R",
+       "directed": true,
+       "label": "*"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "One interface, many algorithms.",
+      "states": {
+       "R": "active",
+       "T": "found",
+       "F": "found"
+      }
+     },
+     {
+      "note": "Registry keeps a limiter per client.",
+      "states": {
+       "Rg": "current"
+      },
+      "edgeStates": {
+       "Rg-R": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Token bucket (cap 3, 1 token/s)",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "class TokenBucket implements RateLimiter {",
+      "    double tokens, cap, ratePerSec; long last;",
+      "    synchronized boolean allow(long now) {",
+      "        tokens = Math.min(cap, tokens + (now - last) / 1000.0 * ratePerSec);   // refill",
+      "        last = now;",
+      "        if (tokens >= 1) { tokens -= 1; return true; }",
+      "        return false;",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "At t=0s refill: tokens before request = 3.",
+      "line": 4,
+      "vars": {
+       "time(s)": 0,
+       "tokens": 3
+      }
+     },
+     {
+      "note": "Allowed, one token used.",
+      "line": 6,
+      "vars": {
+       "time(s)": 0,
+       "tokens left": 2
+      },
+      "out": "ALLOW"
+     },
+     {
+      "note": "At t=0s refill: tokens before request = 2.",
+      "line": 4,
+      "vars": {
+       "time(s)": 0,
+       "tokens": 2
+      },
+      "out": "ALLOW"
+     },
+     {
+      "note": "Allowed, one token used.",
+      "line": 6,
+      "vars": {
+       "time(s)": 0,
+       "tokens left": 1
+      },
+      "out": "ALLOW\nALLOW"
+     },
+     {
+      "note": "At t=0s refill: tokens before request = 1.",
+      "line": 4,
+      "vars": {
+       "time(s)": 0,
+       "tokens": 1
+      },
+      "out": "ALLOW\nALLOW"
+     },
+     {
+      "note": "Allowed, one token used.",
+      "line": 6,
+      "vars": {
+       "time(s)": 0,
+       "tokens left": 0
+      },
+      "out": "ALLOW\nALLOW\nALLOW"
+     },
+     {
+      "note": "At t=0s refill: tokens before request = 0.",
+      "line": 4,
+      "vars": {
+       "time(s)": 0,
+       "tokens": 0
+      },
+      "out": "ALLOW\nALLOW\nALLOW"
+     },
+     {
+      "note": "Less than 1 token: request rejected.",
+      "line": 6,
+      "vars": {
+       "time(s)": 0,
+       "tokens left": 0
+      },
+      "out": "ALLOW\nALLOW\nALLOW\nREJECT (429)"
+     },
+     {
+      "note": "At t=1.0s refill: tokens before request = 1.0.",
+      "line": 4,
+      "vars": {
+       "time(s)": 1.0,
+       "tokens": 1.0
+      },
+      "out": "ALLOW\nALLOW\nALLOW\nREJECT (429)"
+     },
+     {
+      "note": "Allowed, one token used.",
+      "line": 6,
+      "vars": {
+       "time(s)": 1.0,
+       "tokens left": 0.0
+      },
+      "out": "ALLOW\nALLOW\nALLOW\nREJECT (429)\nALLOW"
+     },
+     {
+      "note": "At t=1.5s refill: tokens before request = 0.5.",
+      "line": 4,
+      "vars": {
+       "time(s)": 1.5,
+       "tokens": 0.5
+      },
+      "out": "ALLOW\nALLOW\nALLOW\nREJECT (429)\nALLOW"
+     },
+     {
+      "note": "Less than 1 token: request rejected.",
+      "line": 6,
+      "vars": {
+       "time(s)": 1.5,
+       "tokens left": 0.5
+      },
+      "out": "ALLOW\nALLOW\nALLOW\nREJECT (429)\nALLOW\nREJECT (429)"
+     },
+     {
+      "note": "At t=3.0s refill: tokens before request = 2.0.",
+      "line": 4,
+      "vars": {
+       "time(s)": 3.0,
+       "tokens": 2.0
+      },
+      "out": "ALLOW\nALLOW\nALLOW\nREJECT (429)\nALLOW\nREJECT (429)"
+     },
+     {
+      "note": "Allowed, one token used.",
+      "line": 6,
+      "vars": {
+       "time(s)": 3.0,
+       "tokens left": 1.0
+      },
+      "out": "ALLOW\nALLOW\nALLOW\nREJECT (429)\nALLOW\nREJECT (429)\nALLOW"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Rate Limiter skeleton",
+    "codes": {
+     "java": "interface RateLimiter { boolean allow(String clientId); }\nclass LimiterRegistry {\n    Map<String, RateLimiter> m = new ConcurrentHashMap<>();\n    boolean allow(String id) { return m.computeIfAbsent(id, k -> new TokenBucket(3, 1)).allow(id); }\n}",
+     "python": "import time\nclass TokenBucket:\n    def __init__(s, cap, rate): s.cap, s.rate, s.tok, s.t = cap, rate, cap, time.time()\n    def allow(s):\n        now = time.time()\n        s.tok = min(s.cap, s.tok + (now - s.t) * s.rate); s.t = now\n        if s.tok >= 1: s.tok -= 1; return True\n        return False"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Keep the dry run in mind: trace one scenario end to end."
+  ]
+ },
+ {
+  "id": "notification-system",
+  "section": "More Practice Designs",
+  "emoji": "🔔",
+  "title": "Notification System",
+  "summary": "Send email, SMS and push notifications by user preference, easy to extend with new channels.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "Multiple channels, per-user preferences, templates, retries, async sending, easy to add channels."
+   },
+   {
+    "h": "Classes",
+    "p": "NotificationService, Channel interface (Email, SMS, Push), User preferences, Notification (message + type), TemplateEngine, RetryPolicy."
+   },
+   {
+    "h": "Patterns",
+    "p": "Strategy for channels, Factory to create a channel by name, Observer for event triggers (OrderShipped -> notify), Decorator for retry/logging, Chain of Responsibility for fallbacks."
+   },
+   {
+    "h": "Scale notes",
+    "p": "Put a queue between the service and senders so slow providers do not block the app. Make sends idempotent."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Notification System class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "N",
+       "x": 330,
+       "y": 40,
+       "label": "NotificationService",
+       "shape": "box",
+       "w": 230,
+       "h": 40,
+       "sub": [
+        "+ notify(user, msg)"
+       ]
+      },
+      {
+       "id": "C",
+       "x": 330,
+       "y": 170,
+       "label": "<<interface>> Channel",
+       "shape": "box",
+       "w": 220,
+       "h": 40,
+       "sub": [
+        "+ send(user, msg)"
+       ]
+      },
+      {
+       "id": "E",
+       "x": 120,
+       "y": 300,
+       "label": "EmailChannel",
+       "shape": "box",
+       "w": 150,
+       "h": 40
+      },
+      {
+       "id": "S",
+       "x": 330,
+       "y": 300,
+       "label": "SmsChannel",
+       "shape": "box",
+       "w": 130,
+       "h": 40
+      },
+      {
+       "id": "P",
+       "x": 540,
+       "y": 300,
+       "label": "PushChannel",
+       "shape": "box",
+       "w": 140,
+       "h": 40
+      },
+      {
+       "id": "Pf",
+       "x": 120,
+       "y": 120,
+       "label": "Preferences",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "user -> channels"
+       ]
+      }
+     ],
+     "edges": [
+      {
+       "from": "N",
+       "to": "C",
+       "directed": true,
+       "label": "uses"
+      },
+      {
+       "from": "E",
+       "to": "C",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "S",
+       "to": "C",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "P",
+       "to": "C",
+       "directed": true,
+       "dashed": true
+      },
+      {
+       "from": "N",
+       "to": "Pf",
+       "directed": true,
+       "label": "reads"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Service reads user preferences.",
+      "states": {
+       "N": "active",
+       "Pf": "found"
+      },
+      "edgeStates": {
+       "N-Pf": "active"
+      }
+     },
+     {
+      "note": "Sends through the Channel interface.",
+      "states": {
+       "C": "active"
+      },
+      "edgeStates": {
+       "N-C": "active"
+      }
+     },
+     {
+      "note": "New channel = new class only (OCP).",
+      "states": {
+       "E": "new",
+       "S": "new",
+       "P": "new"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Fan out by preference",
+    "kind": "code",
+    "code": {
+     "lang": "java",
+     "lines": [
+      "interface Channel { void send(String user, String msg); }",
+      "class NotificationService {",
+      "    Map<String, List<Channel>> prefs = new HashMap<>();",
+      "    void notify(String user, String msg) {",
+      "        for (Channel c : prefs.getOrDefault(user, List.of()))",
+      "            c.send(user, msg);",
+      "    }",
+      "}"
+     ]
+    },
+    "frames": [
+     {
+      "note": "notify(Ann): look up channel preferences.",
+      "line": 4,
+      "vars": {
+       "user": "Ann",
+       "channels": [
+        "email",
+        "push"
+       ]
+      }
+     },
+     {
+      "note": "Each preferred channel sends via the common interface.",
+      "line": 6,
+      "vars": {
+       "user": "Ann"
+      },
+      "out": "EMAIL to Ann: order shipped"
+     },
+     {
+      "note": "Each preferred channel sends via the common interface.",
+      "line": 6,
+      "vars": {
+       "user": "Ann"
+      },
+      "out": "EMAIL to Ann: order shipped\nPUSH to Ann: order shipped"
+     },
+     {
+      "note": "notify(Bob): look up channel preferences.",
+      "line": 4,
+      "vars": {
+       "user": "Bob",
+       "channels": [
+        "sms"
+       ]
+      },
+      "out": "EMAIL to Ann: order shipped\nPUSH to Ann: order shipped"
+     },
+     {
+      "note": "Each preferred channel sends via the common interface.",
+      "line": 6,
+      "vars": {
+       "user": "Bob"
+      },
+      "out": "EMAIL to Ann: order shipped\nPUSH to Ann: order shipped\nSMS to Bob: order shipped"
+     },
+     {
+      "note": "notify(Cy): look up channel preferences.",
+      "line": 4,
+      "vars": {
+       "user": "Cy",
+       "channels": []
+      },
+      "out": "EMAIL to Ann: order shipped\nPUSH to Ann: order shipped\nSMS to Bob: order shipped"
+     },
+     {
+      "note": "No preferences: nothing is sent (an empty list, no null check).",
+      "line": 5,
+      "vars": {
+       "user": "Cy",
+       "channels": []
+      },
+      "out": "EMAIL to Ann: order shipped\nPUSH to Ann: order shipped\nSMS to Bob: order shipped"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Notification System skeleton",
+    "code": {
+     "lang": "java",
+     "text": "class NotificationService {\n    Map<String, List<Channel>> prefs;\n    ExecutorService pool = Executors.newFixedThreadPool(4);\n    void notify(String user, String msg) {\n        for (Channel c : prefs.getOrDefault(user, List.of()))\n            pool.submit(() -> c.send(user, msg));   // async, do not block caller\n    }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Keep the dry run in mind: trace one scenario end to end."
+  ]
+ },
+ {
+  "id": "bookmyshow",
+  "section": "More Practice Designs",
+  "emoji": "🎟️",
+  "title": "BookMyShow (Ticket Booking)",
+  "summary": "Design a movie ticket system that never double-books a seat.",
+  "concepts": [
+   {
+    "h": "Requirements",
+    "p": "Cities, theatres, screens, shows, seats with types and prices; search by movie and city; select seats, pay, get a booking; handle concurrent users."
+   },
+   {
+    "h": "Classes",
+    "p": "Movie, Theatre, Screen, Show, Seat, ShowSeat (seat state per show), Booking, Payment, User, BookingService, SeatLockProvider."
+   },
+   {
+    "h": "Concurrency",
+    "p": "Seat status FREE -> LOCKED (with timeout) -> BOOKED. Locking must be atomic (synchronized, DB row lock, or compare-and-set) so two users cannot lock the same ShowSeat. Expire locks to release abandoned seats."
+   },
+   {
+    "h": "Patterns",
+    "p": "Strategy for pricing, Factory for payment methods, Observer for notifications, Singleton/DI for the BookingService."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "BookMyShow (Ticket Booking) class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      700,
+      380
+     ],
+     "nodes": [
+      {
+       "id": "Th",
+       "x": 100,
+       "y": 50,
+       "label": "Theatre",
+       "shape": "box",
+       "w": 150,
+       "h": 40,
+       "sub": [
+        "- city",
+        "- screens"
+       ]
+      },
+      {
+       "id": "Sc",
+       "x": 300,
+       "y": 50,
+       "label": "Screen",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      },
+      {
+       "id": "Sw",
+       "x": 500,
+       "y": 50,
+       "label": "Show",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- movie, time",
+        "- showSeats"
+       ]
+      },
+      {
+       "id": "SS",
+       "x": 500,
+       "y": 190,
+       "label": "ShowSeat",
+       "shape": "box",
+       "w": 160,
+       "h": 40,
+       "sub": [
+        "- status",
+        "- lockedBy"
+       ]
+      },
+      {
+       "id": "Bs",
+       "x": 230,
+       "y": 190,
+       "label": "BookingService",
+       "shape": "box",
+       "w": 190,
+       "h": 40,
+       "sub": [
+        "+ lock(seats)",
+        "+ confirm(pay)"
+       ]
+      },
+      {
+       "id": "Bk",
+       "x": 230,
+       "y": 320,
+       "label": "Booking",
+       "shape": "box",
+       "w": 170,
+       "h": 40,
+       "sub": [
+        "- user, seats",
+        "- payment"
+       ]
+      },
+      {
+       "id": "Pm",
+       "x": 520,
+       "y": 320,
+       "label": "Payment",
+       "shape": "box",
+       "w": 110,
+       "h": 40
+      }
+     ],
+     "edges": [
+      {
+       "from": "Th",
+       "to": "Sc",
+       "directed": true,
+       "label": "*"
+      },
+      {
+       "from": "Sc",
+       "to": "Sw",
+       "directed": true,
+       "label": "*"
+      },
+      {
+       "from": "Sw",
+       "to": "SS",
+       "directed": true,
+       "label": "*"
+      },
+      {
+       "from": "Bs",
+       "to": "SS",
+       "directed": true,
+       "label": "locks",
+       "dashed": true
+      },
+      {
+       "from": "Bs",
+       "to": "Bk",
+       "directed": true,
+       "label": "creates",
+       "dashed": true
+      },
+      {
+       "from": "Bk",
+       "to": "Pm",
+       "directed": true,
+       "label": "1"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "Hierarchy: Theatre, Screen, Show.",
+      "states": {
+       "Th": "active",
+       "Sc": "active",
+       "Sw": "active"
+      }
+     },
+     {
+      "note": "Seat state lives per show (ShowSeat).",
+      "states": {
+       "SS": "found"
+      },
+      "edgeStates": {
+       "Sw-SS": "active"
+      }
+     },
+     {
+      "note": "BookingService locks, then confirms.",
+      "states": {
+       "Bs": "current"
+      },
+      "edgeStates": {
+       "Bs-SS": "active"
+      }
+     },
+     {
+      "note": "A Booking is created after payment.",
+      "states": {
+       "Bk": "new",
+       "Pm": "new"
+      },
+      "edgeStates": {
+       "Bs-Bk": "active"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Seat locking scenario",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "All seats FREE.",
+      "tables": [
+       {
+        "name": "Show 7pm seats",
+        "columns": [
+         "Seat",
+         "Status",
+         "Held by"
+        ],
+        "rows": [
+         [
+          "S1",
+          "FREE",
+          "-"
+         ],
+         [
+          "S2",
+          "FREE",
+          "-"
+         ],
+         [
+          "S3",
+          "FREE",
+          "-"
+         ],
+         [
+          "S4",
+          "FREE",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Ann locks S2 (success=True). Others cannot pick it while she pays.",
+      "tables": [
+       {
+        "name": "Show 7pm seats",
+        "columns": [
+         "Seat",
+         "Status",
+         "Held by"
+        ],
+        "rows": [
+         [
+          "S1",
+          "FREE",
+          "-"
+         ],
+         [
+          "S2",
+          "LOCKED",
+          "Ann"
+         ],
+         [
+          "S3",
+          "FREE",
+          "-"
+         ],
+         [
+          "S4",
+          "FREE",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Bob tries S2 at the same time: lock fails (success=False). No double booking.",
+      "tables": [
+       {
+        "name": "Show 7pm seats",
+        "columns": [
+         "Seat",
+         "Status",
+         "Held by"
+        ],
+        "rows": [
+         [
+          "S1",
+          "FREE",
+          "-"
+         ],
+         [
+          "S2",
+          "LOCKED",
+          "Ann"
+         ],
+         [
+          "S3",
+          "FREE",
+          "-"
+         ],
+         [
+          "S4",
+          "FREE",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Ann pays: S2 becomes BOOKED (success=True).",
+      "tables": [
+       {
+        "name": "Show 7pm seats",
+        "columns": [
+         "Seat",
+         "Status",
+         "Held by"
+        ],
+        "rows": [
+         [
+          "S1",
+          "FREE",
+          "-"
+         ],
+         [
+          "S2",
+          "BOOKED",
+          "Ann"
+         ],
+         [
+          "S3",
+          "FREE",
+          "-"
+         ],
+         [
+          "S4",
+          "FREE",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Bob locks S3 instead.",
+      "tables": [
+       {
+        "name": "Show 7pm seats",
+        "columns": [
+         "Seat",
+         "Status",
+         "Held by"
+        ],
+        "rows": [
+         [
+          "S1",
+          "FREE",
+          "-"
+         ],
+         [
+          "S2",
+          "BOOKED",
+          "Ann"
+         ],
+         [
+          "S3",
+          "LOCKED",
+          "Bob"
+         ],
+         [
+          "S4",
+          "FREE",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found",
+         "2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Bob does not pay in time: lock expires, S3 is FREE again.",
+      "tables": [
+       {
+        "name": "Show 7pm seats",
+        "columns": [
+         "Seat",
+         "Status",
+         "Held by"
+        ],
+        "rows": [
+         [
+          "S1",
+          "FREE",
+          "-"
+         ],
+         [
+          "S2",
+          "BOOKED",
+          "Ann"
+         ],
+         [
+          "S3",
+          "FREE",
+          "-"
+         ],
+         [
+          "S4",
+          "FREE",
+          "-"
+         ]
+        ],
+        "rowStates": {
+         "1": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "BookMyShow (Ticket Booking) skeleton",
+    "code": {
+     "lang": "java",
+     "text": "class ShowSeat {\n    enum Status { FREE, LOCKED, BOOKED }\n    private Status status = Status.FREE; private String lockedBy;\n    synchronized boolean tryLock(String user) {          // atomic check-and-set\n        if (status != Status.FREE) return false;\n        status = Status.LOCKED; lockedBy = user; return true;\n    }\n    synchronized boolean confirm(String user) {\n        if (status == Status.LOCKED && user.equals(lockedBy)) { status = Status.BOOKED; return true; }\n        return false;\n    }\n    synchronized void expire() { if (status == Status.LOCKED) { status = Status.FREE; lockedBy = null; } }\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "Start from requirements, find nouns (classes) and verbs (methods).",
+   "Prefer interfaces + composition; apply the pattern named here.",
+   "Keep the dry run in mind: trace one scenario end to end."
+  ]
+ }
+]

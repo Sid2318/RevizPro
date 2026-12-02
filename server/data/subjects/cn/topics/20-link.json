@@ -1,0 +1,3734 @@
+[
+ {
+  "id": "framing",
+  "section": "Data Link Layer",
+  "emoji": "🧩",
+  "title": "Framing",
+  "summary": "The link layer wraps packets in frames and needs a way to tell the receiver where each frame starts and ends.",
+  "concepts": [
+   {
+    "h": "Why frame?",
+    "p": "The physical layer delivers a plain stream of bits. Framing cuts it into frames (header + payload + trailer) so errors, addresses and boundaries can be handled per frame.",
+    "analogy": "Like spaces and full stops that split a stream of letters into sentences."
+   },
+   {
+    "h": "Methods",
+    "p": "Fixed length (ATM cells), character count (length field; breaks if the count is corrupted), flag bytes with byte stuffing, flag bits with bit stuffing (HDLC flag 01111110), and physical-layer coding violations."
+   },
+   {
+    "h": "Byte stuffing",
+    "p": "If the payload contains the FLAG or ESC byte, the sender inserts an ESC before it. The receiver removes the ESC bytes again. PPP uses this.",
+    "analogy": "Escaping a quote inside a string: \\\" ."
+   },
+   {
+    "h": "Bit stuffing",
+    "p": "HDLC uses flag 01111110. After FIVE consecutive 1s in the payload the sender inserts a 0. The receiver removes a 0 that follows five 1s. So six 1s in a row can only be a flag."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Byte stuffing step by step",
+    "kind": "array",
+    "frames": [
+     {
+      "cells": [
+       "A",
+       "F",
+       "B",
+       "E",
+       "C"
+      ],
+      "note": "Byte stuffing. FLAG byte = F marks frame start/end, ESC = E. Payload A F B E C contains both special bytes!",
+      "states": {
+       "1": "error",
+       "3": "error"
+      }
+     },
+     {
+      "arrays": [
+       {
+        "name": "payload",
+        "cells": [
+         "A",
+         "F",
+         "B",
+         "E",
+         "C"
+        ],
+        "states": {
+         "0": "active"
+        },
+        "pointers": {
+         "i": 0
+        }
+       },
+       {
+        "name": "stuffed",
+        "cells": [
+         "A"
+        ],
+        "states": {
+         "0": "new"
+        },
+        "pointers": {}
+       }
+      ],
+      "note": "Payload byte 0 is 'A' (ordinary). Copy it."
+     },
+     {
+      "arrays": [
+       {
+        "name": "payload",
+        "cells": [
+         "A",
+         "F",
+         "B",
+         "E",
+         "C"
+        ],
+        "states": {
+         "1": "active"
+        },
+        "pointers": {
+         "i": 1
+        }
+       },
+       {
+        "name": "stuffed",
+        "cells": [
+         "A",
+         "E",
+         "F"
+        ],
+        "states": {
+         "2": "new"
+        },
+        "pointers": {}
+       }
+      ],
+      "note": "Payload byte 1 is 'F' (looks like control). Insert ESC before it."
+     },
+     {
+      "arrays": [
+       {
+        "name": "payload",
+        "cells": [
+         "A",
+         "F",
+         "B",
+         "E",
+         "C"
+        ],
+        "states": {
+         "2": "active"
+        },
+        "pointers": {
+         "i": 2
+        }
+       },
+       {
+        "name": "stuffed",
+        "cells": [
+         "A",
+         "E",
+         "F",
+         "B"
+        ],
+        "states": {
+         "3": "new"
+        },
+        "pointers": {}
+       }
+      ],
+      "note": "Payload byte 2 is 'B' (ordinary). Copy it."
+     },
+     {
+      "arrays": [
+       {
+        "name": "payload",
+        "cells": [
+         "A",
+         "F",
+         "B",
+         "E",
+         "C"
+        ],
+        "states": {
+         "3": "active"
+        },
+        "pointers": {
+         "i": 3
+        }
+       },
+       {
+        "name": "stuffed",
+        "cells": [
+         "A",
+         "E",
+         "F",
+         "B",
+         "E",
+         "E"
+        ],
+        "states": {
+         "5": "new"
+        },
+        "pointers": {}
+       }
+      ],
+      "note": "Payload byte 3 is 'E' (looks like control). Insert ESC before it."
+     },
+     {
+      "arrays": [
+       {
+        "name": "payload",
+        "cells": [
+         "A",
+         "F",
+         "B",
+         "E",
+         "C"
+        ],
+        "states": {
+         "4": "active"
+        },
+        "pointers": {
+         "i": 4
+        }
+       },
+       {
+        "name": "stuffed",
+        "cells": [
+         "A",
+         "E",
+         "F",
+         "B",
+         "E",
+         "E",
+         "C"
+        ],
+        "states": {
+         "6": "new"
+        },
+        "pointers": {}
+       }
+      ],
+      "note": "Payload byte 4 is 'C' (ordinary). Copy it."
+     },
+     {
+      "arrays": [
+       {
+        "name": "frame on wire",
+        "cells": [
+         "F",
+         "A",
+         "E",
+         "F",
+         "B",
+         "E",
+         "E",
+         "C",
+         "F"
+        ],
+        "states": {
+         "0": "found",
+         "8": "found"
+        },
+        "pointers": {}
+       }
+      ],
+      "note": "Add FLAG at both ends. The receiver treats F as a delimiter only when NOT preceded by E, then removes the ESC bytes."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Bit stuffing in code",
+    "code": {
+     "lang": "python",
+     "text": "def bit_stuff(bits):\n    out, ones = '', 0\n    for b in bits:\n        out += b\n        ones = ones + 1 if b == '1' else 0\n        if ones == 5:\n            out += '0'      # stuffed bit\n            ones = 0\n    return out\n\nprint(bit_stuff('0111111011111'))"
+    },
+    "dryRun": [
+     {
+      "step": "input",
+      "state": "0111111011111"
+     },
+     {
+      "step": "after 5 ones",
+      "state": "011111|0 (insert 0)"
+     },
+     {
+      "step": "continue",
+      "state": "then 1 0 and five more ones -> insert 0"
+     },
+     {
+      "step": "result",
+      "state": "011111010111110"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Framing marks frame boundaries in a bit stream.",
+   "Stuffing makes the delimiter unambiguous.",
+   "Bit stuffing: insert 0 after five 1s."
+  ],
+  "pitfalls": [
+   "Forgetting that stuffing makes the frame longer than the original payload."
+  ]
+ },
+ {
+  "id": "error-detection",
+  "section": "Data Link Layer",
+  "emoji": "🔍",
+  "title": "Error Detection: Parity, Checksum, CRC",
+  "summary": "Extra redundancy bits let the receiver notice that a frame was damaged in transit.",
+  "concepts": [
+   {
+    "h": "Parity bit",
+    "p": "Add one bit so the number of 1s is even (even parity) or odd. Detects any odd number of flipped bits, misses even numbers. 2D parity can locate and fix a single bit.",
+    "analogy": "A teacher counting heads: the headcount must be even."
+   },
+   {
+    "h": "Internet checksum",
+    "p": "Add the data as 16-bit words with end-around carry, then take the one's complement. The receiver sums everything including the checksum and expects all ones (0xFFFF). Used in IP, TCP, UDP headers. Cheap, but weaker than CRC."
+   },
+   {
+    "h": "CRC: cyclic redundancy check",
+    "p": "Treat the message as a polynomial and divide it by a generator polynomial using modulo-2 (XOR) arithmetic. The remainder (n bits for a degree-n generator) is appended. If the receiver's remainder is not 0, the frame is corrupt. Ethernet uses CRC-32. Detects all burst errors up to the generator degree.",
+    "analogy": "A fingerprint of the data that is cheap to compute in hardware."
+   },
+   {
+    "h": "Detect vs correct",
+    "p": "Detection says 'something is wrong' and the frame is dropped or resent. Correction (Hamming, FEC) also repairs, but needs many more redundancy bits. Wired links use detection plus retransmission; noisy links (satellite, Wi-Fi) add correction."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "CRC division dry run (modulo-2)",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Message 1101011011, generator 10011 (degree 4). Step 1: append 4 zeros to the message.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         1,
+         1,
+         0,
+         1,
+         0,
+         1,
+         1,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Step 2: leading bit at position 0 is 1, so line the divisor up under bits 0..4.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         1,
+         1,
+         0,
+         1,
+         0,
+         1,
+         1,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {
+         "start": 0
+        }
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "XOR (same bits -> 0, different -> 1). Leading bit becomes 0, window result: 01001.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         0,
+         1,
+         0,
+         0,
+         1,
+         1,
+         1,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "0": "new",
+         "1": "new",
+         "2": "new",
+         "3": "new",
+         "4": "new"
+        },
+        "pointers": {
+         "start": 0
+        }
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Step 3: leading bit at position 1 is 1, so line the divisor up under bits 1..5.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         0,
+         1,
+         0,
+         0,
+         1,
+         1,
+         1,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window",
+         "5": "window"
+        },
+        "pointers": {
+         "start": 1
+        }
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "XOR (same bits -> 0, different -> 1). Leading bit becomes 0, window result: 00000.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "1": "new",
+         "2": "new",
+         "3": "new",
+         "4": "new",
+         "5": "new"
+        },
+        "pointers": {
+         "start": 1
+        }
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Step 4: leading bit at position 6 is 1, so line the divisor up under bits 6..10.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "6": "window",
+         "7": "window",
+         "8": "window",
+         "9": "window",
+         "10": "window"
+        },
+        "pointers": {
+         "start": 6
+        }
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "XOR (same bits -> 0, different -> 1). Leading bit becomes 0, window result: 00101.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "6": "new",
+         "7": "new",
+         "8": "new",
+         "9": "new",
+         "10": "new"
+        },
+        "pointers": {
+         "start": 6
+        }
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Step 5: leading bit at position 8 is 1, so line the divisor up under bits 8..12.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "8": "window",
+         "9": "window",
+         "10": "window",
+         "11": "window",
+         "12": "window"
+        },
+        "pointers": {
+         "start": 8
+        }
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "XOR (same bits -> 0, different -> 1). Leading bit becomes 0, window result: 00111.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         1,
+         0
+        ],
+        "states": {
+         "8": "new",
+         "9": "new",
+         "10": "new",
+         "11": "new",
+         "12": "new"
+        },
+        "pointers": {
+         "start": 8
+        }
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "1": "window",
+         "2": "window",
+         "3": "window",
+         "4": "window"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "No more leading 1s in the message part. The last 4 bits are the remainder (CRC) = 1110.",
+      "arrays": [
+       {
+        "name": "dividend",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         1,
+         0
+        ],
+        "states": {
+         "10": "found",
+         "11": "found",
+         "12": "found",
+         "13": "found"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "divisor",
+        "cells": [
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "CRC": "1110"
+      }
+     },
+     {
+      "note": "Transmit data + CRC = 11010110111110. The receiver divides the whole thing by the same generator. Remainder 0000 -> no error detected.",
+      "arrays": [
+       {
+        "name": "sent frame",
+        "cells": [
+         1,
+         1,
+         0,
+         1,
+         0,
+         1,
+         1,
+         0,
+         1,
+         1,
+         1,
+         1,
+         1,
+         0
+        ],
+        "states": {
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done",
+         "4": "done",
+         "5": "done",
+         "6": "done",
+         "7": "done",
+         "8": "done",
+         "9": "done",
+         "10": "found",
+         "11": "found",
+         "12": "found",
+         "13": "found"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "receiver remainder",
+        "cells": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "states": {
+         "0": "found",
+         "1": "found",
+         "2": "found",
+         "3": "found"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Now flip bit 3 in transit. The receiver's remainder is 0111 (non-zero), so the frame is discarded.",
+      "arrays": [
+       {
+        "name": "received (bit 3 flipped)",
+        "cells": [
+         1,
+         1,
+         0,
+         0,
+         0,
+         1,
+         1,
+         0,
+         1,
+         1,
+         1,
+         1,
+         1,
+         0
+        ],
+        "states": {
+         "3": "error"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "receiver remainder",
+        "cells": [
+         0,
+         1,
+         1,
+         1
+        ],
+        "states": {
+         "0": "error",
+         "1": "error",
+         "2": "error",
+         "3": "error"
+        },
+        "pointers": {}
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Internet checksum dry run",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Internet checksum: split data into 16-bit words (shown in hex) and add them with end-around carry.",
+      "cells": [
+       "4500",
+       "0073",
+       "A1B2",
+       "4000",
+       "C0A8"
+      ],
+      "states": {},
+      "vars": {
+       "running_sum": "0x0"
+      }
+     },
+     {
+      "note": "Add word 0 (0x4500): sum = 0x4500.",
+      "cells": [
+       "4500",
+       "0073",
+       "A1B2",
+       "4000",
+       "C0A8"
+      ],
+      "states": {
+       "0": "active"
+      },
+      "vars": {
+       "running_sum": "0x4500"
+      }
+     },
+     {
+      "note": "Add word 1 (0x0073): sum = 0x4573.",
+      "cells": [
+       "4500",
+       "0073",
+       "A1B2",
+       "4000",
+       "C0A8"
+      ],
+      "states": {
+       "1": "active"
+      },
+      "vars": {
+       "running_sum": "0x4573"
+      }
+     },
+     {
+      "note": "Add word 2 (0xA1B2): sum = 0xE725.",
+      "cells": [
+       "4500",
+       "0073",
+       "A1B2",
+       "4000",
+       "C0A8"
+      ],
+      "states": {
+       "2": "active"
+      },
+      "vars": {
+       "running_sum": "0xE725"
+      }
+     },
+     {
+      "note": "Add word 3 (0x4000): sum = 0x12725. Carry out of 16 bits -> wrap it around: sum = 0x2726.",
+      "cells": [
+       "4500",
+       "0073",
+       "A1B2",
+       "4000",
+       "C0A8"
+      ],
+      "states": {
+       "3": "active"
+      },
+      "vars": {
+       "running_sum": "0x2726"
+      }
+     },
+     {
+      "note": "Add word 4 (0xC0A8): sum = 0xE7CE.",
+      "cells": [
+       "4500",
+       "0073",
+       "A1B2",
+       "4000",
+       "C0A8"
+      ],
+      "states": {
+       "4": "active"
+      },
+      "vars": {
+       "running_sum": "0xE7CE"
+      }
+     },
+     {
+      "note": "One's complement of the sum (flip every bit): 0xE7CE ^ 0xFFFF = 0x1831. This is the checksum placed in the header.",
+      "cells": [
+       "4500",
+       "0073",
+       "A1B2",
+       "4000",
+       "C0A8",
+       "1831"
+      ],
+      "states": {
+       "5": "found"
+      },
+      "vars": {
+       "running_sum": "0xE7CE"
+      }
+     },
+     {
+      "note": "Receiver adds all words INCLUDING the checksum: 0xE7CE + 0x1831 = 0xFFFF (all ones) -> accepted.",
+      "cells": [
+       "4500",
+       "0073",
+       "A1B2",
+       "4000",
+       "C0A8",
+       "1831"
+      ],
+      "states": {
+       "5": "found"
+      },
+      "vars": {
+       "running_sum": "0xFFFF"
+      }
+     }
+    ]
+   },
+   {
+    "title": "2D parity: detect and locate a single-bit error",
+    "kind": "grid",
+    "frames": [
+     {
+      "grid": [
+       [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        "?"
+       ],
+       [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        "?"
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        "?"
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        "?"
+       ],
+       [
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+       ]
+      ],
+      "note": "2D even parity. Data: 4 rows of 7 bits. We add a parity bit per row and a parity row per column (even number of 1s).",
+      "states": {}
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+       ],
+       [
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+       ]
+      ],
+      "states": {
+       "0,7": "new",
+       "1,7": "new",
+       "2,7": "new",
+       "3,7": "new"
+      },
+      "note": "Row parity bits (last column): each row gets a bit making its count of 1s even."
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "states": {
+       "4,0": "new",
+       "4,1": "new",
+       "4,2": "new",
+       "4,3": "new",
+       "4,4": "new",
+       "4,5": "new",
+       "4,6": "new",
+       "4,7": "new"
+      },
+      "note": "Column parity bits (last row). The corner is the parity of parities."
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "states": {
+       "2,4": "error"
+      },
+      "note": "A single bit flips in transit (row 2, column 4)."
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "states": {
+       "2,0": "compare",
+       "2,1": "compare",
+       "2,2": "compare",
+       "2,3": "compare",
+       "2,4": "compare",
+       "2,5": "compare",
+       "2,6": "compare",
+       "2,7": "compare",
+       "0,4": "compare",
+       "1,4": "compare",
+       "3,4": "compare",
+       "4,4": "compare"
+      },
+      "note": "Receiver finds row 2 and column 4 with odd parity. Their intersection is the bad bit."
+     },
+     {
+      "grid": [
+       [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+       ],
+       [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "states": {
+       "2,4": "found"
+      },
+      "note": "Flip it back: single-bit errors are corrected. Two flipped bits in a row/column can only be detected."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "CRC in Python (modulo-2 division)",
+    "code": {
+     "lang": "python",
+     "text": "def crc_remainder(data, gen):\n    n = len(gen) - 1\n    bits = list(map(int, data + '0' * n))\n    g = list(map(int, gen))\n    for i in range(len(data)):\n        if bits[i] == 1:\n            for k in range(len(g)):\n                bits[i + k] ^= g[k]\n    return ''.join(map(str, bits[-n:]))\n\nprint(crc_remainder('1101011011', '10011'))  # 1110"
+    },
+    "dryRun": [
+     {
+      "step": "data+zeros",
+      "state": "11010110110000"
+     },
+     {
+      "step": "remainder",
+      "state": "1110"
+     },
+     {
+      "step": "sent frame",
+      "state": "11010110111110"
+     },
+     {
+      "step": "receiver",
+      "state": "remainder 0000 -> OK"
+     }
+    ],
+    "explanation": "Generator 10011 = x^4 + x + 1. The sent frame is data followed by the 4-bit CRC."
+   },
+   {
+    "title": "Even parity quick check",
+    "dryRun": [
+     {
+      "step": "1011001",
+      "state": "four 1s -> parity bit 0 -> 10110010"
+     },
+     {
+      "step": "1011011",
+      "state": "five 1s -> parity bit 1 -> 10110111"
+     },
+     {
+      "step": "received 10100010",
+      "state": "three 1s (odd) -> error detected"
+     },
+     {
+      "step": "received 10010010",
+      "state": "two bits flipped, still even -> MISSED"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Parity detects odd-count errors only.",
+   "CRC is the standard in link layers; checksum is used in IP/TCP/UDP.",
+   "CRC remainder has n bits for a degree-n generator.",
+   "Receiver remainder 0 = no error detected."
+  ],
+  "pitfalls": [
+   "Believing CRC guarantees no error: it only makes undetected errors extremely unlikely."
+  ]
+ },
+ {
+  "id": "error-correction",
+  "section": "Data Link Layer",
+  "emoji": "🛠️",
+  "title": "Error Correction: Hamming Code",
+  "summary": "Hamming codes add parity bits at power-of-two positions so the receiver can find and fix a single flipped bit.",
+  "concepts": [
+   {
+    "h": "Redundancy to correct",
+    "p": "To fix errors you must know WHERE they are. Hamming code puts r parity bits so that 2^r >= m + r + 1 for m data bits. For 4 data bits r = 3, giving Hamming(7,4).",
+    "analogy": "Twenty questions: three yes/no checks can pinpoint one of 7 positions."
+   },
+   {
+    "h": "Parity positions",
+    "p": "Parity bits sit at positions 1, 2, 4, 8... Bit p covers every position whose binary index has bit p set. Position 3 (011) is covered by p1 and p2; position 7 (111) by p1, p2 and p4."
+   },
+   {
+    "h": "Syndrome",
+    "p": "The receiver recomputes each parity. The failed checks, read as a binary number, give the position of the wrong bit. Syndrome 0 means no (single) error."
+   },
+   {
+    "h": "Minimum distance",
+    "p": "Hamming distance = number of differing bits between two codewords. To detect d errors you need distance d+1; to correct t errors you need 2t+1. Hamming(7,4) has distance 3: corrects 1, detects 2."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Hamming(7,4): encode, corrupt, locate, correct",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Hamming(7,4): positions 1,2,4 (powers of 2) are parity bits; 3,5,6,7 hold data. Put data 1011 into positions 3,5,6,7.",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "2": "active",
+         "4": "active",
+         "5": "active",
+         "6": "active"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Parity p1 covers positions [3, 5, 7] (those with bit 1 set in their binary index). XOR of data bits = 0, so p1 = 0 (even parity).",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "2": "window",
+         "4": "window",
+         "6": "window",
+         "0": "new"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "p1": 0
+      }
+     },
+     {
+      "note": "Parity p2 covers positions [3, 6, 7] (those with bit 2 set in their binary index). XOR of data bits = 1, so p2 = 1 (even parity).",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "2": "window",
+         "5": "window",
+         "6": "window",
+         "1": "new"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "p2": 1
+      }
+     },
+     {
+      "note": "Parity p4 covers positions [5, 6, 7] (those with bit 4 set in their binary index). XOR of data bits = 0, so p4 = 0 (even parity).",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "4": "window",
+         "5": "window",
+         "6": "window",
+         "3": "new"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "p4": 0
+      }
+     },
+     {
+      "note": "Codeword = 0110011. Total 7 bits, 3 of them redundancy.",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done",
+         "4": "done",
+         "5": "done",
+         "6": "done"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Noise flips the bit at position 6.",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         1
+        ],
+        "states": {
+         "5": "error"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "Receiver recomputes check 1 over positions [1, 3, 5, 7]: XOR = 0 (OK).",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         1
+        ],
+        "states": {
+         "0": "window",
+         "2": "window",
+         "4": "window",
+         "6": "window"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "check1": 0
+      }
+     },
+     {
+      "note": "Receiver recomputes check 2 over positions [2, 3, 6, 7]: XOR = 1 (FAIL).",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         1
+        ],
+        "states": {
+         "1": "window",
+         "2": "window",
+         "5": "window",
+         "6": "window"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "check2": 1
+      }
+     },
+     {
+      "note": "Receiver recomputes check 4 over positions [4, 5, 6, 7]: XOR = 1 (FAIL).",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         1
+        ],
+        "states": {
+         "3": "window",
+         "4": "window",
+         "5": "window",
+         "6": "window"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "check4": 1
+      }
+     },
+     {
+      "note": "Syndrome = failed checks as binary = 6. That number IS the position of the wrong bit.",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         1
+        ],
+        "states": {
+         "5": "error"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "syndrome": 6
+      }
+     },
+     {
+      "note": "Flip bit 6 back. Recovered codeword 0110011; data bits (3,5,6,7) = 1011.",
+      "arrays": [
+       {
+        "name": "bit position 1..7",
+        "cells": [
+         0,
+         1,
+         1,
+         0,
+         0,
+         1,
+         1
+        ],
+        "states": {
+         "5": "found"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "role",
+        "cells": [
+         "p1",
+         "p2",
+         "d1",
+         "p4",
+         "d2",
+         "d3",
+         "d4"
+        ],
+        "states": {},
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "data": "1011"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Hamming(7,4) encode and decode",
+    "code": {
+     "lang": "python",
+     "text": "def encode(d):                       # d = [d1, d2, d3, d4]\n    c = [0] * 8                         # positions 1..7\n    c[3], c[5], c[6], c[7] = d\n    c[1] = c[3] ^ c[5] ^ c[7]\n    c[2] = c[3] ^ c[6] ^ c[7]\n    c[4] = c[5] ^ c[6] ^ c[7]\n    return c[1:]\n\ndef decode(code):\n    c = [0] + code\n    syn = 0\n    for p in (1, 2, 4):\n        s = 0\n        for q in range(1, 8):\n            if q & p: s ^= c[q]\n        if s: syn += p\n    if syn: c[syn] ^= 1                 # fix\n    return syn, [c[3], c[5], c[6], c[7]]\n\ncode = encode([1, 0, 1, 1])\nprint(code)            # [0,1,1,0,0,1,1]\ncode[5] ^= 1           # flip position 6\nprint(decode(code))    # (6, [1,0,1,1])"
+    },
+    "dryRun": [
+     {
+      "step": "data 1011",
+      "state": "d1=1 d2=0 d3=1 d4=1"
+     },
+     {
+      "step": "p1 (3,5,7)",
+      "state": "1^0^1 = 0"
+     },
+     {
+      "step": "p2 (3,6,7)",
+      "state": "1^1^1 = 1"
+     },
+     {
+      "step": "p4 (5,6,7)",
+      "state": "0^1^1 = 0"
+     },
+     {
+      "step": "codeword",
+      "state": "0110011"
+     },
+     {
+      "step": "flip pos 6",
+      "state": "0110001"
+     },
+     {
+      "step": "syndrome",
+      "state": "p1 ok(0), p2 fail(2), p4 fail(4) -> 6"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "2^r >= m + r + 1.",
+   "Parity at positions 1,2,4,8...",
+   "Syndrome value = error position.",
+   "Distance 3 corrects 1 bit error."
+  ],
+  "pitfalls": [
+   "Counting parity positions from 0: Hamming positions start at 1."
+  ]
+ },
+ {
+  "id": "flow-control",
+  "section": "Data Link Layer",
+  "emoji": "🚦",
+  "title": "Flow Control and ARQ: Stop-and-Wait, Go-Back-N, Selective Repeat",
+  "summary": "Sliding-window protocols keep a fast sender from overflowing a slow receiver and recover lost frames.",
+  "concepts": [
+   {
+    "h": "Flow vs error control",
+    "p": "Flow control stops the sender from overwhelming the receiver. Error control (ARQ = Automatic Repeat reQuest) uses ACKs, timers and retransmission to fix lost or damaged frames. Sliding window does both.",
+    "analogy": "Reading a long text aloud: you wait for 'ok, got it' before continuing."
+   },
+   {
+    "h": "Stop-and-Wait",
+    "p": "Send one frame, wait for the ACK. Simple but slow: utilisation U = T_trans / (T_trans + 2 T_prop). On a long link the sender idles almost all the time."
+   },
+   {
+    "h": "Go-Back-N",
+    "p": "The sender may have up to N unACKed frames in flight. The receiver accepts only in-order frames and sends cumulative ACKs. On loss/timeout the sender goes back and resends the lost frame and ALL later ones. Receiver window = 1. Needs sequence numbers >= N+1."
+   },
+   {
+    "h": "Selective Repeat",
+    "p": "Receiver also has a window and buffers out-of-order frames, ACKing each one individually. Only the lost frame is resent. More efficient but more complex. Sequence number space must be >= 2N."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Stop-and-Wait with a lost frame and a lost ACK",
+    "kind": "sequence",
+    "actors": [
+     "Sender",
+     "Receiver"
+    ],
+    "messages": [
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 0"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 1"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 1 (LOST)",
+      "dashed": true
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 1 (after timeout)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 0 (LOST)",
+      "dashed": true
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 1 (after timeout)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 0"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Sender": "send 0",
+       "Receiver": "expect 0"
+      }
+     },
+     {
+      "step": 1,
+      "note": "Send frame 0 and start a timer, then WAIT.",
+      "vars": {
+       "Sender": "send 0",
+       "Receiver": "expect 0"
+      }
+     },
+     {
+      "step": 2,
+      "note": "ACK 1 means 'got 0, send 1 next'. Timer stopped.",
+      "vars": {
+       "Sender": "send 1",
+       "Receiver": "expect 1"
+      }
+     },
+     {
+      "step": 3,
+      "note": "Frame 1 is lost. The sender waits for an ACK that will never come.",
+      "vars": {
+       "Sender": "send 1",
+       "Receiver": "expect 1"
+      }
+     },
+     {
+      "step": 4,
+      "note": "Timer expires: retransmit frame 1.",
+      "vars": {
+       "Sender": "timeout",
+       "Receiver": "expect 0 (got 1)"
+      }
+     },
+     {
+      "step": 5,
+      "note": "The receiver got it and ACKed, but the ACK is lost.",
+      "vars": {
+       "Sender": "timeout",
+       "Receiver": "expect 0 (got 1)"
+      }
+     },
+     {
+      "step": 6,
+      "note": "Timeout again: retransmit. The receiver sees sequence 1 again and knows it is a DUPLICATE (that is why 1-bit sequence numbers exist).",
+      "vars": {
+       "Sender": "timeout",
+       "Receiver": "expect 0 (got 1)"
+      }
+     },
+     {
+      "step": 7,
+      "note": "Receiver discards the duplicate but re-sends ACK 0. Transfer continues.",
+      "vars": {
+       "Sender": "send 0 next",
+       "Receiver": "expect 0"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Go-Back-N (window 3), frame [2] lost",
+    "kind": "sequence",
+    "actors": [
+     "Sender",
+     "Receiver"
+    ],
+    "messages": [
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 0"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 1"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 2 (LOST)",
+      "dashed": true
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 0"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 1"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 3"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 4"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 1",
+      "dashed": true
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 1",
+      "dashed": true
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 2"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 3"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 4"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 2"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 3"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 4"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 5"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 5"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Go-Back-N: sender may have up to 3 unacked frames; receiver only accepts the next in-order frame."
+     },
+     {
+      "step": 1,
+      "note": "Window allows sending frame 0 (window size 3).",
+      "vars": {
+       "Sender": "base=0 next=1",
+       "Receiver": "expect=0"
+      }
+     },
+     {
+      "step": 2,
+      "note": "Window allows sending frame 1 (window size 3).",
+      "vars": {
+       "Sender": "base=0 next=2",
+       "Receiver": "expect=0"
+      }
+     },
+     {
+      "step": 3,
+      "note": "Window allows sending frame 2 (window size 3). It is lost in the network.",
+      "vars": {
+       "Sender": "base=0 next=3",
+       "Receiver": "expect=0"
+      }
+     },
+     {
+      "step": 4,
+      "note": "Frame 0 is in order: deliver it, send cumulative ACK 0.",
+      "vars": {
+       "Sender": "base=0 next=3",
+       "Receiver": "expect=1"
+      }
+     },
+     {
+      "step": 5,
+      "note": "Frame 1 is in order: deliver it, send cumulative ACK 1.",
+      "vars": {
+       "Sender": "base=0 next=3",
+       "Receiver": "expect=2"
+      }
+     },
+     {
+      "step": 6,
+      "note": "Window allows sending frame 3 (window size 3).",
+      "vars": {
+       "Sender": "base=2 next=4",
+       "Receiver": "expect=2"
+      }
+     },
+     {
+      "step": 7,
+      "note": "Window allows sending frame 4 (window size 3).",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=2"
+      }
+     },
+     {
+      "step": 8,
+      "note": "Frame 3 arrived out of order (expected 2): DISCARD it and repeat the last ACK.",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=2"
+      }
+     },
+     {
+      "step": 9,
+      "note": "Frame 4 arrived out of order (expected 2): DISCARD it and repeat the last ACK.",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=2"
+      }
+     },
+     {
+      "step": 10,
+      "note": "TIMEOUT for frame 2: Go-Back-N resends frame 2 and everything after it.",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=2"
+      }
+     },
+     {
+      "step": 11,
+      "note": "Resend frame 3.",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=2"
+      }
+     },
+     {
+      "step": 12,
+      "note": "Resend frame 4.",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=2"
+      }
+     },
+     {
+      "step": 13,
+      "note": "Frame 2 is in order: deliver it, send cumulative ACK 2.",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=3"
+      }
+     },
+     {
+      "step": 14,
+      "note": "Frame 3 is in order: deliver it, send cumulative ACK 3.",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=4"
+      }
+     },
+     {
+      "step": 15,
+      "note": "Frame 4 is in order: deliver it, send cumulative ACK 4.",
+      "vars": {
+       "Sender": "base=2 next=5",
+       "Receiver": "expect=5"
+      }
+     },
+     {
+      "step": 16,
+      "note": "Window allows sending frame 5 (window size 3).",
+      "vars": {
+       "Sender": "base=5 next=6",
+       "Receiver": "expect=5"
+      }
+     },
+     {
+      "step": 17,
+      "note": "Frame 5 is in order: deliver it, send cumulative ACK 5.",
+      "vars": {
+       "Sender": "base=5 next=6",
+       "Receiver": "expect=6"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Selective Repeat (window 3), frame [1] lost",
+    "kind": "sequence",
+    "actors": [
+     "Sender",
+     "Receiver"
+    ],
+    "messages": [
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 0"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 1 (LOST)",
+      "dashed": true
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 2"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 0"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 2"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 3"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 3"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 1 (resend)"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 1"
+     },
+     {
+      "from": "Sender",
+      "to": "Receiver",
+      "label": "Frame 4"
+     },
+     {
+      "from": "Receiver",
+      "to": "Sender",
+      "label": "ACK 4"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Selective Repeat: receiver buffers out-of-order frames and ACKs each one individually."
+     },
+     {
+      "step": 1,
+      "note": "Send frame 0.",
+      "vars": {
+       "Sender": "base=0 next=1",
+       "Receiver": "delivered<0 buf=[]"
+      }
+     },
+     {
+      "step": 2,
+      "note": "Send frame 1. It is lost.",
+      "vars": {
+       "Sender": "base=0 next=2",
+       "Receiver": "delivered<0 buf=[]"
+      }
+     },
+     {
+      "step": 3,
+      "note": "Send frame 2.",
+      "vars": {
+       "Sender": "base=0 next=3",
+       "Receiver": "delivered<0 buf=[]"
+      }
+     },
+     {
+      "step": 4,
+      "note": "Frame 0 arrived in order and is delivered (everything up to 0 now delivered). Individual ACK 0.",
+      "vars": {
+       "Sender": "base=0 next=3",
+       "Receiver": "delivered<1 buf=[]"
+      }
+     },
+     {
+      "step": 5,
+      "note": "Frame 2 arrived out of order: BUFFER it (do not discard). Individual ACK 2.",
+      "vars": {
+       "Sender": "base=0 next=3",
+       "Receiver": "delivered<1 buf=[2]"
+      }
+     },
+     {
+      "step": 6,
+      "note": "Send frame 3.",
+      "vars": {
+       "Sender": "base=1 next=4",
+       "Receiver": "delivered<1 buf=[2]"
+      }
+     },
+     {
+      "step": 7,
+      "note": "Frame 3 arrived out of order: BUFFER it (do not discard). Individual ACK 3.",
+      "vars": {
+       "Sender": "base=1 next=4",
+       "Receiver": "delivered<1 buf=[2, 3]"
+      }
+     },
+     {
+      "step": 8,
+      "note": "TIMEOUT for frame 1: Selective Repeat resends ONLY frame 1.",
+      "vars": {
+       "Sender": "base=1 next=4",
+       "Receiver": "delivered<1 buf=[2, 3]"
+      }
+     },
+     {
+      "step": 9,
+      "note": "Frame 1 arrived in order and is delivered (everything up to 3 now delivered). Individual ACK 1.",
+      "vars": {
+       "Sender": "base=1 next=4",
+       "Receiver": "delivered<4 buf=[]"
+      }
+     },
+     {
+      "step": 10,
+      "note": "Send frame 4.",
+      "vars": {
+       "Sender": "base=4 next=5",
+       "Receiver": "delivered<4 buf=[]"
+      }
+     },
+     {
+      "step": 11,
+      "note": "Frame 4 arrived in order and is delivered (everything up to 4 now delivered). Individual ACK 4.",
+      "vars": {
+       "Sender": "base=4 next=5",
+       "Receiver": "delivered<5 buf=[]"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Window utilisation and sequence bits",
+    "dryRun": [
+     {
+      "step": "T_trans = 1 ms, T_prop = 50 ms",
+      "state": "RTT = 100 ms, a = T_prop/T_trans = 50"
+     },
+     {
+      "step": "Stop-and-Wait",
+      "state": "U = 1 / (1 + 2a) = 1/101 = 0.99%"
+     },
+     {
+      "step": "Sliding window N = 51",
+      "state": "U = N / (1 + 2a) = 51/101 = 50.5%"
+     },
+     {
+      "step": "Full utilisation",
+      "state": "N >= 1 + 2a = 101 frames"
+     },
+     {
+      "step": "n-bit sequence numbers",
+      "state": "GBN max window = 2^n - 1; SR max window = 2^(n-1)"
+     }
+    ],
+    "explanation": "Utilisation of a sliding window = min(1, N / (1 + 2a))."
+   }
+  ],
+  "takeaways": [
+   "Stop-and-wait wastes the link; sliding window pipelines frames.",
+   "GBN: receiver window 1, resend all after a loss. SR: receiver buffers, resend only the lost one.",
+   "Max window: GBN = 2^n - 1, SR = 2^(n-1)."
+  ],
+  "pitfalls": [
+   "Mixing up cumulative ACK (GBN) with individual ACK (SR)."
+  ]
+ },
+ {
+  "id": "mac-protocols",
+  "section": "Data Link Layer",
+  "emoji": "📡",
+  "title": "MAC and Access Protocols: ALOHA, CSMA/CD, CSMA/CA",
+  "summary": "When many stations share one medium, a Medium Access Control protocol decides who may transmit when.",
+  "concepts": [
+   {
+    "h": "The problem",
+    "p": "On a shared channel two simultaneous senders collide and both frames are lost. MAC protocols are either random access (ALOHA, CSMA), controlled access (polling, token passing) or channelisation (TDMA, FDMA).",
+    "analogy": "A group call where everyone may talk."
+   },
+   {
+    "h": "ALOHA",
+    "p": "Pure ALOHA: send any time; collision if frames overlap (vulnerable time 2T), efficiency max 18.4% at G = 0.5, S = G e^(-2G). Slotted ALOHA: send only at slot boundaries (vulnerable time T), max 36.8%, S = G e^(-G)."
+   },
+   {
+    "h": "CSMA and CSMA/CD",
+    "p": "Carrier Sense Multiple Access: listen first. CSMA/CD (classic Ethernet) also listens WHILE sending, stops on collision, sends jam and backs off exponentially. A frame must last at least 2 x propagation time, so min Ethernet frame = 64 bytes. Not needed in full-duplex switched Ethernet.",
+    "analogy": "Polite conversation: wait for silence; if two start together, both stop and retry later."
+   },
+   {
+    "h": "CSMA/CA",
+    "p": "Wireless cannot hear collisions while sending (own signal drowns others). Wi-Fi avoids them: wait for idle + random backoff, optional RTS/CTS, and every frame is ACKed."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Pure ALOHA: send whenever you want",
+    "kind": "timeline",
+    "rows": [
+     "Station A",
+     "Station B"
+    ],
+    "bars": [
+     {
+      "row": "Station A",
+      "start": 0,
+      "end": 2,
+      "label": "A1",
+      "color": 0
+     },
+     {
+      "row": "Station B",
+      "start": 1,
+      "end": 3,
+      "label": "B1 (overlaps A1)",
+      "color": 1
+     },
+     {
+      "row": "Station A",
+      "start": 5,
+      "end": 7,
+      "label": "A2 (after backoff)",
+      "color": 0
+     },
+     {
+      "row": "Station B",
+      "start": 8,
+      "end": 10,
+      "label": "B2 (after backoff)",
+      "color": 1
+     }
+    ],
+    "frames": [
+     {
+      "time": 0,
+      "note": "Pure ALOHA: no listening. A sends frame A1 at t=0 (frame time = 2)."
+     },
+     {
+      "time": 2,
+      "note": "t=1..2: B started sending at t=1 while A1 was still on the air. COLLISION: both frames are garbled."
+     },
+     {
+      "time": 3,
+      "note": "Neither gets an ACK. Each waits a random backoff before retrying."
+     },
+     {
+      "time": 7,
+      "note": "A2 goes out cleanly at t=5-7."
+     },
+     {
+      "time": 10,
+      "note": "B2 at t=8-10 also succeeds. Pure ALOHA max efficiency is 18.4% (1/2e); slotted ALOHA doubles it to 36.8% by forcing sends at slot starts."
+     }
+    ],
+    "maxTime": 10
+   },
+   {
+    "title": "CSMA/CD on a shared Ethernet bus",
+    "kind": "sequence",
+    "actors": [
+     "Station A",
+     "Bus",
+     "Station B"
+    ],
+    "messages": [
+     {
+      "from": "Station A",
+      "to": "Bus",
+      "label": "A senses carrier: idle"
+     },
+     {
+      "from": "Station B",
+      "to": "Bus",
+      "label": "B senses carrier: idle"
+     },
+     {
+      "from": "Station A",
+      "to": "Bus",
+      "label": "A transmits"
+     },
+     {
+      "from": "Station B",
+      "to": "Bus",
+      "label": "B transmits (collision!)"
+     },
+     {
+      "from": "Bus",
+      "to": "Station A",
+      "label": "collision detected",
+      "dashed": true
+     },
+     {
+      "from": "Station A",
+      "to": "Bus",
+      "label": "JAM signal"
+     },
+     {
+      "from": "Station B",
+      "to": "Bus",
+      "label": "JAM signal"
+     },
+     {
+      "from": "Station A",
+      "to": "Bus",
+      "label": "A waits random backoff 0 slots, resends"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Station A": "ready",
+       "Station B": "ready"
+      }
+     },
+     {
+      "step": 1,
+      "note": "Listen before talking: the bus is idle.",
+      "vars": {
+       "Station A": "ready",
+       "Station B": "ready"
+      }
+     },
+     {
+      "step": 2,
+      "note": "B also hears idle (A's signal has not reached B yet).",
+      "vars": {
+       "Station A": "ready",
+       "Station B": "ready"
+      }
+     },
+     {
+      "step": 3,
+      "note": "A starts sending.",
+      "vars": {
+       "Station A": "ready",
+       "Station B": "ready"
+      }
+     },
+     {
+      "step": 4,
+      "note": "B starts too before A's signal arrives. Signals overlap.",
+      "vars": {
+       "Station A": "COLLISION",
+       "Station B": "COLLISION"
+      }
+     },
+     {
+      "step": 5,
+      "note": "Both keep listening while sending and notice the voltage mismatch.",
+      "vars": {
+       "Station A": "COLLISION",
+       "Station B": "COLLISION"
+      }
+     },
+     {
+      "step": 6,
+      "note": "A sends a short jam so everyone knows.",
+      "vars": {
+       "Station A": "COLLISION",
+       "Station B": "COLLISION"
+      }
+     },
+     {
+      "step": 7,
+      "note": "B jams as well.",
+      "vars": {
+       "Station A": "COLLISION",
+       "Station B": "COLLISION"
+      }
+     },
+     {
+      "step": 8,
+      "note": "Binary exponential backoff: after k collisions wait random 0..2^k - 1 slot times (slot = 512 bit times). Retry.",
+      "vars": {
+       "Station A": "backoff",
+       "Station B": "backoff"
+      }
+     }
+    ]
+   },
+   {
+    "title": "CSMA/CA with RTS/CTS (Wi-Fi)",
+    "kind": "sequence",
+    "actors": [
+     "Sender",
+     "Access Point",
+     "Other station"
+    ],
+    "messages": [
+     {
+      "from": "Sender",
+      "to": "Access Point",
+      "label": "RTS"
+     },
+     {
+      "from": "Access Point",
+      "to": "Sender",
+      "label": "CTS"
+     },
+     {
+      "from": "Access Point",
+      "to": "Other station",
+      "label": "CTS (NAV: stay quiet)",
+      "dashed": true
+     },
+     {
+      "from": "Sender",
+      "to": "Access Point",
+      "label": "DATA"
+     },
+     {
+      "from": "Access Point",
+      "to": "Sender",
+      "label": "ACK"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet."
+     },
+     {
+      "step": 1,
+      "note": "Wi-Fi cannot detect collisions while sending, so it AVOIDS them. After DIFS idle time and a random backoff, the sender asks to send (RTS)."
+     },
+     {
+      "step": 2,
+      "note": "The AP grants the medium with CTS."
+     },
+     {
+      "step": 3,
+      "note": "Other stations hear the CTS and set their NAV timer: they stay silent for the transfer (solves the hidden-terminal problem)."
+     },
+     {
+      "step": 4,
+      "note": "Now the data goes through collision-free."
+     },
+     {
+      "step": 5,
+      "note": "Every frame must be ACKed: a missing ACK means a collision or loss, so retry with a bigger backoff window."
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Numeric: minimum frame size for CSMA/CD",
+    "code": {
+     "lang": "python",
+     "text": "# 10 Mbps Ethernet, max cable round-trip time (slot) = 51.2 microseconds\nrate = 10_000_000\nslot = 51.2e-6\nmin_bits = rate * slot\nprint(min_bits, 'bits =', min_bits / 8, 'bytes')   # 512 bits = 64 bytes\n\n# Slotted ALOHA efficiency at G = 1\nimport math\nprint(1 * math.exp(-1))   # 0.368"
+    },
+    "dryRun": [
+     {
+      "step": "rule",
+      "state": "Tx time >= 2 x propagation, so a sender is still sending when a collision echo returns"
+     },
+     {
+      "step": "calc",
+      "state": "10e6 x 51.2e-6 = 512 bits"
+     },
+     {
+      "step": "answer",
+      "state": "64 bytes"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Pure ALOHA 18.4%, slotted ALOHA 36.8%.",
+   "CSMA/CD: wired, detect collisions, min frame 64 B. CSMA/CA: wireless, avoid collisions, uses ACK/RTS/CTS.",
+   "Backoff after k collisions: random in 0..2^k - 1 slots."
+  ],
+  "pitfalls": [
+   "Using CSMA/CD for Wi-Fi: wireless nodes cannot sense a collision while transmitting."
+  ]
+ },
+ {
+  "id": "ethernet-mac",
+  "section": "Data Link Layer",
+  "emoji": "🏷️",
+  "title": "Ethernet Frame and MAC Addresses",
+  "summary": "Ethernet is the dominant wired LAN technology; its frames carry 48-bit MAC addresses.",
+  "concepts": [
+   {
+    "h": "MAC address",
+    "p": "A 48-bit hardware address written as six hex pairs (A4:5E:60:C1:22:9F). First 3 bytes = OUI (vendor), last 3 = device serial. It is flat (no location info), works only on the local link and is rewritten at every router hop, unlike an IP address.",
+    "analogy": "MAC is like your name (stays with you); IP is like your postal address (changes with where you live)."
+   },
+   {
+    "h": "Frame layout",
+    "p": "Preamble 7 B, SFD 1 B, Dest 6 B, Src 6 B, Type 2 B, Payload 46-1500 B, FCS 4 B. Without preamble/SFD the min frame is 64 B and the max is 1518 B."
+   },
+   {
+    "h": "Unicast, multicast, broadcast",
+    "p": "Unicast: one device. Multicast: group (first byte's lowest bit = 1, e.g. 01:00:5E... for IPv4 multicast). Broadcast: FF:FF:FF:FF:FF:FF, every device on the LAN accepts it."
+   },
+   {
+    "h": "Speeds and duplex",
+    "p": "Ethernet variants: 10BASE-T, 100BASE-TX, 1000BASE-T (Gigabit), 10 GbE and above over twisted pair or fibre. Switched full-duplex Ethernet has no collisions, so CSMA/CD is effectively unused."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Anatomy of an Ethernet frame",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "An Ethernet II frame. Cells show field names; the pointer marks the field being explained.",
+      "cells": [
+       "Preamble",
+       "SFD",
+       "Dest MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {}
+     },
+     {
+      "note": "Preamble (7 bytes of 10101010): lets the receiver synchronise its clock. [7 bytes]",
+      "cells": [
+       "Preamble",
+       "SFD",
+       "Dest MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "here": 0
+      }
+     },
+     {
+      "note": "SFD (1 byte 10101011): 'Start Frame Delimiter', marks where the real frame begins. [1 bytes]",
+      "cells": [
+       "Preamble",
+       "SFD",
+       "Dest MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "1": "active"
+      },
+      "pointers": {
+       "here": 1
+      }
+     },
+     {
+      "note": "Destination MAC (6 bytes): who should accept this frame. FF:FF:FF:FF:FF:FF = broadcast. [6 bytes]",
+      "cells": [
+       "Preamble",
+       "SFD",
+       "Dest MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "2": "active"
+      },
+      "pointers": {
+       "here": 2
+      }
+     },
+     {
+      "note": "Source MAC (6 bytes): sender's hardware address. [6 bytes]",
+      "cells": [
+       "Preamble",
+       "SFD",
+       "Dest MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "3": "active"
+      },
+      "pointers": {
+       "here": 3
+      }
+     },
+     {
+      "note": "Type (2 bytes): which upper protocol is inside. 0x0800 = IPv4, 0x0806 = ARP, 0x86DD = IPv6. (Values <= 1500 mean length in old 802.3.) [2 bytes]",
+      "cells": [
+       "Preamble",
+       "SFD",
+       "Dest MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "4": "active"
+      },
+      "pointers": {
+       "here": 4
+      }
+     },
+     {
+      "note": "Payload (46 to 1500 bytes): the IP packet. Padded to 46 if shorter, so the frame is at least 64 bytes. 1500 = MTU. [46-1500 bytes]",
+      "cells": [
+       "Preamble",
+       "SFD",
+       "Dest MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "5": "active"
+      },
+      "pointers": {
+       "here": 5
+      }
+     },
+     {
+      "note": "FCS (4 bytes): CRC-32 over dest MAC...payload. Bad CRC means the frame is dropped. [4 bytes]",
+      "cells": [
+       "Preamble",
+       "SFD",
+       "Dest MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "6": "active"
+      },
+      "pointers": {
+       "here": 6
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "MAC address structure",
+    "code": {
+     "lang": "python",
+     "text": "mac = 'A4:5E:60:C1:22:9F'\nfirst = int(mac.split(':')[0], 16)\nprint('multicast bit:', first & 1)     # 0 = unicast\nprint('locally administered:', (first >> 1) & 1)\nprint('OUI (vendor):', mac[:8])"
+    },
+    "dryRun": [
+     {
+      "step": "A4",
+      "state": "binary 1010 0100: bit0 = 0 unicast, bit1 = 0 globally unique"
+     },
+     {
+      "step": "OUI",
+      "state": "A4:5E:60 identifies the manufacturer"
+     },
+     {
+      "step": "Device part",
+      "state": "C1:22:9F assigned by the manufacturer"
+     },
+     {
+      "step": "Broadcast",
+      "state": "FF:FF:FF:FF:FF:FF"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Ethernet frame: 14-byte header + payload + 4-byte FCS.",
+   "Min frame 64 B, MTU 1500 B.",
+   "MAC = 48 bits, local scope; broadcast = FF:FF:FF:FF:FF:FF."
+  ],
+  "pitfalls": [
+   "Thinking MAC addresses are used across the Internet. They change at every hop."
+  ]
+ },
+ {
+  "id": "arp",
+  "section": "Data Link Layer",
+  "emoji": "📖",
+  "title": "ARP: Address Resolution Protocol",
+  "summary": "ARP maps a known IP address to the unknown MAC address on the same local network.",
+  "concepts": [
+   {
+    "h": "The need",
+    "p": "IP addresses are logical; Ethernet needs a MAC address to deliver a frame. For a destination on the same subnet, a host ARPs for the destination. For other subnets it ARPs for the default gateway's MAC.",
+    "analogy": "You know a colleague's name (IP) but not which desk (MAC) - you shout the name across the room."
+   },
+   {
+    "h": "Request and reply",
+    "p": "Request is a broadcast: 'Who has IP X? Tell IP Y.' Reply is unicast to the asker. Messages ride directly in Ethernet frames (Type 0x0806), not in IP."
+   },
+   {
+    "h": "ARP cache",
+    "p": "Each host keeps an IP-to-MAC table with a timeout. `arp -a` shows it. Gratuitous ARP announces your own mapping (used on IP change or failover)."
+   },
+   {
+    "h": "Weakness",
+    "p": "ARP has no authentication: anyone can answer. This enables ARP spoofing (poisoning) for man-in-the-middle attacks. Defences: Dynamic ARP Inspection, static entries, port security."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "ARP: find the MAC for an IP on the same LAN",
+    "kind": "sequence",
+    "actors": [
+     "Host A (10.0.0.5)",
+     "Switch",
+     "Host B (10.0.0.9)"
+    ],
+    "messages": [
+     {
+      "from": "Host A (10.0.0.5)",
+      "to": "Switch",
+      "label": "ARP request: who has 10.0.0.9? (dst FF:FF:FF:FF:FF:FF)"
+     },
+     {
+      "from": "Switch",
+      "to": "Host B (10.0.0.9)",
+      "label": "broadcast flooded to all ports"
+     },
+     {
+      "from": "Host B (10.0.0.9)",
+      "to": "Switch",
+      "label": "ARP reply: 10.0.0.9 is at 00:B2 (unicast)"
+     },
+     {
+      "from": "Switch",
+      "to": "Host A (10.0.0.5)",
+      "label": "reply forwarded"
+     },
+     {
+      "from": "Host A (10.0.0.5)",
+      "to": "Host B (10.0.0.9)",
+      "label": "IP packet in frame dst MAC 00:B2"
+     }
+    ],
+    "frames": [
+     {
+      "step": 0,
+      "note": "Start: nothing has been sent yet.",
+      "vars": {
+       "Host A (10.0.0.5)": "ARP cache empty"
+      }
+     },
+     {
+      "step": 1,
+      "note": "A knows B's IP but needs B's MAC to build the Ethernet frame. A broadcasts an ARP request on the LAN.",
+      "vars": {
+       "Host A (10.0.0.5)": "ARP cache empty"
+      }
+     },
+     {
+      "step": 2,
+      "note": "The switch floods the broadcast. Every host receives it; only B recognises its own IP.",
+      "vars": {
+       "Host A (10.0.0.5)": "ARP cache empty"
+      }
+     },
+     {
+      "step": 3,
+      "note": "B replies directly (unicast) with its MAC, and also caches A's mapping.",
+      "vars": {
+       "Host A (10.0.0.5)": "ARP cache empty"
+      }
+     },
+     {
+      "step": 4,
+      "note": "The reply reaches A.",
+      "vars": {
+       "Host A (10.0.0.5)": "ARP cache empty"
+      }
+     },
+     {
+      "step": 5,
+      "note": "A stores 10.0.0.9 -> 00:B2 in its ARP cache (typically ~minutes) and sends the real frame.",
+      "vars": {
+       "Host A (10.0.0.5)": "cache: .9 -> 00:B2"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Reading the ARP cache",
+    "code": {
+     "lang": "bash",
+     "text": "$ arp -a\n? (192.168.1.1) at 3c:52:82:aa:10:01 [ether] on eth0\n? (192.168.1.20) at b8:27:eb:9d:44:12 [ether] on eth0\n\n$ ip neigh\n192.168.1.1 dev eth0 lladdr 3c:52:82:aa:10:01 REACHABLE"
+    },
+    "explanation": "Each line is one learned IP-to-MAC mapping on this host."
+   }
+  ],
+  "takeaways": [
+   "ARP: broadcast request, unicast reply.",
+   "Different subnet: ARP for the gateway, not the final host.",
+   "ARP is unauthenticated, so spoofable."
+  ],
+  "pitfalls": [
+   "Thinking ARP crosses routers: broadcasts stay inside one LAN."
+  ]
+ },
+ {
+  "id": "switch-learning",
+  "section": "Data Link Layer",
+  "emoji": "🧠",
+  "title": "Switch Learning (MAC Table)",
+  "summary": "A switch learns which MAC lives behind which port by reading source addresses, then forwards smartly.",
+  "concepts": [
+   {
+    "h": "Learn",
+    "p": "For every incoming frame, the switch records source MAC -> arrival port in its MAC (CAM) table. Entries age out (default 300 s).",
+    "analogy": "A receptionist noting which door each visitor came through."
+   },
+   {
+    "h": "Forward / filter / flood",
+    "p": "If the destination MAC is in the table: forward to that port only (or filter if it is on the same port). If unknown, broadcast or multicast: flood out of every port except the incoming one."
+   },
+   {
+    "h": "Self-learning",
+    "p": "No configuration needed (transparent bridge). Loops would cause broadcast storms, so switches run Spanning Tree Protocol (STP) to block redundant links."
+   },
+   {
+    "h": "Why better than a hub",
+    "p": "After learning, traffic is private per port, collision domains are per port, and many conversations run in parallel at full speed."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Switch learning: the MAC table fills itself",
+    "kind": "table",
+    "frames": [
+     {
+      "note": "Switch with ports 1-4 holds hosts A,B,C,D (MACs AA,BB,CC,DD). The MAC table starts empty and is built by watching source addresses.",
+      "tables": [
+       {
+        "name": "MAC table",
+        "columns": [
+         "MAC",
+         "Port"
+        ],
+        "rows": [
+         [
+          "(empty)",
+          "-"
+         ]
+        ]
+       },
+       {
+        "name": "Last frame",
+        "columns": [
+         "src",
+         "dst",
+         "action"
+        ],
+        "rows": [
+         [
+          "-",
+          "-",
+          "-"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Frame A -> B arrives on port 1. LEARN: AA lives on port 1 (new entry). Then FORWARD: dst unknown -> FLOOD ports except 1.",
+      "tables": [
+       {
+        "name": "MAC table",
+        "columns": [
+         "MAC",
+         "Port"
+        ],
+        "rows": [
+         [
+          "AA",
+          1
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       },
+       {
+        "name": "Last frame",
+        "columns": [
+         "src",
+         "dst",
+         "action"
+        ],
+        "rows": [
+         [
+          "AA",
+          "BB",
+          "dst unknown -> FLOOD ports except 1"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Frame B -> A arrives on port 2. LEARN: BB lives on port 2 (new entry). Then FORWARD: dst known on port 1 -> FORWARD only there.",
+      "tables": [
+       {
+        "name": "MAC table",
+        "columns": [
+         "MAC",
+         "Port"
+        ],
+        "rows": [
+         [
+          "AA",
+          1
+         ],
+         [
+          "BB",
+          2
+         ]
+        ],
+        "rowStates": {
+         "1": "new"
+        }
+       },
+       {
+        "name": "Last frame",
+        "columns": [
+         "src",
+         "dst",
+         "action"
+        ],
+        "rows": [
+         [
+          "BB",
+          "AA",
+          "dst known on port 1 -> FORWARD only there"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Frame C -> A arrives on port 3. LEARN: CC lives on port 3 (new entry). Then FORWARD: dst known on port 1 -> FORWARD only there.",
+      "tables": [
+       {
+        "name": "MAC table",
+        "columns": [
+         "MAC",
+         "Port"
+        ],
+        "rows": [
+         [
+          "AA",
+          1
+         ],
+         [
+          "BB",
+          2
+         ],
+         [
+          "CC",
+          3
+         ]
+        ],
+        "rowStates": {
+         "2": "new"
+        }
+       },
+       {
+        "name": "Last frame",
+        "columns": [
+         "src",
+         "dst",
+         "action"
+        ],
+        "rows": [
+         [
+          "CC",
+          "AA",
+          "dst known on port 1 -> FORWARD only there"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Frame A -> C arrives on port 1. LEARN: AA lives on port 1 (refresh). Then FORWARD: dst known on port 3 -> FORWARD only there.",
+      "tables": [
+       {
+        "name": "MAC table",
+        "columns": [
+         "MAC",
+         "Port"
+        ],
+        "rows": [
+         [
+          "AA",
+          1
+         ],
+         [
+          "BB",
+          2
+         ],
+         [
+          "CC",
+          3
+         ]
+        ],
+        "rowStates": {
+         "0": "new"
+        }
+       },
+       {
+        "name": "Last frame",
+        "columns": [
+         "src",
+         "dst",
+         "action"
+        ],
+        "rows": [
+         [
+          "AA",
+          "CC",
+          "dst known on port 3 -> FORWARD only there"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Frame D -> broadcast arrives on port 4. LEARN: DD lives on port 4 (new entry). Then FORWARD: dst unknown/broadcast -> FLOOD all ports except 4.",
+      "tables": [
+       {
+        "name": "MAC table",
+        "columns": [
+         "MAC",
+         "Port"
+        ],
+        "rows": [
+         [
+          "AA",
+          1
+         ],
+         [
+          "BB",
+          2
+         ],
+         [
+          "CC",
+          3
+         ],
+         [
+          "DD",
+          4
+         ]
+        ],
+        "rowStates": {
+         "3": "new"
+        }
+       },
+       {
+        "name": "Last frame",
+        "columns": [
+         "src",
+         "dst",
+         "action"
+        ],
+        "rows": [
+         [
+          "DD",
+          "FF (bcast)",
+          "dst unknown/broadcast -> FLOOD all ports except 4"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Switch logic in pseudo-code",
+    "code": {
+     "lang": "python",
+     "text": "def on_frame(frame, in_port):\n    table[frame.src] = (in_port, now())        # learn\n    if frame.dst == BROADCAST or frame.dst not in table:\n        for p in ports:\n            if p != in_port: send(p, frame)    # flood\n    elif table[frame.dst].port != in_port:\n        send(table[frame.dst].port, frame)     # forward\n    # else: same segment, drop (filter)"
+    }
+   }
+  ],
+  "takeaways": [
+   "Learn from the SOURCE address, forward by the DESTINATION address.",
+   "Unknown or broadcast = flood.",
+   "STP prevents loops."
+  ],
+  "pitfalls": [
+   "Thinking the switch reads IP addresses: a Layer-2 switch only uses MACs."
+  ]
+ },
+ {
+  "id": "vlans",
+  "section": "Data Link Layer",
+  "emoji": "🧱",
+  "title": "VLANs",
+  "summary": "A VLAN is a logical LAN carved out of physical switches, giving separate broadcast domains without separate hardware.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Group ports (or MACs) into VLANs by function (sales, engineering, guests), not by location. Each VLAN is its own broadcast domain and usually its own IP subnet.",
+    "analogy": "One building, separate private floors enforced by the elevator."
+   },
+   {
+    "h": "Access vs trunk ports",
+    "p": "Access port: belongs to one VLAN, frames are untagged. Trunk port: carries many VLANs between switches, frames carry an 802.1Q tag with the VLAN ID."
+   },
+   {
+    "h": "Benefits",
+    "p": "Security (isolate departments), less broadcast traffic, flexible moves without rewiring, easier management."
+   },
+   {
+    "h": "Inter-VLAN routing",
+    "p": "Different VLANs cannot talk at Layer 2. A router (router-on-a-stick with sub-interfaces) or Layer-3 switch (SVIs) routes between them."
+   }
+  ],
+  "visuals": [
+   {
+    "title": "Two VLANs across two switches",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [
+      640,
+      280
+     ],
+     "nodes": [
+      {
+       "id": "SW1",
+       "x": 160,
+       "y": 100,
+       "label": "Switch 1",
+       "shape": "box",
+       "w": 100,
+       "h": 34
+      },
+      {
+       "id": "SW2",
+       "x": 480,
+       "y": 100,
+       "label": "Switch 2",
+       "shape": "box",
+       "w": 100,
+       "h": 34
+      },
+      {
+       "id": "a1",
+       "x": 60,
+       "y": 220,
+       "label": "A1 VLAN10",
+       "shape": "box",
+       "w": 90,
+       "h": 30
+      },
+      {
+       "id": "a2",
+       "x": 170,
+       "y": 220,
+       "label": "B1 VLAN20",
+       "shape": "box",
+       "w": 90,
+       "h": 30
+      },
+      {
+       "id": "b1",
+       "x": 440,
+       "y": 220,
+       "label": "A2 VLAN10",
+       "shape": "box",
+       "w": 90,
+       "h": 30
+      },
+      {
+       "id": "b2",
+       "x": 550,
+       "y": 220,
+       "label": "B2 VLAN20",
+       "shape": "box",
+       "w": 90,
+       "h": 30
+      }
+     ],
+     "edges": [
+      {
+       "from": "SW1",
+       "to": "SW2",
+       "label": "trunk (802.1Q)"
+      },
+      {
+       "from": "SW1",
+       "to": "a1"
+      },
+      {
+       "from": "SW1",
+       "to": "a2"
+      },
+      {
+       "from": "SW2",
+       "to": "b1"
+      },
+      {
+       "from": "SW2",
+       "to": "b2"
+      }
+     ]
+    },
+    "frames": [
+     {
+      "note": "VLANs split one physical LAN into several logical LANs. VLAN 10 (sales) and VLAN 20 (eng) share the switches."
+     },
+     {
+      "note": "A1 broadcasts. Only VLAN 10 ports receive it: A2 gets it, B1 and B2 do not.",
+      "states": {
+       "a1": "active",
+       "SW1": "current",
+       "SW2": "current",
+       "b1": "found",
+       "a2": "dim",
+       "b2": "dim"
+      },
+      "edgeStates": {
+       "SW1-a1": "active",
+       "SW1-SW2": "active",
+       "SW2-b1": "active"
+      }
+     },
+     {
+      "note": "The trunk link carries both VLANs; frames get a 4-byte 802.1Q tag (VLAN ID) while on the trunk and lose it on access ports.",
+      "states": {
+       "SW1": "current",
+       "SW2": "current"
+      },
+      "edgeStates": {
+       "SW1-SW2": "active"
+      }
+     },
+     {
+      "note": "To talk between VLAN 10 and VLAN 20 you need a router (or a Layer-3 switch): 'router on a stick'.",
+      "states": {
+       "a1": "active",
+       "a2": "found"
+      }
+     }
+    ]
+   },
+   {
+    "title": "802.1Q tag inserted in the Ethernet frame",
+    "kind": "array",
+    "frames": [
+     {
+      "note": "Normal frame.",
+      "cells": [
+       "Dst MAC",
+       "Src MAC",
+       "Type",
+       "Payload",
+       "FCS"
+      ]
+     },
+     {
+      "note": "On a trunk, a 4-byte tag is inserted after Src MAC: TPID 0x8100 (2 B) + priority 3 bits + DEI 1 bit + VLAN ID 12 bits.",
+      "cells": [
+       "Dst MAC",
+       "Src MAC",
+       "802.1Q TAG",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "2": "new"
+      }
+     },
+     {
+      "note": "12-bit VLAN ID gives 4094 usable VLANs (0 and 4095 are reserved). FCS is recomputed.",
+      "cells": [
+       "Dst MAC",
+       "Src MAC",
+       "802.1Q TAG",
+       "Type",
+       "Payload",
+       "FCS"
+      ],
+      "states": {
+       "2": "active",
+       "5": "new"
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Cisco-style VLAN config (example)",
+    "code": {
+     "lang": "text",
+     "text": "Switch(config)# vlan 10\nSwitch(config-vlan)# name SALES\nSwitch(config)# interface fa0/1\nSwitch(config-if)# switchport mode access\nSwitch(config-if)# switchport access vlan 10\nSwitch(config)# interface gi0/1\nSwitch(config-if)# switchport mode trunk"
+    }
+   }
+  ],
+  "takeaways": [
+   "VLAN = broadcast domain.",
+   "Trunk uses 802.1Q tag (12-bit ID).",
+   "Routing needed between VLANs."
+  ],
+  "pitfalls": [
+   "Expecting VLANs to give security by themselves: misconfigured trunks allow VLAN hopping."
+  ]
+ }
+]

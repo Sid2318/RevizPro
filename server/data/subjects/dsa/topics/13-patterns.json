@@ -1,0 +1,5314 @@
+[
+ {
+  "id": "two-pointers",
+  "section": "Core Patterns",
+  "emoji": "\ud83d\udc49\ud83d\udc48",
+  "title": "Two Pointers",
+  "summary": "Use two indices that move through the data to avoid a nested loop.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Instead of checking every pair with two nested loops (O(n^2)), keep two pointers and move them based on a rule. Each pointer only moves one way, so total work is O(n).",
+    "analogy": "Two people walking toward each other along a corridor."
+   },
+   {
+    "h": "Opposite ends",
+    "p": "Sorted array + pair target: start l = 0 and r = n - 1. If the sum is too small move l right, if too big move r left. Also used for palindromes, container with most water, and reversing."
+   },
+   {
+    "h": "Slow and fast",
+    "p": "Both start at the left. fast reads every item; slow marks where to write the next kept item. Used for removing duplicates, moving zeros, and partitioning in place."
+   },
+   {
+    "h": "When to think of it",
+    "p": "Sorted input, pair/triple sums, in-place rewriting, or comparing from both ends. If the array is not sorted you may need to sort first (O(n log n))."
+   }
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)",
+   "notes": "plus O(n log n) if sorting is needed first"
+  },
+  "visuals": [
+   {
+    "title": "Two-sum on sorted [1, 3, 4, 6, 8, 11], target 10",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def two_sum_sorted(a, target):",
+      "    l, r = 0, len(a) - 1",
+      "    while l < r:",
+      "        s = a[l] + a[r]",
+      "        if s == target:",
+      "            return [l, r]",
+      "        elif s < target:",
+      "            l += 1",
+      "        else:",
+      "            r -= 1",
+      "    return []"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Sorted array: put one pointer at each end. The sum tells us which pointer to move.",
+      "line": 2,
+      "cells": [
+       1,
+       3,
+       4,
+       6,
+       8,
+       11
+      ],
+      "pointers": {
+       "l": 0,
+       "r": 5
+      },
+      "vars": {
+       "l": 0,
+       "r": 5,
+       "target": 10
+      }
+     },
+     {
+      "note": "sum = 1 + 11 = 12.",
+      "line": 4,
+      "states": {
+       "0": "compare",
+       "5": "compare"
+      },
+      "pointers": {
+       "l": 0,
+       "r": 5
+      },
+      "vars": {
+       "l": 0,
+       "r": 5,
+       "sum": 12
+      }
+     },
+     {
+      "note": "12 > 10: need a smaller sum, so move r left to 4.",
+      "line": [
+       9,
+       10
+      ],
+      "states": {},
+      "pointers": {
+       "l": 0,
+       "r": 4
+      },
+      "vars": {
+       "l": 0,
+       "r": 4,
+       "sum": 12
+      }
+     },
+     {
+      "note": "sum = 1 + 8 = 9.",
+      "line": 4,
+      "states": {
+       "0": "compare",
+       "4": "compare"
+      },
+      "pointers": {
+       "l": 0,
+       "r": 4
+      },
+      "vars": {
+       "l": 0,
+       "r": 4,
+       "sum": 9
+      }
+     },
+     {
+      "note": "9 < 10: need a bigger sum, so move l right to 1.",
+      "line": [
+       7,
+       8
+      ],
+      "states": {},
+      "pointers": {
+       "l": 1,
+       "r": 4
+      },
+      "vars": {
+       "l": 1,
+       "r": 4,
+       "sum": 9
+      }
+     },
+     {
+      "note": "sum = 3 + 8 = 11.",
+      "line": 4,
+      "states": {
+       "1": "compare",
+       "4": "compare"
+      },
+      "pointers": {
+       "l": 1,
+       "r": 4
+      },
+      "vars": {
+       "l": 1,
+       "r": 4,
+       "sum": 11
+      }
+     },
+     {
+      "note": "11 > 10: need a smaller sum, so move r left to 3.",
+      "line": [
+       9,
+       10
+      ],
+      "states": {},
+      "pointers": {
+       "l": 1,
+       "r": 3
+      },
+      "vars": {
+       "l": 1,
+       "r": 3,
+       "sum": 11
+      }
+     },
+     {
+      "note": "sum = 3 + 6 = 9.",
+      "line": 4,
+      "states": {
+       "1": "compare",
+       "3": "compare"
+      },
+      "pointers": {
+       "l": 1,
+       "r": 3
+      },
+      "vars": {
+       "l": 1,
+       "r": 3,
+       "sum": 9
+      }
+     },
+     {
+      "note": "9 < 10: need a bigger sum, so move l right to 2.",
+      "line": [
+       7,
+       8
+      ],
+      "states": {},
+      "pointers": {
+       "l": 2,
+       "r": 3
+      },
+      "vars": {
+       "l": 2,
+       "r": 3,
+       "sum": 9
+      }
+     },
+     {
+      "note": "sum = 4 + 6 = 10.",
+      "line": 4,
+      "states": {
+       "2": "compare",
+       "3": "compare"
+      },
+      "pointers": {
+       "l": 2,
+       "r": 3
+      },
+      "vars": {
+       "l": 2,
+       "r": 3,
+       "sum": 10
+      }
+     },
+     {
+      "note": "10 == 10: found the pair at indices 2 and 3.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "2": "found",
+       "3": "found"
+      },
+      "pointers": {
+       "l": 2,
+       "r": 3
+      },
+      "out": "[2, 3]"
+     }
+    ]
+   },
+   {
+    "title": "Remove duplicates in sorted [1, 1, 2, 2, 3, 4] (slow / fast)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def remove_duplicates(a):",
+      "    slow = 1",
+      "    for fast in range(1, len(a)):",
+      "        if a[fast] != a[fast - 1]:",
+      "            a[slow] = a[fast]",
+      "            slow += 1",
+      "    return slow"
+     ]
+    },
+    "frames": [
+     {
+      "note": "slow = where the next unique value goes. fast scans every item.",
+      "line": 2,
+      "cells": [
+       1,
+       1,
+       2,
+       2,
+       3,
+       4
+      ],
+      "states": {
+       "0": "done"
+      },
+      "pointers": {
+       "slow": 1
+      },
+      "vars": {
+       "slow": 1
+      }
+     },
+     {
+      "note": "a[1]=1 vs previous 1: same, skip it.",
+      "line": 4,
+      "states": {
+       "0": "done",
+       "1": "compare"
+      },
+      "pointers": {
+       "slow": 1,
+       "fast": 1
+      },
+      "vars": {
+       "slow": 1,
+       "fast": 1
+      }
+     },
+     {
+      "note": "a[2]=2 vs previous 1: different, it is new.",
+      "line": 4,
+      "states": {
+       "0": "done",
+       "2": "compare"
+      },
+      "pointers": {
+       "slow": 1,
+       "fast": 2
+      },
+      "vars": {
+       "slow": 1,
+       "fast": 2
+      }
+     },
+     {
+      "note": "Copy 2 to a[1], slow becomes 2.",
+      "line": [
+       5,
+       6
+      ],
+      "cells": [
+       1,
+       2,
+       2,
+       2,
+       3,
+       4
+      ],
+      "states": {
+       "0": "done",
+       "1": "done"
+      },
+      "pointers": {
+       "slow": 2,
+       "fast": 2
+      },
+      "vars": {
+       "slow": 2,
+       "fast": 2
+      }
+     },
+     {
+      "note": "a[3]=2 vs previous 2: same, skip it.",
+      "line": 4,
+      "states": {
+       "0": "done",
+       "1": "done",
+       "3": "compare"
+      },
+      "pointers": {
+       "slow": 2,
+       "fast": 3
+      },
+      "vars": {
+       "slow": 2,
+       "fast": 3
+      }
+     },
+     {
+      "note": "a[4]=3 vs previous 2: different, it is new.",
+      "line": 4,
+      "states": {
+       "0": "done",
+       "1": "done",
+       "4": "compare"
+      },
+      "pointers": {
+       "slow": 2,
+       "fast": 4
+      },
+      "vars": {
+       "slow": 2,
+       "fast": 4
+      }
+     },
+     {
+      "note": "Copy 3 to a[2], slow becomes 3.",
+      "line": [
+       5,
+       6
+      ],
+      "cells": [
+       1,
+       2,
+       3,
+       2,
+       3,
+       4
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done"
+      },
+      "pointers": {
+       "slow": 3,
+       "fast": 4
+      },
+      "vars": {
+       "slow": 3,
+       "fast": 4
+      }
+     },
+     {
+      "note": "a[5]=4 vs previous 3: different, it is new.",
+      "line": 4,
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "5": "compare"
+      },
+      "pointers": {
+       "slow": 3,
+       "fast": 5
+      },
+      "vars": {
+       "slow": 3,
+       "fast": 5
+      }
+     },
+     {
+      "note": "Copy 4 to a[3], slow becomes 4.",
+      "line": [
+       5,
+       6
+      ],
+      "cells": [
+       1,
+       2,
+       3,
+       4,
+       3,
+       4
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "pointers": {
+       "slow": 4,
+       "fast": 5
+      },
+      "vars": {
+       "slow": 4,
+       "fast": 5
+      }
+     },
+     {
+      "note": "Unique prefix has length 4: [1, 2, 3, 4].",
+      "line": 7,
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "pointers": {
+       "slow": 4
+      },
+      "vars": {
+       "slow": 4
+      },
+      "out": "4"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Sorted two-sum and remove duplicates",
+    "codes": {
+     "python": "def two_sum_sorted(a, target):\n    l, r = 0, len(a) - 1\n    while l < r:\n        s = a[l] + a[r]\n        if s == target:\n            return [l, r]\n        elif s < target:\n            l += 1\n        else:\n            r -= 1\n    return []\n\ndef remove_duplicates(a):\n    slow = 1\n    for fast in range(1, len(a)):\n        if a[fast] != a[fast - 1]:\n            a[slow] = a[fast]\n            slow += 1\n    return slow\n\nprint(two_sum_sorted([1, 3, 4, 6, 8, 11], 10))   # [2, 3]",
+     "java": "static int[] twoSumSorted(int[] a, int target) {\n    int l = 0, r = a.length - 1;\n    while (l < r) {\n        int s = a[l] + a[r];\n        if (s == target) return new int[]{l, r};\n        else if (s < target) l++;\n        else r--;\n    }\n    return new int[]{};\n}\nstatic int removeDuplicates(int[] a) {\n    int slow = 1;\n    for (int fast = 1; fast < a.length; fast++)\n        if (a[fast] != a[fast - 1]) a[slow++] = a[fast];\n    return slow;\n}",
+     "cpp": "vector<int> twoSumSorted(vector<int>& a, int target) {\n    int l = 0, r = a.size() - 1;\n    while (l < r) {\n        int s = a[l] + a[r];\n        if (s == target) return {l, r};\n        else if (s < target) l++;\n        else r--;\n    }\n    return {};\n}\nint removeDuplicates(vector<int>& a) {\n    int slow = 1;\n    for (int fast = 1; fast < (int)a.size(); fast++)\n        if (a[fast] != a[fast - 1]) a[slow++] = a[fast];\n    return slow;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "Sorted array: put one pointer at each end. The sum tells us which pointer to move.",
+      "state": "[1, 3, 4, 6, 8, 11]  l=0, r=5, target=10"
+     },
+     {
+      "step": "sum = 1 + 11 = 12.",
+      "state": "l=0, r=5, sum=12"
+     },
+     {
+      "step": "sum = 1 + 8 = 9.",
+      "state": "l=0, r=4, sum=9"
+     },
+     {
+      "step": "sum = 3 + 8 = 11.",
+      "state": "l=1, r=4, sum=11"
+     },
+     {
+      "step": "sum = 3 + 6 = 9.",
+      "state": "l=1, r=3, sum=9"
+     },
+     {
+      "step": "sum = 4 + 6 = 10.",
+      "state": "l=2, r=3, sum=10"
+     },
+     {
+      "step": "10 == 10: found the pair at indices 2 and 3.",
+      "state": "10 == 10: found the pair at indices 2 and 3."
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Two pointers turns O(n^2) pair search into O(n) on sorted data.",
+   "Opposite-end and slow/fast are the two main shapes.",
+   "Each pointer moves in one direction only."
+  ],
+  "pitfalls": [
+   "Using it on unsorted data without sorting.",
+   "Moving the wrong pointer after comparing the sum."
+  ]
+ },
+ {
+  "id": "sliding-window",
+  "section": "Core Patterns",
+  "emoji": "\ud83e\ude9f",
+  "title": "Sliding Window",
+  "summary": "Reuse work from the previous window while sliding over a contiguous range.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "For problems about contiguous subarrays or substrings, keep a window [l..r]. When the window moves, add the new item and remove the old one instead of recomputing everything. O(n) instead of O(n*k).",
+    "analogy": "A magnifying glass sliding along a line of text."
+   },
+   {
+    "h": "Fixed size window",
+    "p": "Window length k never changes. Compute the first window, then for each step: window += a[i] - a[i - k]. Used for max/avg sum of size k, anagram checks."
+   },
+   {
+    "h": "Variable size window",
+    "p": "Expand r every step. While the window breaks a rule (like a duplicate), shrink l. Track the best length. Each pointer moves at most n times, so O(n) total."
+   },
+   {
+    "h": "Choosing it",
+    "p": "Keywords: longest / shortest / maximum sum / at most k distinct, over a contiguous subarray or substring. Use a set, counter or running sum to know if the window is valid."
+   }
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1) fixed, O(k) set for variable",
+   "notes": "each index enters and leaves the window once"
+  },
+  "visuals": [
+   {
+    "title": "Fixed window: max sum of 3 consecutive in [2, 1, 5, 1, 3, 2]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def max_sum(a, k):",
+      "    window = sum(a[:k])",
+      "    best = window",
+      "    for i in range(k, len(a)):",
+      "        window += a[i] - a[i - k]",
+      "        best = max(best, window)",
+      "    return best"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Sum the first 3 items: 8. This is our first window and best so far.",
+      "line": [
+       2,
+       3
+      ],
+      "cells": [
+       2,
+       1,
+       5,
+       1,
+       3,
+       2
+      ],
+      "states": {
+       "0": "window",
+       "1": "window",
+       "2": "window"
+      },
+      "vars": {
+       "window": 8,
+       "best": 8
+      }
+     },
+     {
+      "note": "Slide right: add a[3]=1, remove a[0]=2. window = 7. best = 8.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "1": "window",
+       "2": "window",
+       "3": "new",
+       "0": "remove"
+      },
+      "pointers": {
+       "start": 1,
+       "end": 3
+      },
+      "vars": {
+       "i": 3,
+       "window": 7,
+       "best": 8
+      }
+     },
+     {
+      "note": "Slide right: add a[4]=3, remove a[1]=1. window = 9. best = 9.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "2": "window",
+       "3": "window",
+       "4": "new",
+       "1": "remove"
+      },
+      "pointers": {
+       "start": 2,
+       "end": 4
+      },
+      "vars": {
+       "i": 4,
+       "window": 9,
+       "best": 9
+      }
+     },
+     {
+      "note": "Slide right: add a[5]=2, remove a[2]=5. window = 6. best = 9.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "3": "window",
+       "4": "window",
+       "5": "new",
+       "2": "remove"
+      },
+      "pointers": {
+       "start": 3,
+       "end": 5
+      },
+      "vars": {
+       "i": 5,
+       "window": 6,
+       "best": 9
+      }
+     },
+     {
+      "note": "Done. Maximum sum of any 3 consecutive items is 9 (window [5,1,3]).",
+      "line": 7,
+      "vars": {
+       "best": 9
+      },
+      "out": "9"
+     }
+    ]
+   },
+   {
+    "title": "Variable window: longest substring without repeats in \"abcabcbb\"",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def longest_unique(s):",
+      "    seen = set()",
+      "    l = best = 0",
+      "    for r in range(len(s)):",
+      "        while s[r] in seen:",
+      "            seen.remove(s[l])",
+      "            l += 1",
+      "        seen.add(s[r])",
+      "        best = max(best, r - l + 1)",
+      "    return best"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Window [l..r] must contain unique characters. Grow r; shrink l when a repeat appears.",
+      "line": [
+       2,
+       3
+      ],
+      "cells": [
+       "a",
+       "b",
+       "c",
+       "a",
+       "b",
+       "c",
+       "b",
+       "b"
+      ],
+      "vars": {
+       "l": 0,
+       "best": 0
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Add 'a'. Window is \"a\" (length 1). best = 1.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "0": "window"
+      },
+      "pointers": {
+       "l": 0,
+       "r": 0
+      },
+      "vars": {
+       "l": 0,
+       "r": 0,
+       "best": 1
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "a"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Add 'b'. Window is \"ab\" (length 2). best = 2.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "0": "window",
+       "1": "window"
+      },
+      "pointers": {
+       "l": 0,
+       "r": 1
+      },
+      "vars": {
+       "l": 0,
+       "r": 1,
+       "best": 2
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "a",
+         "b"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Add 'c'. Window is \"abc\" (length 3). best = 3.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "0": "window",
+       "1": "window",
+       "2": "window"
+      },
+      "pointers": {
+       "l": 0,
+       "r": 2
+      },
+      "vars": {
+       "l": 0,
+       "r": 2,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "a",
+         "b",
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "'a' is already in the window. Remove 'a' from the left (l = 1).",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "0": "window",
+       "1": "window",
+       "2": "window",
+       "3": "mismatch"
+      },
+      "pointers": {
+       "l": 0,
+       "r": 3
+      },
+      "vars": {
+       "l": 1,
+       "r": 3,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "b",
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Add 'a'. Window is \"bca\" (length 3). best = 3.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "1": "window",
+       "2": "window",
+       "3": "window"
+      },
+      "pointers": {
+       "l": 1,
+       "r": 3
+      },
+      "vars": {
+       "l": 1,
+       "r": 3,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "a",
+         "b",
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "'b' is already in the window. Remove 'b' from the left (l = 2).",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "1": "window",
+       "2": "window",
+       "3": "window",
+       "4": "mismatch"
+      },
+      "pointers": {
+       "l": 1,
+       "r": 4
+      },
+      "vars": {
+       "l": 2,
+       "r": 4,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "a",
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Add 'b'. Window is \"cab\" (length 3). best = 3.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "2": "window",
+       "3": "window",
+       "4": "window"
+      },
+      "pointers": {
+       "l": 2,
+       "r": 4
+      },
+      "vars": {
+       "l": 2,
+       "r": 4,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "a",
+         "b",
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "'c' is already in the window. Remove 'c' from the left (l = 3).",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "2": "window",
+       "3": "window",
+       "4": "window",
+       "5": "mismatch"
+      },
+      "pointers": {
+       "l": 2,
+       "r": 5
+      },
+      "vars": {
+       "l": 3,
+       "r": 5,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "a",
+         "b"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Add 'c'. Window is \"abc\" (length 3). best = 3.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "3": "window",
+       "4": "window",
+       "5": "window"
+      },
+      "pointers": {
+       "l": 3,
+       "r": 5
+      },
+      "vars": {
+       "l": 3,
+       "r": 5,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "a",
+         "b",
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "'b' is already in the window. Remove 'a' from the left (l = 4).",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "3": "window",
+       "4": "window",
+       "5": "window",
+       "6": "mismatch"
+      },
+      "pointers": {
+       "l": 3,
+       "r": 6
+      },
+      "vars": {
+       "l": 4,
+       "r": 6,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "b",
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "'b' is already in the window. Remove 'b' from the left (l = 5).",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "4": "window",
+       "5": "window",
+       "6": "mismatch"
+      },
+      "pointers": {
+       "l": 4,
+       "r": 6
+      },
+      "vars": {
+       "l": 5,
+       "r": 6,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Add 'b'. Window is \"cb\" (length 2). best = 3.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "5": "window",
+       "6": "window"
+      },
+      "pointers": {
+       "l": 5,
+       "r": 6
+      },
+      "vars": {
+       "l": 5,
+       "r": 6,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "b",
+         "c"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "'b' is already in the window. Remove 'c' from the left (l = 6).",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "5": "window",
+       "6": "window",
+       "7": "mismatch"
+      },
+      "pointers": {
+       "l": 5,
+       "r": 7
+      },
+      "vars": {
+       "l": 6,
+       "r": 7,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "b"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "'b' is already in the window. Remove 'b' from the left (l = 7).",
+      "line": [
+       5,
+       6,
+       7
+      ],
+      "states": {
+       "6": "window",
+       "7": "mismatch"
+      },
+      "pointers": {
+       "l": 6,
+       "r": 7
+      },
+      "vars": {
+       "l": 7,
+       "r": 7,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Add 'b'. Window is \"b\" (length 1). best = 3.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "7": "window"
+      },
+      "pointers": {
+       "l": 7,
+       "r": 7
+      },
+      "vars": {
+       "l": 7,
+       "r": 7,
+       "best": 3
+      },
+      "lists": [
+       {
+        "name": "seen",
+        "items": [
+         "b"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Done: the longest unique substring has length 3 (\"abc\").",
+      "line": 10,
+      "vars": {
+       "best": 3
+      },
+      "out": "3"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Max sum of k and longest unique substring",
+    "codes": {
+     "python": "def max_sum(a, k):\n    window = sum(a[:k])\n    best = window\n    for i in range(k, len(a)):\n        window += a[i] - a[i - k]\n        best = max(best, window)\n    return best\n\ndef longest_unique(s):\n    seen = set()\n    l = best = 0\n    for r in range(len(s)):\n        while s[r] in seen:\n            seen.remove(s[l])\n            l += 1\n        seen.add(s[r])\n        best = max(best, r - l + 1)\n    return best\n\nprint(max_sum([2, 1, 5, 1, 3, 2], 3), longest_unique(\"abcabcbb\"))   # 9 3",
+     "java": "static int maxSum(int[] a, int k) {\n    int window = 0;\n    for (int i = 0; i < k; i++) window += a[i];\n    int best = window;\n    for (int i = k; i < a.length; i++) {\n        window += a[i] - a[i - k];\n        best = Math.max(best, window);\n    }\n    return best;\n}\nstatic int longestUnique(String s) {\n    Set<Character> seen = new HashSet<>();\n    int l = 0, best = 0;\n    for (int r = 0; r < s.length(); r++) {\n        while (seen.contains(s.charAt(r))) seen.remove(s.charAt(l++));\n        seen.add(s.charAt(r));\n        best = Math.max(best, r - l + 1);\n    }\n    return best;\n}",
+     "cpp": "int maxSum(vector<int>& a, int k) {\n    int window = 0;\n    for (int i = 0; i < k; i++) window += a[i];\n    int best = window;\n    for (int i = k; i < (int)a.size(); i++) {\n        window += a[i] - a[i - k];\n        best = max(best, window);\n    }\n    return best;\n}\nint longestUnique(string s) {\n    unordered_set<char> seen;\n    int l = 0, best = 0;\n    for (int r = 0; r < (int)s.size(); r++) {\n        while (seen.count(s[r])) seen.erase(s[l++]);\n        seen.insert(s[r]);\n        best = max(best, r - l + 1);\n    }\n    return best;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "Window [l..r] must contain unique characters. Grow r; shrink l when a repeat appears.",
+      "state": "['a', 'b', 'c', 'a', 'b', 'c', 'b', 'b']  l=0, best=0"
+     },
+     {
+      "step": "Add 'a'. Window is \"a\" (length 1). best = 1.",
+      "state": "l=0, r=0, best=1"
+     },
+     {
+      "step": "Add 'b'. Window is \"ab\" (length 2). best = 2.",
+      "state": "l=0, r=1, best=2"
+     },
+     {
+      "step": "Add 'c'. Window is \"abc\" (length 3). best = 3.",
+      "state": "l=0, r=2, best=3"
+     },
+     {
+      "step": "Add 'b'. Window is \"cab\" (length 3). best = 3.",
+      "state": "l=2, r=4, best=3"
+     },
+     {
+      "step": "Add 'c'. Window is \"abc\" (length 3). best = 3.",
+      "state": "l=3, r=5, best=3"
+     },
+     {
+      "step": "Add 'b'. Window is \"cb\" (length 2). best = 3.",
+      "state": "l=5, r=6, best=3"
+     },
+     {
+      "step": "Add 'b'. Window is \"b\" (length 1). best = 3.",
+      "state": "l=7, r=7, best=3"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Contiguous range + best length/sum -> sliding window.",
+   "Fixed: add new, drop old. Variable: grow right, shrink left on violation.",
+   "O(n) because each pointer only moves forward."
+  ],
+  "pitfalls": [
+   "Shrinking with if instead of while.",
+   "Forgetting to update state (set/count) when l moves.",
+   "Negative numbers break \"shrink when sum too large\" logic."
+  ]
+ },
+ {
+  "id": "prefix-sum",
+  "section": "Core Patterns",
+  "emoji": "\u2795",
+  "title": "Prefix Sum",
+  "summary": "Precompute running totals so any range sum is one subtraction.",
+  "concepts": [
+   {
+    "h": "Idea",
+    "p": "Build prefix[i] = a[0] + ... + a[i-1]. Then sum(l..r) = prefix[r+1] - prefix[l]. Preprocessing is O(n); every query is O(1).",
+    "analogy": "A running odometer: distance between two points is the difference of two readings."
+   },
+   {
+    "h": "Why the extra 0",
+    "p": "Starting prefix with 0 makes ranges that start at index 0 work without special cases: sum(0..r) = prefix[r+1] - prefix[0]."
+   },
+   {
+    "h": "Prefix sum + hashmap",
+    "p": "Subarray sum equals k: a subarray (j..i] sums to k when prefix[i] - prefix[j] = k. While scanning, store how often each prefix sum occurred, and look up total - k. This handles negative numbers too and is O(n)."
+   },
+   {
+    "h": "Variations",
+    "p": "2D prefix sums for rectangle sums, difference arrays for range updates, prefix XOR, prefix counts of a character."
+   }
+  ],
+  "complexity": {
+   "time": "O(n) build, O(1) query",
+   "space": "O(n)",
+   "notes": "hashmap version O(n) time, O(n) space"
+  },
+  "visuals": [
+   {
+    "title": "Prefix sums of [3, 1, 4, 2, 5] and the query sum(1..3)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "prefix = [0]",
+      "for x in a:",
+      "    prefix.append(prefix[-1] + x)",
+      "def range_sum(l, r):",
+      "    return prefix[r + 1] - prefix[l]"
+     ]
+    },
+    "frames": [
+     {
+      "note": "prefix[i] = sum of the first i items. prefix[0] = 0 (empty sum).",
+      "line": 1,
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         3,
+         1,
+         4,
+         2,
+         5
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "prefix",
+        "cells": [
+         0,
+         "?",
+         "?",
+         "?",
+         "?",
+         "?"
+        ],
+        "states": {
+         "0": "done"
+        },
+        "pointers": {}
+       }
+      ]
+     },
+     {
+      "note": "prefix[1] = prefix[0] + a[0] = 0 + 3 = 3.",
+      "line": 3,
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         3,
+         1,
+         4,
+         2,
+         5
+        ],
+        "states": {
+         "0": "active"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "prefix",
+        "cells": [
+         0,
+         3,
+         "?",
+         "?",
+         "?",
+         "?"
+        ],
+        "states": {
+         "1": "new",
+         "0": "compare"
+        },
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "x": 3
+      }
+     },
+     {
+      "note": "prefix[2] = prefix[1] + a[1] = 3 + 1 = 4.",
+      "line": 3,
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         3,
+         1,
+         4,
+         2,
+         5
+        ],
+        "states": {
+         "1": "active"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "prefix",
+        "cells": [
+         0,
+         3,
+         4,
+         "?",
+         "?",
+         "?"
+        ],
+        "states": {
+         "2": "new",
+         "1": "compare"
+        },
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "x": 1
+      }
+     },
+     {
+      "note": "prefix[3] = prefix[2] + a[2] = 4 + 4 = 8.",
+      "line": 3,
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         3,
+         1,
+         4,
+         2,
+         5
+        ],
+        "states": {
+         "2": "active"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "prefix",
+        "cells": [
+         0,
+         3,
+         4,
+         8,
+         "?",
+         "?"
+        ],
+        "states": {
+         "3": "new",
+         "2": "compare"
+        },
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "x": 4
+      }
+     },
+     {
+      "note": "prefix[4] = prefix[3] + a[3] = 8 + 2 = 10.",
+      "line": 3,
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         3,
+         1,
+         4,
+         2,
+         5
+        ],
+        "states": {
+         "3": "active"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "prefix",
+        "cells": [
+         0,
+         3,
+         4,
+         8,
+         10,
+         "?"
+        ],
+        "states": {
+         "4": "new",
+         "3": "compare"
+        },
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "x": 2
+      }
+     },
+     {
+      "note": "prefix[5] = prefix[4] + a[4] = 10 + 5 = 15.",
+      "line": 3,
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         3,
+         1,
+         4,
+         2,
+         5
+        ],
+        "states": {
+         "4": "active"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "prefix",
+        "cells": [
+         0,
+         3,
+         4,
+         8,
+         10,
+         15
+        ],
+        "states": {
+         "5": "new",
+         "4": "compare"
+        },
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "x": 5
+      }
+     },
+     {
+      "note": "Query sum of a[1..3] = 1 + 4 + 2. Use prefix[r+1] - prefix[l] = prefix[4] - prefix[1].",
+      "line": [
+       4,
+       5
+      ],
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         3,
+         1,
+         4,
+         2,
+         5
+        ],
+        "states": {
+         "1": "window",
+         "2": "window",
+         "3": "window"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "prefix",
+        "cells": [
+         0,
+         3,
+         4,
+         8,
+         10,
+         15
+        ],
+        "states": {
+         "4": "found",
+         "1": "compare"
+        },
+        "pointers": {}
+       }
+      ],
+      "vars": {
+       "l": 1,
+       "r": 3
+      }
+     },
+     {
+      "note": "10 - 3 = 7. Each query now costs O(1) after O(n) preprocessing.",
+      "line": 5,
+      "arrays": [
+       {
+        "name": "a",
+        "cells": [
+         3,
+         1,
+         4,
+         2,
+         5
+        ],
+        "states": {
+         "1": "found",
+         "2": "found",
+         "3": "found"
+        },
+        "pointers": {}
+       },
+       {
+        "name": "prefix",
+        "cells": [
+         0,
+         3,
+         4,
+         8,
+         10,
+         15
+        ],
+        "states": {
+         "4": "found",
+         "1": "compare"
+        },
+        "pointers": {}
+       }
+      ],
+      "out": "7"
+     }
+    ]
+   },
+   {
+    "title": "Subarrays with sum k=3 in [1, 2, 1, 2, 1] using a hashmap",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def subarray_sum(a, k):",
+      "    count, total = 0, 0",
+      "    seen = {0: 1}",
+      "    for x in a:",
+      "        total += x",
+      "        count += seen.get(total - k, 0)",
+      "        seen[total] = seen.get(total, 0) + 1",
+      "    return count"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Idea: if prefix sum now is total and (total - k) was seen before, the items between sum to k.",
+      "line": [
+       2,
+       3
+      ],
+      "cells": [
+       1,
+       2,
+       1,
+       2,
+       1
+      ],
+      "vars": {
+       "count": 0,
+       "total": 0
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "total = 1. Need earlier prefix -2: seen 0 time(s). count = 0.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "i": 0
+      },
+      "vars": {
+       "x": 1,
+       "total": 1,
+       "total-k": -2,
+       "count": 0
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record prefix sum 1 in the map.",
+      "line": 7,
+      "states": {
+       "0": "active"
+      },
+      "pointers": {
+       "i": 0
+      },
+      "vars": {
+       "total": 1,
+       "count": 0
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "total = 3. Need earlier prefix 0: seen 1 time(s). count = 1.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "0": "done",
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      },
+      "vars": {
+       "x": 2,
+       "total": 3,
+       "total-k": 0,
+       "count": 1
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record prefix sum 3 in the map.",
+      "line": 7,
+      "states": {
+       "0": "done",
+       "1": "active"
+      },
+      "pointers": {
+       "i": 1
+      },
+      "vars": {
+       "total": 3,
+       "count": 1
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1",
+         "3:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "total = 4. Need earlier prefix 1: seen 1 time(s). count = 2.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "active"
+      },
+      "pointers": {
+       "i": 2
+      },
+      "vars": {
+       "x": 1,
+       "total": 4,
+       "total-k": 1,
+       "count": 2
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1",
+         "3:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record prefix sum 4 in the map.",
+      "line": 7,
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "active"
+      },
+      "pointers": {
+       "i": 2
+      },
+      "vars": {
+       "total": 4,
+       "count": 2
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1",
+         "3:1",
+         "4:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "total = 6. Need earlier prefix 3: seen 1 time(s). count = 3.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "active"
+      },
+      "pointers": {
+       "i": 3
+      },
+      "vars": {
+       "x": 2,
+       "total": 6,
+       "total-k": 3,
+       "count": 3
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1",
+         "3:1",
+         "4:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record prefix sum 6 in the map.",
+      "line": 7,
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "active"
+      },
+      "pointers": {
+       "i": 3
+      },
+      "vars": {
+       "total": 6,
+       "count": 3
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1",
+         "3:1",
+         "4:1",
+         "6:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "total = 7. Need earlier prefix 4: seen 1 time(s). count = 4.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "active"
+      },
+      "pointers": {
+       "i": 4
+      },
+      "vars": {
+       "x": 1,
+       "total": 7,
+       "total-k": 4,
+       "count": 4
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1",
+         "3:1",
+         "4:1",
+         "6:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record prefix sum 7 in the map.",
+      "line": 7,
+      "states": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done",
+       "4": "active"
+      },
+      "pointers": {
+       "i": 4
+      },
+      "vars": {
+       "total": 7,
+       "count": 4
+      },
+      "lists": [
+       {
+        "name": "seen (sum:count)",
+        "items": [
+         "0:1",
+         "1:1",
+         "3:1",
+         "4:1",
+         "6:1",
+         "7:1"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Answer: 4 subarrays sum to 3 ([1,2], [2,1], [1,2], [2,1]).",
+      "line": 8,
+      "vars": {
+       "count": 4
+      },
+      "out": "4"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Range sum queries and subarray sum equals k",
+    "codes": {
+     "python": "def build(a):\n    prefix = [0]\n    for x in a:\n        prefix.append(prefix[-1] + x)\n    return prefix\n\ndef range_sum(prefix, l, r):\n    return prefix[r + 1] - prefix[l]\n\ndef subarray_sum(a, k):\n    count, total = 0, 0\n    seen = {0: 1}\n    for x in a:\n        total += x\n        count += seen.get(total - k, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n\np = build([3, 1, 4, 2, 5])\nprint(range_sum(p, 1, 3))                 # 7\nprint(subarray_sum([1, 2, 1, 2, 1], 3))   # 4",
+     "java": "static int subarraySum(int[] a, int k) {\n    Map<Integer, Integer> seen = new HashMap<>();\n    seen.put(0, 1);\n    int count = 0, total = 0;\n    for (int x : a) {\n        total += x;\n        count += seen.getOrDefault(total - k, 0);\n        seen.merge(total, 1, Integer::sum);\n    }\n    return count;\n}\n// prefix: long[] p = new long[n + 1]; p[i+1] = p[i] + a[i]; sum(l..r) = p[r+1] - p[l]",
+     "cpp": "int subarraySum(vector<int>& a, int k) {\n    unordered_map<int, int> seen;\n    seen[0] = 1;\n    int count = 0, total = 0;\n    for (int x : a) {\n        total += x;\n        if (seen.count(total - k)) count += seen[total - k];\n        seen[total]++;\n    }\n    return count;\n}\n// prefix: vector<long long> p(n + 1); p[i+1] = p[i] + a[i];"
+    },
+    "dryRun": [
+     {
+      "step": "Idea: if prefix sum now is total and (total - k) was seen before, the items between sum to k.",
+      "state": "[1, 2, 1, 2, 1]  count=0, total=0"
+     },
+     {
+      "step": "total = 1. Need earlier prefix -2: seen 0 time(s). count = 0.",
+      "state": "x=1, total=1, total-k=-2, count=0"
+     },
+     {
+      "step": "total = 3. Need earlier prefix 0: seen 1 time(s). count = 1.",
+      "state": "x=2, total=3, total-k=0, count=1"
+     },
+     {
+      "step": "total = 4. Need earlier prefix 1: seen 1 time(s). count = 2.",
+      "state": "x=1, total=4, total-k=1, count=2"
+     },
+     {
+      "step": "total = 6. Need earlier prefix 3: seen 1 time(s). count = 3.",
+      "state": "x=2, total=6, total-k=3, count=3"
+     },
+     {
+      "step": "total = 7. Need earlier prefix 4: seen 1 time(s). count = 4.",
+      "state": "x=1, total=7, total-k=4, count=4"
+     },
+     {
+      "step": "Answer: 4 subarrays sum to 3 ([1,2], [2,1], [1,2], [2,1]).",
+      "state": "count=4"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "sum(l..r) = prefix[r+1] - prefix[l].",
+   "Prefix sums + hashmap count subarrays with a given sum, even with negatives.",
+   "O(n) build, O(1) per query."
+  ],
+  "pitfalls": [
+   "Forgetting to seed the map with {0: 1}.",
+   "Off-by-one between prefix index and array index.",
+   "Updating the map before looking up total - k (matters when k = 0)."
+  ]
+ },
+ {
+  "id": "kadane",
+  "section": "Core Patterns",
+  "emoji": "\ud83d\udcc8",
+  "title": "Kadane's Algorithm",
+  "summary": "Find the maximum sum contiguous subarray in one pass.",
+  "concepts": [
+   {
+    "h": "The question",
+    "p": "Given numbers (some negative), find the contiguous block with the largest sum. Brute force checks all O(n^2) blocks; Kadane does it in O(n)."
+   },
+   {
+    "h": "Key decision",
+    "p": "At each item decide: extend the previous subarray, or start fresh here. cur = max(a[i], cur + a[i]). If the running sum became negative it can only hurt, so drop it.",
+    "analogy": "Dropping a debt-ridden partner and starting a new business."
+   },
+   {
+    "h": "Track the best",
+    "p": "best = max(best, cur) after each item. To also return the indices, remember where the current run started and update the best range when best improves."
+   },
+   {
+    "h": "All-negative arrays",
+    "p": "Initialize cur = best = a[0] (not 0) so an all-negative array returns its largest (least negative) element. This is the classic bug."
+   }
+  ],
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(1)",
+   "notes": "a simple dynamic programming idea"
+  },
+  "visuals": [
+   {
+    "title": "Kadane on [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def max_subarray(a):",
+      "    cur = best = a[0]",
+      "    for i in range(1, len(a)):",
+      "        cur = max(a[i], cur + a[i])",
+      "        best = max(best, cur)",
+      "    return best"
+     ]
+    },
+    "frames": [
+     {
+      "note": "cur = best sum of a subarray ENDING here. Start with the first item.",
+      "line": 2,
+      "cells": [
+       -2,
+       1,
+       -3,
+       4,
+       -1,
+       2,
+       1,
+       -5,
+       4
+      ],
+      "states": {
+       "0": "window"
+      },
+      "pointers": {
+       "i": 0
+      },
+      "vars": {
+       "cur": -2,
+       "best": -2
+      }
+     },
+     {
+      "note": "Extending (-1) is worse than starting fresh (1). Restart the window at 1. cur = 1. New best = 1.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "1": "window"
+      },
+      "pointers": {
+       "i": 1
+      },
+      "vars": {
+       "i": 1,
+       "cur": 1,
+       "best": 1
+      }
+     },
+     {
+      "note": "Extend: cur = 1 + -3 = -2.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "1": "window",
+       "2": "window"
+      },
+      "pointers": {
+       "i": 2
+      },
+      "vars": {
+       "i": 2,
+       "cur": -2,
+       "best": 1
+      }
+     },
+     {
+      "note": "Extending (2) is worse than starting fresh (4). Restart the window at 3. cur = 4. New best = 4.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "3": "window"
+      },
+      "pointers": {
+       "i": 3
+      },
+      "vars": {
+       "i": 3,
+       "cur": 4,
+       "best": 4
+      }
+     },
+     {
+      "note": "Extend: cur = 4 + -1 = 3.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "3": "window",
+       "4": "window"
+      },
+      "pointers": {
+       "i": 4
+      },
+      "vars": {
+       "i": 4,
+       "cur": 3,
+       "best": 4
+      }
+     },
+     {
+      "note": "Extend: cur = 3 + 2 = 5. New best = 5.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "3": "window",
+       "4": "window",
+       "5": "window"
+      },
+      "pointers": {
+       "i": 5
+      },
+      "vars": {
+       "i": 5,
+       "cur": 5,
+       "best": 5
+      }
+     },
+     {
+      "note": "Extend: cur = 5 + 1 = 6. New best = 6.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "3": "window",
+       "4": "window",
+       "5": "window",
+       "6": "window"
+      },
+      "pointers": {
+       "i": 6
+      },
+      "vars": {
+       "i": 6,
+       "cur": 6,
+       "best": 6
+      }
+     },
+     {
+      "note": "Extend: cur = 6 + -5 = 1.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "3": "window",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window"
+      },
+      "pointers": {
+       "i": 7
+      },
+      "vars": {
+       "i": 7,
+       "cur": 1,
+       "best": 6
+      }
+     },
+     {
+      "note": "Extend: cur = 1 + 4 = 5.",
+      "line": [
+       4,
+       5
+      ],
+      "states": {
+       "3": "window",
+       "4": "window",
+       "5": "window",
+       "6": "window",
+       "7": "window",
+       "8": "window"
+      },
+      "pointers": {
+       "i": 8
+      },
+      "vars": {
+       "i": 8,
+       "cur": 5,
+       "best": 6
+      }
+     },
+     {
+      "note": "Maximum subarray sum = 6, from index 3 to 6: [4, -1, 2, 1].",
+      "line": 6,
+      "states": {
+       "3": "found",
+       "4": "found",
+       "5": "found",
+       "6": "found"
+      },
+      "vars": {
+       "best": 6
+      },
+      "out": "6"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Kadane's algorithm",
+    "codes": {
+     "python": "def max_subarray(a):\n    cur = best = a[0]\n    for i in range(1, len(a)):\n        cur = max(a[i], cur + a[i])\n        best = max(best, cur)\n    return best\n\nprint(max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]))   # 6",
+     "java": "static int maxSubarray(int[] a) {\n    int cur = a[0], best = a[0];\n    for (int i = 1; i < a.length; i++) {\n        cur = Math.max(a[i], cur + a[i]);\n        best = Math.max(best, cur);\n    }\n    return best;\n}",
+     "cpp": "int maxSubarray(vector<int>& a) {\n    int cur = a[0], best = a[0];\n    for (int i = 1; i < (int)a.size(); i++) {\n        cur = max(a[i], cur + a[i]);\n        best = max(best, cur);\n    }\n    return best;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "cur = best sum of a subarray ENDING here. Start with the first item.",
+      "state": "[-2, 1, -3, 4, -1, 2, 1, -5, 4]  cur=-2, best=-2"
+     },
+     {
+      "step": "Extending (-1) is worse than starting fresh (1). Restart the window at 1. cur = 1. New best = 1.",
+      "state": "i=1, cur=1, best=1"
+     },
+     {
+      "step": "Extending (2) is worse than starting fresh (4). Restart the window at 3. cur = 4. New best = 4.",
+      "state": "i=3, cur=4, best=4"
+     },
+     {
+      "step": "Extend: cur = 4 + -1 = 3.",
+      "state": "i=4, cur=3, best=4"
+     },
+     {
+      "step": "Extend: cur = 3 + 2 = 5. New best = 5.",
+      "state": "i=5, cur=5, best=5"
+     },
+     {
+      "step": "Extend: cur = 5 + 1 = 6. New best = 6.",
+      "state": "i=6, cur=6, best=6"
+     },
+     {
+      "step": "Extend: cur = 1 + 4 = 5.",
+      "state": "i=8, cur=5, best=6"
+     },
+     {
+      "step": "Maximum subarray sum = 6, from index 3 to 6: [4, -1, 2, 1].",
+      "state": "best=6"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "cur = best sum ending at i; best = overall.",
+   "Extend or restart: cur = max(a[i], cur + a[i]).",
+   "O(n) time, O(1) space."
+  ],
+  "pitfalls": [
+   "Initializing best = 0 fails on all-negative input.",
+   "Confusing subarray (contiguous) with subsequence."
+  ]
+ },
+ {
+  "id": "backtracking",
+  "section": "Core Patterns",
+  "emoji": "\ud83e\udde9",
+  "title": "Backtracking",
+  "summary": "Build a solution step by step; undo a choice when it leads nowhere.",
+  "concepts": [
+   {
+    "h": "Choose, explore, un-choose",
+    "p": "Backtracking explores a tree of decisions with recursion. Make a choice (append), recurse on the rest, then undo the choice (pop) so the next option starts clean. It is brute force with pruning.",
+    "analogy": "Walking a maze and retreating from dead ends."
+   },
+   {
+    "h": "Subsets and permutations",
+    "p": "Subsets: at each step decide which later item to add; record the path at every node (2^n results). Permutations: each position may use any unused item (n! results), tracked with a used[] array."
+   },
+   {
+    "h": "Pruning",
+    "p": "Stop exploring a branch as soon as it cannot work. N-Queens checks column and diagonal conflicts before placing, so most of the board is never explored."
+   },
+   {
+    "h": "Cost",
+    "p": "Subsets O(n * 2^n), permutations O(n * n!), N-Queens roughly O(n!) but much less with pruning. Space is the recursion depth O(n) plus the output."
+   },
+   {
+    "h": "Template",
+    "p": "def dfs(state): if complete: save; for choice in options: if valid: apply; dfs(next); undo."
+   }
+  ],
+  "complexity": {
+   "time": "subsets O(n*2^n), permutations O(n*n!)",
+   "space": "O(n) recursion depth",
+   "notes": "pruning cuts the search drastically"
+  },
+  "visuals": [
+   {
+    "title": "Subsets of [1, 2, 3]: choose, explore, un-choose",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def subsets(nums):",
+      "    res, path = [], []",
+      "    def dfs(start):",
+      "        res.append(path[:])",
+      "        for i in range(start, len(nums)):",
+      "            path.append(nums[i])",
+      "            dfs(i + 1)",
+      "            path.pop()",
+      "    dfs(0)",
+      "    return res"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Start with an empty path. Every node of the decision tree is one subset.",
+      "line": 2,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "lists": [
+       {
+        "name": "path",
+        "items": [],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record the current path [] as a subset. Total subsets so far: 1.",
+      "line": 4,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {},
+      "vars": {
+       "start": 0
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record the current path [1] as a subset. Total subsets so far: 2.",
+      "line": 4,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active"
+      },
+      "vars": {
+       "start": 1
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record the current path [1, 2] as a subset. Total subsets so far: 3.",
+      "line": 4,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active"
+      },
+      "vars": {
+       "start": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record the current path [1, 2, 3] as a subset. Total subsets so far: 4.",
+      "line": 4,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "start": 3
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Backtrack: remove 3 so the path is [1, 2], then try the next choice.",
+      "line": 8,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active"
+      },
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Backtrack: remove 2 so the path is [1], then try the next choice.",
+      "line": 8,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active"
+      },
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record the current path [1, 3] as a subset. Total subsets so far: 5.",
+      "line": 4,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "2": "active"
+      },
+      "vars": {
+       "start": 3
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Backtrack: remove 3 so the path is [1], then try the next choice.",
+      "line": 8,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active"
+      },
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Backtrack: remove 1 so the path is [], then try the next choice.",
+      "line": 8,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {},
+      "vars": {
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record the current path [2] as a subset. Total subsets so far: 6.",
+      "line": 4,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "1": "active"
+      },
+      "vars": {
+       "start": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]",
+         "[2]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record the current path [2, 3] as a subset. Total subsets so far: 7.",
+      "line": 4,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "start": 3
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]",
+         "[2]",
+         "[2, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Backtrack: remove 3 so the path is [2], then try the next choice.",
+      "line": 8,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "1": "active"
+      },
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]",
+         "[2]",
+         "[2, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Backtrack: remove 2 so the path is [], then try the next choice.",
+      "line": 8,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {},
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]",
+         "[2]",
+         "[2, 3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Record the current path [3] as a subset. Total subsets so far: 8.",
+      "line": 4,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "2": "active"
+      },
+      "vars": {
+       "start": 3
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]",
+         "[2]",
+         "[2, 3]",
+         "[3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Backtrack: remove 3 so the path is [], then try the next choice.",
+      "line": 8,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {},
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]",
+         "[2]",
+         "[2, 3]",
+         "[3]"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "All 2^3 = 8 subsets found.",
+      "line": 10,
+      "lists": [
+       {
+        "name": "path",
+        "items": [],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "[]",
+         "[1]",
+         "[1, 2]",
+         "[1, 2, 3]",
+         "[1, 3]",
+         "[2]",
+         "[2, 3]",
+         "[3]"
+        ],
+        "kind": "list"
+       }
+      ],
+      "out": "8"
+     }
+    ]
+   },
+   {
+    "title": "Permutations of [1, 2, 3]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def permute(nums):",
+      "    res, path, used = [], [], [False] * len(nums)",
+      "    def dfs():",
+      "        if len(path) == len(nums):",
+      "            res.append(path[:])",
+      "            return",
+      "        for i in range(len(nums)):",
+      "            if used[i]: continue",
+      "            used[i] = True",
+      "            path.append(nums[i])",
+      "            dfs()",
+      "            path.pop()",
+      "            used[i] = False",
+      "    dfs()",
+      "    return res"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Each position picks any unused number. used[] marks numbers already in the path.",
+      "line": 2,
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "lists": [
+       {
+        "name": "path",
+        "items": [],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 1. Path = [1].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active"
+      },
+      "vars": {
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 2. Path = [1, 2].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active"
+      },
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 3. Path = [1, 2, 3].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Path is full: save permutation [1, 2, 3].",
+      "line": [
+       4,
+       5
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found"
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         2,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 3. Path = [1, 3].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 2. Path = [1, 3, 2].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Path is full: save permutation [1, 3, 2].",
+      "line": [
+       4,
+       5
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found"
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         1,
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 2. Path = [2].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "1": "active"
+      },
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 1. Path = [2, 1].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active"
+      },
+      "vars": {
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2,
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 3. Path = [2, 1, 3].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2,
+         1,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Path is full: save permutation [2, 1, 3].",
+      "line": [
+       4,
+       5
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found"
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2,
+         1,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 3. Path = [2, 3].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2,
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 1. Path = [2, 3, 1].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2,
+         3,
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Path is full: save permutation [2, 3, 1].",
+      "line": [
+       4,
+       5
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found"
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         2,
+         3,
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 3. Path = [3].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "2": "active"
+      },
+      "vars": {
+       "i": 2
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         3
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 1. Path = [3, 1].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         3,
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 2. Path = [3, 1, 2].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         3,
+         1,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Path is full: save permutation [3, 1, 2].",
+      "line": [
+       4,
+       5
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found"
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         3,
+         1,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231",
+         "312"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 2. Path = [3, 2].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 1
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         3,
+         2
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231",
+         "312"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Choose 1. Path = [3, 2, 1].",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "active",
+       "1": "active",
+       "2": "active"
+      },
+      "vars": {
+       "i": 0
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         3,
+         2,
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231",
+         "312"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "Path is full: save permutation [3, 2, 1].",
+      "line": [
+       4,
+       5
+      ],
+      "cells": [
+       1,
+       2,
+       3
+      ],
+      "states": {
+       "0": "found",
+       "1": "found",
+       "2": "found"
+      },
+      "lists": [
+       {
+        "name": "path",
+        "items": [
+         3,
+         2,
+         1
+        ],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231",
+         "312",
+         "321"
+        ],
+        "kind": "list"
+       }
+      ]
+     },
+     {
+      "note": "All 3! = 6 permutations generated. Backtracking undid each choice to try the next.",
+      "line": 15,
+      "lists": [
+       {
+        "name": "path",
+        "items": [],
+        "kind": "list"
+       },
+       {
+        "name": "result",
+        "items": [
+         "123",
+         "132",
+         "213",
+         "231",
+         "312",
+         "321"
+        ],
+        "kind": "list"
+       }
+      ],
+      "out": "6"
+     }
+    ]
+   },
+   {
+    "title": "4-Queens: place one queen per row, backtrack on dead ends",
+    "kind": "grid",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def solve(row):",
+      "    if row == n:",
+      "        return True",
+      "    for col in range(n):",
+      "        if safe(row, col):",
+      "            board[row] = col",
+      "            if solve(row + 1): return True",
+      "            board[row] = -1",
+      "    return False"
+     ]
+    },
+    "rowLabels": [
+     "r0",
+     "r1",
+     "r2",
+     "r3"
+    ],
+    "colLabels": [
+     "c0",
+     "c1",
+     "c2",
+     "c3"
+    ],
+    "frames": [
+     {
+      "note": "Empty 4x4 board. Place queens row by row; no two may share a column or diagonal.",
+      "line": 1,
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "vars": {
+       "n": 4
+      }
+     },
+     {
+      "note": "Row 0, col 0 is safe (no queen in same column or diagonal). Place a queen.",
+      "line": [
+       5,
+       6
+      ],
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "new"
+      },
+      "vars": {
+       "row": 0,
+       "col": 0
+      }
+     },
+     {
+      "note": "Row 1, col 2 is safe (no queen in same column or diagonal). Place a queen.",
+      "line": [
+       5,
+       6
+      ],
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "Q",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,2": "new"
+      },
+      "vars": {
+       "row": 1,
+       "col": 2
+      }
+     },
+     {
+      "note": "Row 2: every column is attacked. Return False and backtrack to the previous row.",
+      "line": [
+       4,
+       5,
+       9
+      ],
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "Q",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,2": "active",
+       "2,0": "error",
+       "2,1": "error",
+       "2,2": "error",
+       "2,3": "error"
+      },
+      "vars": {
+       "row": 2
+      }
+     },
+     {
+      "note": "Dead end below. Remove the queen from row 1, col 2 and try the next column.",
+      "line": 8,
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,2": "remove"
+      },
+      "vars": {
+       "row": 1,
+       "col": 2
+      }
+     },
+     {
+      "note": "Row 1, col 3 is safe (no queen in same column or diagonal). Place a queen.",
+      "line": [
+       5,
+       6
+      ],
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "Q"
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,3": "new"
+      },
+      "vars": {
+       "row": 1,
+       "col": 3
+      }
+     },
+     {
+      "note": "Row 2, col 1 is safe (no queen in same column or diagonal). Place a queen.",
+      "line": [
+       5,
+       6
+      ],
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "Q"
+       ],
+       [
+        "",
+        "Q",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,3": "active",
+       "2,1": "new"
+      },
+      "vars": {
+       "row": 2,
+       "col": 1
+      }
+     },
+     {
+      "note": "Row 3: every column is attacked. Return False and backtrack to the previous row.",
+      "line": [
+       4,
+       5,
+       9
+      ],
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "Q"
+       ],
+       [
+        "",
+        "Q",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,3": "active",
+       "2,1": "active",
+       "3,0": "error",
+       "3,1": "error",
+       "3,2": "error",
+       "3,3": "error"
+      },
+      "vars": {
+       "row": 3
+      }
+     },
+     {
+      "note": "Dead end below. Remove the queen from row 2, col 1 and try the next column.",
+      "line": 8,
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "Q"
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,3": "active",
+       "2,1": "remove"
+      },
+      "vars": {
+       "row": 2,
+       "col": 1
+      }
+     },
+     {
+      "note": "Dead end below. Remove the queen from row 1, col 3 and try the next column.",
+      "line": 8,
+      "grid": [
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "active",
+       "1,3": "remove"
+      },
+      "vars": {
+       "row": 1,
+       "col": 3
+      }
+     },
+     {
+      "note": "Dead end below. Remove the queen from row 0, col 0 and try the next column.",
+      "line": 8,
+      "grid": [
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,0": "remove"
+      },
+      "vars": {
+       "row": 0,
+       "col": 0
+      }
+     },
+     {
+      "note": "Row 0, col 1 is safe (no queen in same column or diagonal). Place a queen.",
+      "line": [
+       5,
+       6
+      ],
+      "grid": [
+       [
+        "",
+        "Q",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,1": "new"
+      },
+      "vars": {
+       "row": 0,
+       "col": 1
+      }
+     },
+     {
+      "note": "Row 1, col 3 is safe (no queen in same column or diagonal). Place a queen.",
+      "line": [
+       5,
+       6
+      ],
+      "grid": [
+       [
+        "",
+        "Q",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "Q"
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,1": "active",
+       "1,3": "new"
+      },
+      "vars": {
+       "row": 1,
+       "col": 3
+      }
+     },
+     {
+      "note": "Row 2, col 0 is safe (no queen in same column or diagonal). Place a queen.",
+      "line": [
+       5,
+       6
+      ],
+      "grid": [
+       [
+        "",
+        "Q",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "Q"
+       ],
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "states": {
+       "0,1": "active",
+       "1,3": "active",
+       "2,0": "new"
+      },
+      "vars": {
+       "row": 2,
+       "col": 0
+      }
+     },
+     {
+      "note": "Row 3, col 2 is safe (no queen in same column or diagonal). Place a queen.",
+      "line": [
+       5,
+       6
+      ],
+      "grid": [
+       [
+        "",
+        "Q",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "Q"
+       ],
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "Q",
+        ""
+       ]
+      ],
+      "states": {
+       "0,1": "active",
+       "1,3": "active",
+       "2,0": "active",
+       "3,2": "new"
+      },
+      "vars": {
+       "row": 3,
+       "col": 2
+      }
+     },
+     {
+      "note": "All 4 queens placed with no attacks. Solution found!",
+      "line": 3,
+      "grid": [
+       [
+        "",
+        "Q",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "Q"
+       ],
+       [
+        "Q",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "Q",
+        ""
+       ]
+      ],
+      "states": {
+       "0,1": "found",
+       "1,3": "found",
+       "2,0": "found",
+       "3,2": "found"
+      },
+      "vars": {
+       "board": [
+        1,
+        3,
+        0,
+        2
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Subsets and N-Queens",
+    "codes": {
+     "python": "def subsets(nums):\n    res, path = [], []\n    def dfs(start):\n        res.append(path[:])\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            dfs(i + 1)\n            path.pop()\n    dfs(0)\n    return res\n\ndef n_queens(n):\n    board = [-1] * n          # board[row] = column of the queen\n    def safe(r, c):\n        return all(board[q] != c and abs(board[q] - c) != r - q for q in range(r))\n    def solve(row):\n        if row == n: return True\n        for col in range(n):\n            if safe(row, col):\n                board[row] = col\n                if solve(row + 1): return True\n                board[row] = -1\n        return False\n    return board if solve(0) else None\n\nprint(subsets([1, 2, 3]))\nprint(n_queens(4))   # [1, 3, 0, 2]",
+     "java": "static void dfs(int[] nums, int start, List<Integer> path, List<List<Integer>> res) {\n    res.add(new ArrayList<>(path));\n    for (int i = start; i < nums.length; i++) {\n        path.add(nums[i]);\n        dfs(nums, i + 1, path, res);\n        path.remove(path.size() - 1);\n    }\n}\nstatic boolean safe(int[] b, int r, int c) {\n    for (int q = 0; q < r; q++)\n        if (b[q] == c || Math.abs(b[q] - c) == r - q) return false;\n    return true;\n}\nstatic boolean solve(int[] b, int row) {\n    if (row == b.length) return true;\n    for (int col = 0; col < b.length; col++) {\n        if (safe(b, row, col)) {\n            b[row] = col;\n            if (solve(b, row + 1)) return true;\n            b[row] = -1;\n        }\n    }\n    return false;\n}",
+     "cpp": "void dfs(vector<int>& nums, int start, vector<int>& path, vector<vector<int>>& res) {\n    res.push_back(path);\n    for (int i = start; i < (int)nums.size(); i++) {\n        path.push_back(nums[i]);\n        dfs(nums, i + 1, path, res);\n        path.pop_back();\n    }\n}\nbool safe(vector<int>& b, int r, int c) {\n    for (int q = 0; q < r; q++)\n        if (b[q] == c || abs(b[q] - c) == r - q) return false;\n    return true;\n}\nbool solve(vector<int>& b, int row) {\n    if (row == (int)b.size()) return true;\n    for (int col = 0; col < (int)b.size(); col++) {\n        if (safe(b, row, col)) {\n            b[row] = col;\n            if (solve(b, row + 1)) return true;\n            b[row] = -1;\n        }\n    }\n    return false;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "subsets([1,2,3])",
+      "state": "[], [1], [1,2], [1,2,3], [1,3], [2], [2,3], [3]"
+     },
+     {
+      "step": "n_queens(4) row 0",
+      "state": "col 0 placed -> row 1 col 2 -> row 2 dead end -> backtrack"
+     },
+     {
+      "step": "final board",
+      "state": "[1, 3, 0, 2]: queens at (0,1) (1,3) (2,0) (3,2)"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "Choose, explore, un-choose.",
+   "Prune invalid branches early.",
+   "Subsets = 2^n, permutations = n!."
+  ],
+  "pitfalls": [
+   "Forgetting to undo (pop / used[i] = False).",
+   "Appending path without copying (use path[:]).",
+   "Duplicates in input need sorting and skipping equal siblings."
+  ]
+ },
+ {
+  "id": "bit-manipulation",
+  "section": "Core Patterns",
+  "emoji": "\ud83d\udd23",
+  "title": "Bit Manipulation",
+  "summary": "Work directly on the binary digits of numbers for fast, memory-free tricks.",
+  "concepts": [
+   {
+    "h": "Operators",
+    "p": "AND (&) is 1 only if both bits are 1. OR (|) is 1 if either is 1. XOR (^) is 1 if bits differ. NOT (~) flips all bits. << k multiplies by 2^k, >> k divides by 2^k."
+   },
+   {
+    "h": "XOR facts",
+    "p": "x ^ x = 0, x ^ 0 = x, and XOR is order-independent. So XOR of a list where every number appears twice except one leaves the single one. Also swaps two numbers without a temp."
+   },
+   {
+    "h": "Handy tricks",
+    "p": "Check bit i: (n >> i) & 1. Set bit i: n | (1 << i). Clear: n & ~(1 << i). Toggle: n ^ (1 << i). Odd test: n & 1. Power of two: n > 0 and n & (n - 1) == 0. Clear lowest set bit: n & (n - 1). Lowest set bit: n & -n."
+   },
+   {
+    "h": "Count set bits",
+    "p": "Kernighan: each n &= n - 1 removes exactly one 1-bit, so the loop runs once per set bit. Python also has bin(n).count(\"1\") or n.bit_count()."
+   },
+   {
+    "h": "Bitmasks",
+    "p": "An int can represent a set of up to 32 or 64 items (one bit per item). Loop mask from 0 to 2^n - 1 to enumerate all subsets in O(2^n)."
+   }
+  ],
+  "complexity": {
+   "time": "O(1) per operation; O(bits) loops",
+   "space": "O(1)",
+   "notes": "Kernighan loop runs once per set bit"
+  },
+  "visuals": [
+   {
+    "title": "Bitwise operators on 5 (0101) and 3 (0011)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "a, b = 5, 3",
+      "a & b   # AND: 1 only if both bits are 1",
+      "a | b   # OR: 1 if either bit is 1",
+      "a ^ b   # XOR: 1 if bits differ",
+      "~a      # NOT (flip every bit)",
+      "a << 1  # shift left = multiply by 2"
+     ]
+    },
+    "frames": [
+     {
+      "note": "Write both numbers in binary, 4 bits each. Operators work on every bit position independently.",
+      "line": 1,
+      "arrays": [
+       {
+        "name": "a=5",
+        "cells": [
+         "0",
+         "1",
+         "0",
+         "1"
+        ]
+       },
+       {
+        "name": "b=3",
+        "cells": [
+         "0",
+         "0",
+         "1",
+         "1"
+        ]
+       }
+      ]
+     },
+     {
+      "note": "AND keeps a 1 only where both have 1. 0101 & 0011 = 0001 = 1.",
+      "line": 2,
+      "arrays": [
+       {
+        "name": "a=5",
+        "cells": [
+         "0",
+         "1",
+         "0",
+         "1"
+        ]
+       },
+       {
+        "name": "b=3",
+        "cells": [
+         "0",
+         "0",
+         "1",
+         "1"
+        ]
+       },
+       {
+        "name": "a & b",
+        "cells": [
+         "0",
+         "0",
+         "0",
+         "1"
+        ],
+        "states": {
+         "3": "found"
+        }
+       }
+      ],
+      "out": "a & b = 1"
+     },
+     {
+      "note": "OR gives 1 where either has 1. 0101 | 0011 = 0111 = 7.",
+      "line": 3,
+      "arrays": [
+       {
+        "name": "a=5",
+        "cells": [
+         "0",
+         "1",
+         "0",
+         "1"
+        ]
+       },
+       {
+        "name": "b=3",
+        "cells": [
+         "0",
+         "0",
+         "1",
+         "1"
+        ]
+       },
+       {
+        "name": "a | b",
+        "cells": [
+         "0",
+         "1",
+         "1",
+         "1"
+        ],
+        "states": {
+         "1": "found",
+         "2": "found",
+         "3": "found"
+        }
+       }
+      ],
+      "out": "a | b = 7"
+     },
+     {
+      "note": "XOR gives 1 where the bits differ. 0101 ^ 0011 = 0110 = 6. Note x ^ x = 0.",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "a=5",
+        "cells": [
+         "0",
+         "1",
+         "0",
+         "1"
+        ]
+       },
+       {
+        "name": "b=3",
+        "cells": [
+         "0",
+         "0",
+         "1",
+         "1"
+        ]
+       },
+       {
+        "name": "a ^ b",
+        "cells": [
+         "0",
+         "1",
+         "1",
+         "0"
+        ],
+        "states": {
+         "1": "found",
+         "2": "found"
+        }
+       }
+      ],
+      "out": "a ^ b = 6"
+     },
+     {
+      "note": "Shift left by 1 moves every bit left: 0101 -> 1010. That multiplies by 2 (5 -> 10). Shift right divides by 2.",
+      "line": 6,
+      "arrays": [
+       {
+        "name": "a=5",
+        "cells": [
+         "0",
+         "1",
+         "0",
+         "1"
+        ]
+       },
+       {
+        "name": "b=3",
+        "cells": [
+         "0",
+         "0",
+         "1",
+         "1"
+        ]
+       },
+       {
+        "name": "a << 1",
+        "cells": [
+         "1",
+         "0",
+         "1",
+         "0"
+        ],
+        "states": {
+         "0": "new",
+         "1": "new",
+         "2": "new",
+         "3": "new"
+        }
+       }
+      ],
+      "out": "10"
+     }
+    ]
+   },
+   {
+    "title": "Count set bits of 13 (1101) with n & (n - 1)",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def count_bits(n):",
+      "    count = 0",
+      "    while n:",
+      "        n &= n - 1",
+      "        count += 1",
+      "    return count"
+     ]
+    },
+    "frames": [
+     {
+      "note": "n = 13 = 1101. n & (n-1) clears the lowest set bit. Count how many times until n is 0.",
+      "line": 2,
+      "arrays": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "1",
+         "0",
+         "1"
+        ],
+        "states": {
+         "0": "active",
+         "1": "active",
+         "3": "active"
+        }
+       }
+      ],
+      "vars": {
+       "n": 13,
+       "count": 0
+      }
+     },
+     {
+      "note": "n-1 = 12 flips the lowest 1 and the zeros after it. n & (n-1) = 12 (1100).",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "1",
+         "0",
+         "1"
+        ],
+        "states": {
+         "0": "active",
+         "1": "active",
+         "3": "active"
+        }
+       },
+       {
+        "name": "n-1",
+        "cells": [
+         "1",
+         "1",
+         "0",
+         "0"
+        ]
+       },
+       {
+        "name": "n & (n-1)",
+        "cells": [
+         "1",
+         "1",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "new",
+         "1": "new"
+        }
+       }
+      ],
+      "vars": {
+       "n": 13,
+       "count": 0
+      }
+     },
+     {
+      "note": "count = 1. n is now 12.",
+      "line": 5,
+      "arrays": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "1",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "active",
+         "1": "active"
+        }
+       }
+      ],
+      "vars": {
+       "n": 12,
+       "count": 1
+      }
+     },
+     {
+      "note": "n-1 = 11 flips the lowest 1 and the zeros after it. n & (n-1) = 8 (1000).",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "1",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "active",
+         "1": "active"
+        }
+       },
+       {
+        "name": "n-1",
+        "cells": [
+         "1",
+         "0",
+         "1",
+         "1"
+        ]
+       },
+       {
+        "name": "n & (n-1)",
+        "cells": [
+         "1",
+         "0",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "new"
+        }
+       }
+      ],
+      "vars": {
+       "n": 12,
+       "count": 1
+      }
+     },
+     {
+      "note": "count = 2. n is now 8.",
+      "line": 5,
+      "arrays": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "0",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "active"
+        }
+       }
+      ],
+      "vars": {
+       "n": 8,
+       "count": 2
+      }
+     },
+     {
+      "note": "n-1 = 7 flips the lowest 1 and the zeros after it. n & (n-1) = 0 (0000).",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "0",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "active"
+        }
+       },
+       {
+        "name": "n-1",
+        "cells": [
+         "0",
+         "1",
+         "1",
+         "1"
+        ]
+       },
+       {
+        "name": "n & (n-1)",
+        "cells": [
+         "0",
+         "0",
+         "0",
+         "0"
+        ],
+        "states": {}
+       }
+      ],
+      "vars": {
+       "n": 8,
+       "count": 2
+      }
+     },
+     {
+      "note": "count = 3. n is now 0.",
+      "line": 5,
+      "arrays": [
+       {
+        "name": "n",
+        "cells": [
+         "0",
+         "0",
+         "0",
+         "0"
+        ],
+        "states": {}
+       }
+      ],
+      "vars": {
+       "n": 0,
+       "count": 3
+      }
+     },
+     {
+      "note": "n is 0: 13 has 3 set bits. The loop ran once per set bit, not once per bit.",
+      "line": 6,
+      "arrays": [
+       {
+        "name": "n",
+        "cells": [
+         "0",
+         "0",
+         "0",
+         "0"
+        ],
+        "states": {}
+       }
+      ],
+      "vars": {
+       "count": 3
+      },
+      "out": "3"
+     }
+    ]
+   },
+   {
+    "title": "Single number: XOR cancels pairs in [4, 1, 2, 1, 2]",
+    "kind": "array",
+    "code": {
+     "lang": "python",
+     "lines": [
+      "def single_number(nums):",
+      "    x = 0",
+      "    for v in nums:",
+      "        x ^= v",
+      "    return x"
+     ]
+    },
+    "frames": [
+     {
+      "note": "x starts at 0 (000). XOR with a number twice gives back the original, so pairs cancel.",
+      "line": 2,
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         4,
+         1,
+         2,
+         1,
+         2
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "x (=0)",
+        "cells": [
+         "0",
+         "0",
+         "0"
+        ],
+        "states": {}
+       }
+      ],
+      "vars": {
+       "x": 0
+      }
+     },
+     {
+      "note": "x ^= 4 (100) gives 100 = 4.",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         4,
+         1,
+         2,
+         1,
+         2
+        ],
+        "states": {
+         "0": "active"
+        },
+        "pointers": {
+         "v": 0
+        }
+       },
+       {
+        "name": "x (=4)",
+        "cells": [
+         "1",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "found"
+        }
+       }
+      ],
+      "vars": {
+       "v": 4,
+       "x": 4
+      }
+     },
+     {
+      "note": "x ^= 1 (001) gives 101 = 5.",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         4,
+         1,
+         2,
+         1,
+         2
+        ],
+        "states": {
+         "1": "active"
+        },
+        "pointers": {
+         "v": 1
+        }
+       },
+       {
+        "name": "x (=5)",
+        "cells": [
+         "1",
+         "0",
+         "1"
+        ],
+        "states": {
+         "0": "found",
+         "2": "found"
+        }
+       }
+      ],
+      "vars": {
+       "v": 1,
+       "x": 5
+      }
+     },
+     {
+      "note": "x ^= 2 (010) gives 111 = 7.",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         4,
+         1,
+         2,
+         1,
+         2
+        ],
+        "states": {
+         "2": "active"
+        },
+        "pointers": {
+         "v": 2
+        }
+       },
+       {
+        "name": "x (=7)",
+        "cells": [
+         "1",
+         "1",
+         "1"
+        ],
+        "states": {
+         "0": "found",
+         "1": "found",
+         "2": "found"
+        }
+       }
+      ],
+      "vars": {
+       "v": 2,
+       "x": 7
+      }
+     },
+     {
+      "note": "x ^= 1 (001) gives 110 = 6.",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         4,
+         1,
+         2,
+         1,
+         2
+        ],
+        "states": {
+         "3": "active"
+        },
+        "pointers": {
+         "v": 3
+        }
+       },
+       {
+        "name": "x (=6)",
+        "cells": [
+         "1",
+         "1",
+         "0"
+        ],
+        "states": {
+         "0": "found",
+         "1": "found"
+        }
+       }
+      ],
+      "vars": {
+       "v": 1,
+       "x": 6
+      }
+     },
+     {
+      "note": "x ^= 2 (010) gives 100 = 4.",
+      "line": 4,
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         4,
+         1,
+         2,
+         1,
+         2
+        ],
+        "states": {
+         "4": "active"
+        },
+        "pointers": {
+         "v": 4
+        }
+       },
+       {
+        "name": "x (=4)",
+        "cells": [
+         "1",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "found"
+        }
+       }
+      ],
+      "vars": {
+       "v": 2,
+       "x": 4
+      }
+     },
+     {
+      "note": "Every paired number cancelled itself. The single number is 4.",
+      "line": 5,
+      "arrays": [
+       {
+        "name": "nums",
+        "cells": [
+         4,
+         1,
+         2,
+         1,
+         2
+        ],
+        "states": {},
+        "pointers": {}
+       },
+       {
+        "name": "x (=4)",
+        "cells": [
+         "1",
+         "0",
+         "0"
+        ],
+        "states": {
+         "0": "found"
+        }
+       }
+      ],
+      "vars": {
+       "x": 4
+      },
+      "out": "4"
+     }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Bit tricks",
+    "codes": {
+     "python": "def is_power_of_two(n):\n    return n > 0 and (n & (n - 1)) == 0\n\ndef count_bits(n):\n    count = 0\n    while n:\n        n &= n - 1\n        count += 1\n    return count\n\ndef single_number(nums):\n    x = 0\n    for v in nums:\n        x ^= v\n    return x\n\nprint(is_power_of_two(16), is_power_of_two(18))   # True False\nprint(count_bits(13))                              # 3\nprint(single_number([4, 1, 2, 1, 2]))              # 4",
+     "java": "static boolean isPowerOfTwo(int n) { return n > 0 && (n & (n - 1)) == 0; }\nstatic int countBits(int n) {\n    int count = 0;\n    while (n != 0) { n &= n - 1; count++; }   // or Integer.bitCount(n)\n    return count;\n}\nstatic int singleNumber(int[] nums) {\n    int x = 0;\n    for (int v : nums) x ^= v;\n    return x;\n}",
+     "cpp": "bool isPowerOfTwo(int n) { return n > 0 && (n & (n - 1)) == 0; }\nint countBits(unsigned n) {\n    int count = 0;\n    while (n) { n &= n - 1; count++; }       // or __builtin_popcount(n)\n    return count;\n}\nint singleNumber(vector<int>& nums) {\n    int x = 0;\n    for (int v : nums) x ^= v;\n    return x;\n}"
+    },
+    "dryRun": [
+     {
+      "step": "x ^= 4 (100) gives 100 = 4.",
+      "state": "v=4, x=4"
+     },
+     {
+      "step": "x ^= 1 (001) gives 101 = 5.",
+      "state": "v=1, x=5"
+     },
+     {
+      "step": "x ^= 2 (010) gives 111 = 7.",
+      "state": "v=2, x=7"
+     },
+     {
+      "step": "x ^= 1 (001) gives 110 = 6.",
+      "state": "v=1, x=6"
+     },
+     {
+      "step": "x ^= 2 (010) gives 100 = 4.",
+      "state": "v=2, x=4"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "n & (n - 1) clears the lowest set bit: power of two test and bit counting.",
+   "XOR cancels equal pairs: single number in O(n) time and O(1) space.",
+   "Shifts multiply or divide by powers of two."
+  ],
+  "pitfalls": [
+   "Operator precedence: write (n & 1) == 0 with parentheses.",
+   "Right shift of negative numbers (arithmetic vs logical) differs by language.",
+   "Overflow when shifting 1 << 31 in int."
+  ]
+ }
+]

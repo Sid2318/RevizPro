@@ -1,0 +1,530 @@
+[
+ {
+  "topic": "Foundations",
+  "q": "What is the time complexity of this code?\nfor i in range(n):\n    for j in range(n):\n        count += 1",
+  "options": [
+   "O(n^2)",
+   "O(n)",
+   "O(2n)",
+   "O(log n)"
+  ],
+  "answer": 0,
+  "explain": "Two nested loops of n each multiply: n * n = n^2."
+ },
+ {
+  "topic": "Foundations",
+  "q": "What is the complexity of:\nwhile n > 1:\n    n //= 2",
+  "options": [
+   "O(n)",
+   "O(log n)",
+   "O(1)",
+   "O(sqrt n)"
+  ],
+  "answer": 1,
+  "explain": "n halves every round, so about log2(n) rounds."
+ },
+ {
+  "topic": "Foundations",
+  "q": "Which Big-O is the same as O(3n + 10)?",
+  "options": [
+   "O(3n)^2",
+   "O(10)",
+   "O(n)",
+   "O(n^3)"
+  ],
+  "answer": 2,
+  "explain": "Constants and lower-order terms are dropped."
+ },
+ {
+  "topic": "Foundations",
+  "q": "Which growth rate is slowest (worst) for large n?",
+  "options": [
+   "O(n log n)",
+   "O(n^2)",
+   "O(n)",
+   "O(2^n)"
+  ],
+  "answer": 3,
+  "explain": "Exponential growth beats every polynomial."
+ },
+ {
+  "topic": "Foundations",
+  "q": "What is the space complexity of a recursive factorial fact(n)?",
+  "options": [
+   "O(n)",
+   "O(1)",
+   "O(log n)",
+   "O(n^2)"
+  ],
+  "answer": 0,
+  "explain": "There are n frames on the call stack at the deepest point."
+ },
+ {
+  "topic": "Foundations",
+  "q": "Why is naive recursive fib(n) O(2^n)?",
+  "options": [
+   "Each call does O(n) work",
+   "It recomputes the same subproblems many times",
+   "It uses a nested loop",
+   "The base case is slow"
+  ],
+  "answer": 1,
+  "explain": "Each call spawns two more calls, and the calls overlap, giving about 2^n calls."
+ },
+ {
+  "topic": "Foundations",
+  "q": "Inserting a value at the front of an array of n items costs:",
+  "options": [
+   "O(1)",
+   "O(log n)",
+   "O(n)",
+   "O(n^2)"
+  ],
+  "answer": 2,
+  "explain": "All n items must shift one slot to the right."
+ },
+ {
+  "topic": "Foundations",
+  "q": "Why is s += ch in a loop over a long Python string slow?",
+  "options": [
+   "Python strings are linked lists",
+   "It sorts the string",
+   "It uses recursion",
+   "Strings are immutable, so each += copies the string"
+  ],
+  "answer": 3,
+  "explain": "Each concatenation builds a new string: O(n) per step, O(n^2) overall. Use a list and join."
+ },
+ {
+  "topic": "Foundations",
+  "q": "What must every correct recursive function have?",
+  "options": [
+   "A base case that stops the recursion",
+   "A global variable",
+   "A while loop",
+   "Two parameters"
+  ],
+  "answer": 0,
+  "explain": "Without a base case the calls never stop: stack overflow."
+ },
+ {
+  "topic": "Foundations",
+  "q": "What is returned by fact(3) when fact(n) = 1 if n == 0 else n * fact(n-1)?",
+  "options": [
+   "3",
+   "6",
+   "9",
+   "1"
+  ],
+  "answer": 1,
+  "explain": "3 * 2 * 1 * 1 = 6."
+ },
+ {
+  "topic": "Sorting",
+  "q": "Which sort is stable AND has O(n) best case?",
+  "options": [
+   "Selection sort",
+   "Heap sort",
+   "Insertion sort",
+   "Quick sort"
+  ],
+  "answer": 2,
+  "explain": "Insertion sort runs in O(n) on sorted input and never jumps equal items over each other."
+ },
+ {
+  "topic": "Sorting",
+  "q": "After the first full pass of bubble sort on [5, 1, 4, 2, 8], the array is:",
+  "options": [
+   "[1, 2, 4, 5, 8]",
+   "[5, 1, 4, 2, 8]",
+   "[1, 4, 5, 2, 8]",
+   "[1, 4, 2, 5, 8]"
+  ],
+  "answer": 3,
+  "explain": "5 bubbles right past 1, 4, 2 and stops before 8."
+ },
+ {
+  "topic": "Sorting",
+  "q": "How many swaps does selection sort perform at most on n items?",
+  "options": [
+   "n - 1",
+   "n^2",
+   "n log n",
+   "1"
+  ],
+  "answer": 0,
+  "explain": "It swaps once per round and there are n - 1 rounds."
+ },
+ {
+  "topic": "Sorting",
+  "q": "Merge sort time and extra space are:",
+  "options": [
+   "O(n^2) time, O(1) space",
+   "O(n log n) time, O(n) space",
+   "O(n log n) time, O(1) space",
+   "O(n) time, O(n) space"
+  ],
+  "answer": 1,
+  "explain": "log n levels each merging n items, with a temp buffer of size n."
+ },
+ {
+  "topic": "Sorting",
+  "q": "In Lomuto partition with pivot = a[hi], what ends up at index i + 1 at the end?",
+  "options": [
+   "The smallest item",
+   "The largest item",
+   "The pivot, in its final sorted position",
+   "The median"
+  ],
+  "answer": 2,
+  "explain": "The final swap places the pivot right after the \"<= pivot\" zone."
+ },
+ {
+  "topic": "Sorting",
+  "q": "When does quick sort (last-element pivot) degrade to O(n^2)?",
+  "options": [
+   "On random input",
+   "On input with all different digits",
+   "It never does",
+   "On already sorted input"
+  ],
+  "answer": 3,
+  "explain": "Each partition removes just one item, giving n levels."
+ },
+ {
+  "topic": "Sorting",
+  "q": "Which sorts are NOT stable?",
+  "options": [
+   "Selection, quick and heap sort",
+   "Bubble and insertion sort",
+   "Merge and counting sort",
+   "Only bubble sort"
+  ],
+  "answer": 0,
+  "explain": "Long-distance swaps in selection, quick and heap can reorder equal keys."
+ },
+ {
+  "topic": "Sorting",
+  "q": "Heap sort uses which kind of heap and what is its worst-case time?",
+  "options": [
+   "Min-heap, O(n^2)",
+   "Max-heap, O(n log n)",
+   "Max-heap, O(n)",
+   "Min-heap, O(n)"
+  ],
+  "answer": 1,
+  "explain": "Build a max-heap, then repeatedly move the max to the end: n extractions of O(log n)."
+ },
+ {
+  "topic": "Sorting",
+  "q": "In an array-based heap, where are the children of index i?",
+  "options": [
+   "i + 1 and i + 2",
+   "2i and 2i + 1",
+   "2i + 1 and 2i + 2",
+   "i / 2 and i / 2 + 1"
+  ],
+  "answer": 2,
+  "explain": "For a 0-indexed array the children are 2i+1 and 2i+2."
+ },
+ {
+  "topic": "Sorting",
+  "q": "Counting sort is a good choice when:",
+  "options": [
+   "The data is huge floating point numbers",
+   "You need in-place sorting",
+   "Keys are long strings",
+   "Keys are small integers in a limited range"
+  ],
+  "answer": 3,
+  "explain": "Time is O(n + k); k must be small."
+ },
+ {
+  "topic": "Sorting",
+  "q": "In counting sort, why do we fill the output from right to left?",
+  "options": [
+   "To keep the sort stable",
+   "To save memory",
+   "To sort faster",
+   "To sort in descending order"
+  ],
+  "answer": 0,
+  "explain": "Placing the last equal item at the last slot preserves original order."
+ },
+ {
+  "topic": "Searching",
+  "q": "Binary search on 1,000,000 sorted items needs about how many comparisons?",
+  "options": [
+   "1,000",
+   "20",
+   "500,000",
+   "100"
+  ],
+  "answer": 1,
+  "explain": "log2(1,000,000) is about 20."
+ },
+ {
+  "topic": "Searching",
+  "q": "In binary search, after a[mid] < target we set:",
+  "options": [
+   "hi = mid - 1",
+   "lo = mid",
+   "lo = mid + 1",
+   "hi = mid"
+  ],
+  "answer": 2,
+  "explain": "The target is on the right and mid has been checked, so skip it."
+ },
+ {
+  "topic": "Searching",
+  "q": "What is wrong with this loop?\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    if a[mid] < t: lo = mid\n    else: hi = mid - 1",
+  "options": [
+   "mid is computed wrongly",
+   "hi should be len(a)",
+   "Nothing is wrong",
+   "lo = mid can cause an infinite loop"
+  ],
+  "answer": 3,
+  "explain": "When lo == mid and a[mid] < t, lo never advances. Use lo = mid + 1."
+ },
+ {
+  "topic": "Searching",
+  "q": "To find the FIRST occurrence of t in a sorted array with duplicates, when a[mid] == t you should:",
+  "options": [
+   "Save mid and search left (hi = mid - 1)",
+   "Return mid immediately",
+   "Search right (lo = mid + 1)",
+   "Restart from index 0"
+  ],
+  "answer": 0,
+  "explain": "A smaller index may also hold t, so record it and continue left."
+ },
+ {
+  "topic": "Searching",
+  "q": "For a = [1, 2, 2, 2, 3], what is upper_bound(2) - lower_bound(2)?",
+  "options": [
+   "1",
+   "3",
+   "2",
+   "4"
+  ],
+  "answer": 1,
+  "explain": "lower_bound = 1, upper_bound = 4, so 3 copies of 2."
+ },
+ {
+  "topic": "Searching",
+  "q": "In a rotated sorted array, how do you pick which half to search?",
+  "options": [
+   "Always go right",
+   "Sort the array first",
+   "Find the sorted half and test if the target lies in it",
+   "Compare target with a[0] only"
+  ],
+  "answer": 2,
+  "explain": "One half around mid is always sorted; check the target range against that half."
+ },
+ {
+  "topic": "Searching",
+  "q": "Which problem fits \"binary search on answer\"?",
+  "options": [
+   "Find an item in a hash map",
+   "Reverse a linked list",
+   "Count words in a string",
+   "Minimum ship capacity to deliver all packages in D days"
+  ],
+  "answer": 3,
+  "explain": "Feasibility is monotonic in capacity, so binary search the capacity range."
+ },
+ {
+  "topic": "Searching",
+  "q": "In Koko bananas when hours(mid) <= h we do:",
+  "options": [
+   "hi = mid",
+   "lo = mid + 1",
+   "return mid",
+   "hi = mid - 1"
+  ],
+  "answer": 0,
+  "explain": "mid works but a smaller speed might too, so keep mid as a candidate."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "Two-sum on a sorted array: if a[l] + a[r] < target, you should:",
+  "options": [
+   "Move r to the left",
+   "Move l to the right",
+   "Move both pointers",
+   "Stop"
+  ],
+  "answer": 1,
+  "explain": "A larger left value is needed to raise the sum."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "Which pattern solves \"longest substring without repeating characters\"?",
+  "options": [
+   "Fixed sliding window",
+   "Binary search",
+   "Variable-size sliding window",
+   "Bit manipulation"
+  ],
+  "answer": 2,
+  "explain": "Grow r, and shrink l while a duplicate exists."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "For a fixed window of size k, moving the window by one does:",
+  "options": [
+   "window = sum(a[i-k:i])",
+   "window *= 2",
+   "window = a[i]",
+   "window += a[i] - a[i - k]"
+  ],
+  "answer": 3,
+  "explain": "Add the entering item and subtract the leaving one: O(1) per step."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "Given prefix with prefix[0] = 0, sum of a[l..r] equals:",
+  "options": [
+   "prefix[r + 1] - prefix[l]",
+   "prefix[r] - prefix[l]",
+   "prefix[r] + prefix[l]",
+   "prefix[r + 1] - prefix[l + 1]"
+  ],
+  "answer": 0,
+  "explain": "prefix[r+1] covers items 0..r and prefix[l] covers 0..l-1."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "In \"subarray sum equals k\" with a hashmap, what do we look up at each step?",
+  "options": [
+   "total + k",
+   "total - k",
+   "k",
+   "total * k"
+  ],
+  "answer": 1,
+  "explain": "If a prefix sum equal to total - k occurred before, the items after it sum to k."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "Kadane update rule is:",
+  "options": [
+   "cur = cur + a[i]",
+   "cur = min(a[i], cur)",
+   "cur = max(a[i], cur + a[i])",
+   "cur = max(cur, best)"
+  ],
+  "answer": 2,
+  "explain": "Either extend the previous subarray or restart at the current item."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "Kadane on [-3, -1, -2] returns:",
+  "options": [
+   "0",
+   "-3",
+   "-6",
+   "-1"
+  ],
+  "answer": 3,
+  "explain": "With all negatives the best subarray is the single largest element."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "How many permutations does a backtracking search generate for [1, 2, 3, 4]?",
+  "options": [
+   "24",
+   "16",
+   "12",
+   "10"
+  ],
+  "answer": 0,
+  "explain": "4! = 24."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "In backtracking, why do we write result.append(path[:]) instead of result.append(path)?",
+  "options": [
+   "To sort the path",
+   "To store a copy, because path keeps changing",
+   "To make it faster",
+   "To avoid recursion"
+  ],
+  "answer": 1,
+  "explain": "Appending the same list object would make all results alias one list that ends up empty."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "In N-Queens, two queens at (r1, c1) and (r2, c2) attack diagonally when:",
+  "options": [
+   "r1 == r2",
+   "c1 == c2",
+   "|r1 - r2| == |c1 - c2|",
+   "r1 + c1 == 0"
+  ],
+  "answer": 2,
+  "explain": "Equal row distance and column distance means they share a diagonal."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "Which expression tests that n is a power of two?",
+  "options": [
+   "n % 2 == 0",
+   "n & 1 == 0",
+   "n | (n - 1) == 0",
+   "n > 0 and (n & (n - 1)) == 0"
+  ],
+  "answer": 3,
+  "explain": "A power of two has exactly one set bit; n & (n-1) clears it giving 0."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "What is 5 ^ 3 (XOR)?",
+  "options": [
+   "6",
+   "1",
+   "7",
+   "8"
+  ],
+  "answer": 0,
+  "explain": "0101 ^ 0011 = 0110 = 6."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "Given [4, 1, 2, 1, 2] where all but one number appear twice, the best way to find the single one is:",
+  "options": [
+   "Sort and scan",
+   "XOR all numbers",
+   "Sum them",
+   "Use a nested loop"
+  ],
+  "answer": 1,
+  "explain": "Pairs cancel under XOR, leaving the single number in O(n) time and O(1) space."
+ },
+ {
+  "topic": "Core Patterns",
+  "q": "How many loop iterations does Kernighan's count_bits(13) run? (13 = 1101)",
+  "options": [
+   "4",
+   "1",
+   "3",
+   "13"
+  ],
+  "answer": 2,
+  "explain": "It runs once per set bit and 13 has three 1-bits."
+ },
+ {
+  "topic": "Foundations",
+  "q": "Which is a true in-place operation?",
+  "options": [
+   "Creating a reversed copy",
+   "Concatenating strings in a loop",
+   "Building a result list",
+   "Reversing an array with two indices and swaps"
+  ],
+  "answer": 3,
+  "explain": "In-place uses O(1) extra space and modifies the original."
+ }
+]

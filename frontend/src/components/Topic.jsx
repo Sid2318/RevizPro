@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { getTopic } from '../api.js';
 import Flow from './Flow.jsx';
+import BeforeAfter from './BeforeAfter.jsx';
+import BA from '../viz/beforeAfterData.js';
 import Estimator from '../viz/Estimator.jsx';
 import LoadBalancer from '../viz/LoadBalancer.jsx';
 import Cache from '../viz/Cache.jsx';
@@ -13,8 +15,14 @@ import Dns from '../viz/Dns.jsx';
 import Realtime from '../viz/Realtime.jsx';
 import Circuit from '../viz/Circuit.jsx';
 import Bloom from '../viz/Bloom.jsx';
+import Cdn from '../viz/Cdn.jsx';
+import Pagination from '../viz/Pagination.jsx';
+import IndexScan from '../viz/IndexScan.jsx';
+import Gateway from '../viz/Gateway.jsx';
+import Durability from '../viz/Durability.jsx';
+import Trace from '../viz/Trace.jsx';
 
-const VIZ = { estimator: Estimator, loadbalancer: LoadBalancer, cache: Cache, sharding: Sharding, ring: Ring, cap: Cap, queue: Queue, ratelimiter: RateLimiter, dns: Dns, realtime: Realtime, circuit: Circuit, bloom: Bloom };
+const VIZ = { estimator: Estimator, loadbalancer: LoadBalancer, cache: Cache, sharding: Sharding, ring: Ring, cap: Cap, queue: Queue, ratelimiter: RateLimiter, dns: Dns, realtime: Realtime, circuit: Circuit, bloom: Bloom, cdn: Cdn, pagination: Pagination, index: IndexScan, gateway: Gateway, durability: Durability, trace: Trace };
 
 export default function Topic({ id, topics }) {
   const [t, setT] = useState(null);
@@ -30,6 +38,7 @@ export default function Topic({ id, topics }) {
   if (!t) return <p className="muted">Loading…</p>;
 
   const Viz = VIZ[t.viz];
+  const ba = BA[t.id];
   const idx = topics.findIndex((x) => x.id === id);
   const prev = topics[idx - 1], next = topics[idx + 1];
 
@@ -53,12 +62,17 @@ export default function Topic({ id, topics }) {
         ))}
       </div>
 
+      {ba && (<>
+        <h2>2 · Before → After</h2>
+        <BeforeAfter data={ba} />
+      </>)}
+
       {Viz && (<>
-        <h2>2 · Try it yourself</h2>
+        <h2>{ba ? '3' : '2'} · Try it yourself</h2>
         <div className="viz-box"><Viz /></div>
       </>)}
 
-      <h2>{Viz ? '3' : '2'} · Use it in system design</h2>
+      <h2>{2 + (ba ? 1 : 0) + (Viz ? 1 : 0)} · Use it in system design</h2>
       {t.examples.map((e) => (
         <section className="example" key={e.title}>
           <h3>{e.title}</h3>

@@ -1,6 +1,6 @@
 [
   {
-    "id": "cdn", "emoji": "🌍", "title": "CDN", "tagline": "Serve content from next door, not across the planet", "viz": null,
+    "id": "cdn", "emoji": "🌍", "title": "CDN", "tagline": "Serve content from next door, not across the planet", "viz": "cdn",
     "why": "Distance means latency. A CDN keeps copies of your static content in many cities so users download from a nearby edge server.",
     "concepts": [
       {"h": "Edge servers", "p": "A CDN is a network of servers around the world. A user request is routed (via DNS or anycast) to the nearest edge. Edge has the file: serve it. Otherwise it fetches from your origin and caches it.", "analogy": "Local warehouses instead of one central factory."},
@@ -30,7 +30,7 @@
     "takeaways": ["DNS is cached at many layers.", "DNS can steer traffic geographically and for failover.", "Know every hop in the request path."]
   },
   {
-    "id": "api-design", "emoji": "🔌", "title": "API Design", "tagline": "REST, gRPC, GraphQL, pagination and idempotency", "viz": null,
+    "id": "api-design", "emoji": "🔌", "title": "API Design", "tagline": "REST, gRPC, GraphQL, pagination and idempotency", "viz": "pagination",
     "why": "APIs are the contract between your services and clients. A bad contract is painful to change later.",
     "concepts": [
       {"h": "REST", "p": "Resources as URLs, actions as HTTP verbs (GET read, POST create, PUT replace, PATCH update, DELETE remove). Stateless, cacheable, easy to debug. The default for public APIs.", "analogy": "A library with clearly labelled shelves."},
@@ -46,7 +46,7 @@
     "takeaways": ["REST for public, gRPC for internal, GraphQL for flexible clients.", "Cursor pagination for large or live data.", "Make unsafe operations idempotent."]
   },
   {
-    "id": "sql-nosql", "emoji": "🧮", "title": "SQL vs NoSQL, ACID & Indexes", "tagline": "Choosing the right data store", "viz": null,
+    "id": "sql-nosql", "emoji": "🧮", "title": "SQL vs NoSQL, ACID & Indexes", "tagline": "Choosing the right data store", "viz": "index",
     "why": "Picking the wrong database is one of the most expensive mistakes to fix later.",
     "concepts": [
       {"h": "ACID", "p": "Atomicity (all or nothing), Consistency (rules always hold), Isolation (concurrent transactions do not interfere), Durability (committed data survives crashes). Classic relational databases give you this.", "analogy": "A bank transfer: both accounts change or neither does."},
@@ -93,7 +93,7 @@
     "takeaways": ["Timeouts + backoff + jitter.", "Circuit breakers stop cascades.", "Degrade gracefully, avoid single points of failure."]
   },
   {
-    "id": "microservices", "emoji": "🧩", "title": "Proxies, Gateways & Microservices", "tagline": "Structuring services and traffic", "viz": null,
+    "id": "microservices", "emoji": "🧩", "title": "Proxies, Gateways & Microservices", "tagline": "Structuring services and traffic", "viz": "gateway",
     "why": "As teams and traffic grow, one big app becomes hard to change and scale. Splitting it brings new problems you need to plan for.",
     "concepts": [
       {"h": "Forward vs reverse proxy", "p": "Forward proxy sits in front of clients (hides client identity, filters). Reverse proxy sits in front of servers (load balancing, TLS, caching, hiding backends). Nginx and HAProxy are common reverse proxies.", "analogy": "A receptionist for the company (reverse) vs a personal assistant (forward)."},
@@ -124,7 +124,7 @@
     "takeaways": ["Bloom filter: no false negatives, some false positives.", "Trie powers prefix search.", "Approximate structures trade accuracy for memory."]
   },
   {
-    "id": "object-storage", "emoji": "🪣", "title": "Storage: Block, File, Object", "tagline": "Where big files live", "viz": null,
+    "id": "object-storage", "emoji": "🪣", "title": "Storage: Block, File, Object", "tagline": "Where big files live", "viz": "durability",
     "why": "Databases are bad at storing images, videos and backups. Pick the right storage type for the data.",
     "concepts": [
       {"h": "Block storage", "p": "Raw fixed-size blocks attached to a server (like a hard drive). Lowest latency, used for databases and VMs. Example: EBS.", "analogy": "Your laptop disk."},
@@ -140,7 +140,7 @@
     "takeaways": ["Blobs go in object storage, metadata in a DB.", "Use presigned URLs for uploads.", "Serve media via CDN."]
   },
   {
-    "id": "observability", "emoji": "🔭", "title": "Monitoring & Security Basics", "tagline": "Know what is happening and keep it safe", "viz": null,
+    "id": "observability", "emoji": "🔭", "title": "Monitoring & Security Basics", "tagline": "Know what is happening and keep it safe", "viz": "trace",
     "why": "You cannot fix what you cannot see, and one breach can end a product.",
     "concepts": [
       {"h": "Three pillars of observability", "p": "Metrics (numbers over time: QPS, latency p99, error rate), logs (events), traces (a request followed across services). Alert on symptoms users feel, not just CPU.", "analogy": "Dashboard gauges, a black-box recorder, and a GPS trail."},

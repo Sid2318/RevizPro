@@ -4,6 +4,7 @@ import { checkAnswer } from '../services/quiz.service.js';
 
 export const list = (req, res) => res.json(pick(quiz, 'id', 'topic', 'q', 'options'));
 
+
 export const check = (req, res, next) => {
   try {
     const { id, choice } = req.body || {};

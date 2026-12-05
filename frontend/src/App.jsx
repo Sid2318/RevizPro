@@ -54,7 +54,7 @@ export default function App() {
 
   useEffect(() => { setMenu(false); }, [route]);
 
-  const all = [SD_META, ...subjects, AI_META];
+  const all = [SD_META, ...subjects, AI_META, CHEAT_META];
   const cheatItems = [SD_META, ...subjects]; // areas that have a cheat sheet
   const theme = area === 'sd' ? SD_META : area === 'ai' ? AI_META : area === 'cheat' ? CHEAT_META : subjects.find((s) => s.id === area);
   const accent = theme ? theme.color : '#6366f1';
@@ -89,6 +89,17 @@ export default function App() {
         {REPOS.map((m) => <a key={m.id} href={`#/ai/${m.id}`} className={mid === m.id ? 'active' : ''}>{m.emoji} {m.title}</a>)}
       </>
     );
+  } else if (area === 'cheat') {
+    const id = parts[1];
+    if (id === 'sd') page = <Cheatsheet />;
+    else if (id) page = <SubjectCheat sid={id} subject={subjects.find((s) => s.id === id)} />;
+    else page = <CheatHub items={cheatItems} />;
+    side = (
+      <>
+        <div className="nav-title">Cheat sheets</div>
+        {cheatItems.map((s) => <a key={s.id} href={`#/cheat/${s.id}`} className={id === s.id ? 'active' : ''}>{s.emoji} {s.name}</a>)}
+      </>
+    );
   } else if (area) {
     const sub = parts[2];
     if (sub === 't' && parts[3]) page = <SubjectTopic sid={area} tid={parts[3]} subject={subject} />;
@@ -112,7 +123,7 @@ export default function App() {
     page = <Home all={all} err={err} />;
   }
 
-  const href = (s) => (s.id === 'sd' ? '#/sd' : s.id === 'ai' ? '#/ai' : `#/s/${s.id}`);
+  const href = (s) => (s.id === 'sd' ? '#/sd' : s.id === 'ai' ? '#/ai' : s.id === 'cheat' ? '#/cheat' : `#/s/${s.id}`);
 
   return (
     <div className="app" style={{ '--accent': accent }}>
@@ -120,7 +131,7 @@ export default function App() {
         {side && <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu">☰</button>}
         <a className="brand" href="#/"><Logo size={26} /> RevizPro</a>
         <nav className="tabs">
-          {all.map((s) => <a key={s.id} href={href(s)} className={'tab' + (area === s.id ? ' on' : '')} style={area === s.id ? { borderColor: s.color, color: '#fff' } : undefined}>{s.emoji} <span>{s.id === 'sd' ? 'System Design' : s.id === 'ai' ? 'Ai Coding' : s.id.toUpperCase()}</span></a>)}
+          {all.map((s) => <a key={s.id} href={href(s)} className={'tab' + (area === s.id ? ' on' : '')} style={area === s.id ? { borderColor: s.color, color: '#fff' } : undefined}>{s.emoji} <span>{s.id === 'sd' ? 'System Design' : s.id === 'ai' ? 'Ai Coding' : s.id === 'cheat' ? 'Cheatsheets' : s.id.toUpperCase()}</span></a>)}
         </nav>
       </header>
       <div className="layout">
@@ -142,7 +153,7 @@ function Home({ all, err }) {
       {err && <p className="error">API error: {err}. Is the server running on port 4000?</p>}
       <div className="grid subjects">
         {all.map((s) => (
-          <a key={s.id} className="card subject-card" style={{ '--c': s.color }} href={s.id === 'sd' ? '#/sd' : s.id === 'ai' ? '#/ai' : `#/s/${s.id}`}>
+          <a key={s.id} className="card subject-card" style={{ '--c': s.color }} href={s.id === 'sd' ? '#/sd' : s.id === 'ai' ? '#/ai' : s.id === 'cheat' ? '#/cheat' : `#/s/${s.id}`}>
             <div className="big-emoji">{s.emoji}</div>
             <h3>{s.name}</h3>
             <p className="muted">{s.tagline}</p>

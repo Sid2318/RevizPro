@@ -1,0 +1,139 @@
+{
+ "sections": [
+  {
+   "title": "Linear Structures",
+   "items": [
+    ["Array", "Index O(1); insert/delete middle O(n); contiguous, cache-friendly"],
+    ["Dynamic array", "Append amortized O(1) (doubling); random access O(1)"],
+    ["Singly linked list", "Insert/delete at known node O(1); search/index O(n); no random access"],
+    ["Doubly linked list", "O(1) delete given node, walk both ways; extra prev pointer"],
+    ["Stack (LIFO)", "push/pop/peek O(1); use for undo, DFS, matching brackets, call stack"],
+    ["Queue (FIFO)", "enqueue/dequeue O(1); use for BFS, scheduling, buffering"],
+    ["Deque", "push/pop both ends O(1); sliding-window max, monotonic queue"],
+    ["Hash map / set", "avg O(1) insert/find/delete, worst O(n) on collisions; unordered"],
+    ["When array vs list", "Array for random access & scans; list for O(1) splice at a held node"],
+    ["When hashing", "Need fast membership, counting, or dedup with no order requirement"]
+   ]
+  },
+  {
+   "title": "Trees",
+   "items": [
+    ["Traversals", "In/pre/post = DFS O(n); level-order = BFS with a queue O(n)"],
+    ["Inorder of BST", "Gives sorted order; useful to validate a BST"],
+    ["BST ops", "search/insert/delete O(h): O(log n) balanced, O(n) skewed"],
+    ["Height vs depth", "Height = longest path to a leaf; depth = distance from root"],
+    ["Diameter", "Longest path between any two nodes = max(left height + right height)"],
+    ["LCA", "Lowest common ancestor; BST: branch by value, binary tree: recurse both sides"],
+    ["Heap", "Complete tree in array; push/pop O(log n), peek O(1), heapify O(n)"],
+    ["Priority queue", "Backed by a heap; top-k, Dijkstra, merge k lists, scheduling"],
+    ["Trie", "Prefix tree; insert/search O(L) by word length; autocomplete, prefix counts"],
+    ["AVL / balanced", "Rotations keep height O(log n); guarantees O(log n) ops"],
+    ["Segment tree", "Range query + point/range update in O(log n); build O(n)"],
+    ["Fenwick (BIT)", "Prefix sums with update in O(log n); lighter than segment tree"]
+   ]
+  },
+  {
+   "title": "Graphs",
+   "items": [
+    ["Representation", "Adjacency list O(V+E) space (sparse); matrix O(V^2) (dense/edge checks)"],
+    ["BFS", "O(V+E); shortest path in unweighted graph, level by level, uses a queue"],
+    ["DFS", "O(V+E); connectivity, cycle detection, topological order, uses stack/recursion"],
+    ["Union-Find (DSU)", "near O(1) amortized with path compression + union by rank; connectivity, Kruskal"],
+    ["Dijkstra", "O(E log V) with heap; single-source shortest path, NON-negative weights only"],
+    ["Bellman-Ford", "O(VE); handles negative edges, detects negative cycles"],
+    ["Floyd-Warshall", "O(V^3); all-pairs shortest paths, small dense graphs"],
+    ["Topological sort", "DAG only; Kahn's (BFS on in-degree) or DFS post-order reversed"],
+    ["Cycle detection", "Undirected: DSU or DFS parent check; directed: DFS colors / recursion stack"],
+    ["MST", "Kruskal (sort edges + DSU) O(E log E); Prim (heap) O(E log V)"],
+    ["Grid as graph", "Cell = node, 4/8 neighbors = edges; BFS/DFS flood fill"]
+   ]
+  },
+  {
+   "title": "Dynamic Programming",
+   "items": [
+    ["When DP", "Optimal substructure + overlapping subproblems; choices with reuse"],
+    ["Top-down", "Recursion + memo; write the recurrence, cache by state"],
+    ["Bottom-up", "Tabulate from base cases; often lets you drop to O(1)/O(n) space"],
+    ["State design", "Identify what varies (index, remaining capacity, prev choice) = the dimensions"],
+    ["1D DP", "Climbing stairs, house robber, coin-change (min coins) — dp[i] from dp[i-1..]"],
+    ["0/1 knapsack", "Each item once; dp[w] back-to-front; O(n*W)"],
+    ["Unbounded knapsack", "Reuse items; dp[w] front-to-back; coin-change ways"],
+    ["LCS", "dp[i][j] on two strings; O(n*m); base of diff tools"],
+    ["LIS", "O(n^2) DP or O(n log n) with patience/binary search"],
+    ["Edit distance", "Insert/delete/replace; dp[i][j], O(n*m)"],
+    ["Grid paths", "dp[i][j] = dp[i-1][j] + dp[i][j-1]; min path sum variant"],
+    ["Interval / MCM", "dp[i][j] over sub-interval, split point k; O(n^3)"],
+    ["Bitmask DP", "State = subset of n items (n <= ~20); TSP, assignment; O(2^n * n)"],
+    ["DP on stocks", "States = holding/not-holding (+ cooldown/fee/k transactions)"]
+   ]
+  },
+  {
+   "title": "Greedy & Divide-and-Conquer",
+   "items": [
+    ["Greedy idea", "Take the locally best choice; only valid with an exchange/stay-ahead argument"],
+    ["Prove greedy", "Show swapping to the greedy choice never worsens the optimum"],
+    ["Activity selection", "Sort by finish time, pick earliest finishing non-overlapping; O(n log n)"],
+    ["Interval scheduling", "Sort by end to maximize count; by start to merge/insert"],
+    ["Fractional knapsack", "Greedy by value/weight ratio (fractions allowed) — unlike 0/1"],
+    ["Huffman coding", "Repeatedly merge two smallest-frequency nodes with a min-heap"],
+    ["Jump game / gas", "One linear scan tracking farthest reach / running tank"],
+    ["Divide & conquer", "Split, solve halves, combine (merge sort, quick sort, binary search)"],
+    ["Master Theorem", "T(n)=aT(n/b)+f(n): compare f(n) vs n^(log_b a) for the three cases"],
+    ["Fast exponentiation", "a^n in O(log n) by squaring; modular pow for big numbers"]
+   ]
+  },
+  {
+   "title": "Advanced Patterns",
+   "items": [
+    ["Interval merge/insert", "Sort by start, merge when next.start <= cur.end"],
+    ["Monotonic stack", "Next greater/smaller element, histogram area; O(n) amortized"],
+    ["Monotonic deque", "Sliding-window max/min in O(n)"],
+    ["Fast & slow pointers", "Cycle detect (Floyd), find middle, cycle start"],
+    ["Flood fill / islands", "BFS/DFS over a grid, mark visited; count components"],
+    ["KMP", "Pattern match in O(n+m) using the prefix (failure) function"],
+    ["Rabin-Karp", "Rolling hash; avg O(n+m), good for multiple/2D pattern search"],
+    ["Z-algorithm", "Z-array of prefix matches in O(n); pattern search, periodicity"],
+    ["Difference array", "Range add in O(1), final values via prefix sum O(n)"],
+    ["Sweep line", "Sort events by coordinate, process in order (intervals, skyline)"],
+    ["Expand around center", "Longest palindromic substring in O(n^2) by growing from each center"]
+   ]
+  },
+  {
+   "title": "Math",
+   "items": [
+    ["Sieve of Eratosthenes", "All primes up to n in O(n log log n)"],
+    ["GCD (Euclid)", "gcd(a,b)=gcd(b, a%b) in O(log min); lcm = a/gcd*b"],
+    ["Modular arithmetic", "(a*b)%m, use fast pow; inverse via Fermat when m is prime"],
+    ["Combinatorics", "nCr with precomputed factorials + modular inverse"],
+    ["Meet in the middle", "Split n in half, combine two 2^(n/2) sets; beats brute 2^n"],
+    ["Fast / big multiply", "Karatsuba O(n^1.585); handle big integers digit by digit"]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "Graph: see X -> use Y",
+   "rows": [
+    ["Shortest path, unweighted", "BFS"],
+    ["Shortest path, non-negative weights", "Dijkstra"],
+    ["Shortest path, negative edges / cycle check", "Bellman-Ford"],
+    ["All-pairs shortest paths", "Floyd-Warshall"],
+    ["Connectivity / grouping", "Union-Find or DFS/BFS"],
+    ["Ordering with dependencies (DAG)", "Topological sort"],
+    ["Cheapest way to connect all nodes", "MST (Kruskal / Prim)"]
+   ]
+  },
+  {
+   "title": "DP: see X -> use Y",
+   "rows": [
+    ["Count ways / min cost to reach state", "1D DP"],
+    ["Pick items under a capacity", "Knapsack (0/1 or unbounded)"],
+    ["Compare / align two sequences", "LCS / edit distance"],
+    ["Longest increasing run", "LIS (O(n log n))"],
+    ["Paths / min sum in a grid", "Grid DP"],
+    ["Optimal split of an interval", "Interval DP (MCM)"],
+    ["n <= 20 subsets / assignment", "Bitmask DP"]
+   ]
+  }
+ ]
+}

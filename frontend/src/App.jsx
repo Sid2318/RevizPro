@@ -11,6 +11,7 @@ import SubjectQuiz from './components/SubjectQuiz.jsx';
 import SubjectCheat from './components/SubjectCheat.jsx';
 import AiCodingHome from './components/AiCodingHome.jsx';
 import AiCodingLab from './components/AiCodingLab.jsx';
+import CheatHub from './components/CheatHub.jsx';
 import { AI_META, REPOS } from './data/repos.js';
 import Logo from './components/Logo.jsx';
 
@@ -25,11 +26,12 @@ const useHash = () => {
 };
 
 const SD_META = { id: 'sd', emoji: '🏗️', name: 'System Design', tagline: 'Scaling, caching, databases and 10 full case studies', color: '#6366f1' };
+const CHEAT_META = { id: 'cheat', emoji: '📋', name: 'Cheatsheets', tagline: 'Every section\'s cheat sheet in one place', color: '#0ea5e9' };
 
 export default function App() {
   const route = useHash();
   const parts = route.split('/').filter(Boolean);
-  const area = parts[0] === 'sd' ? 'sd' : parts[0] === 'ai' ? 'ai' : parts[0] === 's' ? parts[1] : null; // 'sd' | 'ai' | subject id | null (home)
+  const area = parts[0] === 'sd' ? 'sd' : parts[0] === 'ai' ? 'ai' : parts[0] === 'cheat' ? 'cheat' : parts[0] === 's' ? parts[1] : null; // 'sd' | 'ai' | 'cheat' | subject id | null (home)
 
   const [subjects, setSubjects] = useState([]);
   const [subject, setSubject] = useState(null); // details of the currently opened subject
@@ -45,7 +47,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!area || area === 'sd' || area === 'ai') { setSubject(null); return; }
+    if (!area || area === 'sd' || area === 'ai' || area === 'cheat') { setSubject(null); return; }
     setSubject(null);
     getSubject(area).then(setSubject).catch((e) => setErr(e.message));
   }, [area]);
@@ -53,7 +55,8 @@ export default function App() {
   useEffect(() => { setMenu(false); }, [route]);
 
   const all = [SD_META, ...subjects, AI_META];
-  const theme = area === 'sd' ? SD_META : area === 'ai' ? AI_META : subjects.find((s) => s.id === area);
+  const cheatItems = [SD_META, ...subjects]; // areas that have a cheat sheet
+  const theme = area === 'sd' ? SD_META : area === 'ai' ? AI_META : area === 'cheat' ? CHEAT_META : subjects.find((s) => s.id === area);
   const accent = theme ? theme.color : '#6366f1';
 
   let page, side = null;

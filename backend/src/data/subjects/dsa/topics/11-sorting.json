@@ -2743,6 +2743,91 @@
   "pitfalls": [
    "Using < instead of <= in the merge breaks stability.",
    "Slicing in Python costs extra copies; fine for learning."
+  ],
+  "problems": [
+   {
+    "title": "Sort an Array (#912)",
+    "link": "https://leetcode.com/problems/sort-an-array/",
+    "difficulty": "Medium",
+    "statement": "Sort an array; the expected solution is a true O(n log n) algorithm.",
+    "why": "Merge sort guarantees O(n log n) worst-case (unlike quicksort) and is stable — the textbook divide-and-merge.",
+    "approach": [
+     "Split the array in half recursively.",
+     "Sort each half, then merge two sorted halves with a two-pointer pass."
+    ],
+    "code": "class Solution {\n    void merge(vector<int>& a, int l, int m, int r) {\n        vector<int> tmp;\n        int i = l, j = m + 1;\n        while (i <= m && j <= r) tmp.push_back(a[i] <= a[j] ? a[i++] : a[j++]);\n        while (i <= m) tmp.push_back(a[i++]);\n        while (j <= r) tmp.push_back(a[j++]);\n        for (int k = 0; k < (int)tmp.size(); k++) a[l + k] = tmp[k];\n    }\n    void ms(vector<int>& a, int l, int r) {\n        if (l >= r) return;\n        int m = l + (r - l) / 2;\n        ms(a, l, m); ms(a, m + 1, r);\n        merge(a, l, m, r);\n    }\npublic:\n    vector<int> sortArray(vector<int>& nums) { ms(nums, 0, nums.size() - 1); return nums; }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Merge Sorted Array (#88)",
+    "link": "https://leetcode.com/problems/merge-sorted-array/",
+    "difficulty": "Easy",
+    "statement": "Merge two sorted arrays in place into the first (which has trailing space).",
+    "why": "Filling from the back is the merge step of merge sort done in O(m+n) with no extra buffer.",
+    "approach": [
+     "Three pointers from the ends of both arrays and the output.",
+     "Place the larger tail element at the back each step."
+    ],
+    "code": "class Solution {\npublic:\n    void merge(vector<int>& a, int m, vector<int>& b, int n) {\n        int i = m - 1, j = n - 1, k = m + n - 1;\n        while (j >= 0) {\n            if (i >= 0 && a[i] > b[j]) a[k--] = a[i--];\n            else a[k--] = b[j--];\n        }\n    }\n};",
+    "complexity": {
+     "time": "O(m+n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Sort List (#148)",
+    "link": "https://leetcode.com/problems/sort-list/",
+    "difficulty": "Medium",
+    "statement": "Sort a linked list in O(n log n) and O(1) extra space.",
+    "why": "Merge sort fits linked lists perfectly: splitting by slow/fast pointers and merging needs no random access or extra array.",
+    "approach": [
+     "Find the middle with slow/fast pointers and split.",
+     "Recursively sort both halves.",
+     "Merge the two sorted lists."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* sortList(ListNode* head) {\n        if (!head || !head->next) return head;\n        ListNode* slow = head; ListNode* fast = head->next;\n        while (fast && fast->next) { slow = slow->next; fast = fast->next->next; }\n        ListNode* mid = slow->next; slow->next = nullptr;\n        ListNode* l = sortList(head); ListNode* r = sortList(mid);\n        ListNode dummy; ListNode* t = &dummy;\n        while (l && r) {\n            if (l->val <= r->val) { t->next = l; l = l->next; }\n            else { t->next = r; r = r->next; }\n            t = t->next;\n        }\n        t->next = l ? l : r;\n        return dummy.next;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(log n)"
+    }
+   },
+   {
+    "title": "Count of Smaller Numbers After Self (#315)",
+    "link": "https://leetcode.com/problems/count-of-smaller-numbers-after-self/",
+    "difficulty": "Hard",
+    "statement": "For each element, count how many later elements are smaller.",
+    "why": "During the merge step, counting how many right-half elements jump ahead of a left-half element yields the answer — merge sort’s classic inversion count — O(n log n).",
+    "approach": [
+     "Carry (value, original index) pairs through merge sort.",
+     "When a right element is placed before a left one, bump a running right-count.",
+     "Add that count to the left element’s answer."
+    ],
+    "code": "class Solution {\n    vector<int> cnt;\n    void msort(vector<pair<int,int>>& v, int l, int r) {\n        if (l >= r) return;\n        int m = l + (r - l) / 2;\n        msort(v, l, m); msort(v, m + 1, r);\n        vector<pair<int,int>> tmp;\n        int i = l, j = m + 1, right = 0;\n        while (i <= m && j <= r) {\n            if (v[j].first < v[i].first) { right++; tmp.push_back(v[j++]); }\n            else { cnt[v[i].second] += right; tmp.push_back(v[i++]); }\n        }\n        while (i <= m) { cnt[v[i].second] += right; tmp.push_back(v[i++]); }\n        while (j <= r) tmp.push_back(v[j++]);\n        for (int k = 0; k < (int)tmp.size(); k++) v[l + k] = tmp[k];\n    }\npublic:\n    vector<int> countSmaller(vector<int>& nums) {\n        int n = nums.size();\n        cnt.assign(n, 0);\n        vector<pair<int,int>> v;\n        for (int i = 0; i < n; i++) v.push_back({nums[i], i});\n        msort(v, 0, n - 1);\n        return cnt;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Reverse Pairs (#493)",
+    "link": "https://leetcode.com/problems/reverse-pairs/",
+    "difficulty": "Hard",
+    "statement": "Count pairs i<j with nums[i] > 2·nums[j].",
+    "why": "A modified merge sort counts qualifying cross-pairs between the two sorted halves before merging — O(n log n), beating the O(n²) brute force.",
+    "approach": [
+     "Recurse on both halves.",
+     "Before merging, two-pointer count pairs where a[i] > 2·a[j] across halves.",
+     "Then merge normally."
+    ],
+    "code": "class Solution {\n    int msort(vector<int>& a, int l, int r) {\n        if (l >= r) return 0;\n        int m = l + (r - l) / 2;\n        int cnt = msort(a, l, m) + msort(a, m + 1, r);\n        int j = m + 1;\n        for (int i = l; i <= m; i++) {\n            while (j <= r && (long)a[i] > 2L * a[j]) j++;\n            cnt += j - (m + 1);\n        }\n        vector<int> tmp; int i = l, k = m + 1;\n        while (i <= m && k <= r) tmp.push_back(a[i] <= a[k] ? a[i++] : a[k++]);\n        while (i <= m) tmp.push_back(a[i++]);\n        while (k <= r) tmp.push_back(a[k++]);\n        for (int t = 0; t < (int)tmp.size(); t++) a[l + t] = tmp[t];\n        return cnt;\n    }\npublic:\n    int reversePairs(vector<int>& nums) { return msort(nums, 0, (int)nums.size() - 1); }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   }
   ]
  },
  {
@@ -3415,6 +3500,58 @@
   "pitfalls": [
    "Sorted input with a last-element pivot gives O(n^2).",
    "Wrong p-1 / p+1 bounds cause infinite recursion."
+  ],
+  "problems": [
+   {
+    "title": "Kth Largest Element in an Array (#215)",
+    "link": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+    "difficulty": "Medium",
+    "statement": "Find the kth largest element without fully sorting.",
+    "why": "Quickselect reuses quicksort’s partition but recurses into only one side, giving average O(n) — faster than a full O(n log n) sort.",
+    "approach": [
+     "Partition around a pivot (Lomuto).",
+     "If the pivot lands at the target index, return it.",
+     "Else recurse into the side that contains the target."
+    ],
+    "code": "class Solution {\n    int qs(vector<int>& a, int l, int r, int k) {\n        int pivot = a[r], p = l;\n        for (int i = l; i < r; i++) if (a[i] <= pivot) swap(a[i], a[p++]);\n        swap(a[p], a[r]);\n        if (p == k) return a[p];\n        return p < k ? qs(a, p + 1, r, k) : qs(a, l, p - 1, k);\n    }\npublic:\n    int findKthLargest(vector<int>& nums, int k) {\n        int n = nums.size();\n        return qs(nums, 0, n - 1, n - k);\n    }\n};",
+    "complexity": {
+     "time": "O(n) avg",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Sort Colors (#75)",
+    "link": "https://leetcode.com/problems/sort-colors/",
+    "difficulty": "Medium",
+    "statement": "Sort an array of 0s, 1s, and 2s in one pass, in place.",
+    "why": "The Dutch National Flag algorithm is a 3-way partition — the core of quicksort on duplicate keys — running in a single O(n) pass.",
+    "approach": [
+     "Keep lo, mid, hi pointers.",
+     "0 → swap to the lo region; 2 → swap to the hi region; 1 → leave and advance mid."
+    ],
+    "code": "class Solution {\npublic:\n    void sortColors(vector<int>& nums) {\n        int lo = 0, mid = 0, hi = nums.size() - 1;\n        while (mid <= hi) {\n            if (nums[mid] == 0) swap(nums[lo++], nums[mid++]);\n            else if (nums[mid] == 1) mid++;\n            else swap(nums[mid], nums[hi--]);\n        }\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "K Closest Points to Origin (#973)",
+    "link": "https://leetcode.com/problems/k-closest-points-to-origin/",
+    "difficulty": "Medium",
+    "statement": "Return the k points nearest the origin.",
+    "why": "Quickselect partitions points by squared distance until the k closest occupy the front — average O(n), no full sort or heap needed.",
+    "approach": [
+     "Partition points around a pivot distance.",
+     "Stop when the pivot index equals k.",
+     "Return the first k points."
+    ],
+    "code": "class Solution {\n    long dist(vector<int>& p) { return (long)p[0]*p[0] + (long)p[1]*p[1]; }\npublic:\n    vector<vector<int>> kClosest(vector<vector<int>>& pts, int k) {\n        int l = 0, r = pts.size() - 1;\n        while (l < r) {\n            int p = l; long pivot = dist(pts[r]);\n            for (int i = l; i < r; i++) if (dist(pts[i]) <= pivot) swap(pts[i], pts[p++]);\n            swap(pts[p], pts[r]);\n            if (p == k) break;\n            if (p < k) l = p + 1; else r = p - 1;\n        }\n        return vector<vector<int>>(pts.begin(), pts.begin() + k);\n    }\n};",
+    "complexity": {
+     "time": "O(n) avg",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -4340,6 +4477,59 @@
   "pitfalls": [
    "Wrong child indices for a 0-based array.",
    "Sifting down over the whole array instead of the shrinking heap size."
+  ],
+  "problems": [
+   {
+    "title": "Last Stone Weight (#1046)",
+    "link": "https://leetcode.com/problems/last-stone-weight/",
+    "difficulty": "Easy",
+    "statement": "Repeatedly smash the two heaviest stones; return the final remaining weight.",
+    "why": "A max-heap always surfaces the two largest in O(log n), which is exactly what heap-based selection gives.",
+    "approach": [
+     "Build a max-heap of weights.",
+     "Pop the top two, push back their difference if non-zero.",
+     "Repeat until ≤ 1 remains."
+    ],
+    "code": "class Solution {\npublic:\n    int lastStoneWeight(vector<int>& stones) {\n        priority_queue<int> pq(stones.begin(), stones.end());\n        while (pq.size() > 1) {\n            int a = pq.top(); pq.pop();\n            int b = pq.top(); pq.pop();\n            if (a != b) pq.push(a - b);\n        }\n        return pq.empty() ? 0 : pq.top();\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Kth Largest Element in a Stream (#703)",
+    "link": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+    "difficulty": "Easy",
+    "statement": "Maintain the kth largest value as numbers stream in.",
+    "why": "A size-k min-heap keeps exactly the k largest seen so far, so its top is always the kth largest — O(log k) per add.",
+    "approach": [
+     "Keep a min-heap capped at size k.",
+     "On add, push and pop if size exceeds k.",
+     "The heap top is the answer."
+    ],
+    "code": "class KthLargest {\n    priority_queue<int, vector<int>, greater<int>> pq;\n    int k;\npublic:\n    KthLargest(int k, vector<int>& nums) : k(k) {\n        for (int x : nums) add(x);\n    }\n    int add(int val) {\n        pq.push(val);\n        if ((int)pq.size() > k) pq.pop();\n        return pq.top();\n    }\n};",
+    "complexity": {
+     "time": "O(log k) per add",
+     "space": "O(k)"
+    }
+   },
+   {
+    "title": "Top K Frequent Words (#692)",
+    "link": "https://leetcode.com/problems/top-k-frequent-words/",
+    "difficulty": "Medium",
+    "statement": "Return the k most frequent words, ties broken lexicographically.",
+    "why": "A size-k heap with a custom order keeps the best k without sorting everything — O(n log k).",
+    "approach": [
+     "Count frequencies.",
+     "Push into a heap whose \"worst\" (to evict) is lowest freq, then lexicographically larger.",
+     "Pop k into the result back-to-front."
+    ],
+    "code": "class Solution {\npublic:\n    vector<string> topKFrequent(vector<string>& words, int k) {\n        unordered_map<string,int> cnt;\n        for (auto& w : words) cnt[w]++;\n        auto cmp = [](const pair<int,string>& a, const pair<int,string>& b) {\n            return a.first != b.first ? a.first > b.first : a.second < b.second;\n        };\n        priority_queue<pair<int,string>, vector<pair<int,string>>, decltype(cmp)> pq(cmp);\n        for (auto& [w, c] : cnt) { pq.push({c, w}); if ((int)pq.size() > k) pq.pop(); }\n        vector<string> res(k);\n        for (int i = k - 1; i >= 0; i--) { res[i] = pq.top().second; pq.pop(); }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n log k)",
+     "space": "O(n)"
+    }
+   }
   ]
  },
  {
@@ -5546,6 +5736,76 @@
   "pitfalls": [
    "Negative numbers need an offset.",
    "Large k wastes memory and time."
+  ],
+  "problems": [
+   {
+    "title": "How Many Numbers Are Smaller Than the Current (#1365)",
+    "link": "https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/",
+    "difficulty": "Easy",
+    "statement": "For each element, count how many others are strictly smaller.",
+    "why": "Values are bounded (0–100), so a counting array plus a prefix sum answers each query in O(1) — O(n + range) total, no sort.",
+    "approach": [
+     "Tally counts of each value.",
+     "Prefix-sum the counts.",
+     "Answer for x is prefix[x] (count of values < x)."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> smallerNumbersThanCurrent(vector<int>& nums) {\n        int cnt[101] = {0};\n        for (int x : nums) cnt[x]++;\n        int pre[101] = {0};\n        for (int i = 1; i <= 100; i++) pre[i] = pre[i-1] + cnt[i-1];\n        vector<int> res;\n        for (int x : nums) res.push_back(pre[x]);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n + range)",
+     "space": "O(range)"
+    }
+   },
+   {
+    "title": "H-Index (#274)",
+    "link": "https://leetcode.com/problems/h-index/",
+    "difficulty": "Medium",
+    "statement": "Find the largest h such that h papers have ≥ h citations each.",
+    "why": "Bucketing citation counts (capped at n) lets you sweep from high to low accumulating papers — O(n), avoiding an O(n log n) sort.",
+    "approach": [
+     "Count papers per citation value, capping at n.",
+     "Sweep h from n down, accumulating papers with ≥ h citations.",
+     "Return the first h where the total ≥ h."
+    ],
+    "code": "class Solution {\npublic:\n    int hIndex(vector<int>& c) {\n        int n = c.size();\n        vector<int> cnt(n + 1, 0);\n        for (int x : c) cnt[min(x, n)]++;\n        int total = 0;\n        for (int h = n; h >= 0; h--) { total += cnt[h]; if (total >= h) return h; }\n        return 0;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Sort Characters By Frequency (#451)",
+    "link": "https://leetcode.com/problems/sort-characters-by-frequency/",
+    "difficulty": "Medium",
+    "statement": "Rearrange a string so characters appear in decreasing frequency.",
+    "why": "Bucketing characters by frequency (1..n) and reading buckets high→low is a counting sort — O(n), no comparison sort.",
+    "approach": [
+     "Count each character.",
+     "Place each char into bucket[frequency] repeated that many times.",
+     "Concatenate buckets from highest frequency down."
+    ],
+    "code": "class Solution {\npublic:\n    string frequencySort(string s) {\n        unordered_map<char,int> cnt;\n        for (char c : s) cnt[c]++;\n        int n = s.size();\n        vector<string> bucket(n + 1);\n        for (auto& [c, f] : cnt) bucket[f] += string(f, c);\n        string res;\n        for (int f = n; f >= 1; f--) res += bucket[f];\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Relative Sort Array (#1122)",
+    "link": "https://leetcode.com/problems/relative-sort-array/",
+    "difficulty": "Easy",
+    "statement": "Sort arr1 by the order in arr2; leftovers go ascending at the end.",
+    "why": "Values are ≤ 1000, so a counting array places arr2’s order first and then the remaining values in natural order — O(n + range).",
+    "approach": [
+     "Count occurrences in arr1.",
+     "Emit arr2’s values in order, draining their counts.",
+     "Emit remaining values 0..1000 ascending."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> relativeSortArray(vector<int>& a1, vector<int>& a2) {\n        int cnt[1001] = {0};\n        for (int x : a1) cnt[x]++;\n        vector<int> res;\n        for (int x : a2) while (cnt[x]-- > 0) res.push_back(x);\n        for (int v = 0; v <= 1000; v++) while (cnt[v]-- > 0) res.push_back(v);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n + range)",
+     "space": "O(range)"
+    }
+   }
   ]
  },
  {

@@ -102,6 +102,43 @@ export default function SubjectTopic({ sid, tid, subject }) {
         </>
       )}
 
+      {t.problems && t.problems.length > 0 && (
+        <>
+          <h2>Practice problems</h2>
+          <p className="muted">Where this pattern shows up. Problem and link are shown — click a card to reveal the approach and C++ solution.</p>
+          {t.problems.map((p, i) => (
+            <div className="problem" key={i}>
+              <div className="problem-head">
+                <span className="pnum">{i + 1}</span>
+                <a className="ptitle" href={p.link} target="_blank" rel="noopener noreferrer">{p.title} ↗</a>
+                {p.difficulty && <span className={'plevel ' + p.difficulty.toLowerCase()}>{p.difficulty}</span>}
+              </div>
+              {p.statement && <p className="pstatement">{p.statement}</p>}
+              <details className="psol">
+                <summary>Show approach &amp; C++ solution</summary>
+                <div className="problem-body">
+                  {p.why && <p className="pwhy"><b>Why this approach is best:</b> {p.why}</p>}
+                  {p.approach && p.approach.length > 0 && (
+                    <>
+                      <h4>How to solve</h4>
+                      <ol className="papproach">{p.approach.map((s, k) => <li key={k}>{s}</li>)}</ol>
+                    </>
+                  )}
+                  <h4>C++ solution</h4>
+                  <CodeBlock codes={{ cpp: p.code }} />
+                  {p.complexity && (
+                    <div className="badges">
+                      {p.complexity.time && <span className="badge">⏱ Time <b>{p.complexity.time}</b></span>}
+                      {p.complexity.space && <span className="badge">💾 Space <b>{p.complexity.space}</b></span>}
+                    </div>
+                  )}
+                </div>
+              </details>
+            </div>
+          ))}
+        </>
+      )}
+
       <nav className="pager">
         {prev ? <a href={`${base}/t/${prev.id}`}>← {prev.title}</a> : <span />}
         {next ? <a href={`${base}/t/${next.id}`}>{next.title} →</a> : <a href={`${base}/quiz`}>Take the quiz →</a>}

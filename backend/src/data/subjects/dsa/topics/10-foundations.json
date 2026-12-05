@@ -1300,6 +1300,88 @@
    "Off-by-one errors: valid indices are 0 to n-1.",
    "Using s += c inside a long loop.",
    "Modifying a list while looping over it."
+  ],
+  "problems": [
+   {
+    "title": "Two Sum (#1)",
+    "link": "https://leetcode.com/problems/two-sum/",
+    "difficulty": "Easy",
+    "statement": "Return indices of two numbers that add up to a target.",
+    "why": "A hash map of value→index turns the O(n²) scan into one O(n) pass by looking up each complement instantly.",
+    "approach": [
+     "For each number, check if target − number was already seen.",
+     "Otherwise store it with its index."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        unordered_map<int,int> seen;\n        for (int i = 0; i < (int)nums.size(); i++) {\n            int need = target - nums[i];\n            if (seen.count(need)) return {seen[need], i};\n            seen[nums[i]] = i;\n        }\n        return {};\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Maximum Subarray (#53)",
+    "link": "https://leetcode.com/problems/maximum-subarray/",
+    "difficulty": "Medium",
+    "statement": "Find the contiguous subarray with the largest sum.",
+    "why": "Kadane’s algorithm keeps a running sum, resetting when it goes negative — one O(n) pass, the foundational array DP.",
+    "approach": [
+     "Track the best sum ending here.",
+     "cur = max(x, cur + x); update the global max."
+    ],
+    "code": "class Solution {\npublic:\n    int maxSubArray(vector<int>& nums) {\n        int cur = nums[0], best = nums[0];\n        for (int i = 1; i < (int)nums.size(); i++) {\n            cur = max(nums[i], cur + nums[i]);\n            best = max(best, cur);\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Product of Array Except Self (#238)",
+    "link": "https://leetcode.com/problems/product-of-array-except-self/",
+    "difficulty": "Medium",
+    "statement": "Return an array where each element is the product of all others, without division.",
+    "why": "Two prefix/suffix sweeps combine to exclude each index — O(n) time and O(1) extra space (besides output).",
+    "approach": [
+     "Left pass: store product of everything to the left.",
+     "Right pass: multiply by product of everything to the right."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> productExceptSelf(vector<int>& nums) {\n        int n = nums.size();\n        vector<int> res(n, 1);\n        for (int i = 1; i < n; i++) res[i] = res[i-1] * nums[i-1];\n        int right = 1;\n        for (int i = n - 1; i >= 0; i--) { res[i] *= right; right *= nums[i]; }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Rotate Image (#48)",
+    "link": "https://leetcode.com/problems/rotate-image/",
+    "difficulty": "Medium",
+    "statement": "Rotate an n×n matrix 90° clockwise in place.",
+    "why": "Transpose then reverse each row achieves the rotation with only swaps — O(n²), O(1) extra space.",
+    "approach": [
+     "Transpose across the main diagonal.",
+     "Reverse every row."
+    ],
+    "code": "class Solution {\npublic:\n    void rotate(vector<vector<int>>& m) {\n        int n = m.size();\n        for (int i = 0; i < n; i++)\n            for (int j = i + 1; j < n; j++) swap(m[i][j], m[j][i]);\n        for (auto& row : m) reverse(row.begin(), row.end());\n    }\n};",
+    "complexity": {
+     "time": "O(n²)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Longest Common Prefix (#14)",
+    "link": "https://leetcode.com/problems/longest-common-prefix/",
+    "difficulty": "Easy",
+    "statement": "Find the longest common prefix among an array of strings.",
+    "why": "Shrinking a candidate prefix against each string is a simple, robust O(total chars) string scan.",
+    "approach": [
+     "Start with the first string as the prefix.",
+     "For each other string, trim the prefix until it matches its start."
+    ],
+    "code": "class Solution {\npublic:\n    string longestCommonPrefix(vector<string>& strs) {\n        string pre = strs[0];\n        for (int i = 1; i < (int)strs.size(); i++) {\n            while (strs[i].find(pre) != 0) {\n                pre = pre.substr(0, pre.size() - 1);\n                if (pre.empty()) return \"\";\n            }\n        }\n        return pre;\n    }\n};",
+    "complexity": {
+     "time": "O(S)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -2137,6 +2219,90 @@
    "Missing or unreachable base case: RecursionError / StackOverflowError.",
    "Forgetting to return the recursive result.",
    "Recomputing the same subproblems exponentially."
+  ],
+  "problems": [
+   {
+    "title": "Reverse String (#344)",
+    "link": "https://leetcode.com/problems/reverse-string/",
+    "difficulty": "Easy",
+    "statement": "Reverse a character array in place.",
+    "why": "The simplest recursion: swap the ends and recurse inward — mirrors the two-pointer base case.",
+    "approach": [
+     "Swap s[l] and s[r].",
+     "Recurse on l+1, r−1 until pointers cross."
+    ],
+    "code": "class Solution {\n    void rec(vector<char>& s, int l, int r) {\n        if (l >= r) return;\n        swap(s[l], s[r]);\n        rec(s, l + 1, r - 1);\n    }\npublic:\n    void reverseString(vector<char>& s) { rec(s, 0, s.size() - 1); }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n) stack"
+    }
+   },
+   {
+    "title": "Reverse Linked List (#206)",
+    "link": "https://leetcode.com/problems/reverse-linked-list/",
+    "difficulty": "Easy",
+    "statement": "Reverse a singly linked list.",
+    "why": "Recursion reverses the tail then re-points the link — a canonical example of trusting the recursive result.",
+    "approach": [
+     "Base: empty or single node returns itself.",
+     "Reverse the rest, then make the next node point back to current.",
+     "Null out current’s next."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* reverseList(ListNode* head) {\n        if (!head || !head->next) return head;\n        ListNode* newHead = reverseList(head->next);\n        head->next->next = head;\n        head->next = nullptr;\n        return newHead;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n) stack"
+    }
+   },
+   {
+    "title": "Merge Two Sorted Lists (#21)",
+    "link": "https://leetcode.com/problems/merge-two-sorted-lists/",
+    "difficulty": "Easy",
+    "statement": "Merge two sorted linked lists into one sorted list.",
+    "why": "Recursion expresses the merge cleanly: pick the smaller head, then recurse on the rest.",
+    "approach": [
+     "If either list is empty, return the other.",
+     "Attach the smaller head to the merge of the remainder."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* mergeTwoLists(ListNode* a, ListNode* b) {\n        if (!a) return b;\n        if (!b) return a;\n        if (a->val <= b->val) { a->next = mergeTwoLists(a->next, b); return a; }\n        b->next = mergeTwoLists(a, b->next);\n        return b;\n    }\n};",
+    "complexity": {
+     "time": "O(m+n)",
+     "space": "O(m+n) stack"
+    }
+   },
+   {
+    "title": "Swap Nodes in Pairs (#24)",
+    "link": "https://leetcode.com/problems/swap-nodes-in-pairs/",
+    "difficulty": "Medium",
+    "statement": "Swap every two adjacent nodes in a linked list.",
+    "why": "Recursion handles each pair then delegates the rest, keeping pointer juggling local and clear.",
+    "approach": [
+     "Base: fewer than two nodes return as-is.",
+     "Swap the first pair, linking the first node to the recursively-swapped remainder."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* swapPairs(ListNode* head) {\n        if (!head || !head->next) return head;\n        ListNode* second = head->next;\n        head->next = swapPairs(second->next);\n        second->next = head;\n        return second;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n) stack"
+    }
+   },
+   {
+    "title": "K-th Symbol in Grammar (#779)",
+    "link": "https://leetcode.com/problems/k-th-symbol-in-grammar/",
+    "difficulty": "Medium",
+    "statement": "Find the k-th symbol in the n-th row of a 0→01 / 1→10 grammar.",
+    "why": "Each symbol is determined by its parent in the previous row, so recursion on (n, k) avoids building the exponentially long row.",
+    "approach": [
+     "Base: row 1 is \"0\".",
+     "Parent of position k is (k+1)/2 in row n−1.",
+     "A child equals the parent if k is odd, else its flip."
+    ],
+    "code": "class Solution {\npublic:\n    int kthGrammar(int n, int k) {\n        if (n == 1) return 0;\n        int parent = kthGrammar(n - 1, (k + 1) / 2);\n        return (k % 2 == 1) ? parent : parent ^ 1;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n) stack"
+    }
+   }
   ]
  }
 ]

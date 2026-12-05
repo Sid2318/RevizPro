@@ -19,7 +19,11 @@
     "p": "With at most k transactions, track dp for each day and transaction count with two states: holding a share or not. hold = max(hold, notHold - price); notHold = max(notHold, hold + price). This O(n·k) formulation covers cooldown and fee variants by adjusting the transitions."
    }
   ],
-  "complexity": { "time": "O(n) one transaction · O(n·k) for k", "space": "O(1) rolling", "notes": "state machine: holding vs not holding" },
+  "complexity": {
+   "time": "O(n) one transaction · O(n·k) for k",
+   "space": "O(1) rolling",
+   "notes": "state machine: holding vs not holding"
+  },
   "visuals": [
    {
     "title": "Single transaction: track min price and best profit",
@@ -42,13 +46,124 @@
      ]
     },
     "frames": [
-     { "note": "Prices over 6 days. minSoFar = infinity, best = 0.", "line": 6, "cells": [7,1,5,3,6,4], "pointers": { "p": 0 }, "vars": { "minSoFar": "inf", "best": 0 } },
-     { "note": "Day 0 price 7: cheapest = 7, profit 7-7 = 0.", "line": [8,9], "cells": [7,1,5,3,6,4], "pointers": { "p": 0 }, "states": { "0": "compare" }, "vars": { "minSoFar": 7, "best": 0 } },
-     { "note": "Day 1 price 1: new cheapest = 1, profit 0.", "line": 8, "pointers": { "p": 1 }, "states": { "1": "compare" }, "vars": { "minSoFar": 1, "best": 0 } },
-     { "note": "Day 2 price 5: profit 5 - 1 = 4 → best = 4.", "line": 9, "pointers": { "p": 2 }, "states": { "2": "compare", "1": "match" }, "vars": { "minSoFar": 1, "best": 4 } },
-     { "note": "Day 3 price 3: profit 2, best stays 4.", "line": 9, "pointers": { "p": 3 }, "states": { "3": "compare", "1": "match" }, "vars": { "minSoFar": 1, "best": 4 } },
-     { "note": "Day 4 price 6: profit 6 - 1 = 5 → best = 5.", "line": 9, "pointers": { "p": 4 }, "states": { "4": "match", "1": "match" }, "vars": { "minSoFar": 1, "best": 5 } },
-     { "note": "Day 5 price 4: profit 3, best stays 5. Answer: buy at 1, sell at 6 → 5.", "line": 11, "pointers": { "p": 5 }, "states": { "1": "match", "4": "match" }, "vars": { "minSoFar": 1, "best": 5 } }
+     {
+      "note": "Prices over 6 days. minSoFar = infinity, best = 0.",
+      "line": 6,
+      "cells": [
+       7,
+       1,
+       5,
+       3,
+       6,
+       4
+      ],
+      "pointers": {
+       "p": 0
+      },
+      "vars": {
+       "minSoFar": "inf",
+       "best": 0
+      }
+     },
+     {
+      "note": "Day 0 price 7: cheapest = 7, profit 7-7 = 0.",
+      "line": [
+       8,
+       9
+      ],
+      "cells": [
+       7,
+       1,
+       5,
+       3,
+       6,
+       4
+      ],
+      "pointers": {
+       "p": 0
+      },
+      "states": {
+       "0": "compare"
+      },
+      "vars": {
+       "minSoFar": 7,
+       "best": 0
+      }
+     },
+     {
+      "note": "Day 1 price 1: new cheapest = 1, profit 0.",
+      "line": 8,
+      "pointers": {
+       "p": 1
+      },
+      "states": {
+       "1": "compare"
+      },
+      "vars": {
+       "minSoFar": 1,
+       "best": 0
+      }
+     },
+     {
+      "note": "Day 2 price 5: profit 5 - 1 = 4 → best = 4.",
+      "line": 9,
+      "pointers": {
+       "p": 2
+      },
+      "states": {
+       "1": "match",
+       "2": "compare"
+      },
+      "vars": {
+       "minSoFar": 1,
+       "best": 4
+      }
+     },
+     {
+      "note": "Day 3 price 3: profit 2, best stays 4.",
+      "line": 9,
+      "pointers": {
+       "p": 3
+      },
+      "states": {
+       "1": "match",
+       "3": "compare"
+      },
+      "vars": {
+       "minSoFar": 1,
+       "best": 4
+      }
+     },
+     {
+      "note": "Day 4 price 6: profit 6 - 1 = 5 → best = 5.",
+      "line": 9,
+      "pointers": {
+       "p": 4
+      },
+      "states": {
+       "1": "match",
+       "4": "match"
+      },
+      "vars": {
+       "minSoFar": 1,
+       "best": 5
+      }
+     },
+     {
+      "note": "Day 5 price 4: profit 3, best stays 5. Answer: buy at 1, sell at 6 → 5.",
+      "line": 11,
+      "pointers": {
+       "p": 5
+      },
+      "states": {
+       "1": "match",
+       "4": "match"
+      },
+      "vars": {
+       "minSoFar": 1,
+       "best": 5
+      }
+     }
     ]
    }
   ],
@@ -70,6 +185,88 @@
   "pitfalls": [
    "Initializing best profit to something other than 0 — you may choose not to trade.",
    "Updating best before updating minSoFar, which could sell before the cheapest buy."
+  ],
+  "problems": [
+   {
+    "title": "Best Time to Buy and Sell Stock (#121)",
+    "link": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "difficulty": "Easy",
+    "statement": "One buy and one sell; maximise profit.",
+    "why": "The base state machine: track the lowest price so far and the best profit against it — one pass, O(n).",
+    "approach": [
+     "Keep the minimum price seen.",
+     "Best = max(best, price − min)."
+    ],
+    "code": "class Solution {\npublic:\n    int maxProfit(vector<int>& p) {\n        int mn = INT_MAX, best = 0;\n        for (int x : p) { mn = min(mn, x); best = max(best, x - mn); }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Best Time to Buy and Sell Stock II (#122)",
+    "link": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/",
+    "difficulty": "Medium",
+    "statement": "Unlimited transactions; maximise profit.",
+    "why": "With no limit, grabbing every upward step is provably optimal — the greedy reading of the stock DP, O(n).",
+    "approach": [
+     "Sum every positive day-to-day difference."
+    ],
+    "code": "class Solution {\npublic:\n    int maxProfit(vector<int>& p) {\n        int profit = 0;\n        for (int i = 1; i < (int)p.size(); i++)\n            if (p[i] > p[i-1]) profit += p[i] - p[i-1];\n        return profit;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Best Time to Buy and Sell Stock III (#123)",
+    "link": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/",
+    "difficulty": "Hard",
+    "statement": "At most two transactions; maximise profit.",
+    "why": "Four rolling states (buy1, sell1, buy2, sell2) capture the limited-transaction DP in O(n) time, O(1) space.",
+    "approach": [
+     "buy1 = best after first buy; sell1 = after first sell.",
+     "buy2 builds on sell1; sell2 is the final answer."
+    ],
+    "code": "class Solution {\npublic:\n    int maxProfit(vector<int>& p) {\n        int b1 = INT_MIN, s1 = 0, b2 = INT_MIN, s2 = 0;\n        for (int x : p) {\n            b1 = max(b1, -x);\n            s1 = max(s1, b1 + x);\n            b2 = max(b2, s1 - x);\n            s2 = max(s2, b2 + x);\n        }\n        return s2;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Best Time to Buy and Sell Stock with Cooldown (#309)",
+    "link": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/",
+    "difficulty": "Medium",
+    "statement": "Unlimited transactions, but one cooldown day after each sell.",
+    "why": "A three-state machine (hold / sold / rest) encodes the cooldown rule directly — O(n).",
+    "approach": [
+     "hold = max(hold, rest − price).",
+     "sold = hold + price (just sold).",
+     "rest = max(rest, sold) (cooldown or idle)."
+    ],
+    "code": "class Solution {\npublic:\n    int maxProfit(vector<int>& p) {\n        int hold = INT_MIN, sold = 0, rest = 0;\n        for (int x : p) {\n            int ph = hold, ps = sold, pr = rest;\n            hold = max(ph, pr - x);\n            sold = ph + x;\n            rest = max(pr, ps);\n        }\n        return max(sold, rest);\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Best Time to Buy and Sell Stock with Fee (#714)",
+    "link": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/",
+    "difficulty": "Medium",
+    "statement": "Unlimited transactions, paying a fee per transaction.",
+    "why": "Two states (hold / cash) with the fee charged on selling capture it in O(n).",
+    "approach": [
+     "hold = max(hold, cash − price).",
+     "cash = max(cash, hold + price − fee)."
+    ],
+    "code": "class Solution {\npublic:\n    int maxProfit(vector<int>& p, int fee) {\n        int hold = INT_MIN, cash = 0;\n        for (int x : p) {\n            int ph = hold;\n            hold = max(hold, cash - x);\n            cash = max(cash, ph + x - fee);\n        }\n        return cash;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -92,7 +289,11 @@
     "p": "For a range [L, R], compute solve(R) - solve(L - 1). Extra state (like a running digit sum, last digit, or count of a digit) is added alongside position and tight as the property demands."
    }
   ],
-  "complexity": { "time": "O(digits · 10 · states)", "space": "O(digits · states)", "notes": "states = tight × rule counters" },
+  "complexity": {
+   "time": "O(digits · 10 · states)",
+   "space": "O(digits · states)",
+   "notes": "states = tight × rule counters"
+  },
   "visuals": [
    {
     "title": "Count numbers in [0, 215] with no digit 4",
@@ -121,12 +322,84 @@
      ]
     },
     "frames": [
-     { "note": "N = 215, digits [2,1,5]. Build the number left to right, starting tight.", "line": 7, "cells": [2,1,5], "pointers": { "pos": 0 }, "vars": { "tight": 1 } },
-     { "note": "Position 0, tight: the first digit may be 0..2 (capped by N's digit 2).", "line": [10,12], "cells": [2,1,5], "pointers": { "pos": 0 }, "states": { "0": "compare" }, "vars": { "limit": 2, "tight": 1 } },
-     { "note": "Choosing a first digit below 2 drops tightness: the rest is free and memoized.", "line": 14, "pointers": { "pos": 0 }, "vars": { "tight": 0 } },
-     { "note": "When free, every remaining position allows 0..9 except 4 → 9 choices each.", "line": 10, "states": { "1": "compare", "2": "compare" }, "vars": { "tight": 0, "choices": 9 } },
-     { "note": "The digit 4 is skipped everywhere, trimming those branches.", "line": 13, "vars": { "forbidden": 4 } },
-     { "note": "Summing all valid branches: 176 numbers in [0, 215] contain no digit 4.", "line": 18, "cells": [2,1,5], "vars": { "count": 176 } }
+     {
+      "note": "N = 215, digits [2,1,5]. Build the number left to right, starting tight.",
+      "line": 7,
+      "cells": [
+       2,
+       1,
+       5
+      ],
+      "pointers": {
+       "pos": 0
+      },
+      "vars": {
+       "tight": 1
+      }
+     },
+     {
+      "note": "Position 0, tight: the first digit may be 0..2 (capped by N's digit 2).",
+      "line": [
+       10,
+       12
+      ],
+      "cells": [
+       2,
+       1,
+       5
+      ],
+      "pointers": {
+       "pos": 0
+      },
+      "states": {
+       "0": "compare"
+      },
+      "vars": {
+       "limit": 2,
+       "tight": 1
+      }
+     },
+     {
+      "note": "Choosing a first digit below 2 drops tightness: the rest is free and memoized.",
+      "line": 14,
+      "pointers": {
+       "pos": 0
+      },
+      "vars": {
+       "tight": 0
+      }
+     },
+     {
+      "note": "When free, every remaining position allows 0..9 except 4 → 9 choices each.",
+      "line": 10,
+      "states": {
+       "1": "compare",
+       "2": "compare"
+      },
+      "vars": {
+       "tight": 0,
+       "choices": 9
+      }
+     },
+     {
+      "note": "The digit 4 is skipped everywhere, trimming those branches.",
+      "line": 13,
+      "vars": {
+       "forbidden": 4
+      }
+     },
+     {
+      "note": "Summing all valid branches: 176 numbers in [0, 215] contain no digit 4.",
+      "line": 18,
+      "cells": [
+       2,
+       1,
+       5
+      ],
+      "vars": {
+       "count": 176
+      }
+     }
     ]
    }
   ],
@@ -148,6 +421,76 @@
   "pitfalls": [
    "Caching tight states, which are not reusable across different prefixes.",
    "Forgetting leading-zero handling when the property depends on the number's length."
+  ],
+  "problems": [
+   {
+    "title": "Numbers At Most N Given Digit Set (#902)",
+    "link": "https://leetcode.com/problems/numbers-at-most-n-given-digit-set/",
+    "difficulty": "Hard",
+    "statement": "Count positive integers ≤ N buildable from a given digit set (repeats allowed).",
+    "why": "The textbook digit-DP: count shorter-length numbers freely, then walk N’s digits respecting the tight bound — O(digits·len).",
+    "approach": [
+     "Numbers with fewer digits: sum d^length.",
+     "Same length: at each position add d^(remaining) for digits below N’s digit; follow the tight path only if a digit equals it.",
+     "Add 1 if N itself is fully constructible."
+    ],
+    "code": "class Solution {\npublic:\n    int atMostNGivenDigitSet(vector<string>& digits, int n) {\n        string s = to_string(n);\n        int k = s.size(), d = digits.size();\n        vector<long> pw(k + 1, 1);\n        for (int i = 1; i <= k; i++) pw[i] = pw[i-1] * d;\n        long ans = 0;\n        for (int i = 1; i < k; i++) ans += pw[i];          // shorter lengths\n        for (int i = 0; i < k; i++) {\n            bool equal = false;\n            for (auto& ds : digits) {\n                if (ds[0] < s[i]) ans += pw[k - i - 1];\n                else if (ds[0] == s[i]) equal = true;\n            }\n            if (!equal) return ans;                         // bound broken\n        }\n        return ans + 1;                                     // n itself\n    }\n};",
+    "complexity": {
+     "time": "O(k·d)",
+     "space": "O(k)"
+    }
+   },
+   {
+    "title": "Non-negative Integers without Consecutive Ones (#600)",
+    "link": "https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/",
+    "difficulty": "Hard",
+    "statement": "Count integers in [0, n] whose binary form has no two adjacent 1s.",
+    "why": "A digit DP over bits using Fibonacci counts (valid binary strings of length i) with a tight-bound walk — O(32).",
+    "approach": [
+     "f[i] = count of valid i-bit strings (Fibonacci).",
+     "Scan bits high→low; on a set bit, add f[i] (fix this bit to 0).",
+     "If two consecutive set bits appear, stop; else add 1 for n itself."
+    ],
+    "code": "class Solution {\npublic:\n    int findIntegers(int n) {\n        vector<int> f(32);\n        f[0] = 1; f[1] = 2;\n        for (int i = 2; i < 32; i++) f[i] = f[i-1] + f[i-2];\n        int ans = 0, prevBit = 0;\n        for (int i = 30; i >= 0; i--) {\n            if (n & (1 << i)) {\n                ans += f[i];\n                if (prevBit) return ans;   // consecutive ones in n\n                prevBit = 1;\n            } else prevBit = 0;\n        }\n        return ans + 1;\n    }\n};",
+    "complexity": {
+     "time": "O(32)",
+     "space": "O(32)"
+    }
+   },
+   {
+    "title": "Count Numbers with Unique Digits (#357)",
+    "link": "https://leetcode.com/problems/count-numbers-with-unique-digits/",
+    "difficulty": "Medium",
+    "statement": "Count integers in [0, 10^n) with all-distinct digits.",
+    "why": "A counting DP by number length: the first digit has 9 choices, each next one fewer — accumulate across lengths in O(n).",
+    "approach": [
+     "Length 1 contributes 10.",
+     "Each added length multiplies by the shrinking pool of unused digits.",
+     "Sum contributions up to n."
+    ],
+    "code": "class Solution {\npublic:\n    int countNumbersWithUniqueDigits(int n) {\n        if (n == 0) return 1;\n        int res = 10, unique = 9, avail = 9;\n        for (int i = 2; i <= n && avail > 0; i++) {\n            unique *= avail;   // next position choices\n            avail--;\n            res += unique;\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Number of Digit One (#233)",
+    "link": "https://leetcode.com/problems/number-of-digit-one/",
+    "difficulty": "Hard",
+    "statement": "Count the total number of digit 1s appearing in all numbers from 1 to n.",
+    "why": "A position-by-position digit count: for each place value, the count of 1s depends on the higher, current, and lower parts — O(log n).",
+    "approach": [
+     "For each place i, split n into high / current / low.",
+     "cur==0 → high·i; cur==1 → high·i + low + 1; cur>1 → (high+1)·i.",
+     "Sum across all places."
+    ],
+    "code": "class Solution {\npublic:\n    int countDigitOne(int n) {\n        long count = 0;\n        for (long i = 1; i <= n; i *= 10) {\n            long high = n / (i * 10), cur = (n / i) % 10, low = n % i;\n            if (cur == 0) count += high * i;\n            else if (cur == 1) count += high * i + low + 1;\n            else count += (high + 1) * i;\n        }\n        return count;\n    }\n};",
+    "complexity": {
+     "time": "O(log n)",
+     "space": "O(1)"
+    }
+   }
   ]
  }
 ]

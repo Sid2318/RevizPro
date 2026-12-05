@@ -20,7 +20,11 @@
     "p": "Moving left only discards values larger than target; moving down only discards values smaller. You never skip the answer. At most rows + cols steps, so O(rows + cols) time and O(1) space."
    }
   ],
-  "complexity": { "time": "O(rows + cols)", "space": "O(1)", "notes": "rows & columns both sorted" },
+  "complexity": {
+   "time": "O(rows + cols)",
+   "space": "O(1)",
+   "notes": "rows & columns both sorted"
+  },
   "visuals": [
    {
     "title": "Find 5 by staircase search",
@@ -44,11 +48,80 @@
      ]
     },
     "frames": [
-     { "note": "Start at the top-right corner (0,3) = 11. Target = 5.", "line": 6, "grid": [[1,4,7,11],[2,5,8,12],[3,6,9,16],[10,13,14,17]], "states": { "0,3": "compare" } },
-     { "note": "11 > 5: the whole column is too big, move left to (0,2) = 7.", "line": [8,9], "states": { "0,3": "swap", "0,2": "compare" } },
-     { "note": "7 > 5: move left again to (0,1) = 4.", "line": [8,9], "states": { "0,3": "swap", "0,2": "swap", "0,1": "compare" } },
-     { "note": "4 < 5: the whole row is too small, move down to (1,1) = 5.", "line": [8,10], "states": { "0,1": "swap", "1,1": "compare" } },
-     { "note": "5 == 5: found it at (1,1).", "line": 8, "states": { "1,1": "match" } }
+     {
+      "note": "Start at the top-right corner (0,3) = 11. Target = 5.",
+      "line": 6,
+      "grid": [
+       [
+        1,
+        4,
+        7,
+        11
+       ],
+       [
+        2,
+        5,
+        8,
+        12
+       ],
+       [
+        3,
+        6,
+        9,
+        16
+       ],
+       [
+        10,
+        13,
+        14,
+        17
+       ]
+      ],
+      "states": {
+       "0,3": "compare"
+      }
+     },
+     {
+      "note": "11 > 5: the whole column is too big, move left to (0,2) = 7.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "0,3": "swap",
+       "0,2": "compare"
+      }
+     },
+     {
+      "note": "7 > 5: move left again to (0,1) = 4.",
+      "line": [
+       8,
+       9
+      ],
+      "states": {
+       "0,3": "swap",
+       "0,2": "swap",
+       "0,1": "compare"
+      }
+     },
+     {
+      "note": "4 < 5: the whole row is too small, move down to (1,1) = 5.",
+      "line": [
+       8,
+       10
+      ],
+      "states": {
+       "0,1": "swap",
+       "1,1": "compare"
+      }
+     },
+     {
+      "note": "5 == 5: found it at (1,1).",
+      "line": 8,
+      "states": {
+       "1,1": "match"
+      }
+     }
     ]
    }
   ],
@@ -70,6 +143,59 @@
   "pitfalls": [
    "Starting at top-left or bottom-right gives no useful decision — both neighbors move the same way.",
    "Confusing the two sortedness conditions: the staircase needs each row and each column sorted."
+  ],
+  "problems": [
+   {
+    "title": "Search a 2D Matrix (#74)",
+    "link": "https://leetcode.com/problems/search-a-2d-matrix/",
+    "difficulty": "Medium",
+    "statement": "Search a target in a matrix where each row is sorted and each row starts after the previous row ends.",
+    "why": "The matrix is effectively one sorted array of m*n items, so a single binary search is O(log(m*n)).",
+    "approach": [
+     "Treat indices 0..m*n-1 as a flat sorted array.",
+     "Map flat index to (row, col) = (idx/n, idx%n).",
+     "Binary search as usual."
+    ],
+    "code": "class Solution {\npublic:\n    bool searchMatrix(vector<vector<int>>& mat, int t) {\n        int m = mat.size(), n = mat[0].size(), l = 0, r = m * n - 1;\n        while (l <= r) {\n            int mid = l + (r - l) / 2, v = mat[mid / n][mid % n];\n            if (v == t) return true;\n            if (v < t) l = mid + 1;\n            else r = mid - 1;\n        }\n        return false;\n    }\n};",
+    "complexity": {
+     "time": "O(log(m·n))",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Search a 2D Matrix II (#240)",
+    "link": "https://leetcode.com/problems/search-a-2d-matrix-ii/",
+    "difficulty": "Medium",
+    "statement": "Search a matrix sorted left-to-right in each row and top-to-bottom in each column.",
+    "why": "Starting at the top-right corner, each comparison eliminates a whole row or column — O(m+n), no extra space.",
+    "approach": [
+     "Start at top-right (row 0, last col).",
+     "If value > target move left; if value < target move down.",
+     "Stop when found or out of bounds."
+    ],
+    "code": "class Solution {\npublic:\n    bool searchMatrix(vector<vector<int>>& mat, int t) {\n        int r = 0, c = mat[0].size() - 1;\n        while (r < (int)mat.size() && c >= 0) {\n            if (mat[r][c] == t) return true;\n            if (mat[r][c] > t) c--;   // eliminate this column\n            else r++;                 // eliminate this row\n        }\n        return false;\n    }\n};",
+    "complexity": {
+     "time": "O(m + n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Kth Smallest Element in a Sorted Matrix (#378)",
+    "link": "https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/",
+    "difficulty": "Medium",
+    "statement": "Find the kth smallest element in a row- and column-sorted matrix.",
+    "why": "Binary search on the value range and count elements ≤ mid in O(n) per step — O(n log(range)), beating a full sort.",
+    "approach": [
+     "Search value in [top-left, bottom-right].",
+     "Count elements ≤ mid by walking from the bottom-left corner.",
+     "If count < k search higher, else lower."
+    ],
+    "code": "class Solution {\npublic:\n    int kthSmallest(vector<vector<int>>& mat, int k) {\n        int n = mat.size(), lo = mat[0][0], hi = mat[n-1][n-1];\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2, cnt = 0, c = n - 1;\n            for (int r = 0; r < n; r++) {\n                while (c >= 0 && mat[r][c] > mid) c--;\n                cnt += c + 1;             // this row has c+1 values <= mid\n            }\n            if (cnt < k) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    }\n};",
+    "complexity": {
+     "time": "O(n log(range))",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -93,7 +219,11 @@
     "p": "The column maximum is already the tallest in its column, so it can only be beaten horizontally. Moving toward the taller side keeps a peak trapped in the remaining columns. Each step halves the columns and scans one column: O(rows log cols)."
    }
   ],
-  "complexity": { "time": "O(rows · log cols)", "space": "O(1)", "notes": "a peak always exists" },
+  "complexity": {
+   "time": "O(rows · log cols)",
+   "space": "O(1)",
+   "notes": "a peak always exists"
+  },
   "visuals": [
    {
     "title": "Binary search across columns",
@@ -124,12 +254,105 @@
      ]
     },
     "frames": [
-     { "note": "lo=0, hi=3, mid=1. Scan column 1 for its maximum.", "line": 8, "grid": [[3,6,9,12],[2,5,8,11],[1,4,7,10]], "states": { "0,1": "compare", "1,1": "compare", "2,1": "compare" }, "vars": { "lo": 0, "hi": 3, "mid": 1 } },
-     { "note": "Column 1's maximum is 6 at row 0.", "line": [10,11], "states": { "0,1": "match" } },
-     { "note": "Right neighbor 9 > 6, so a peak lies to the right. lo = mid + 1 = 2.", "line": [12,13,16], "states": { "0,1": "swap", "0,2": "compare" }, "vars": { "lo": 2, "hi": 3 } },
-     { "note": "mid=2. Column 2's maximum is 9 at row 0.", "line": [8,10,11], "states": { "0,2": "match" }, "vars": { "mid": 2 } },
-     { "note": "Right neighbor 12 > 9, go further right. lo = 3.", "line": 16, "states": { "0,2": "swap", "0,3": "compare" }, "vars": { "lo": 3, "hi": 3 } },
-     { "note": "mid=3. Column 3 max is 12; no right neighbor and left 9 < 12. Peak at (0,3).", "line": [14,15], "states": { "0,3": "match" }, "vars": { "peak": "(0,3)=12" } }
+     {
+      "note": "lo=0, hi=3, mid=1. Scan column 1 for its maximum.",
+      "line": 8,
+      "grid": [
+       [
+        3,
+        6,
+        9,
+        12
+       ],
+       [
+        2,
+        5,
+        8,
+        11
+       ],
+       [
+        1,
+        4,
+        7,
+        10
+       ]
+      ],
+      "states": {
+       "0,1": "compare",
+       "1,1": "compare",
+       "2,1": "compare"
+      },
+      "vars": {
+       "lo": 0,
+       "hi": 3,
+       "mid": 1
+      }
+     },
+     {
+      "note": "Column 1's maximum is 6 at row 0.",
+      "line": [
+       10,
+       11
+      ],
+      "states": {
+       "0,1": "match"
+      }
+     },
+     {
+      "note": "Right neighbor 9 > 6, so a peak lies to the right. lo = mid + 1 = 2.",
+      "line": [
+       12,
+       13,
+       16
+      ],
+      "states": {
+       "0,1": "swap",
+       "0,2": "compare"
+      },
+      "vars": {
+       "lo": 2,
+       "hi": 3
+      }
+     },
+     {
+      "note": "mid=2. Column 2's maximum is 9 at row 0.",
+      "line": [
+       8,
+       10,
+       11
+      ],
+      "states": {
+       "0,2": "match"
+      },
+      "vars": {
+       "mid": 2
+      }
+     },
+     {
+      "note": "Right neighbor 12 > 9, go further right. lo = 3.",
+      "line": 16,
+      "states": {
+       "0,2": "swap",
+       "0,3": "compare"
+      },
+      "vars": {
+       "lo": 3,
+       "hi": 3
+      }
+     },
+     {
+      "note": "mid=3. Column 3 max is 12; no right neighbor and left 9 < 12. Peak at (0,3).",
+      "line": [
+       14,
+       15
+      ],
+      "states": {
+       "0,3": "match"
+      },
+      "vars": {
+       "peak": "(0,3)=12"
+      }
+     }
     ]
    }
   ],
@@ -151,6 +374,41 @@
   "pitfalls": [
    "Comparing against the wrong row — you must use the maximum cell of the chosen column.",
    "Forgetting edge columns have only one horizontal neighbor."
+  ],
+  "problems": [
+   {
+    "title": "Find a Peak Element II (#1901)",
+    "link": "https://leetcode.com/problems/find-a-peak-element-ii/",
+    "difficulty": "Medium",
+    "statement": "Find any cell greater than its 4 neighbors in a grid (borders treated as -∞).",
+    "why": "Binary search on rows: pick the max of the middle row and move toward the taller vertical neighbor — O(m log n) instead of O(m·n).",
+    "approach": [
+     "Binary search the row range.",
+     "In the mid row find the column of its maximum.",
+     "If the cell below is larger, a peak is below (go down), else up."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> findPeakGrid(vector<vector<int>>& m) {\n        int lo = 0, hi = m.size() - 1;\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            int col = max_element(m[mid].begin(), m[mid].end()) - m[mid].begin();\n            if (m[mid][col] < m[mid + 1][col]) lo = mid + 1;\n            else hi = mid;\n        }\n        int col = max_element(m[lo].begin(), m[lo].end()) - m[lo].begin();\n        return { lo, col };\n    }\n};",
+    "complexity": {
+     "time": "O(m log n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Find Peak Element (#162)",
+    "link": "https://leetcode.com/problems/find-peak-element/",
+    "difficulty": "Medium",
+    "statement": "The 1D warm-up: find any index that is greater than its neighbors.",
+    "why": "Binary search toward the higher neighbor guarantees a peak exists in that direction — O(log n).",
+    "approach": [
+     "If a[mid] < a[mid+1], climb right; else keep left.",
+     "Converge on a peak index."
+    ],
+    "code": "class Solution {\npublic:\n    int findPeakElement(vector<int>& a) {\n        int l = 0, r = a.size() - 1;\n        while (l < r) {\n            int m = l + (r - l) / 2;\n            if (a[m] < a[m + 1]) l = m + 1;\n            else r = m;\n        }\n        return l;\n    }\n};",
+    "complexity": {
+     "time": "O(log n)",
+     "space": "O(1)"
+    }
+   }
   ]
  }
 ]

@@ -10,6 +10,11 @@ import quizJs from '../data/quiz.js';
 const D = config.dataDir;
 
 export const topics = [...topicsJs, ...readJson(join(D, 'concepts.json'))];
+
+// Attach "types & how they work" breakdowns (kept in a separate JSON so the
+// concept sources stay untouched). Keyed by topic id.
+const sdTypes = readJson(join(D, 'sd-types.json'));
+for (const t of topics) if (sdTypes[t.id]) t.types = sdTypes[t.id];
 export const cases = readJson(join(D, 'cases.json'));
 export const exercises = readJson(join(D, 'exercises.json'));
 

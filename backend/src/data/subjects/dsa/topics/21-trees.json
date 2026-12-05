@@ -2895,6 +2895,72 @@
   "pitfalls": [
    "Forgetting the base case for None.",
    "Confusing preorder and postorder."
+  ],
+  "problems": [
+   {
+    "title": "Maximum Depth of Binary Tree (#104)",
+    "link": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+    "difficulty": "Easy",
+    "statement": "Return the number of nodes along the longest root-to-leaf path.",
+    "why": "Depth is naturally recursive: a node’s depth is 1 + the deeper child. A single DFS visits each node once, O(n).",
+    "approach": [
+     "Base case: null has depth 0.",
+     "Depth = 1 + max(depth(left), depth(right))."
+    ],
+    "code": "class Solution {\npublic:\n    int maxDepth(TreeNode* r) {\n        return r ? 1 + max(maxDepth(r->left), maxDepth(r->right)) : 0;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(h) recursion"
+    }
+   },
+   {
+    "title": "Same Tree (#100)",
+    "link": "https://leetcode.com/problems/same-tree/",
+    "difficulty": "Easy",
+    "statement": "Check whether two binary trees are structurally identical with equal values.",
+    "why": "Comparing nodes in lockstep with recursion mirrors the tree shape and is O(n).",
+    "approach": [
+     "If both null → equal; if only one null → not equal.",
+     "Values must match and both subtrees must match recursively."
+    ],
+    "code": "class Solution {\npublic:\n    bool isSameTree(TreeNode* p, TreeNode* q) {\n        if (!p || !q) return p == q;\n        return p->val == q->val && isSameTree(p->left, q->left) && isSameTree(p->right, q->right);\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(h)"
+    }
+   },
+   {
+    "title": "Invert Binary Tree (#226)",
+    "link": "https://leetcode.com/problems/invert-binary-tree/",
+    "difficulty": "Easy",
+    "statement": "Mirror a binary tree (swap every left/right child).",
+    "why": "Swapping children at every node via DFS is the direct definition of a mirror — O(n).",
+    "approach": [
+     "Swap the current node’s left and right.",
+     "Recurse into both children."
+    ],
+    "code": "class Solution {\npublic:\n    TreeNode* invertTree(TreeNode* r) {\n        if (!r) return r;\n        swap(r->left, r->right);\n        invertTree(r->left);\n        invertTree(r->right);\n        return r;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(h)"
+    }
+   },
+   {
+    "title": "Binary Tree Level Order Traversal (#102)",
+    "link": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+    "difficulty": "Medium",
+    "statement": "Return node values grouped by level, top to bottom.",
+    "why": "BFS with a queue processes one full level per iteration — the standard O(n) level traversal.",
+    "approach": [
+     "Push the root. For each level, pop exactly queue-size nodes.",
+     "Collect their values and enqueue their children."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<int>> levelOrder(TreeNode* root) {\n        vector<vector<int>> res;\n        if (!root) return res;\n        queue<TreeNode*> q; q.push(root);\n        while (!q.empty()) {\n            int n = q.size();\n            vector<int> lvl;\n            for (int i = 0; i < n; i++) {\n                TreeNode* c = q.front(); q.pop();\n                lvl.push_back(c->val);\n                if (c->left) q.push(c->left);\n                if (c->right) q.push(c->right);\n            }\n            res.push_back(lvl);\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   }
   ]
  },
  {
@@ -3754,6 +3820,76 @@
   "pitfalls": [
    "Inserting sorted keys into a plain BST gives O(n) operations.",
    "Forgetting to reconnect the parent after deleting."
+  ],
+  "problems": [
+   {
+    "title": "Validate Binary Search Tree (#98)",
+    "link": "https://leetcode.com/problems/validate-binary-search-tree/",
+    "difficulty": "Medium",
+    "statement": "Decide whether a binary tree satisfies the BST property.",
+    "why": "Carrying an allowed (lo, hi) range down the tree checks every node against its ancestors in one O(n) pass — simpler than full subtree scans.",
+    "approach": [
+     "Each node must lie strictly within (lo, hi).",
+     "Recurse left with hi = node value, right with lo = node value.",
+     "Use long bounds to handle INT limits."
+    ],
+    "code": "class Solution {\n    bool valid(TreeNode* r, long lo, long hi) {\n        if (!r) return true;\n        if (r->val <= lo || r->val >= hi) return false;\n        return valid(r->left, lo, r->val) && valid(r->right, r->val, hi);\n    }\npublic:\n    bool isValidBST(TreeNode* root) { return valid(root, LONG_MIN, LONG_MAX); }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(h)"
+    }
+   },
+   {
+    "title": "Lowest Common Ancestor of a BST (#235)",
+    "link": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+    "difficulty": "Medium",
+    "statement": "Find the LCA of two nodes in a BST.",
+    "why": "BST ordering lets you walk straight down: when the two targets split (one ≤ node ≤ other), that node is the LCA — O(h), no recursion needed.",
+    "approach": [
+     "If both values < node, go left.",
+     "If both > node, go right.",
+     "Otherwise the node is the split point = LCA."
+    ],
+    "code": "class Solution {\npublic:\n    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {\n        while (root) {\n            if (p->val < root->val && q->val < root->val) root = root->left;\n            else if (p->val > root->val && q->val > root->val) root = root->right;\n            else return root;\n        }\n        return nullptr;\n    }\n};",
+    "complexity": {
+     "time": "O(h)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Kth Smallest Element in a BST (#230)",
+    "link": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+    "difficulty": "Medium",
+    "statement": "Return the kth smallest value in a BST.",
+    "why": "An in-order traversal visits BST nodes in sorted order, so stopping at the kth gives O(h + k) without sorting.",
+    "approach": [
+     "Iterative in-order with a stack: go left as far as possible.",
+     "Pop a node (next smallest); decrement k.",
+     "When k hits 0, return that value; else go right."
+    ],
+    "code": "class Solution {\npublic:\n    int kthSmallest(TreeNode* root, int k) {\n        stack<TreeNode*> st; TreeNode* cur = root;\n        while (cur || !st.empty()) {\n            while (cur) { st.push(cur); cur = cur->left; }\n            cur = st.top(); st.pop();\n            if (--k == 0) return cur->val;\n            cur = cur->right;\n        }\n        return -1;\n    }\n};",
+    "complexity": {
+     "time": "O(h + k)",
+     "space": "O(h)"
+    }
+   },
+   {
+    "title": "Convert Sorted Array to BST (#108)",
+    "link": "https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/",
+    "difficulty": "Easy",
+    "statement": "Build a height-balanced BST from a sorted array.",
+    "why": "Picking the middle element as the root recursively keeps subtrees equal in size, guaranteeing balance in O(n).",
+    "approach": [
+     "Middle of the range becomes the root.",
+     "Left half builds the left subtree, right half the right.",
+     "Recurse on both halves."
+    ],
+    "code": "class Solution {\n    TreeNode* build(vector<int>& a, int l, int r) {\n        if (l > r) return nullptr;\n        int m = l + (r - l) / 2;\n        TreeNode* n = new TreeNode(a[m]);\n        n->left = build(a, l, m - 1);\n        n->right = build(a, m + 1, r);\n        return n;\n    }\npublic:\n    TreeNode* sortedArrayToBST(vector<int>& a) { return build(a, 0, a.size() - 1); }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(log n)"
+    }
+   }
   ]
  },
  {
@@ -4958,6 +5094,76 @@
   "pitfalls": [
    "Counting nodes instead of edges for height/diameter (decide one convention).",
    "Validating only local parent/child order."
+  ],
+  "problems": [
+   {
+    "title": "Diameter of Binary Tree (#543)",
+    "link": "https://leetcode.com/problems/diameter-of-binary-tree/",
+    "difficulty": "Easy",
+    "statement": "Return the length (in edges) of the longest path between any two nodes.",
+    "why": "The longest path through a node is leftDepth + rightDepth; computing depth bottom-up lets one DFS also track the best — O(n).",
+    "approach": [
+     "DFS returns the height of each subtree.",
+     "At each node, candidate diameter = left height + right height.",
+     "Keep the global maximum."
+    ],
+    "code": "class Solution {\n    int best = 0;\n    int depth(TreeNode* r) {\n        if (!r) return 0;\n        int l = depth(r->left), rr = depth(r->right);\n        best = max(best, l + rr);     // path through this node\n        return 1 + max(l, rr);\n    }\npublic:\n    int diameterOfBinaryTree(TreeNode* root) { depth(root); return best; }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(h)"
+    }
+   },
+   {
+    "title": "Balanced Binary Tree (#110)",
+    "link": "https://leetcode.com/problems/balanced-binary-tree/",
+    "difficulty": "Easy",
+    "statement": "Check whether a tree is height-balanced (subtree heights differ by ≤ 1 everywhere).",
+    "why": "Returning -1 as a \"not balanced\" sentinel from the height DFS prunes early and keeps it one O(n) pass.",
+    "approach": [
+     "Compute height recursively.",
+     "If any subtree returns -1, or heights differ by > 1, propagate -1.",
+     "Balanced iff the root returns ≥ 0."
+    ],
+    "code": "class Solution {\n    int h(TreeNode* r) {\n        if (!r) return 0;\n        int l = h(r->left); if (l < 0) return -1;\n        int rr = h(r->right); if (rr < 0) return -1;\n        if (abs(l - rr) > 1) return -1;\n        return 1 + max(l, rr);\n    }\npublic:\n    bool isBalanced(TreeNode* root) { return h(root) >= 0; }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(h)"
+    }
+   },
+   {
+    "title": "Lowest Common Ancestor of a Binary Tree (#236)",
+    "link": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+    "difficulty": "Medium",
+    "statement": "Find the LCA of two nodes in a general binary tree (no BST ordering).",
+    "why": "A single post-order DFS returns a target when found; the node where the two returns meet is the LCA — O(n).",
+    "approach": [
+     "If the node is null or one of the targets, return it.",
+     "Recurse both sides.",
+     "If both sides return non-null, this node is the LCA; otherwise bubble up the non-null side."
+    ],
+    "code": "class Solution {\npublic:\n    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {\n        if (!root || root == p || root == q) return root;\n        TreeNode* l = lowestCommonAncestor(root->left, p, q);\n        TreeNode* r = lowestCommonAncestor(root->right, p, q);\n        if (l && r) return root;      // targets split here\n        return l ? l : r;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(h)"
+    }
+   },
+   {
+    "title": "Path Sum (#112)",
+    "link": "https://leetcode.com/problems/path-sum/",
+    "difficulty": "Easy",
+    "statement": "Decide if any root-to-leaf path sums to a target.",
+    "why": "Subtracting each node value as you descend turns it into a simple DFS reaching a leaf — O(n).",
+    "approach": [
+     "Subtract the node value from the remaining target.",
+     "At a leaf, success iff the remainder equals the leaf value.",
+     "Recurse into children with the reduced target."
+    ],
+    "code": "class Solution {\npublic:\n    bool hasPathSum(TreeNode* root, int target) {\n        if (!root) return false;\n        if (!root->left && !root->right) return target == root->val;\n        return hasPathSum(root->left, target - root->val) ||\n               hasPathSum(root->right, target - root->val);\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(h)"
+    }
+   }
   ]
  }
 ]

@@ -1255,6 +1255,72 @@
   "pitfalls": [
    "Mixing up subsequence with substring (substring resets to 0 on mismatch).",
    "Off-by-one between dp index i and string index i-1."
+  ],
+  "problems": [
+   {
+    "title": "Longest Common Subsequence (#1143)",
+    "link": "https://leetcode.com/problems/longest-common-subsequence/",
+    "difficulty": "Medium",
+    "statement": "Find the length of the longest subsequence common to two strings.",
+    "why": "The defining LCS problem: a 2-D table where matching characters extend the diagonal, else take the better neighbour — O(m·n).",
+    "approach": [
+     "dp[i][j] = LCS of first i and first j chars.",
+     "If chars match: dp[i-1][j-1]+1; else max(dp[i-1][j], dp[i][j-1])."
+    ],
+    "code": "class Solution {\npublic:\n    int longestCommonSubsequence(string a, string b) {\n        int m = a.size(), n = b.size();\n        vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));\n        for (int i = 1; i <= m; i++)\n            for (int j = 1; j <= n; j++)\n                dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1] + 1\n                                            : max(dp[i-1][j], dp[i][j-1]);\n        return dp[m][n];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Delete Operation for Two Strings (#583)",
+    "link": "https://leetcode.com/problems/delete-operation-for-two-strings/",
+    "difficulty": "Medium",
+    "statement": "Min deletions to make two strings equal.",
+    "why": "Everything outside the LCS must be deleted, so the answer is m+n−2·LCS — a direct LCS application.",
+    "approach": [
+     "Compute the LCS length.",
+     "Answer = m + n − 2·LCS."
+    ],
+    "code": "class Solution {\npublic:\n    int minDistance(string a, string b) {\n        int m = a.size(), n = b.size();\n        vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));\n        for (int i = 1; i <= m; i++)\n            for (int j = 1; j <= n; j++)\n                dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1] + 1\n                                            : max(dp[i-1][j], dp[i][j-1]);\n        return m + n - 2 * dp[m][n];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Uncrossed Lines (#1035)",
+    "link": "https://leetcode.com/problems/uncrossed-lines/",
+    "difficulty": "Medium",
+    "statement": "Connect equal numbers between two rows without crossing; maximise connections.",
+    "why": "Non-crossing matched pairs preserve order — this is exactly LCS on the two arrays.",
+    "approach": [
+     "Treat the arrays as sequences.",
+     "Run the standard LCS recurrence."
+    ],
+    "code": "class Solution {\npublic:\n    int maxUncrossedLines(vector<int>& a, vector<int>& b) {\n        int m = a.size(), n = b.size();\n        vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));\n        for (int i = 1; i <= m; i++)\n            for (int j = 1; j <= n; j++)\n                dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1] + 1\n                                            : max(dp[i-1][j], dp[i][j-1]);\n        return dp[m][n];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Longest Palindromic Subsequence (#516)",
+    "link": "https://leetcode.com/problems/longest-palindromic-subsequence/",
+    "difficulty": "Medium",
+    "statement": "Find the longest subsequence of a string that is a palindrome.",
+    "why": "A palindromic subsequence is a subsequence shared by the string and its reverse — so it reduces to LCS(s, reverse(s)).",
+    "approach": [
+     "Reverse the string.",
+     "Compute LCS of the string and its reverse."
+    ],
+    "code": "class Solution {\npublic:\n    int longestPalindromeSubseq(string s) {\n        string r(s.rbegin(), s.rend());\n        int n = s.size();\n        vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                dp[i][j] = s[i-1] == r[j-1] ? dp[i-1][j-1] + 1\n                                            : max(dp[i-1][j], dp[i][j-1]);\n        return dp[n][n];\n    }\n};",
+    "complexity": {
+     "time": "O(n²)",
+     "space": "O(n²)"
+    }
+   }
   ]
  },
  {
@@ -2172,6 +2238,74 @@
   "pitfalls": [
    "Reading dp[n-1] as the answer.",
    "Using bisect_right for a strict LIS (allows equal values)."
+  ],
+  "problems": [
+   {
+    "title": "Longest Increasing Subsequence (#300)",
+    "link": "https://leetcode.com/problems/longest-increasing-subsequence/",
+    "difficulty": "Medium",
+    "statement": "Find the length of the longest strictly increasing subsequence.",
+    "why": "The patience-sorting trick keeps a \"tails\" array and binary-searches each element, giving the optimal O(n log n) over the naive O(n²) DP.",
+    "approach": [
+     "Maintain tails[k] = smallest tail of an increasing subsequence of length k+1.",
+     "For each x, lower_bound it in tails; replace or append.",
+     "Length of tails is the answer."
+    ],
+    "code": "class Solution {\npublic:\n    int lengthOfLIS(vector<int>& nums) {\n        vector<int> tails;\n        for (int x : nums) {\n            auto it = lower_bound(tails.begin(), tails.end(), x);\n            if (it == tails.end()) tails.push_back(x);\n            else *it = x;\n        }\n        return tails.size();\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Number of Longest Increasing Subsequence (#673)",
+    "link": "https://leetcode.com/problems/number-of-longest-increasing-subsequence/",
+    "difficulty": "Medium",
+    "statement": "Count how many longest increasing subsequences exist.",
+    "why": "Counting requires per-index length AND count arrays, so the O(n²) DP (not the patience variant) is the clean fit.",
+    "approach": [
+     "len[i] = LIS ending at i; cnt[i] = how many.",
+     "When extending i from j: reset or accumulate counts depending on length.",
+     "Sum cnt[i] over indices with the max length."
+    ],
+    "code": "class Solution {\npublic:\n    int findNumberOfLIS(vector<int>& nums) {\n        int n = nums.size(), best = 0, res = 0;\n        vector<int> len(n, 1), cnt(n, 1);\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) if (nums[j] < nums[i]) {\n                if (len[j] + 1 > len[i]) { len[i] = len[j] + 1; cnt[i] = cnt[j]; }\n                else if (len[j] + 1 == len[i]) cnt[i] += cnt[j];\n            }\n            best = max(best, len[i]);\n        }\n        for (int i = 0; i < n; i++) if (len[i] == best) res += cnt[i];\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n²)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Russian Doll Envelopes (#354)",
+    "link": "https://leetcode.com/problems/russian-doll-envelopes/",
+    "difficulty": "Hard",
+    "statement": "Max number of envelopes that fit inside each other (both dims strictly larger).",
+    "why": "Sorting by width ascending and height descending on ties reduces the 2-D problem to a 1-D LIS on heights — O(n log n).",
+    "approach": [
+     "Sort by width asc; on equal width, height desc (prevents same-width nesting).",
+     "Run LIS on the height sequence."
+    ],
+    "code": "class Solution {\npublic:\n    int maxEnvelopes(vector<vector<int>>& e) {\n        sort(e.begin(), e.end(), [](auto& a, auto& b){\n            return a[0] == b[0] ? a[1] > b[1] : a[0] < b[0];\n        });\n        vector<int> tails;\n        for (auto& x : e) {\n            int h = x[1];\n            auto it = lower_bound(tails.begin(), tails.end(), h);\n            if (it == tails.end()) tails.push_back(h);\n            else *it = h;\n        }\n        return tails.size();\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Maximum Length of Pair Chain (#646)",
+    "link": "https://leetcode.com/problems/maximum-length-of-pair-chain/",
+    "difficulty": "Medium",
+    "statement": "Form the longest chain where each pair’s first > previous pair’s second.",
+    "why": "This is interval scheduling: sorting by the second value and greedily picking non-overlapping pairs is optimal and simpler than an LIS DP.",
+    "approach": [
+     "Sort pairs by their end value.",
+     "Greedily take a pair if its start exceeds the last chosen end."
+    ],
+    "code": "class Solution {\npublic:\n    int findLongestChain(vector<vector<int>>& p) {\n        sort(p.begin(), p.end(), [](auto& a, auto& b){ return a[1] < b[1]; });\n        int cnt = 0, cur = INT_MIN;\n        for (auto& x : p) if (x[0] > cur) { cnt++; cur = x[1]; }\n        return cnt;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -3431,6 +3565,73 @@
   "pitfalls": [
    "Forgetting the base row and column.",
    "Adding 1 even when the letters match."
+  ],
+  "problems": [
+   {
+    "title": "Edit Distance (#72)",
+    "link": "https://leetcode.com/problems/edit-distance/",
+    "difficulty": "Medium",
+    "statement": "Min insert/delete/replace operations to turn one word into another.",
+    "why": "The canonical edit-distance DP: each cell is the cheapest of the three edit operations on smaller prefixes — O(m·n).",
+    "approach": [
+     "dp[i][0]=i, dp[0][j]=j (pure delete/insert).",
+     "If chars match: carry the diagonal; else 1 + min(insert, delete, replace)."
+    ],
+    "code": "class Solution {\npublic:\n    int minDistance(string a, string b) {\n        int m = a.size(), n = b.size();\n        vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));\n        for (int i = 0; i <= m; i++) dp[i][0] = i;\n        for (int j = 0; j <= n; j++) dp[0][j] = j;\n        for (int i = 1; i <= m; i++)\n            for (int j = 1; j <= n; j++)\n                dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1]\n                    : 1 + min({dp[i-1][j], dp[i][j-1], dp[i-1][j-1]});\n        return dp[m][n];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Interleaving String (#97)",
+    "link": "https://leetcode.com/problems/interleaving-string/",
+    "difficulty": "Medium",
+    "statement": "Decide if c is formed by interleaving a and b, preserving order.",
+    "why": "A 2-D DP over how many chars of a and b are consumed models every interleaving in O(m·n).",
+    "approach": [
+     "dp[i][j] = can c[0..i+j) be formed from a[0..i) and b[0..j).",
+     "Extend from above (take from a) or left (take from b) when the char matches c."
+    ],
+    "code": "class Solution {\npublic:\n    bool isInterleave(string a, string b, string c) {\n        int m = a.size(), n = b.size();\n        if (m + n != (int)c.size()) return false;\n        vector<vector<bool>> dp(m + 1, vector<bool>(n + 1, false));\n        dp[0][0] = true;\n        for (int i = 0; i <= m; i++)\n            for (int j = 0; j <= n; j++) {\n                if (i && a[i-1] == c[i+j-1]) dp[i][j] = dp[i][j] || dp[i-1][j];\n                if (j && b[j-1] == c[i+j-1]) dp[i][j] = dp[i][j] || dp[i][j-1];\n            }\n        return dp[m][n];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Distinct Subsequences (#115)",
+    "link": "https://leetcode.com/problems/distinct-subsequences/",
+    "difficulty": "Hard",
+    "statement": "Count how many subsequences of s equal t.",
+    "why": "A counting edit-distance variant: each cell sums \"skip this char of s\" and, on a match, \"use it\" — O(m·n).",
+    "approach": [
+     "dp[i][0] = 1 (empty t matched once).",
+     "dp[i][j] = dp[i-1][j] + (s[i-1]==t[j-1] ? dp[i-1][j-1] : 0)."
+    ],
+    "code": "class Solution {\npublic:\n    int numDistinct(string s, string t) {\n        int m = s.size(), n = t.size();\n        vector<vector<unsigned long>> dp(m + 1, vector<unsigned long>(n + 1, 0));\n        for (int i = 0; i <= m; i++) dp[i][0] = 1;\n        for (int i = 1; i <= m; i++)\n            for (int j = 1; j <= n; j++) {\n                dp[i][j] = dp[i-1][j];\n                if (s[i-1] == t[j-1]) dp[i][j] += dp[i-1][j-1];\n            }\n        return dp[m][n];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Regular Expression Matching (#10)",
+    "link": "https://leetcode.com/problems/regular-expression-matching/",
+    "difficulty": "Hard",
+    "statement": "Implement regex matching with \".\" and \"*\" over the whole string.",
+    "why": "A 2-D DP where \"*\" either drops the pattern pair or consumes a matching char captures all cases cleanly — O(m·n).",
+    "approach": [
+     "Seed dp[0][j] for patterns like a*b* matching empty.",
+     "For \"*\": match zero (dp[i][j-2]) or one-more (prev char matches and dp[i-1][j]).",
+     "Else require a char/\".\" match with the diagonal."
+    ],
+    "code": "class Solution {\npublic:\n    bool isMatch(string s, string p) {\n        int m = s.size(), n = p.size();\n        vector<vector<bool>> dp(m + 1, vector<bool>(n + 1, false));\n        dp[0][0] = true;\n        for (int j = 1; j <= n; j++)\n            if (p[j-1] == '*') dp[0][j] = dp[0][j-2];\n        for (int i = 1; i <= m; i++)\n            for (int j = 1; j <= n; j++) {\n                if (p[j-1] == '*')\n                    dp[i][j] = dp[i][j-2] ||\n                        ((p[j-2] == s[i-1] || p[j-2] == '.') && dp[i-1][j]);\n                else\n                    dp[i][j] = (p[j-1] == s[i-1] || p[j-1] == '.') && dp[i-1][j-1];\n            }\n        return dp[m][n];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   }
   ]
  },
  {
@@ -4581,6 +4782,73 @@
   "pitfalls": [
    "Initialising the whole first row with the same value when obstacles exist.",
    "Using min where the problem asks for a count."
+  ],
+  "problems": [
+   {
+    "title": "Unique Paths (#62)",
+    "link": "https://leetcode.com/problems/unique-paths/",
+    "difficulty": "Medium",
+    "statement": "Count paths from top-left to bottom-right moving only right/down.",
+    "why": "Paths to a cell = paths from above + paths from the left; a rolling 1-D row keeps it O(m·n) time, O(n) space.",
+    "approach": [
+     "First row/col all have 1 path.",
+     "dp[j] += dp[j-1] sweeping each row."
+    ],
+    "code": "class Solution {\npublic:\n    int uniquePaths(int m, int n) {\n        vector<int> dp(n, 1);\n        for (int i = 1; i < m; i++)\n            for (int j = 1; j < n; j++)\n                dp[j] += dp[j-1];\n        return dp[n-1];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Unique Paths II (#63)",
+    "link": "https://leetcode.com/problems/unique-paths-ii/",
+    "difficulty": "Medium",
+    "statement": "Same as Unique Paths but some cells are blocked.",
+    "why": "A blocked cell simply contributes zero paths; the same rolling DP handles it with one guard.",
+    "approach": [
+     "Start cell: 1 path unless blocked.",
+     "On an obstacle set dp[j]=0; else dp[j]+=dp[j-1]."
+    ],
+    "code": "class Solution {\npublic:\n    int uniquePathsWithObstacles(vector<vector<int>>& g) {\n        int m = g.size(), n = g[0].size();\n        vector<long> dp(n, 0);\n        dp[0] = g[0][0] ? 0 : 1;\n        for (int i = 0; i < m; i++)\n            for (int j = 0; j < n; j++) {\n                if (g[i][j]) dp[j] = 0;\n                else if (j > 0) dp[j] += dp[j-1];\n            }\n        return dp[n-1];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Minimum Path Sum (#64)",
+    "link": "https://leetcode.com/problems/minimum-path-sum/",
+    "difficulty": "Medium",
+    "statement": "Find the minimum-sum path from top-left to bottom-right.",
+    "why": "Each cell takes the cheaper of the top/left predecessor plus its own value — the minimisation twin of Unique Paths, O(m·n).",
+    "approach": [
+     "Initialise the first row/column as prefix sums.",
+     "dp[j] = grid[i][j] + min(dp[j], dp[j-1])."
+    ],
+    "code": "class Solution {\npublic:\n    int minPathSum(vector<vector<int>>& g) {\n        int m = g.size(), n = g[0].size();\n        vector<int> dp(n, 0);\n        dp[0] = g[0][0];\n        for (int j = 1; j < n; j++) dp[j] = dp[j-1] + g[0][j];\n        for (int i = 1; i < m; i++) {\n            dp[0] += g[i][0];\n            for (int j = 1; j < n; j++) dp[j] = min(dp[j], dp[j-1]) + g[i][j];\n        }\n        return dp[n-1];\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Triangle (#120)",
+    "link": "https://leetcode.com/problems/triangle/",
+    "difficulty": "Medium",
+    "statement": "Find the minimum top-to-bottom path sum in a triangle.",
+    "why": "Working bottom-up lets each cell take the min of its two children, collapsing to a single O(n) array.",
+    "approach": [
+     "Start dp as the last row.",
+     "For each upper row, dp[j] = value + min(dp[j], dp[j+1]).",
+     "Answer is dp[0]."
+    ],
+    "code": "class Solution {\npublic:\n    int minimumTotal(vector<vector<int>>& t) {\n        vector<int> dp(t.back());\n        for (int i = t.size() - 2; i >= 0; i--)\n            for (int j = 0; j <= i; j++)\n                dp[j] = t[i][j] + min(dp[j], dp[j+1]);\n        return dp[0];\n    }\n};",
+    "complexity": {
+     "time": "O(n²)",
+     "space": "O(n)"
+    }
+   }
   ]
  },
  {
@@ -5515,6 +5783,73 @@
   "pitfalls": [
    "Wrong iteration order: dp[i+1][..] must exist before dp[i][..].",
    "Confusing palindromic subsequence with substring."
+  ],
+  "problems": [
+   {
+    "title": "Palindromic Substrings (#647)",
+    "link": "https://leetcode.com/problems/palindromic-substrings/",
+    "difficulty": "Medium",
+    "statement": "Count how many substrings are palindromes.",
+    "why": "Expanding around each of the 2n−1 centres counts every palindrome in O(n²) with O(1) space — simpler than a full DP table.",
+    "approach": [
+     "For each centre (single and double), expand while characters match.",
+     "Count each successful expansion."
+    ],
+    "code": "class Solution {\npublic:\n    int countSubstrings(string s) {\n        int n = s.size(), cnt = 0;\n        auto expand = [&](int l, int r) {\n            while (l >= 0 && r < n && s[l] == s[r]) { cnt++; l--; r++; }\n        };\n        for (int i = 0; i < n; i++) { expand(i, i); expand(i, i + 1); }\n        return cnt;\n    }\n};",
+    "complexity": {
+     "time": "O(n²)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Longest Palindromic Substring (#5)",
+    "link": "https://leetcode.com/problems/longest-palindromic-substring/",
+    "difficulty": "Medium",
+    "statement": "Return the longest substring that is a palindrome.",
+    "why": "Expand-around-centre finds the longest palindrome in O(n²) time, O(1) space — the common interview-ready approach.",
+    "approach": [
+     "Expand around every centre, tracking the longest window.",
+     "Return that substring."
+    ],
+    "code": "class Solution {\npublic:\n    string longestPalindrome(string s) {\n        int n = s.size(); if (n < 2) return s;\n        int start = 0, len = 1;\n        auto expand = [&](int l, int r) {\n            while (l >= 0 && r < n && s[l] == s[r]) {\n                if (r - l + 1 > len) { start = l; len = r - l + 1; }\n                l--; r++;\n            }\n        };\n        for (int i = 0; i < n; i++) { expand(i, i); expand(i, i + 1); }\n        return s.substr(start, len);\n    }\n};",
+    "complexity": {
+     "time": "O(n²)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Palindrome Partitioning (#131)",
+    "link": "https://leetcode.com/problems/palindrome-partitioning/",
+    "difficulty": "Medium",
+    "statement": "List all ways to split a string into palindromic substrings.",
+    "why": "Precomputing a palindrome DP table makes each backtracking split test O(1), so enumeration stays efficient.",
+    "approach": [
+     "Fill pal[i][j] with a 2-D DP.",
+     "Backtrack: for each palindromic prefix, recurse on the rest.",
+     "Collect full partitions."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<string>> partition(string s) {\n        int n = s.size();\n        vector<vector<bool>> pal(n, vector<bool>(n, false));\n        for (int i = n - 1; i >= 0; i--)\n            for (int j = i; j < n; j++)\n                pal[i][j] = s[i] == s[j] && (j - i < 2 || pal[i+1][j-1]);\n        vector<vector<string>> res;\n        vector<string> cur;\n        function<void(int)> bt = [&](int start) {\n            if (start == n) { res.push_back(cur); return; }\n            for (int end = start; end < n; end++) if (pal[start][end]) {\n                cur.push_back(s.substr(start, end - start + 1));\n                bt(end + 1);\n                cur.pop_back();\n            }\n        };\n        bt(0);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n·2^n)",
+     "space": "O(n²)"
+    }
+   },
+   {
+    "title": "Minimum Insertion Steps to Make a Palindrome (#1312)",
+    "link": "https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/",
+    "difficulty": "Hard",
+    "statement": "Fewest character insertions to make a string a palindrome.",
+    "why": "The characters you keep form the longest palindromic subsequence, so the answer is n − LPS = n − LCS(s, reverse(s)).",
+    "approach": [
+     "Compute LCS of s and its reverse (= LPS).",
+     "Answer = length − LPS."
+    ],
+    "code": "class Solution {\npublic:\n    int minInsertions(string s) {\n        string r(s.rbegin(), s.rend());\n        int n = s.size();\n        vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                dp[i][j] = s[i-1] == r[j-1] ? dp[i-1][j-1] + 1\n                                            : max(dp[i-1][j], dp[i][j-1]);\n        return n - dp[n][n];\n    }\n};",
+    "complexity": {
+     "time": "O(n²)",
+     "space": "O(n²)"
+    }
+   }
   ]
  },
  {
@@ -5769,6 +6104,59 @@
   "pitfalls": [
    "Using 1 << n with n too big (memory blow-up).",
    "Forgetting to mark the starting mask."
+  ],
+  "problems": [
+   {
+    "title": "Shortest Path Visiting All Nodes (#847)",
+    "link": "https://leetcode.com/problems/shortest-path-visiting-all-nodes/",
+    "difficulty": "Hard",
+    "statement": "Find the shortest walk that visits every node (revisits allowed).",
+    "why": "The state is (current node, set of visited nodes); BFS over (node, bitmask) finds the shortest such walk in O(2^n·n²).",
+    "approach": [
+     "State = (node, visited-mask); start one BFS source per node.",
+     "Expand to neighbours, OR-ing them into the mask.",
+     "First time a full mask is reached, return the step count."
+    ],
+    "code": "class Solution {\npublic:\n    int shortestPathLength(vector<vector<int>>& graph) {\n        int n = graph.size();\n        if (n == 1) return 0;\n        int full = (1 << n) - 1;\n        queue<pair<int,int>> q;\n        set<pair<int,int>> seen;\n        for (int i = 0; i < n; i++) { q.push({i, 1 << i}); seen.insert({i, 1 << i}); }\n        int steps = 0;\n        while (!q.empty()) {\n            int sz = q.size();\n            while (sz--) {\n                auto [node, mask] = q.front(); q.pop();\n                if (mask == full) return steps;\n                for (int nb : graph[node]) {\n                    int nm = mask | (1 << nb);\n                    if (!seen.count({nb, nm})) { seen.insert({nb, nm}); q.push({nb, nm}); }\n                }\n            }\n            steps++;\n        }\n        return -1;\n    }\n};",
+    "complexity": {
+     "time": "O(2^n·n²)",
+     "space": "O(2^n·n)"
+    }
+   },
+   {
+    "title": "Partition to K Equal Sum Subsets (#698)",
+    "link": "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/",
+    "difficulty": "Medium",
+    "statement": "Can the array be split into k subsets of equal sum?",
+    "why": "A bitmask DP over which elements are used, tracking the running sum modulo the target, decides feasibility in O(2^n·n).",
+    "approach": [
+     "Target = total/k; fail fast if not divisible.",
+     "dp[mask] = sum within the current bucket for that chosen set (−1 = unreachable).",
+     "Add an unused item only if it fits the current bucket."
+    ],
+    "code": "class Solution {\npublic:\n    bool canPartitionKSubsets(vector<int>& nums, int k) {\n        int sum = accumulate(nums.begin(), nums.end(), 0);\n        if (sum % k) return false;\n        int target = sum / k, n = nums.size();\n        vector<int> dp(1 << n, -1);\n        dp[0] = 0;\n        for (int mask = 0; mask < (1 << n); mask++) {\n            if (dp[mask] == -1) continue;\n            for (int i = 0; i < n; i++) {\n                if (mask & (1 << i)) continue;\n                if (dp[mask] + nums[i] > target) continue;\n                int nm = mask | (1 << i);\n                if (dp[nm] == -1) dp[nm] = (dp[mask] + nums[i]) % target;\n            }\n        }\n        return dp[(1 << n) - 1] == 0;\n    }\n};",
+    "complexity": {
+     "time": "O(2^n·n)",
+     "space": "O(2^n)"
+    }
+   },
+   {
+    "title": "Beautiful Arrangement (#526)",
+    "link": "https://leetcode.com/problems/beautiful-arrangement/",
+    "difficulty": "Medium",
+    "statement": "Count permutations of 1..n where each value divides or is divisible by its position.",
+    "why": "A bitmask DP over placed numbers (position = popcount+1) counts valid arrangements in O(2^n·n), reusing overlapping states.",
+    "approach": [
+     "dp[mask] = ways to place the chosen numbers into the first popcount(mask) positions.",
+     "Next position = popcount+1; add a number i if i%pos==0 or pos%i==0.",
+     "Answer is dp[full]."
+    ],
+    "code": "class Solution {\npublic:\n    int countArrangement(int n) {\n        vector<int> dp(1 << n, 0);\n        dp[0] = 1;\n        for (int mask = 0; mask < (1 << n); mask++) {\n            if (!dp[mask]) continue;\n            int pos = __builtin_popcount(mask) + 1;\n            for (int i = 1; i <= n; i++)\n                if (!(mask & (1 << (i-1))) && (i % pos == 0 || pos % i == 0))\n                    dp[mask | (1 << (i-1))] += dp[mask];\n        }\n        return dp[(1 << n) - 1];\n    }\n};",
+    "complexity": {
+     "time": "O(2^n·n)",
+     "space": "O(2^n)"
+    }
+   }
   ]
  },
  {

@@ -520,6 +520,98 @@
   "pitfalls": [
    "Using it on unsorted data without sorting.",
    "Moving the wrong pointer after comparing the sum."
+  ],
+  "problems": [
+   {
+    "title": "Two Sum II – Input Array Is Sorted (#167)",
+    "link": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+    "difficulty": "Easy",
+    "statement": "Given a 1-indexed sorted array, return the indices of the two numbers that add up to target.",
+    "why": "Because the array is sorted, two pointers from both ends reach the answer in one O(n) pass with O(1) space — no hash map and no O(n²) brute force.",
+    "approach": [
+     "Put l at the start and r at the end.",
+     "Look at a[l] + a[r]. If it equals target, return {l+1, r+1}.",
+     "If the sum is too small, move l right (larger value); if too big, move r left (smaller value).",
+     "Each move discards one impossible element, so it finishes in O(n)."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& a, int target) {\n        int l = 0, r = a.size() - 1;\n        while (l < r) {\n            int sum = a[l] + a[r];\n            if (sum == target) return {l + 1, r + 1}; // 1-indexed\n            if (sum < target) l++;                     // need a larger value\n            else r--;                                  // need a smaller value\n        }\n        return {};\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Valid Palindrome (#125)",
+    "link": "https://leetcode.com/problems/valid-palindrome/",
+    "difficulty": "Easy",
+    "statement": "Check if a string is a palindrome, considering only alphanumeric characters and ignoring case.",
+    "why": "Comparing from both ends inward verifies symmetry in O(n) time and O(1) space; reversing the string would cost O(n) extra space.",
+    "approach": [
+     "Start l at the left, r at the right.",
+     "Skip non-alphanumeric characters from each side.",
+     "Compare lowercased characters; mismatch means not a palindrome.",
+     "Move both pointers inward until they meet."
+    ],
+    "code": "class Solution {\npublic:\n    bool isPalindrome(string s) {\n        int l = 0, r = s.size() - 1;\n        while (l < r) {\n            while (l < r && !isalnum(s[l])) l++;\n            while (l < r && !isalnum(s[r])) r--;\n            if (tolower(s[l]) != tolower(s[r])) return false;\n            l++; r--;\n        }\n        return true;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Container With Most Water (#11)",
+    "link": "https://leetcode.com/problems/container-with-most-water/",
+    "difficulty": "Medium",
+    "statement": "Given heights, pick two lines that together with the x-axis hold the most water.",
+    "why": "Width shrinks as pointers move in, so the only way to possibly win is a taller wall — move the shorter one. This greedy two-pointer sweep is O(n) vs O(n²) brute force.",
+    "approach": [
+     "Start with the widest container: l at 0, r at the end.",
+     "Area = min(height) × width; record the best.",
+     "Move the pointer at the shorter wall inward (moving the taller one can never help).",
+     "Repeat until the pointers meet."
+    ],
+    "code": "class Solution {\npublic:\n    int maxArea(vector<int>& h) {\n        int l = 0, r = h.size() - 1, best = 0;\n        while (l < r) {\n            int area = min(h[l], h[r]) * (r - l);\n            best = max(best, area);\n            if (h[l] < h[r]) l++;   // move the shorter wall\n            else r--;\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "3Sum (#15)",
+    "link": "https://leetcode.com/problems/3sum/",
+    "difficulty": "Medium",
+    "statement": "Find all unique triplets in the array that sum to zero.",
+    "why": "Sorting lets you fix one number and two-pointer the rest, turning an O(n³) search into O(n²), while sorted order makes de-duplication trivial.",
+    "approach": [
+     "Sort the array.",
+     "For each index i (the smallest of the triplet), skip duplicates.",
+     "Two-pointer the remainder for pairs summing to -nums[i].",
+     "On a hit, record it and skip duplicate l/r values; otherwise move l or r by the sum."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<int>> threeSum(vector<int>& nums) {\n        sort(nums.begin(), nums.end());\n        vector<vector<int>> res;\n        int n = nums.size();\n        for (int i = 0; i < n - 2; i++) {\n            if (i > 0 && nums[i] == nums[i - 1]) continue; // skip duplicate pivot\n            int l = i + 1, r = n - 1;\n            while (l < r) {\n                int sum = nums[i] + nums[l] + nums[r];\n                if (sum == 0) {\n                    res.push_back({nums[i], nums[l], nums[r]});\n                    while (l < r && nums[l] == nums[l + 1]) l++;\n                    while (l < r && nums[r] == nums[r - 1]) r--;\n                    l++; r--;\n                } else if (sum < 0) l++;\n                else r--;\n            }\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n^2)",
+     "space": "O(1) extra"
+    }
+   },
+   {
+    "title": "Trapping Rain Water (#42)",
+    "link": "https://leetcode.com/problems/trapping-rain-water/",
+    "difficulty": "Hard",
+    "statement": "Given an elevation map, compute how much rain water it can trap.",
+    "why": "Water over a bar is limited by the smaller of the tallest walls on each side. Two pointers track those maxes in one pass — O(1) space vs the O(n) prefix/suffix arrays.",
+    "approach": [
+     "Keep l, r at the ends and running lmax, rmax.",
+     "Always advance the side with the smaller current height.",
+     "On that side the smaller max bounds the water, so add max - height.",
+     "Continue until the pointers meet."
+    ],
+    "code": "class Solution {\npublic:\n    int trap(vector<int>& h) {\n        int l = 0, r = h.size() - 1, lmax = 0, rmax = 0, water = 0;\n        while (l < r) {\n            if (h[l] < h[r]) {\n                lmax = max(lmax, h[l]);\n                water += lmax - h[l];\n                l++;\n            } else {\n                rmax = max(rmax, h[r]);\n                water += rmax - h[r];\n                r--;\n            }\n        }\n        return water;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -1252,6 +1344,98 @@
    "Shrinking with if instead of while.",
    "Forgetting to update state (set/count) when l moves.",
    "Negative numbers break \"shrink when sum too large\" logic."
+  ],
+  "problems": [
+   {
+    "title": "Maximum Average Subarray I (#643)",
+    "link": "https://leetcode.com/problems/maximum-average-subarray-i/",
+    "difficulty": "Easy",
+    "statement": "Find the contiguous subarray of length k with the maximum average.",
+    "why": "A fixed-size window updates the sum in O(1) per step (add new, drop old) instead of re-summing k elements, giving O(n) overall.",
+    "approach": [
+     "Sum the first k elements as the initial window.",
+     "Slide right: add the entering element, subtract the leaving one.",
+     "Track the maximum window sum.",
+     "Divide the best sum by k."
+    ],
+    "code": "class Solution {\npublic:\n    double findMaxAverage(vector<int>& a, int k) {\n        double sum = 0;\n        for (int i = 0; i < k; i++) sum += a[i];\n        double best = sum;\n        for (int i = k; i < (int)a.size(); i++) {\n            sum += a[i] - a[i - k]; // slide: add new, drop old\n            best = max(best, sum);\n        }\n        return best / k;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Longest Substring Without Repeating Characters (#3)",
+    "link": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+    "difficulty": "Medium",
+    "statement": "Find the length of the longest substring without repeating characters.",
+    "why": "A variable-size window with last-seen indices expands and contracts in a single O(n) pass, beating the O(n²) check-every-substring approach.",
+    "approach": [
+     "Track the last index where each character appeared.",
+     "Move the right end r across the string.",
+     "If s[r] was seen inside the window, jump left to just past it.",
+     "Update the best length as r - left + 1."
+    ],
+    "code": "class Solution {\npublic:\n    int lengthOfLongestSubstring(string s) {\n        vector<int> last(128, -1);\n        int left = 0, best = 0;\n        for (int r = 0; r < (int)s.size(); r++) {\n            if (last[s[r]] >= left) left = last[s[r]] + 1; // shrink past the duplicate\n            last[s[r]] = r;\n            best = max(best, r - left + 1);\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1) (fixed alphabet)"
+    }
+   },
+   {
+    "title": "Minimum Size Subarray Sum (#209)",
+    "link": "https://leetcode.com/problems/minimum-size-subarray-sum/",
+    "difficulty": "Medium",
+    "statement": "Find the minimal length of a contiguous subarray whose sum is ≥ target.",
+    "why": "With positive numbers the window sum is monotonic, so grow to reach target then shrink while still valid — each index enters/leaves once for O(n).",
+    "approach": [
+     "Expand r, adding a[r] to the running sum.",
+     "While the sum ≥ target, record the window length and shrink from the left.",
+     "Keep the minimum length seen.",
+     "Return 0 if no window ever reaches target."
+    ],
+    "code": "class Solution {\npublic:\n    int minSubArrayLen(int target, vector<int>& a) {\n        int left = 0, sum = 0, best = INT_MAX;\n        for (int r = 0; r < (int)a.size(); r++) {\n            sum += a[r];\n            while (sum >= target) {              // shrink while still valid\n                best = min(best, r - left + 1);\n                sum -= a[left++];\n            }\n        }\n        return best == INT_MAX ? 0 : best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Permutation in String (#567)",
+    "link": "https://leetcode.com/problems/permutation-in-string/",
+    "difficulty": "Medium",
+    "statement": "Return true if s2 contains a permutation of s1 as a substring.",
+    "why": "A permutation is just a matching character count, so a fixed-size window of length |s1| with a frequency array detects it in O(n).",
+    "approach": [
+     "Build the needed character counts from s1.",
+     "Slide a window of size |s1| over s2, maintaining window counts.",
+     "Drop the character that falls out of the window.",
+     "If the window counts ever equal the needed counts, return true."
+    ],
+    "code": "class Solution {\npublic:\n    bool checkInclusion(string s1, string s2) {\n        if (s1.size() > s2.size()) return false;\n        vector<int> need(26, 0), win(26, 0);\n        for (char c : s1) need[c - 'a']++;\n        int k = s1.size();\n        for (int i = 0; i < (int)s2.size(); i++) {\n            win[s2[i] - 'a']++;\n            if (i >= k) win[s2[i - k] - 'a']--; // keep window size k\n            if (win == need) return true;\n        }\n        return false;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Minimum Window Substring (#76)",
+    "link": "https://leetcode.com/problems/minimum-window-substring/",
+    "difficulty": "Hard",
+    "statement": "Find the smallest substring of s that contains every character of t (with multiplicity).",
+    "why": "Grow the window until it covers t, then shrink to the smallest valid window — a classic expand/contract sweep that is O(|s|) instead of checking all substrings.",
+    "approach": [
+     "Count the characters needed from t.",
+     "Expand r; when a still-needed char is consumed, decrement the required counter.",
+     "When required hits 0, shrink from the left while the window stays valid, recording the smallest.",
+     "Return the best window (or empty string)."
+    ],
+    "code": "class Solution {\npublic:\n    string minWindow(string s, string t) {\n        vector<int> need(128, 0);\n        for (char c : t) need[c]++;\n        int required = t.size(), left = 0, bestLen = INT_MAX, bestL = 0;\n        for (int r = 0; r < (int)s.size(); r++) {\n            if (need[s[r]]-- > 0) required--;       // consumed a needed char\n            while (required == 0) {                  // valid window -> shrink\n                if (r - left + 1 < bestLen) { bestLen = r - left + 1; bestL = left; }\n                if (++need[s[left]] > 0) required++;\n                left++;\n            }\n        }\n        return bestLen == INT_MAX ? \"\" : s.substr(bestL, bestLen);\n    }\n};",
+    "complexity": {
+     "time": "O(|s| + |t|)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -2020,6 +2204,93 @@
    "Forgetting to seed the map with {0: 1}.",
    "Off-by-one between prefix index and array index.",
    "Updating the map before looking up total - k (matters when k = 0)."
+  ],
+  "problems": [
+   {
+    "title": "Running Sum of 1d Array (#1480)",
+    "link": "https://leetcode.com/problems/running-sum-of-1d-array/",
+    "difficulty": "Easy",
+    "statement": "Return the running sum where result[i] = sum of nums[0..i].",
+    "why": "The running sum IS the prefix sum — each element only needs the previous accumulated value, so it is a single O(n) pass in place.",
+    "approach": [
+     "Walk from index 1 to the end.",
+     "Add the previous element into the current one.",
+     "The array now holds running sums."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> runningSum(vector<int>& a) {\n        for (int i = 1; i < (int)a.size(); i++) a[i] += a[i - 1];\n        return a;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Range Sum Query – Immutable (#303)",
+    "link": "https://leetcode.com/problems/range-sum-query-immutable/",
+    "difficulty": "Easy",
+    "statement": "Answer many sumRange(l, r) queries on a fixed array.",
+    "why": "Precomputing prefix sums once turns every range query into a single subtraction — O(1) per query instead of O(n).",
+    "approach": [
+     "Build pre[i] = sum of the first i elements (pre[0] = 0).",
+     "sumRange(l, r) = pre[r+1] - pre[l].",
+     "All the work is done once in the constructor."
+    ],
+    "code": "class NumArray {\n    vector<int> pre; // pre[i] = sum of first i elements\npublic:\n    NumArray(vector<int>& nums) {\n        pre.resize(nums.size() + 1, 0);\n        for (int i = 0; i < (int)nums.size(); i++) pre[i + 1] = pre[i] + nums[i];\n    }\n    int sumRange(int l, int r) { return pre[r + 1] - pre[l]; }\n};",
+    "complexity": {
+     "time": "O(n) build, O(1) query",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Subarray Sum Equals K (#560)",
+    "link": "https://leetcode.com/problems/subarray-sum-equals-k/",
+    "difficulty": "Medium",
+    "statement": "Count the number of contiguous subarrays whose sum equals k.",
+    "why": "A subarray sum is a difference of two prefix sums; storing prefix-sum frequencies in a hash map finds all matches in one O(n) pass (handles negatives, unlike sliding window).",
+    "approach": [
+     "Keep a running prefix sum and a map of how often each prefix sum has occurred (seed {0:1}).",
+     "At each element, the count of prior prefix sums equal to sum - k is the number of subarrays ending here with sum k.",
+     "Add that to the answer, then record the current prefix sum."
+    ],
+    "code": "class Solution {\npublic:\n    int subarraySum(vector<int>& a, int k) {\n        unordered_map<int,int> cnt{{0, 1}}; // prefix sum -> frequency\n        int sum = 0, ans = 0;\n        for (int x : a) {\n            sum += x;\n            ans += cnt[sum - k]; // subarrays ending here with sum k\n            cnt[sum]++;\n        }\n        return ans;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Contiguous Array (#525)",
+    "link": "https://leetcode.com/problems/contiguous-array/",
+    "difficulty": "Medium",
+    "statement": "Find the longest subarray with an equal number of 0s and 1s.",
+    "why": "Mapping 0→-1 turns \"equal count\" into \"prefix sum repeats\"; the longest span between two equal prefix sums is the answer — one O(n) pass with a hash map.",
+    "approach": [
+     "Treat 1 as +1 and 0 as -1, tracking a running sum.",
+     "Store the earliest index at which each running sum appeared (seed {0:-1}).",
+     "If a running sum repeats, the subarray between is balanced; update the best length."
+    ],
+    "code": "class Solution {\npublic:\n    int findMaxLength(vector<int>& a) {\n        unordered_map<int,int> first{{0, -1}}; // running sum -> earliest index\n        int run = 0, best = 0;\n        for (int i = 0; i < (int)a.size(); i++) {\n            run += a[i] ? 1 : -1;\n            if (first.count(run)) best = max(best, i - first[run]);\n            else first[run] = i;\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Product of Array Except Self (#238)",
+    "link": "https://leetcode.com/problems/product-of-array-except-self/",
+    "difficulty": "Medium",
+    "statement": "Return an array where each element is the product of all others, without using division.",
+    "why": "This is prefix-sum thinking with products: a prefix-product pass times a suffix-product pass gives each answer in O(n) without division and O(1) extra space.",
+    "approach": [
+     "First pass: res[i] = product of everything to the left of i.",
+     "Second pass (right to left): multiply res[i] by a running product of everything to the right.",
+     "The output array doubles as the prefix storage, so no extra space."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> productExceptSelf(vector<int>& a) {\n        int n = a.size();\n        vector<int> res(n, 1);\n        for (int i = 1; i < n; i++) res[i] = res[i - 1] * a[i - 1]; // prefix product\n        int suf = 1;\n        for (int i = n - 1; i >= 0; i--) { res[i] *= suf; suf *= a[i]; } // suffix product\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1) extra"
+    }
+   }
   ]
  },
  {
@@ -2324,6 +2595,95 @@
   "pitfalls": [
    "Initializing best = 0 fails on all-negative input.",
    "Confusing subarray (contiguous) with subsequence."
+  ],
+  "problems": [
+   {
+    "title": "Maximum Subarray (#53)",
+    "link": "https://leetcode.com/problems/maximum-subarray/",
+    "difficulty": "Medium",
+    "statement": "Find the contiguous subarray with the largest sum.",
+    "why": "Kadane keeps the best sum ending at each index: either extend the previous run or start fresh. One O(n) pass, O(1) space — the textbook optimum.",
+    "approach": [
+     "Track cur = best sum of a subarray ending at the current index.",
+     "cur = max(a[i], cur + a[i]) — restart if the running sum hurts.",
+     "Keep the global best of all cur values."
+    ],
+    "code": "class Solution {\npublic:\n    int maxSubArray(vector<int>& a) {\n        int cur = a[0], best = a[0];\n        for (int i = 1; i < (int)a.size(); i++) {\n            cur = max(a[i], cur + a[i]); // extend or restart\n            best = max(best, cur);\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Best Time to Buy and Sell Stock (#121)",
+    "link": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "difficulty": "Easy",
+    "statement": "Maximize profit from one buy and one later sell.",
+    "why": "This is Kadane in disguise: track the lowest price so far (best buy) and the best profit ending today — one pass, O(1) space.",
+    "approach": [
+     "Keep the minimum price seen so far.",
+     "At each day, the best profit selling today is price - minPrice.",
+     "Track the maximum such profit."
+    ],
+    "code": "class Solution {\npublic:\n    int maxProfit(vector<int>& p) {\n        int minPrice = INT_MAX, best = 0;\n        for (int x : p) {\n            minPrice = min(minPrice, x);\n            best = max(best, x - minPrice); // best profit selling today\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Maximum Product Subarray (#152)",
+    "link": "https://leetcode.com/problems/maximum-product-subarray/",
+    "difficulty": "Medium",
+    "statement": "Find the contiguous subarray with the largest product.",
+    "why": "A Kadane variant: because a negative can flip the smallest into the largest, track both running max and min. Still one O(n) pass.",
+    "approach": [
+     "Maintain hi and lo = max/min product ending here.",
+     "On a negative number, swap hi and lo (signs flip).",
+     "Update hi = max(a[i], hi*a[i]), lo = min(a[i], lo*a[i]).",
+     "Track the global max of hi."
+    ],
+    "code": "class Solution {\npublic:\n    int maxProduct(vector<int>& a) {\n        int best = a[0], hi = a[0], lo = a[0];\n        for (int i = 1; i < (int)a.size(); i++) {\n            if (a[i] < 0) swap(hi, lo);   // a negative flips max and min\n            hi = max(a[i], hi * a[i]);\n            lo = min(a[i], lo * a[i]);\n            best = max(best, hi);\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Maximum Sum Circular Subarray (#918)",
+    "link": "https://leetcode.com/problems/maximum-sum-circular-subarray/",
+    "difficulty": "Medium",
+    "statement": "Find the maximum subarray sum where the array wraps around.",
+    "why": "Either the best subarray is normal (plain Kadane) or it wraps — and a wrapping max = total - (minimum subarray). Running both Kadanes together stays O(n), O(1).",
+    "approach": [
+     "Run Kadane for the maximum subarray (bestMax).",
+     "Run Kadane for the minimum subarray (bestMin) and track the total.",
+     "The wrap candidate is total - bestMin.",
+     "Answer is max(bestMax, wrap), but if all numbers are negative return bestMax."
+    ],
+    "code": "class Solution {\npublic:\n    int maxSubarraySumCircular(vector<int>& a) {\n        int total = 0, curMax = 0, bestMax = INT_MIN, curMin = 0, bestMin = INT_MAX;\n        for (int x : a) {\n            curMax = max(x, curMax + x); bestMax = max(bestMax, curMax);\n            curMin = min(x, curMin + x); bestMin = min(bestMin, curMin);\n            total += x;\n        }\n        return bestMax < 0 ? bestMax : max(bestMax, total - bestMin);\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Maximum Absolute Sum of Any Subarray (#1749)",
+    "link": "https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/",
+    "difficulty": "Medium",
+    "statement": "Return the maximum absolute value of any subarray sum.",
+    "why": "The largest |sum| is either the maximum subarray sum or the negation of the minimum subarray sum — two parallel Kadanes in one O(n) pass.",
+    "approach": [
+     "Track curMax and curMin with Kadane simultaneously.",
+     "The answer is max(bestMax, -bestMin).",
+     "Starting both at 0 handles the empty-subarray baseline."
+    ],
+    "code": "class Solution {\npublic:\n    int maxAbsoluteSum(vector<int>& a) {\n        int curMax = 0, curMin = 0, best = 0;\n        for (int x : a) {\n            curMax = max(x, curMax + x);\n            curMin = min(x, curMin + x);\n            best = max({best, curMax, -curMin});\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -4533,6 +4893,97 @@
    "Forgetting to undo (pop / used[i] = False).",
    "Appending path without copying (use path[:]).",
    "Duplicates in input need sorting and skipping equal siblings."
+  ],
+  "problems": [
+   {
+    "title": "Subsets (#78)",
+    "link": "https://leetcode.com/problems/subsets/",
+    "difficulty": "Medium",
+    "statement": "Return all possible subsets (the power set) of a set of distinct integers.",
+    "why": "Every element is either in or out — a binary choice tree. Backtracking enumerates all 2^n subsets reusing one buffer, which is optimal since the output itself is that large.",
+    "approach": [
+     "At index i, branch twice: exclude a[i], then include a[i].",
+     "When i reaches the end, record the current buffer as one subset.",
+     "Pop after including to undo the choice (backtrack)."
+    ],
+    "code": "class Solution {\n    vector<vector<int>> res;\n    vector<int> cur;\n    void dfs(vector<int>& a, int i) {\n        if (i == (int)a.size()) { res.push_back(cur); return; }\n        dfs(a, i + 1);            // exclude a[i]\n        cur.push_back(a[i]);\n        dfs(a, i + 1);            // include a[i]\n        cur.pop_back();          // undo (backtrack)\n    }\npublic:\n    vector<vector<int>> subsets(vector<int>& a) { dfs(a, 0); return res; }\n};",
+    "complexity": {
+     "time": "O(n · 2^n)",
+     "space": "O(n) recursion"
+    }
+   },
+   {
+    "title": "Permutations (#46)",
+    "link": "https://leetcode.com/problems/permutations/",
+    "difficulty": "Medium",
+    "statement": "Return all permutations of a list of distinct integers.",
+    "why": "Fixing one element per position and recursing builds every ordering; swapping in place avoids a visited array and extra space.",
+    "approach": [
+     "For position k, try each remaining element by swapping it into index k.",
+     "Recurse on k+1.",
+     "Swap back to restore the array before trying the next choice.",
+     "When k reaches the end, record the arrangement."
+    ],
+    "code": "class Solution {\n    vector<vector<int>> res;\n    void dfs(vector<int>& a, int k) {\n        if (k == (int)a.size()) { res.push_back(a); return; }\n        for (int i = k; i < (int)a.size(); i++) {\n            swap(a[k], a[i]);    // choose a[i] for position k\n            dfs(a, k + 1);\n            swap(a[k], a[i]);    // undo\n        }\n    }\npublic:\n    vector<vector<int>> permute(vector<int>& a) { dfs(a, 0); return res; }\n};",
+    "complexity": {
+     "time": "O(n · n!)",
+     "space": "O(n) recursion"
+    }
+   },
+   {
+    "title": "Combination Sum (#39)",
+    "link": "https://leetcode.com/problems/combination-sum/",
+    "difficulty": "Medium",
+    "statement": "Find all unique combinations that sum to target; each number may be reused.",
+    "why": "Backtracking with a start index explores reuse while avoiding permuted duplicates; pruning when a candidate exceeds the remaining target keeps it efficient.",
+    "approach": [
+     "Sort candidates so you can prune early.",
+     "From a start index, try each candidate, subtracting it from the target.",
+     "Recurse with the SAME index i (reuse allowed), then pop to backtrack.",
+     "When the remaining target hits 0, record the combination."
+    ],
+    "code": "class Solution {\n    vector<vector<int>> res;\n    vector<int> cur;\n    void dfs(vector<int>& c, int start, int target) {\n        if (target == 0) { res.push_back(cur); return; }\n        for (int i = start; i < (int)c.size(); i++) {\n            if (c[i] > target) break;   // sorted: nothing further fits\n            cur.push_back(c[i]);\n            dfs(c, i, target - c[i]);   // i, not i+1: reuse allowed\n            cur.pop_back();            // backtrack\n        }\n    }\npublic:\n    vector<vector<int>> combinationSum(vector<int>& c, int target) {\n        sort(c.begin(), c.end());\n        dfs(c, 0, target);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "exponential in target/candidates",
+     "space": "O(target) depth"
+    }
+   },
+   {
+    "title": "Word Search (#79)",
+    "link": "https://leetcode.com/problems/word-search/",
+    "difficulty": "Medium",
+    "statement": "Decide whether a word can be formed by adjacent cells in a grid (no cell reused).",
+    "why": "DFS backtracking tries each path, marking cells visited and un-marking on return — exploring only promising branches instead of all paths blindly.",
+    "approach": [
+     "Try starting the DFS from every cell.",
+     "At each step match w[i]; on mismatch or out of bounds, fail.",
+     "Mark the cell (e.g. with #) before exploring its 4 neighbours.",
+     "Restore the cell after exploring (backtrack); succeed when the whole word is matched."
+    ],
+    "code": "class Solution {\n    bool dfs(vector<vector<char>>& b, const string& w, int i, int r, int c) {\n        if (i == (int)w.size()) return true;\n        if (r < 0 || c < 0 || r >= (int)b.size() || c >= (int)b[0].size() || b[r][c] != w[i])\n            return false;\n        char tmp = b[r][c];\n        b[r][c] = '#';           // mark visited\n        bool found = dfs(b, w, i+1, r+1, c) || dfs(b, w, i+1, r-1, c) ||\n                     dfs(b, w, i+1, r, c+1) || dfs(b, w, i+1, r, c-1);\n        b[r][c] = tmp;           // restore (backtrack)\n        return found;\n    }\npublic:\n    bool exist(vector<vector<char>>& b, string w) {\n        for (int r = 0; r < (int)b.size(); r++)\n            for (int c = 0; c < (int)b[0].size(); c++)\n                if (dfs(b, w, 0, r, c)) return true;\n        return false;\n    }\n};",
+    "complexity": {
+     "time": "O(m·n·4^L)",
+     "space": "O(L) recursion"
+    }
+   },
+   {
+    "title": "N-Queens (#51)",
+    "link": "https://leetcode.com/problems/n-queens/",
+    "difficulty": "Hard",
+    "statement": "Place N queens on an N×N board so none attack each other; return all solutions.",
+    "why": "Placing one queen per row and pruning invalid columns/diagonals prunes the vast majority of placements — the defining strength of backtracking over brute force.",
+    "approach": [
+     "Place one queen per row; pos[r] holds its column.",
+     "Before placing at (r, c), check no earlier queen shares the column or a diagonal.",
+     "Recurse to the next row; when all rows are filled, build and store the board.",
+     "Trying the next column in the loop naturally backtracks."
+    ],
+    "code": "class Solution {\n    vector<vector<string>> res;\n    vector<int> pos;             // pos[r] = column of the queen in row r\n    int n;\n    bool ok(int r, int c) {\n        for (int i = 0; i < r; i++)\n            if (pos[i] == c || abs(pos[i] - c) == r - i) return false;\n        return true;\n    }\n    void dfs(int r) {\n        if (r == n) {\n            vector<string> board(n, string(n, '.'));\n            for (int i = 0; i < n; i++) board[i][pos[i]] = 'Q';\n            res.push_back(board);\n            return;\n        }\n        for (int c = 0; c < n; c++)\n            if (ok(r, c)) { pos[r] = c; dfs(r + 1); } // place, recurse, implicit undo\n    }\npublic:\n    vector<vector<string>> solveNQueens(int N) {\n        n = N; pos.assign(n, 0);\n        dfs(0);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n!) worst",
+     "space": "O(n) recursion"
+    }
+   }
   ]
  },
  {
@@ -5334,6 +5785,92 @@
    "Operator precedence: write (n & 1) == 0 with parentheses.",
    "Right shift of negative numbers (arithmetic vs logical) differs by language.",
    "Overflow when shifting 1 << 31 in int."
+  ],
+  "problems": [
+   {
+    "title": "Single Number (#136)",
+    "link": "https://leetcode.com/problems/single-number/",
+    "difficulty": "Easy",
+    "statement": "Every element appears twice except one; find the single one.",
+    "why": "XOR cancels equal pairs (x ^ x = 0) and leaves the unique value — O(n) time, O(1) space, with no hash set.",
+    "approach": [
+     "XOR all numbers together.",
+     "Paired values cancel to 0.",
+     "The result is the lone number."
+    ],
+    "code": "class Solution {\npublic:\n    int singleNumber(vector<int>& a) {\n        int x = 0;\n        for (int v : a) x ^= v; // pairs cancel, the lone value remains\n        return x;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Number of 1 Bits (#191)",
+    "link": "https://leetcode.com/problems/number-of-1-bits/",
+    "difficulty": "Easy",
+    "statement": "Count the number of set bits (Hamming weight) of an unsigned integer.",
+    "why": "n &= (n-1) clears the lowest set bit each iteration, so it loops exactly as many times as there are 1-bits — faster than checking all 32 bits.",
+    "approach": [
+     "Repeatedly clear the lowest set bit with n &= (n - 1).",
+     "Count how many times you can do it before n is 0."
+    ],
+    "code": "class Solution {\npublic:\n    int hammingWeight(uint32_t n) {\n        int count = 0;\n        while (n) { n &= (n - 1); count++; } // clears the lowest set bit\n        return count;\n    }\n};",
+    "complexity": {
+     "time": "O(set bits)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Counting Bits (#338)",
+    "link": "https://leetcode.com/problems/counting-bits/",
+    "difficulty": "Easy",
+    "statement": "For every i in [0, n], return the number of set bits in i.",
+    "why": "bits(i) = bits(i >> 1) + (i & 1): dropping the last bit is a subproblem already solved, so the whole table builds in O(n).",
+    "approach": [
+     "dp[0] = 0.",
+     "For each i, dp[i] = dp[i >> 1] + (i & 1) — count of the halved number plus the last bit.",
+     "Fill the array left to right."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> countBits(int n) {\n        vector<int> dp(n + 1, 0);\n        for (int i = 1; i <= n; i++) dp[i] = dp[i >> 1] + (i & 1); // half + last bit\n        return dp;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Missing Number (#268)",
+    "link": "https://leetcode.com/problems/missing-number/",
+    "difficulty": "Easy",
+    "statement": "Given n distinct numbers from [0, n] with one missing, find it.",
+    "why": "XORing indices 0..n with all values cancels every present number, leaving the missing one — O(n), O(1), and overflow-free unlike the sum trick.",
+    "approach": [
+     "Start x = n (covers the top index).",
+     "For each i, XOR in both i and a[i].",
+     "Everything present cancels; the missing number survives."
+    ],
+    "code": "class Solution {\npublic:\n    int missingNumber(vector<int>& a) {\n        int x = a.size();\n        for (int i = 0; i < (int)a.size(); i++) x ^= i ^ a[i]; // xor 0..n with all values\n        return x;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Sum of Two Integers (#371)",
+    "link": "https://leetcode.com/problems/sum-of-two-integers/",
+    "difficulty": "Medium",
+    "statement": "Add two integers without using + or -.",
+    "why": "XOR is addition without carry, and (a & b) << 1 is the carry; repeating until no carry remains reproduces full addition with pure bit ops.",
+    "approach": [
+     "a ^ b adds the bits ignoring carry.",
+     "(a & b) << 1 is the carry to add next.",
+     "Loop: set a to the carry-less sum and b to the carry, until the carry is 0."
+    ],
+    "code": "class Solution {\npublic:\n    int getSum(int a, int b) {\n        while (b != 0) {\n            unsigned carry = (unsigned)(a & b) << 1; // bits that carry\n            a = a ^ b;                               // sum without carry\n            b = carry;\n        }\n        return a;\n    }\n};",
+    "complexity": {
+     "time": "O(1) (fixed width)",
+     "space": "O(1)"
+    }
+   }
   ]
  }
 ]

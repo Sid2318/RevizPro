@@ -484,6 +484,58 @@
   "pitfalls": [
    "Sorting by start time or by duration.",
    "Using > instead of >= when touching intervals are allowed."
+  ],
+  "problems": [
+   {
+    "title": "Non-overlapping Intervals (#435)",
+    "link": "https://leetcode.com/problems/non-overlapping-intervals/",
+    "difficulty": "Medium",
+    "statement": "Remove the fewest intervals so the rest don’t overlap.",
+    "why": "Classic activity selection: sorting by end time and greedily keeping the earliest-finishing interval is provably optimal — O(n log n).",
+    "approach": [
+     "Sort by end time.",
+     "Keep an interval if it starts at/after the last kept end; otherwise count a removal."
+    ],
+    "code": "class Solution {\npublic:\n    int eraseOverlapIntervals(vector<vector<int>>& iv) {\n        sort(iv.begin(), iv.end(), [](auto& a, auto& b){ return a[1] < b[1]; });\n        int cnt = 0, end = INT_MIN;\n        for (auto& x : iv) {\n            if (x[0] >= end) end = x[1];\n            else cnt++;\n        }\n        return cnt;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Minimum Arrows to Burst Balloons (#452)",
+    "link": "https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/",
+    "difficulty": "Medium",
+    "statement": "Fewest arrows to burst all balloons (intervals) hit at a point.",
+    "why": "Sorting by end and shooting at each earliest end is activity selection — each arrow greedily covers the most balloons — O(n log n).",
+    "approach": [
+     "Sort by end coordinate.",
+     "Shoot at the first end; skip all balloons it covers.",
+     "New arrow when a balloon starts beyond the last shot."
+    ],
+    "code": "class Solution {\npublic:\n    int findMinArrowShots(vector<vector<int>>& pts) {\n        sort(pts.begin(), pts.end(), [](auto& a, auto& b){ return a[1] < b[1]; });\n        int arrows = 1; long end = pts[0][1];\n        for (auto& p : pts) if (p[0] > end) { arrows++; end = p[1]; }\n        return arrows;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Video Stitching (#1024)",
+    "link": "https://leetcode.com/problems/video-stitching/",
+    "difficulty": "Medium",
+    "statement": "Fewest clips to cover [0, time], each clip a sub-interval.",
+    "why": "A greedy interval-covering sweep extends the reach as far as possible per clip chosen — the covering variant of activity selection.",
+    "approach": [
+     "Sort clips by start.",
+     "Greedily extend the farthest reachable end while clips start within the current cover.",
+     "Count each extension; fail if no progress."
+    ],
+    "code": "class Solution {\npublic:\n    int videoStitching(vector<vector<int>>& clips, int time) {\n        sort(clips.begin(), clips.end());\n        int res = 0, i = 0, n = clips.size(), curEnd = 0, next = 0;\n        while (curEnd < time) {\n            while (i < n && clips[i][0] <= curEnd) { next = max(next, clips[i][1]); i++; }\n            if (next <= curEnd) return -1;\n            curEnd = next; res++;\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -767,6 +819,57 @@
   "pitfalls": [
    "Using the greedy ratio on a 0/1 problem.",
    "Integer division when computing the fraction."
+  ],
+  "problems": [
+   {
+    "title": "Maximum Units on a Truck (#1710)",
+    "link": "https://leetcode.com/problems/maximum-units-on-a-truck/",
+    "difficulty": "Easy",
+    "statement": "Load a truck of limited box-slots to maximise total units.",
+    "why": "Directly the fractional-knapsack greedy: take boxes with the highest units-per-box first until the truck is full — O(n log n).",
+    "approach": [
+     "Sort box types by units descending.",
+     "Take as many of the richest boxes as fit, then the next."
+    ],
+    "code": "class Solution {\npublic:\n    int maximumUnits(vector<vector<int>>& boxTypes, int truckSize) {\n        sort(boxTypes.begin(), boxTypes.end(), [](auto& a, auto& b){ return a[1] > b[1]; });\n        int units = 0;\n        for (auto& b : boxTypes) {\n            int take = min(truckSize, b[0]);\n            units += take * b[1];\n            truckSize -= take;\n            if (!truckSize) break;\n        }\n        return units;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Minimum Subsequence in Non-Increasing Order (#1403)",
+    "link": "https://leetcode.com/problems/minimum-subsequence-in-non-increasing-order/",
+    "difficulty": "Easy",
+    "statement": "Pick the smallest subsequence whose sum exceeds the rest.",
+    "why": "Greedily grabbing the largest elements first (the fractional-knapsack instinct) minimises the count needed to pass half — O(n log n).",
+    "approach": [
+     "Sort descending.",
+     "Accumulate from the top until the running sum beats the remainder."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> minSubsequence(vector<int>& nums) {\n        sort(nums.rbegin(), nums.rend());\n        int total = accumulate(nums.begin(), nums.end(), 0), sum = 0;\n        vector<int> res;\n        for (int x : nums) { res.push_back(x); sum += x; if (sum > total - sum) break; }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Boats to Save People (#881)",
+    "link": "https://leetcode.com/problems/boats-to-save-people/",
+    "difficulty": "Medium",
+    "statement": "Each boat carries at most two people within a weight limit; minimise boats.",
+    "why": "Sorting and greedily pairing the lightest with the heaviest is the optimal two-pointer greedy — O(n log n).",
+    "approach": [
+     "Sort people by weight.",
+     "Pair the heaviest with the lightest if they fit; else the heaviest goes alone.",
+     "Count boats."
+    ],
+    "code": "class Solution {\npublic:\n    int numRescueBoats(vector<int>& people, int limit) {\n        sort(people.begin(), people.end());\n        int i = 0, j = people.size() - 1, boats = 0;\n        while (i <= j) {\n            if (people[i] + people[j] <= limit) i++;\n            j--; boats++;\n        }\n        return boats;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -1442,6 +1545,59 @@
   "pitfalls": [
    "Forgetting tie-breaking makes code assignment differ (still optimal).",
    "One-symbol input needs a special code of length 1."
+  ],
+  "problems": [
+   {
+    "title": "Minimum Cost to Connect Sticks (#1167)",
+    "link": "https://leetcode.com/problems/minimum-cost-to-connect-sticks/",
+    "difficulty": "Medium",
+    "statement": "Repeatedly combine two sticks (cost = their sum) until one remains; minimise total cost.",
+    "why": "This is exactly Huffman coding: always merge the two smallest with a min-heap to minimise the weighted combination cost — O(n log n).",
+    "approach": [
+     "Put all sticks in a min-heap.",
+     "Pop the two smallest, add their sum to the cost, push it back.",
+     "Repeat until one stick remains."
+    ],
+    "code": "class Solution {\npublic:\n    int connectSticks(vector<int>& sticks) {\n        priority_queue<int, vector<int>, greater<int>> pq(sticks.begin(), sticks.end());\n        int cost = 0;\n        while (pq.size() > 1) {\n            int a = pq.top(); pq.pop();\n            int b = pq.top(); pq.pop();\n            cost += a + b;\n            pq.push(a + b);\n        }\n        return cost;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "IPO (#502)",
+    "link": "https://leetcode.com/problems/ipo/",
+    "difficulty": "Hard",
+    "statement": "Pick at most k projects to maximise capital, each needing a minimum capital.",
+    "why": "A greedy with two heaps (unlock affordable projects by capital, then take the most profitable) maximises gains like Huffman’s greedy merges — O(n log n).",
+    "approach": [
+     "Sort projects by required capital.",
+     "Push all affordable projects’ profits into a max-heap.",
+     "Take the top profit k times, unlocking more as capital grows."
+    ],
+    "code": "class Solution {\npublic:\n    int findMaximizedCapital(int k, int w, vector<int>& profits, vector<int>& capital) {\n        int n = profits.size();\n        vector<pair<int,int>> proj;\n        for (int i = 0; i < n; i++) proj.push_back({capital[i], profits[i]});\n        sort(proj.begin(), proj.end());\n        priority_queue<int> pq;\n        int i = 0;\n        while (k--) {\n            while (i < n && proj[i].first <= w) pq.push(proj[i++].second);\n            if (pq.empty()) break;\n            w += pq.top(); pq.pop();\n        }\n        return w;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Course Schedule III (#630)",
+    "link": "https://leetcode.com/problems/course-schedule-iii/",
+    "difficulty": "Hard",
+    "statement": "Take as many courses as possible, each with a duration and deadline.",
+    "why": "Greedily add courses by deadline and, when over the deadline, drop the longest taken so far (max-heap) — the exchange-argument greedy — O(n log n).",
+    "approach": [
+     "Sort courses by deadline.",
+     "Add each course’s duration to the running time and push to a max-heap.",
+     "If time exceeds the deadline, pop the longest course."
+    ],
+    "code": "class Solution {\npublic:\n    int scheduleCourse(vector<vector<int>>& courses) {\n        sort(courses.begin(), courses.end(), [](auto& a, auto& b){ return a[1] < b[1]; });\n        priority_queue<int> pq;\n        int time = 0;\n        for (auto& c : courses) {\n            time += c[0]; pq.push(c[0]);\n            if (time > c[1]) { time -= pq.top(); pq.pop(); }\n        }\n        return pq.size();\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   }
   ]
  },
  {
@@ -1833,6 +1989,75 @@
   "pitfalls": [
    "Forgetting the total-gas check in gas station.",
    "Updating far before checking i > far."
+  ],
+  "problems": [
+   {
+    "title": "Jump Game (#55)",
+    "link": "https://leetcode.com/problems/jump-game/",
+    "difficulty": "Medium",
+    "statement": "Decide if you can reach the last index given max jump lengths.",
+    "why": "Tracking the farthest reachable index in one pass is the optimal greedy — O(n), no DP needed.",
+    "approach": [
+     "Maintain the farthest reachable index.",
+     "If the current index exceeds reach, fail.",
+     "Otherwise extend reach by i + nums[i]."
+    ],
+    "code": "class Solution {\npublic:\n    bool canJump(vector<int>& nums) {\n        int reach = 0;\n        for (int i = 0; i < (int)nums.size(); i++) {\n            if (i > reach) return false;\n            reach = max(reach, i + nums[i]);\n        }\n        return true;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Jump Game II (#45)",
+    "link": "https://leetcode.com/problems/jump-game-ii/",
+    "difficulty": "Medium",
+    "statement": "Find the minimum number of jumps to reach the last index.",
+    "why": "A BFS-like greedy over \"levels\" of reachable indices counts the fewest jumps in O(n).",
+    "approach": [
+     "Track the current jump’s end and the farthest reachable.",
+     "When i hits the current end, take a jump and extend the end to farthest."
+    ],
+    "code": "class Solution {\npublic:\n    int jump(vector<int>& nums) {\n        int jumps = 0, curEnd = 0, far = 0;\n        for (int i = 0; i < (int)nums.size() - 1; i++) {\n            far = max(far, i + nums[i]);\n            if (i == curEnd) { jumps++; curEnd = far; }\n        }\n        return jumps;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Gas Station (#134)",
+    "link": "https://leetcode.com/problems/gas-station/",
+    "difficulty": "Medium",
+    "statement": "Find the start index to complete a circular route, or -1.",
+    "why": "If total gas ≥ total cost a solution exists, and the start is just after the last point the tank went negative — a one-pass greedy.",
+    "approach": [
+     "Track total surplus and a running tank.",
+     "When the tank goes negative, reset start to the next station and the tank to 0.",
+     "Feasible iff total surplus ≥ 0."
+    ],
+    "code": "class Solution {\npublic:\n    int canCompleteCircuit(vector<int>& gas, vector<int>& cost) {\n        int total = 0, tank = 0, start = 0;\n        for (int i = 0; i < (int)gas.size(); i++) {\n            int d = gas[i] - cost[i];\n            total += d; tank += d;\n            if (tank < 0) { start = i + 1; tank = 0; }\n        }\n        return total >= 0 ? start : -1;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Jump Game III (#1306)",
+    "link": "https://leetcode.com/problems/jump-game-iii/",
+    "difficulty": "Medium",
+    "statement": "From a start index you may jump ±arr[i]; can you reach any zero?",
+    "why": "Reachability of a zero is a straightforward BFS/DFS over the two possible jumps per index — O(n).",
+    "approach": [
+     "BFS from start.",
+     "From index i, enqueue i±arr[i] if in range and unvisited.",
+     "Success when arr[i] == 0."
+    ],
+    "code": "class Solution {\npublic:\n    bool canReach(vector<int>& arr, int start) {\n        int n = arr.size();\n        queue<int> q; q.push(start);\n        vector<bool> vis(n, false);\n        while (!q.empty()) {\n            int i = q.front(); q.pop();\n            if (arr[i] == 0) return true;\n            if (vis[i]) continue;\n            vis[i] = true;\n            if (i + arr[i] < n) q.push(i + arr[i]);\n            if (i - arr[i] >= 0) q.push(i - arr[i]);\n        }\n        return false;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   }
   ]
  },
  {
@@ -2500,6 +2725,76 @@
   "pitfalls": [
    "Applying the Master theorem when subproblems have unequal sizes.",
    "Forgetting copying cost (slicing) in the combine step."
+  ],
+  "problems": [
+   {
+    "title": "Majority Element (#169)",
+    "link": "https://leetcode.com/problems/majority-element/",
+    "difficulty": "Easy",
+    "statement": "Find the element appearing more than ⌊n/2⌋ times.",
+    "why": "It admits a divide-and-conquer solution (majority of halves), but Boyer-Moore voting does it in O(n) time, O(1) space.",
+    "approach": [
+     "Keep a candidate and a count.",
+     "Reset the candidate when count hits 0; ±1 otherwise.",
+     "The surviving candidate is the majority."
+    ],
+    "code": "class Solution {\npublic:\n    int majorityElement(vector<int>& nums) {\n        int count = 0, cand = 0;\n        for (int x : nums) {\n            if (count == 0) cand = x;\n            count += (x == cand) ? 1 : -1;\n        }\n        return cand;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Different Ways to Add Parentheses (#241)",
+    "link": "https://leetcode.com/problems/different-ways-to-add-parentheses/",
+    "difficulty": "Medium",
+    "statement": "Compute all results from all parenthesizations of an expression.",
+    "why": "Splitting at each operator into independently-computed left/right result sets is textbook divide-and-conquer.",
+    "approach": [
+     "At each operator, recurse on the left and right substrings.",
+     "Combine every pair of results with that operator.",
+     "A pure number is the base case."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> diffWaysToCompute(string expr) {\n        vector<int> res;\n        for (int i = 0; i < (int)expr.size(); i++) {\n            char c = expr[i];\n            if (c == '+' || c == '-' || c == '*') {\n                auto left = diffWaysToCompute(expr.substr(0, i));\n                auto right = diffWaysToCompute(expr.substr(i + 1));\n                for (int a : left) for (int b : right) {\n                    if (c == '+') res.push_back(a + b);\n                    else if (c == '-') res.push_back(a - b);\n                    else res.push_back(a * b);\n                }\n            }\n        }\n        if (res.empty()) res.push_back(stoi(expr));\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(Catalan(n))",
+     "space": "O(Catalan(n))"
+    }
+   },
+   {
+    "title": "Longest Substring with At Least K Repeating Characters (#395)",
+    "link": "https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/",
+    "difficulty": "Medium",
+    "statement": "Longest substring where every character appears at least k times.",
+    "why": "Characters that appear fewer than k times can never be in the answer, so they split the string — a clean divide-and-conquer on those pivots.",
+    "approach": [
+     "Count characters; if all have ≥ k, the whole string qualifies.",
+     "Otherwise split on an under-frequent character and recurse on each part.",
+     "Return the best."
+    ],
+    "code": "class Solution {\npublic:\n    int longestSubstring(string s, int k) {\n        if ((int)s.size() < k) return 0;\n        int cnt[26] = {0};\n        for (char c : s) cnt[c-'a']++;\n        for (int i = 0; i < (int)s.size(); i++) {\n            if (cnt[s[i]-'a'] < k) {\n                int left = longestSubstring(s.substr(0, i), k);\n                int right = longestSubstring(s.substr(i + 1), k);\n                return max(left, right);\n            }\n        }\n        return s.size();\n    }\n};",
+    "complexity": {
+     "time": "O(n·26)",
+     "space": "O(n) stack"
+    }
+   },
+   {
+    "title": "Construct Quad Tree (#427)",
+    "link": "https://leetcode.com/problems/construct-quad-tree/",
+    "difficulty": "Medium",
+    "statement": "Build a quad tree from a binary grid.",
+    "why": "The grid naturally recurses into four quadrants; merging four uniform leaves back into one is the divide-and-conquer combine step.",
+    "approach": [
+     "Recurse on each of the four quadrants.",
+     "If all four are leaves with the same value, merge into one leaf.",
+     "Otherwise keep the four children."
+    ],
+    "code": "class Solution {\n    Node* build(vector<vector<int>>& g, int r, int c, int size) {\n        if (size == 1) return new Node(g[r][c] == 1, true);\n        int h = size / 2;\n        Node* tl = build(g, r, c, h);\n        Node* tr = build(g, r, c + h, h);\n        Node* bl = build(g, r + h, c, h);\n        Node* br = build(g, r + h, c + h, h);\n        if (tl->isLeaf && tr->isLeaf && bl->isLeaf && br->isLeaf &&\n            tl->val == tr->val && tr->val == bl->val && bl->val == br->val)\n            return new Node(tl->val, true);\n        Node* n = new Node(true, false);\n        n->topLeft = tl; n->topRight = tr; n->bottomLeft = bl; n->bottomRight = br;\n        return n;\n    }\npublic:\n    Node* construct(vector<vector<int>>& grid) { return build(grid, 0, 0, grid.size()); }\n};",
+    "complexity": {
+     "time": "O(n² log n)",
+     "space": "O(log n)"
+    }
+   }
   ]
  },
  {
@@ -2807,6 +3102,58 @@
   "pitfalls": [
    "Overflow when not reducing mod after each multiply (use long).",
    "Negative exponents need an inverse first."
+  ],
+  "problems": [
+   {
+    "title": "Pow(x, n) (#50)",
+    "link": "https://leetcode.com/problems/powx-n/",
+    "difficulty": "Medium",
+    "statement": "Compute x raised to the integer power n.",
+    "why": "Exponentiation by squaring halves the exponent each step, giving O(log n) instead of O(n) multiplications.",
+    "approach": [
+     "Handle negative n by inverting x.",
+     "Square x and halve n; multiply into the result when the low bit is set."
+    ],
+    "code": "class Solution {\npublic:\n    double myPow(double x, int n) {\n        long N = n;\n        if (N < 0) { x = 1 / x; N = -N; }\n        double res = 1;\n        while (N) { if (N & 1) res *= x; x *= x; N >>= 1; }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(log n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Super Pow (#372)",
+    "link": "https://leetcode.com/problems/super-pow/",
+    "difficulty": "Medium",
+    "statement": "Compute a^b mod 1337 where b is a huge number given as a digit array.",
+    "why": "a^(10·k + d) = (a^k)^10 · a^d, so folding digits left-to-right with modular fast-exponentiation handles arbitrarily large exponents.",
+    "approach": [
+     "Process b’s digits left to right.",
+     "result = result^10 · a^digit (mod 1337).",
+     "Use a small modpow helper."
+    ],
+    "code": "class Solution {\n    int MOD = 1337;\n    int powmod(int a, int b) {\n        a %= MOD; int res = 1;\n        for (int i = 0; i < b; i++) res = res * a % MOD;\n        return res;\n    }\npublic:\n    int superPow(int a, vector<int>& b) {\n        int res = 1;\n        for (int digit : b) res = powmod(res, 10) * powmod(a, digit) % MOD;\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(len)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Divide Two Integers (#29)",
+    "link": "https://leetcode.com/problems/divide-two-integers/",
+    "difficulty": "Medium",
+    "statement": "Divide two integers without using multiplication, division, or mod.",
+    "why": "Doubling the divisor by bit-shifting (the additive mirror of exponentiation by squaring) subtracts the largest fitting multiple each round — O(log²).",
+    "approach": [
+     "Work in longs with absolute values.",
+     "Double the divisor until it would exceed the remainder; subtract and add the matching power of two.",
+     "Apply the sign and clamp overflow."
+    ],
+    "code": "class Solution {\npublic:\n    int divide(int dividend, int divisor) {\n        if (dividend == INT_MIN && divisor == -1) return INT_MAX;\n        long a = labs(dividend), b = labs(divisor), res = 0;\n        while (a >= b) {\n            long temp = b, m = 1;\n            while (a >= (temp << 1)) { temp <<= 1; m <<= 1; }\n            a -= temp; res += m;\n        }\n        bool neg = (dividend < 0) ^ (divisor < 0);\n        return neg ? -res : res;\n    }\n};",
+    "complexity": {
+     "time": "O(log²n)",
+     "space": "O(1)"
+    }
+   }
   ]
  }
 ]

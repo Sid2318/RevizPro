@@ -20,7 +20,11 @@
     "analogy": "Flip a switch on at l and off at r+1; the prefix sum replays which switches are on at each point."
    }
   ],
-  "complexity": { "time": "O(n + q)", "space": "O(n)", "notes": "q range updates, offline" },
+  "complexity": {
+   "time": "O(n + q)",
+   "space": "O(n)",
+   "notes": "q range updates, offline"
+  },
   "visuals": [
    {
     "title": "Two range updates, then prefix-sum",
@@ -50,11 +54,174 @@
      ]
     },
     "frames": [
-     { "note": "n = 6. Difference array of size n+1 = 7, all zero. Result not built yet.", "line": 6, "arrays": [ { "name": "diff", "cells": [0,0,0,0,0,0,0] }, { "name": "result", "cells": [0,0,0,0,0,0] } ] },
-     { "note": "Update 1: add 3 to [1,3]. diff[1] += 3, diff[4] -= 3.", "line": [9,10], "arrays": [ { "name": "diff", "cells": [0,3,0,0,-3,0,0], "states": { "1": "swap", "4": "swap" } }, { "name": "result", "cells": [0,0,0,0,0,0] } ] },
-     { "note": "Update 2: add 5 to [2,4]. diff[2] += 5, diff[5] -= 5.", "line": [9,10], "arrays": [ { "name": "diff", "cells": [0,3,5,0,-3,-5,0], "states": { "2": "swap", "5": "swap" } }, { "name": "result", "cells": [0,0,0,0,0,0] } ] },
-     { "note": "Prefix-sum the diff array: running total gives each final value.", "line": [15,16], "arrays": [ { "name": "diff", "cells": [0,3,5,0,-3,-5,0] }, { "name": "result", "cells": [0,3,8,8,5,0], "states": { "1": "match", "2": "match", "3": "match", "4": "match" } } ] },
-     { "note": "Done: [1,3] got +3, [2,4] got +5. Two updates in O(1), one O(n) build.", "line": 18, "arrays": [ { "name": "diff", "cells": [0,3,5,0,-3,-5,0] }, { "name": "result", "cells": [0,3,8,8,5,0] } ] }
+     {
+      "note": "n = 6. Difference array of size n+1 = 7, all zero. Result not built yet.",
+      "line": 6,
+      "arrays": [
+       {
+        "name": "diff",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "name": "result",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Update 1: add 3 to [1,3]. diff[1] += 3, diff[4] -= 3.",
+      "line": [
+       9,
+       10
+      ],
+      "arrays": [
+       {
+        "name": "diff",
+        "cells": [
+         0,
+         3,
+         0,
+         0,
+         -3,
+         0,
+         0
+        ],
+        "states": {
+         "1": "swap",
+         "4": "swap"
+        }
+       },
+       {
+        "name": "result",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Update 2: add 5 to [2,4]. diff[2] += 5, diff[5] -= 5.",
+      "line": [
+       9,
+       10
+      ],
+      "arrays": [
+       {
+        "name": "diff",
+        "cells": [
+         0,
+         3,
+         5,
+         0,
+         -3,
+         -5,
+         0
+        ],
+        "states": {
+         "2": "swap",
+         "5": "swap"
+        }
+       },
+       {
+        "name": "result",
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Prefix-sum the diff array: running total gives each final value.",
+      "line": [
+       15,
+       16
+      ],
+      "arrays": [
+       {
+        "name": "diff",
+        "cells": [
+         0,
+         3,
+         5,
+         0,
+         -3,
+         -5,
+         0
+        ]
+       },
+       {
+        "name": "result",
+        "cells": [
+         0,
+         3,
+         8,
+         8,
+         5,
+         0
+        ],
+        "states": {
+         "1": "match",
+         "2": "match",
+         "3": "match",
+         "4": "match"
+        }
+       }
+      ]
+     },
+     {
+      "note": "Done: [1,3] got +3, [2,4] got +5. Two updates in O(1), one O(n) build.",
+      "line": 18,
+      "arrays": [
+       {
+        "name": "diff",
+        "cells": [
+         0,
+         3,
+         5,
+         0,
+         -3,
+         -5,
+         0
+        ]
+       },
+       {
+        "name": "result",
+        "cells": [
+         0,
+         3,
+         8,
+         8,
+         5,
+         0
+        ]
+       }
+      ]
+     }
     ]
    }
   ],
@@ -76,6 +243,74 @@
   "pitfalls": [
    "Sizing diff as n instead of n+1 — diff[r+1] can index one past the end.",
    "Trying to read intermediate values before the prefix-sum pass; the array is only correct after it."
+  ],
+  "problems": [
+   {
+    "title": "Corporate Flight Bookings (#1109)",
+    "link": "https://leetcode.com/problems/corporate-flight-bookings/",
+    "difficulty": "Medium",
+    "statement": "Apply many range-add updates to a seat array and return the final counts.",
+    "why": "A difference array turns each O(range) range-add into two O(1) edits; one prefix-sum pass reconstructs the result — O(n + bookings).",
+    "approach": [
+     "For [l, r, seats], add seats at l−1 and subtract at r.",
+     "Prefix-sum the diff array to get per-flight totals."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> corpFlightBookings(vector<vector<int>>& bookings, int n) {\n        vector<int> diff(n + 1, 0);\n        for (auto& b : bookings) { diff[b[0]-1] += b[2]; diff[b[1]] -= b[2]; }\n        vector<int> res(n);\n        int cur = 0;\n        for (int i = 0; i < n; i++) { cur += diff[i]; res[i] = cur; }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n + m)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Car Pooling (#1094)",
+    "link": "https://leetcode.com/problems/car-pooling/",
+    "difficulty": "Medium",
+    "statement": "Decide if a car can complete all pickups/drop-offs without exceeding capacity.",
+    "why": "Passengers over a location range are a difference-array problem; a prefix sweep checks the running load in O(n).",
+    "approach": [
+     "Add passengers at the start location, subtract at the end.",
+     "Sweep locations, accumulating load; fail if it exceeds capacity."
+    ],
+    "code": "class Solution {\npublic:\n    bool carPooling(vector<vector<int>>& trips, int capacity) {\n        int diff[1001] = {0};\n        for (auto& t : trips) { diff[t[1]] += t[0]; diff[t[2]] -= t[0]; }\n        int cur = 0;\n        for (int i = 0; i < 1001; i++) { cur += diff[i]; if (cur > capacity) return false; }\n        return true;\n    }\n};",
+    "complexity": {
+     "time": "O(n + range)",
+     "space": "O(range)"
+    }
+   },
+   {
+    "title": "Maximum Population Year (#1854)",
+    "link": "https://leetcode.com/problems/maximum-population-year/",
+    "difficulty": "Easy",
+    "statement": "Find the year with the maximum alive population from birth/death intervals.",
+    "why": "Each person is a +1 at birth and −1 at death — a difference array over years, then a prefix-max sweep in O(years).",
+    "approach": [
+     "+1 at birth year, −1 at death year.",
+     "Sweep years accumulating the running population.",
+     "Track the earliest peak year."
+    ],
+    "code": "class Solution {\npublic:\n    int maximumPopulation(vector<vector<int>>& logs) {\n        int cnt[2051] = {0};\n        for (auto& l : logs) { cnt[l[0]]++; cnt[l[1]]--; }\n        int best = 0, year = 0, run = 0;\n        for (int y = 1950; y <= 2050; y++) { run += cnt[y]; if (run > best) { best = run; year = y; } }\n        return year;\n    }\n};",
+    "complexity": {
+     "time": "O(n + years)",
+     "space": "O(years)"
+    }
+   },
+   {
+    "title": "Shifting Letters II (#2381)",
+    "link": "https://leetcode.com/problems/shifting-letters-ii/",
+    "difficulty": "Medium",
+    "statement": "Apply many range shifts (forward/backward) to a string.",
+    "why": "Each range shift is a ±1 on a difference array; the prefix sum gives the net shift per character — O(n + shifts).",
+    "approach": [
+     "For each [l, r, dir], add ±1 at l and the inverse at r+1.",
+     "Prefix-sum to get each position’s total shift.",
+     "Apply the shift mod 26."
+    ],
+    "code": "class Solution {\npublic:\n    string shiftingLetters(string s, vector<vector<int>>& shifts) {\n        int n = s.size();\n        vector<int> diff(n + 1, 0);\n        for (auto& sh : shifts) { int d = sh[2] == 1 ? 1 : -1; diff[sh[0]] += d; diff[sh[1]+1] -= d; }\n        string res = s;\n        int run = 0;\n        for (int i = 0; i < n; i++) {\n            run += diff[i];\n            int shift = ((s[i] - 'a' + run) % 26 + 26) % 26;\n            res[i] = 'a' + shift;\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n + m)",
+     "space": "O(n)"
+    }
+   }
   ]
  },
  {
@@ -99,7 +334,11 @@
     "analogy": "Grow a palindrome like ripples from a stone until the mirror symmetry breaks."
    }
   ],
-  "complexity": { "time": "O(n^2)", "space": "O(1)", "notes": "Manacher does O(n)" },
+  "complexity": {
+   "time": "O(n^2)",
+   "space": "O(1)",
+   "notes": "Manacher does O(n)"
+  },
   "visuals": [
    {
     "title": "Longest palindrome in \"babad\"",
@@ -131,11 +370,98 @@
      ]
     },
     "frames": [
-     { "note": "s = babad. Try each index (and gap) as a palindrome center.", "line": 8, "cells": ["b","a","b","a","d"] },
-     { "note": "Odd center at index 1 ('a'). Neighbors s[0]='b' and s[2]='b' match — expand.", "line": [9,16], "cells": ["b","a","b","a","d"], "pointers": { "l": 0, "r": 2 }, "states": { "1": "match" } },
-     { "note": "l → -1, r → 3: out of bounds, stop. Matched s[0..2] = 'bab', length 3.", "line": [19,20], "cells": ["b","a","b","a","d"], "pointers": { "l": 0, "r": 2 }, "states": { "0": "match", "1": "match", "2": "match" }, "vars": { "best": 3, "start": 0 } },
-     { "note": "Other centers (e.g. index 2 gives 'aba') also reach length 3, not more.", "line": [8,9], "cells": ["b","a","b","a","d"], "vars": { "best": 3 } },
-     { "note": "Answer: s.substr(0, 3) = 'bab'.", "line": 12, "cells": ["b","a","b","a","d"], "states": { "0": "match", "1": "match", "2": "match" } }
+     {
+      "note": "s = babad. Try each index (and gap) as a palindrome center.",
+      "line": 8,
+      "cells": [
+       "b",
+       "a",
+       "b",
+       "a",
+       "d"
+      ]
+     },
+     {
+      "note": "Odd center at index 1 ('a'). Neighbors s[0]='b' and s[2]='b' match — expand.",
+      "line": [
+       9,
+       16
+      ],
+      "cells": [
+       "b",
+       "a",
+       "b",
+       "a",
+       "d"
+      ],
+      "pointers": {
+       "l": 0,
+       "r": 2
+      },
+      "states": {
+       "1": "match"
+      }
+     },
+     {
+      "note": "l → -1, r → 3: out of bounds, stop. Matched s[0..2] = 'bab', length 3.",
+      "line": [
+       19,
+       20
+      ],
+      "cells": [
+       "b",
+       "a",
+       "b",
+       "a",
+       "d"
+      ],
+      "pointers": {
+       "l": 0,
+       "r": 2
+      },
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match"
+      },
+      "vars": {
+       "best": 3,
+       "start": 0
+      }
+     },
+     {
+      "note": "Other centers (e.g. index 2 gives 'aba') also reach length 3, not more.",
+      "line": [
+       8,
+       9
+      ],
+      "cells": [
+       "b",
+       "a",
+       "b",
+       "a",
+       "d"
+      ],
+      "vars": {
+       "best": 3
+      }
+     },
+     {
+      "note": "Answer: s.substr(0, 3) = 'bab'.",
+      "line": 12,
+      "cells": [
+       "b",
+       "a",
+       "b",
+       "a",
+       "d"
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match"
+      }
+     }
     ]
    }
   ],
@@ -157,6 +483,58 @@
   "pitfalls": [
    "Forgetting even-length centers (the gap between two equal characters).",
    "Computing the matched length wrong — after the loop it is r - l - 1, since l and r overshot by one."
+  ],
+  "problems": [
+   {
+    "title": "Valid Palindrome (#125)",
+    "link": "https://leetcode.com/problems/valid-palindrome/",
+    "difficulty": "Easy",
+    "statement": "Check if a string is a palindrome considering only alphanumerics, ignoring case.",
+    "why": "Two pointers closing from the ends toward the center — the symmetric check at the heart of all palindrome techniques — O(n), O(1).",
+    "approach": [
+     "Skip non-alphanumeric characters from both ends.",
+     "Compare lowercased characters; mismatch means not a palindrome."
+    ],
+    "code": "class Solution {\npublic:\n    bool isPalindrome(string s) {\n        int l = 0, r = s.size() - 1;\n        while (l < r) {\n            while (l < r && !isalnum(s[l])) l++;\n            while (l < r && !isalnum(s[r])) r--;\n            if (tolower(s[l]) != tolower(s[r])) return false;\n            l++; r--;\n        }\n        return true;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Valid Palindrome II (#680)",
+    "link": "https://leetcode.com/problems/valid-palindrome-ii/",
+    "difficulty": "Easy",
+    "statement": "Decide if the string can be a palindrome after deleting at most one character.",
+    "why": "Expand from the ends inward; on the first mismatch, try skipping either side and re-check — a direct extension of the center/two-pointer method, O(n).",
+    "approach": [
+     "Two pointers from the ends.",
+     "On a mismatch, test the substring skipping the left or the right character.",
+     "Either being a palindrome suffices."
+    ],
+    "code": "class Solution {\npublic:\n    bool validPalindrome(string s) {\n        int l = 0, r = s.size() - 1;\n        auto isPal = [&](int i, int j) {\n            while (i < j) { if (s[i] != s[j]) return false; i++; j--; }\n            return true;\n        };\n        while (l < r) {\n            if (s[l] != s[r]) return isPal(l + 1, r) || isPal(l, r - 1);\n            l++; r--;\n        }\n        return true;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Palindrome Number (#9)",
+    "link": "https://leetcode.com/problems/palindrome-number/",
+    "difficulty": "Easy",
+    "statement": "Decide if an integer reads the same forwards and backwards.",
+    "why": "Reversing the digits and comparing mirrors the center-symmetry idea on numbers — O(log x), O(1).",
+    "approach": [
+     "Reject negatives.",
+     "Reverse the number digit by digit.",
+     "Compare with the original."
+    ],
+    "code": "class Solution {\npublic:\n    bool isPalindrome(int x) {\n        if (x < 0) return false;\n        long rev = 0, orig = x;\n        while (x) { rev = rev * 10 + x % 10; x /= 10; }\n        return rev == orig;\n    }\n};",
+    "complexity": {
+     "time": "O(log x)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -180,7 +558,11 @@
     "analogy": "A vertical line sweeping across the timeline, tallying how many intervals it currently crosses."
    }
   ],
-  "complexity": { "time": "O(n log n)", "space": "O(n)", "notes": "dominated by sorting events" },
+  "complexity": {
+   "time": "O(n log n)",
+   "space": "O(n)",
+   "notes": "dominated by sorting events"
+  },
   "visuals": [
    {
     "title": "Peak overlap of 4 intervals",
@@ -209,13 +591,115 @@
      ]
     },
     "frames": [
-     { "note": "Intervals [1,4], [2,5], [3,6], [7,9]. Make +1/-1 events and sort by time.", "line": 11, "cells": ["1+","2+","3+","4-","5-","6-","7+","9-"] },
-     { "note": "t=1 start: cur = 1, best = 1.", "line": [14,15], "cells": ["1+","2+","3+","4-","5-","6-","7+","9-"], "pointers": { "i": 0 }, "states": { "0": "compare" }, "vars": { "cur": 1, "best": 1 } },
-     { "note": "t=2 start: cur = 2, best = 2.", "line": [14,15], "pointers": { "i": 1 }, "states": { "1": "compare" }, "vars": { "cur": 2, "best": 2 } },
-     { "note": "t=3 start: cur = 3, best = 3 — peak overlap.", "line": [14,15], "pointers": { "i": 2 }, "states": { "2": "match" }, "vars": { "cur": 3, "best": 3 } },
-     { "note": "t=4,5,6 are ends: cur drops 2 → 1 → 0.", "line": 14, "pointers": { "i": 5 }, "states": { "3": "swap", "4": "swap", "5": "swap" }, "vars": { "cur": 0, "best": 3 } },
-     { "note": "t=7 start cur=1, t=9 end cur=0. Nothing beats 3.", "line": 14, "pointers": { "i": 7 }, "vars": { "cur": 0, "best": 3 } },
-     { "note": "Maximum concurrent intervals = 3, so 3 rooms are needed.", "line": 17, "vars": { "best": 3 } }
+     {
+      "note": "Intervals [1,4], [2,5], [3,6], [7,9]. Make +1/-1 events and sort by time.",
+      "line": 11,
+      "cells": [
+       "1+",
+       "2+",
+       "3+",
+       "4-",
+       "5-",
+       "6-",
+       "7+",
+       "9-"
+      ]
+     },
+     {
+      "note": "t=1 start: cur = 1, best = 1.",
+      "line": [
+       14,
+       15
+      ],
+      "cells": [
+       "1+",
+       "2+",
+       "3+",
+       "4-",
+       "5-",
+       "6-",
+       "7+",
+       "9-"
+      ],
+      "pointers": {
+       "i": 0
+      },
+      "states": {
+       "0": "compare"
+      },
+      "vars": {
+       "cur": 1,
+       "best": 1
+      }
+     },
+     {
+      "note": "t=2 start: cur = 2, best = 2.",
+      "line": [
+       14,
+       15
+      ],
+      "pointers": {
+       "i": 1
+      },
+      "states": {
+       "1": "compare"
+      },
+      "vars": {
+       "cur": 2,
+       "best": 2
+      }
+     },
+     {
+      "note": "t=3 start: cur = 3, best = 3 — peak overlap.",
+      "line": [
+       14,
+       15
+      ],
+      "pointers": {
+       "i": 2
+      },
+      "states": {
+       "2": "match"
+      },
+      "vars": {
+       "cur": 3,
+       "best": 3
+      }
+     },
+     {
+      "note": "t=4,5,6 are ends: cur drops 2 → 1 → 0.",
+      "line": 14,
+      "pointers": {
+       "i": 5
+      },
+      "states": {
+       "3": "swap",
+       "4": "swap",
+       "5": "swap"
+      },
+      "vars": {
+       "cur": 0,
+       "best": 3
+      }
+     },
+     {
+      "note": "t=7 start cur=1, t=9 end cur=0. Nothing beats 3.",
+      "line": 14,
+      "pointers": {
+       "i": 7
+      },
+      "vars": {
+       "cur": 0,
+       "best": 3
+      }
+     },
+     {
+      "note": "Maximum concurrent intervals = 3, so 3 rooms are needed.",
+      "line": 17,
+      "vars": {
+       "best": 3
+      }
+     }
     ]
    }
   ],
@@ -237,6 +721,59 @@
   "pitfalls": [
    "Getting the tie-break wrong at equal positions, counting touching intervals as overlapping.",
    "Forgetting that the answer is the maximum counter value, not the final one."
+  ],
+  "problems": [
+   {
+    "title": "The Skyline Problem (#218)",
+    "link": "https://leetcode.com/problems/the-skyline-problem/",
+    "difficulty": "Hard",
+    "statement": "Compute the skyline silhouette from building rectangles.",
+    "why": "A sweep over sorted x-events with a multiset of active heights emits a keypoint whenever the max height changes — the canonical sweep-line, O(n log n).",
+    "approach": [
+     "Create start (−h) and end (+h) events; sort by x.",
+     "Maintain a multiset of active heights.",
+     "When the current max changes, record (x, maxHeight)."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<int>> getSkyline(vector<vector<int>>& buildings) {\n        vector<pair<int,int>> events;\n        for (auto& b : buildings) { events.push_back({b[0], -b[2]}); events.push_back({b[1], b[2]}); }\n        sort(events.begin(), events.end());\n        multiset<int> heights = {0};\n        vector<vector<int>> res;\n        int prev = 0;\n        for (auto& [x, h] : events) {\n            if (h < 0) heights.insert(-h);\n            else heights.erase(heights.find(h));\n            int cur = *heights.rbegin();\n            if (cur != prev) { res.push_back({x, cur}); prev = cur; }\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "My Calendar III (#732)",
+    "link": "https://leetcode.com/problems/my-calendar-iii/",
+    "difficulty": "Hard",
+    "statement": "After each booking, report the maximum number of concurrent events.",
+    "why": "A sweep over a difference map (+1 at start, −1 at end) finds the peak overlap — the sweep-line / boundary-count pattern.",
+    "approach": [
+     "Increment at start, decrement at end in an ordered map.",
+     "Sweep accumulating active events.",
+     "Return the running maximum."
+    ],
+    "code": "class MyCalendarThree {\n    map<int,int> diff;\npublic:\n    int book(int start, int end) {\n        diff[start]++; diff[end]--;\n        int cur = 0, best = 0;\n        for (auto& [t, d] : diff) { cur += d; best = max(best, cur); }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n) per booking",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Number of Flowers in Full Bloom (#2251)",
+    "link": "https://leetcode.com/problems/number-of-flowers-in-full-bloom/",
+    "difficulty": "Hard",
+    "statement": "For each person’s arrival time, count flowers in bloom.",
+    "why": "Sort bloom starts and ends separately; blooming−wilted by binary search answers each query in O(log n) — a sweep expressed via sorted boundaries.",
+    "approach": [
+     "Sort all start times and all end times.",
+     "Bloomed by time t = starts ≤ t; wilted = ends < t.",
+     "Answer per person = bloomed − wilted."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> fullBloomFlowers(vector<vector<int>>& flowers, vector<int>& people) {\n        vector<int> starts, ends;\n        for (auto& f : flowers) { starts.push_back(f[0]); ends.push_back(f[1]); }\n        sort(starts.begin(), starts.end());\n        sort(ends.begin(), ends.end());\n        vector<int> res;\n        for (int p : people) {\n            int bloomed = upper_bound(starts.begin(), starts.end(), p) - starts.begin();\n            int wilted = lower_bound(ends.begin(), ends.end(), p) - ends.begin();\n            res.push_back(bloomed - wilted);\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O((n+q) log n)",
+     "space": "O(n)"
+    }
+   }
   ]
  }
 ]

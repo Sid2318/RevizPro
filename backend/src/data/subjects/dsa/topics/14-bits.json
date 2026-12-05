@@ -1,0 +1,450 @@
+[
+ {
+  "id": "bit-basics",
+  "section": "Bits",
+  "emoji": "0️⃣",
+  "title": "Bit Basics",
+  "summary": "The raw operators and single-bit tricks: AND/OR/XOR/NOT, shifts, and check / set / clear / toggle a bit.",
+  "concepts": [
+   {
+    "h": "The operators",
+    "p": "AND (&) is 1 only when both bits are 1. OR (|) is 1 if either is 1. XOR (^) is 1 when bits differ. NOT (~) flips every bit. Each works bit-by-bit, position by position."
+   },
+   {
+    "h": "Shifts",
+    "p": "n << k shifts bits left, multiplying by 2^k. n >> k shifts right, dividing by 2^k (integer division). So n << 1 doubles and n >> 1 halves — much faster than * and /."
+   },
+   {
+    "h": "Single-bit toolkit",
+    "p": "Check bit i: (n >> i) & 1, or n & (1 << i). Set bit i: n | (1 << i). Clear bit i: n & ~(1 << i). Toggle bit i: n ^ (1 << i). These four are the backbone of every bit problem."
+   },
+   {
+    "h": "Quick tests",
+    "p": "Odd/even: n & 1 (1 = odd). Power of two: n > 0 && (n & (n - 1)) == 0. Clear the lowest set bit: n & (n - 1). Isolate the lowest set bit: n & -n."
+   },
+   {
+    "h": "Binary ↔ decimal",
+    "p": "Decimal → binary: repeatedly take n % 2 and divide by 2, then reverse. Binary → decimal: sweep left to right, ans = ans * 2 + bit (Horner’s rule)."
+   }
+  ],
+  "complexity": {
+   "time": "O(1) per operation; O(bits) for a full scan",
+   "space": "O(1)",
+   "notes": "Shifts and masks are single CPU instructions"
+  },
+  "examples": [
+   {
+    "title": "Check / set / clear / toggle a bit",
+    "codes": {
+     "cpp": "int n = 5;                       // 0101\n\n// 1) CHECK bit i\nbool bit2 = (n >> 2) & 1;        // true  (0101 -> bit 2 is 1)\n\n// 2) SET bit 1\nint s = n | (1 << 1);            // 0111 = 7\n\n// 3) CLEAR bit 2\nint c = n & ~(1 << 2);           // 0001 = 1\n\n// 4) TOGGLE bit 0\nint t = n ^ (1 << 0);            // 0100 = 4\n\n// 5) handy tests\nbool odd      = n & 1;           // true\nbool powerOf2 = n > 0 && (n & (n - 1)) == 0;  // false\nint  doubled  = n << 1;          // 10\nint  halved   = n >> 1;          // 2"
+    },
+    "dryRun": [
+     {
+      "step": "n = 5 = 0101. (n >> 2) = 0001, & 1 = 1 → bit 2 is set.",
+      "state": "bit2 = true"
+     },
+     {
+      "step": "n | (1 << 1) = 0101 | 0010 = 0111 = 7.",
+      "state": "s = 7"
+     },
+     {
+      "step": "n & ~(1 << 2) = 0101 & 1011 = 0001 = 1.",
+      "state": "c = 1"
+     },
+     {
+      "step": "n ^ (1 << 0) = 0101 ^ 0001 = 0100 = 4.",
+      "state": "t = 4"
+     }
+    ]
+   },
+   {
+    "title": "Binary ↔ decimal conversion",
+    "codes": {
+     "cpp": "string decimalToBinary(int n) {\n    if (n == 0) return \"0\";\n    string b = \"\";\n    while (n > 0) { b += char('0' + (n % 2)); n /= 2; }\n    reverse(b.begin(), b.end());\n    return b;\n}\n\nint binaryToDecimal(const string& bin) {\n    int dec = 0;\n    for (char bit : bin) dec = dec * 2 + (bit - '0');  // Horner\n    return dec;\n}\n\n// decimalToBinary(5)  -> \"101\"\n// binaryToDecimal(\"1010\") -> 10"
+    }
+   }
+  ],
+  "takeaways": [
+   "Memorise the four core ops: check (n>>i)&1, set n|(1<<i), clear n&~(1<<i), toggle n^(1<<i).",
+   "n & (n - 1) clears the lowest set bit — the key to power-of-two tests and bit counting.",
+   "Shifts are fast ×2 / ÷2; n & 1 is the fastest odd/even check."
+  ],
+  "pitfalls": [
+   "Operator precedence: & and | are lower than ==, so write (n & 1) == 0 with parentheses.",
+   "Shifting into or past the sign bit: 1 << 31 overflows a 32-bit int — use 1u << 31 or long.",
+   "Right shift of negative numbers is implementation/arithmetic-defined; prefer unsigned for bit tricks."
+  ],
+  "problems": [
+   {
+    "title": "Number of 1 Bits (#191)",
+    "link": "https://leetcode.com/problems/number-of-1-bits/",
+    "difficulty": "Easy",
+    "statement": "Count the set bits (Hamming weight) of an integer.",
+    "why": "Brian Kernighan’s trick n &= n-1 removes exactly one set bit per step, so the loop runs only as many times as there are 1s.",
+    "approach": [
+     "Repeatedly do n &= n - 1, counting iterations.",
+     "Stop when n becomes 0."
+    ],
+    "code": "class Solution {\npublic:\n    int hammingWeight(int n) {\n        int c = 0;\n        while (n) { n &= (n - 1); c++; }\n        return c;\n    }\n};",
+    "complexity": {
+     "time": "O(set bits)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Power of Two (#231)",
+    "link": "https://leetcode.com/problems/power-of-two/",
+    "difficulty": "Easy",
+    "statement": "Decide if an integer is a power of two.",
+    "why": "A power of two has exactly one set bit, so n & (n-1) clears it to zero — an O(1) check with no loop.",
+    "approach": [
+     "Reject non-positive n.",
+     "Return (n & (n - 1)) == 0."
+    ],
+    "code": "class Solution {\npublic:\n    bool isPowerOfTwo(int n) {\n        return n > 0 && (n & (n - 1)) == 0;\n    }\n};",
+    "complexity": {
+     "time": "O(1)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Single Number (#136)",
+    "link": "https://leetcode.com/problems/single-number/",
+    "difficulty": "Easy",
+    "statement": "Every element appears twice except one; find it.",
+    "why": "XOR cancels equal pairs (x ^ x = 0) and is order-independent, so XOR-ing everything leaves only the unique value — O(n), O(1).",
+    "approach": [
+     "XOR all numbers into an accumulator.",
+     "The survivor is the single number."
+    ],
+    "code": "class Solution {\npublic:\n    int singleNumber(vector<int>& nums) {\n        int x = 0;\n        for (int v : nums) x ^= v;\n        return x;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Reverse Bits (#190)",
+    "link": "https://leetcode.com/problems/reverse-bits/",
+    "difficulty": "Easy",
+    "statement": "Reverse the 32 bits of an unsigned integer.",
+    "why": "Shifting the result left while peeling the input’s lowest bit builds the mirror image in exactly 32 steps.",
+    "approach": [
+     "Loop 32 times.",
+     "res = (res << 1) | (n & 1); then n >>= 1."
+    ],
+    "code": "class Solution {\npublic:\n    uint32_t reverseBits(uint32_t n) {\n        uint32_t res = 0;\n        for (int i = 0; i < 32; i++) { res = (res << 1) | (n & 1); n >>= 1; }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(32)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Hamming Distance (#461)",
+    "link": "https://leetcode.com/problems/hamming-distance/",
+    "difficulty": "Easy",
+    "statement": "Count positions where two integers’ bits differ.",
+    "why": "XOR marks every differing bit with a 1, so the answer is just the popcount of x ^ y.",
+    "approach": [
+     "Compute d = x ^ y.",
+     "Count set bits of d with the Kernighan loop."
+    ],
+    "code": "class Solution {\npublic:\n    int hammingDistance(int x, int y) {\n        int d = x ^ y, c = 0;\n        while (d) { d &= (d - 1); c++; }\n        return c;\n    }\n};",
+    "complexity": {
+     "time": "O(set bits)",
+     "space": "O(1)"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bit-masking",
+  "section": "Bits",
+  "emoji": "🎭",
+  "title": "Bit Masking",
+  "summary": "Use an integer as a compact set: one bit per item. Enumerate subsets, add/remove members, and drive bitmask DP.",
+  "concepts": [
+   {
+    "h": "An int is a set",
+    "p": "With n ≤ ~20–30 items, bit i of a mask means \"item i is present\". The whole subset is one integer, so set operations become bit operations — tiny and cache-friendly."
+   },
+   {
+    "h": "Set operations",
+    "p": "Add item i: mask | (1 << i). Remove: mask & ~(1 << i). Test membership: mask & (1 << i). Union of two sets: a | b. Intersection: a & b. Difference: a & ~b."
+   },
+   {
+    "h": "Enumerate all subsets",
+    "p": "Loop mask from 0 to 2^n − 1. Each value of mask is a distinct subset; the inner loop reads which bits are on. This visits all 2^n subsets in O(n · 2^n)."
+   },
+   {
+    "h": "Size and iteration",
+    "p": "Subset size = __builtin_popcount(mask). Iterate only the set bits by peeling the lowest: int b = mask & -mask; then mask ^= b. This touches each member once."
+   },
+   {
+    "h": "Bitmask DP",
+    "p": "When state is \"which items are done\", index a DP array by the mask (dp[1 << n]). Transitions flip one bit on. This powers TSP, assignment, and \"visit all nodes\" problems."
+   }
+  ],
+  "complexity": {
+   "time": "O(n · 2^n) to enumerate subsets; O(2^n · n) typical bitmask DP",
+   "space": "O(2^n) for DP over masks",
+   "notes": "Only practical for n up to ~20"
+  },
+  "examples": [
+   {
+    "title": "Generate all subsets with a bitmask",
+    "codes": {
+     "cpp": "vector<int> arr = {1, 2, 3};\nint n = arr.size();\n\nfor (int mask = 0; mask < (1 << n); mask++) {\n    vector<int> sub;\n    for (int i = 0; i < n; i++)\n        if (mask & (1 << i)) sub.push_back(arr[i]);\n    // sub is one subset: {}, {1}, {2}, {1,2}, {3}, ...\n}"
+    },
+    "dryRun": [
+     {
+      "step": "mask = 000 → no bits set → {}",
+      "state": "subset = {}"
+     },
+     {
+      "step": "mask = 001 → bit 0 → {1}",
+      "state": "subset = {1}"
+     },
+     {
+      "step": "mask = 011 → bits 0,1 → {1,2}",
+      "state": "subset = {1,2}"
+     },
+     {
+      "step": "mask = 111 → all bits → {1,2,3}",
+      "state": "subset = {1,2,3}"
+     }
+    ]
+   },
+   {
+    "title": "Using a mask as a set",
+    "codes": {
+     "cpp": "int mask = 0;\nmask |= (1 << 2);          // add item 2   -> 0100\nmask |= (1 << 0);          // add item 0   -> 0101\n\nbool has2 = mask & (1 << 2);   // true\nmask &= ~(1 << 2);         // remove item 2 -> 0001\n\nint size = __builtin_popcount(mask);   // 1\n\n// iterate only the set bits\nfor (int m = mask; m; m &= m - 1) {\n    int i = __builtin_ctz(m);  // index of lowest set bit\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "One integer encodes a whole subset — set ops become O(1) bit ops.",
+   "Loop mask 0 → 2^n−1 to enumerate every subset in O(n·2^n).",
+   "Index DP by the mask when the state is \"which items are used/visited\"."
+  ],
+  "pitfalls": [
+   "Only feasible for small n (≈ ≤ 20); 2^n explodes fast.",
+   "Use 1 << i where i can reach 31+? switch to 1LL << i to avoid overflow.",
+   "Off-by-one between item index and bit position — be consistent (item i ↔ bit i)."
+  ],
+  "problems": [
+   {
+    "title": "Subsets (#78)",
+    "link": "https://leetcode.com/problems/subsets/",
+    "difficulty": "Medium",
+    "statement": "Return all subsets of a set of distinct integers.",
+    "why": "The power set has exactly 2^n elements; iterating a mask over that range reads each subset off directly — no recursion needed.",
+    "approach": [
+     "Loop mask from 0 to 2^n − 1.",
+     "For each set bit i, include nums[i].",
+     "Collect each subset."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<int>> subsets(vector<int>& nums) {\n        int n = nums.size();\n        vector<vector<int>> res;\n        for (int mask = 0; mask < (1 << n); mask++) {\n            vector<int> sub;\n            for (int i = 0; i < n; i++)\n                if (mask & (1 << i)) sub.push_back(nums[i]);\n            res.push_back(sub);\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n·2^n)",
+     "space": "O(n·2^n)"
+    }
+   },
+   {
+    "title": "Single Number II (#137)",
+    "link": "https://leetcode.com/problems/single-number-ii/",
+    "difficulty": "Medium",
+    "statement": "Every element appears three times except one; find it.",
+    "why": "Two mask accumulators (ones, twos) act as a mod-3 counter per bit position, isolating the bit that appears a non-multiple-of-3 times — O(n), O(1).",
+    "approach": [
+     "ones holds bits seen 1 mod 3 times; twos holds 2 mod 3.",
+     "Update: ones = (ones ^ x) & ~twos; twos = (twos ^ x) & ~ones.",
+     "Answer is ones."
+    ],
+    "code": "class Solution {\npublic:\n    int singleNumber(vector<int>& nums) {\n        int ones = 0, twos = 0;\n        for (int x : nums) {\n            ones = (ones ^ x) & ~twos;\n            twos = (twos ^ x) & ~ones;\n        }\n        return ones;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Single Number III (#260)",
+    "link": "https://leetcode.com/problems/single-number-iii/",
+    "difficulty": "Medium",
+    "statement": "Exactly two elements appear once; all others twice. Find both.",
+    "why": "XOR of all gives a^b; its lowest set bit is a position where a and b differ, which splits the array into two groups each with one unique — O(n), O(1).",
+    "approach": [
+     "XOR everything to get a^b.",
+     "Isolate a differing bit: diff = xorAll & -xorAll.",
+     "Partition numbers by that bit and XOR each group."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> singleNumber(vector<int>& nums) {\n        long xorAll = 0;\n        for (int x : nums) xorAll ^= x;\n        int diff = (int)(xorAll & -xorAll);\n        int a = 0, b = 0;\n        for (int x : nums) (x & diff) ? a ^= x : b ^= x;\n        return {a, b};\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Max Length of Concatenated String with Unique Chars (#1239)",
+    "link": "https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/",
+    "difficulty": "Medium",
+    "statement": "Pick a subset of strings whose concatenation has all unique letters; maximise its length.",
+    "why": "Each string becomes a 26-bit letter mask; two strings combine only if their masks don’t overlap (a & b == 0), turning it into subset search with popcount length.",
+    "approach": [
+     "Convert each valid (self-unique) string to a bitmask.",
+     "Build reachable combined masks incrementally, skipping overlaps.",
+     "Track the max popcount."
+    ],
+    "code": "class Solution {\npublic:\n    int maxLength(vector<string>& arr) {\n        vector<int> masks;\n        for (auto& s : arr) {\n            int m = 0; bool ok = true;\n            for (char c : s) { int b = 1 << (c - 'a'); if (m & b) { ok = false; break; } m |= b; }\n            if (ok) masks.push_back(m);\n        }\n        vector<int> dp = {0};\n        int best = 0;\n        for (int m : masks)\n            for (int i = dp.size() - 1; i >= 0; i--)\n                if (!(dp[i] & m)) {\n                    int nm = dp[i] | m;\n                    dp.push_back(nm);\n                    best = max(best, __builtin_popcount(nm));\n                }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(2^n)",
+     "space": "O(2^n)"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bit-stl",
+  "section": "Bits",
+  "emoji": "🧰",
+  "title": "Bitwise STL & Built-ins",
+  "summary": "C++ tools that make bit work easy: std::bitset, the __builtin_* instructions, and the vector<bool> gotcha.",
+  "concepts": [
+   {
+    "h": "std::bitset<N>",
+    "p": "A fixed-size array of N bits with set/reset/flip/test, count(), and all the operators (&, |, ^, <<). Print it straight to cout. Great for fixed-width flags and the Sieve."
+   },
+   {
+    "h": "Population count",
+    "p": "__builtin_popcount(x) counts set bits in O(1) (one CPU instruction). Use __builtin_popcountll for long long. In C++20, std::popcount(x) is the portable version."
+   },
+   {
+    "h": "Leading / trailing zeros",
+    "p": "__builtin_clz(x) = leading zeros (undefined for 0); __builtin_ctz(x) = trailing zeros. ctz gives the index of the lowest set bit; 31 - clz(x) gives floor(log2 x)."
+   },
+   {
+    "h": "Parity",
+    "p": "__builtin_parity(x) returns 1 if the number of set bits is odd, else 0 — handy for XOR-sum checks without a full count."
+   },
+   {
+    "h": "vector<bool> caveat",
+    "p": "vector<bool> is a bit-packed specialization: compact (1 bit/elem) but elements are proxy objects, so you can’t take &vb[i] or bind a bool&. For a normal container use vector<char> or std::array."
+   }
+  ],
+  "complexity": {
+   "time": "__builtin_* are O(1); bitset ops are O(N/word)",
+   "space": "bitset<N> uses N bits; vector<bool> ~1 bit/elem",
+   "notes": "Built-ins compile to single hardware instructions"
+  },
+  "examples": [
+   {
+    "title": "std::bitset essentials",
+    "codes": {
+     "cpp": "int num = 13;                 // 1101\nbitset<8> b(num);             // 00001101\n\ncout << b;                    // 00001101\ncout << b.count();            // 3  (set bits)\ncout << b.test(2);            // 1  (bit 2 is on)\nb.flip(1);                    // toggle bit 1 -> 00001111\nb.set(4);                     // 00011111\nb.reset(0);                   // 00011110"
+    }
+   },
+   {
+    "title": "Built-in bit functions",
+    "codes": {
+     "cpp": "int num = 13;                 // 1101\n\n__builtin_popcount(num);      // 3  -> set bits\n__builtin_clz(num);           // 28 -> leading zeros (32-bit)\n__builtin_ctz(num);           // 0  -> trailing zeros (lowest set bit index)\n__builtin_parity(num);        // 1  -> odd number of set bits\n\nint hi = 31 - __builtin_clz(num);  // floor(log2) = 3"
+    },
+    "dryRun": [
+     {
+      "step": "13 = 1101 → three 1-bits → popcount = 3.",
+      "state": "popcount = 3"
+     },
+     {
+      "step": "In 32 bits: 0...01101 → 28 leading zeros.",
+      "state": "clz = 28"
+     },
+     {
+      "step": "Lowest bit is bit 0 (set) → ctz = 0.",
+      "state": "ctz = 0"
+     },
+     {
+      "step": "3 set bits is odd → parity = 1.",
+      "state": "parity = 1"
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   "bitset<N> gives readable, operator-friendly fixed-width bit arrays with count()/test()/flip().",
+   "__builtin_popcount / clz / ctz / parity are O(1) hardware instructions — prefer them to manual loops.",
+   "vector<bool> is bit-packed and returns proxies; use vector<char> when you need real bool references."
+  ],
+  "pitfalls": [
+   "__builtin_clz(0) and __builtin_ctz(0) are undefined — guard against zero.",
+   "Use the ...ll variants (popcountll, ctzll) for 64-bit values; the 32-bit ones silently truncate.",
+   "bitset indices run right-to-left (bit 0 is the least significant), opposite to how it prints."
+  ],
+  "problems": [
+   {
+    "title": "Counting Bits (#338)",
+    "link": "https://leetcode.com/problems/counting-bits/",
+    "difficulty": "Easy",
+    "statement": "For every i in [0, n], return the number of set bits.",
+    "why": "The DP relation popcount(i) = popcount(i >> 1) + (i & 1) fills the whole array in O(n); __builtin_popcount(i) per element is the one-liner alternative.",
+    "approach": [
+     "res[0] = 0.",
+     "res[i] = res[i >> 1] + (i & 1).",
+     "(Or just res[i] = __builtin_popcount(i).)"
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> countBits(int n) {\n        vector<int> res(n + 1, 0);\n        for (int i = 1; i <= n; i++) res[i] = res[i >> 1] + (i & 1);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Binary Number with Alternating Bits (#693)",
+    "link": "https://leetcode.com/problems/binary-number-with-alternating-bits/",
+    "difficulty": "Easy",
+    "statement": "Check whether a number’s bits strictly alternate (1010… or 0101…).",
+    "why": "If bits alternate, n ^ (n >> 1) is all 1s, and any all-1s value x satisfies x & (x + 1) == 0 — an O(1) trick.",
+    "approach": [
+     "Compute x = n ^ (n >> 1).",
+     "Return (x & (x + 1)) == 0."
+    ],
+    "code": "class Solution {\npublic:\n    bool hasAlternatingBits(int n) {\n        long x = (long)n ^ (n >> 1);\n        return (x & (x + 1)) == 0;\n    }\n};",
+    "complexity": {
+     "time": "O(1)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Prime Number of Set Bits (#762)",
+    "link": "https://leetcode.com/problems/prime-number-of-set-bits-in-binary-representation/",
+    "difficulty": "Easy",
+    "statement": "Count integers in [left, right] whose number of set bits is prime.",
+    "why": "__builtin_popcount gives each count in O(1); since values ≤ 10^6 have ≤ 20 bits, a tiny primality check finishes the job.",
+    "approach": [
+     "For each i, compute popcount(i).",
+     "Check if that count is prime.",
+     "Tally the primes."
+    ],
+    "code": "class Solution {\npublic:\n    int countPrimeSetBits(int left, int right) {\n        auto isPrime = [](int k) {\n            if (k < 2) return false;\n            for (int i = 2; i * i <= k; i++) if (k % i == 0) return false;\n            return true;\n        };\n        int cnt = 0;\n        for (int i = left; i <= right; i++)\n            if (isPrime(__builtin_popcount(i))) cnt++;\n        return cnt;\n    }\n};",
+    "complexity": {
+     "time": "O((r-l)·√bits)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Sort Integers by Number of 1 Bits (#1356)",
+    "link": "https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/",
+    "difficulty": "Easy",
+    "statement": "Sort by set-bit count ascending, breaking ties by value.",
+    "why": "A custom comparator keyed on __builtin_popcount (then the value) expresses the rule directly in one O(n log n) sort.",
+    "approach": [
+     "Comparator: compare popcounts; if equal, compare values.",
+     "Sort with it."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> sortByBits(vector<int>& arr) {\n        sort(arr.begin(), arr.end(), [](int a, int b) {\n            int pa = __builtin_popcount(a), pb = __builtin_popcount(b);\n            return pa == pb ? a < b : pa < pb;\n        });\n        return arr;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(1)"
+    }
+   }
+  ]
+ }
+]

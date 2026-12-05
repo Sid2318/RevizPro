@@ -3272,6 +3272,76 @@
   "pitfalls": [
    "Using a max-heap when you need the K largest (use a min-heap of size K).",
    "Python heapq is a min-heap only: negate values for a max-heap."
+  ],
+  "problems": [
+   {
+    "title": "Top K Frequent Elements (#347)",
+    "link": "https://leetcode.com/problems/top-k-frequent-elements/",
+    "difficulty": "Medium",
+    "statement": "Return the k most frequent elements.",
+    "why": "A size-k min-heap keeps only the k most frequent as you stream frequencies — O(n log k), better than sorting everything.",
+    "approach": [
+     "Count frequencies.",
+     "Push (count, value) into a min-heap; pop when it exceeds size k.",
+     "The heap holds the answer."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> topKFrequent(vector<int>& nums, int k) {\n        unordered_map<int,int> cnt;\n        for (int x : nums) cnt[x]++;\n        priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;\n        for (auto& [v, c] : cnt) { pq.push({c, v}); if ((int)pq.size() > k) pq.pop(); }\n        vector<int> res;\n        while (!pq.empty()) { res.push_back(pq.top().second); pq.pop(); }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n log k)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Find Median from Data Stream (#295)",
+    "link": "https://leetcode.com/problems/find-median-from-data-stream/",
+    "difficulty": "Hard",
+    "statement": "Support adding numbers and querying the running median.",
+    "why": "Two balanced heaps (a max-heap of the low half, a min-heap of the high half) keep the median at the tops in O(log n) per add.",
+    "approach": [
+     "Push to the low max-heap, then shift its top to the high min-heap.",
+     "Rebalance so low has equal or one extra element.",
+     "Median is low.top() or the average of both tops."
+    ],
+    "code": "class MedianFinder {\n    priority_queue<int> lo;                              // max-heap (low half)\n    priority_queue<int, vector<int>, greater<int>> hi;   // min-heap (high half)\npublic:\n    void addNum(int num) {\n        lo.push(num);\n        hi.push(lo.top()); lo.pop();\n        if (hi.size() > lo.size()) { lo.push(hi.top()); hi.pop(); }\n    }\n    double findMedian() {\n        return lo.size() > hi.size() ? lo.top() : (lo.top() + hi.top()) / 2.0;\n    }\n};",
+    "complexity": {
+     "time": "O(log n) per add",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Merge k Sorted Lists (#23)",
+    "link": "https://leetcode.com/problems/merge-k-sorted-lists/",
+    "difficulty": "Hard",
+    "statement": "Merge k sorted linked lists into one.",
+    "why": "A min-heap of the k current heads always yields the global minimum next, giving O(N log k) instead of O(N·k).",
+    "approach": [
+     "Push each list’s head into a min-heap.",
+     "Pop the smallest, append it, and push its successor.",
+     "Repeat until the heap empties."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* mergeKLists(vector<ListNode*>& lists) {\n        auto cmp = [](ListNode* a, ListNode* b) { return a->val > b->val; };\n        priority_queue<ListNode*, vector<ListNode*>, decltype(cmp)> pq(cmp);\n        for (auto l : lists) if (l) pq.push(l);\n        ListNode dummy; ListNode* t = &dummy;\n        while (!pq.empty()) {\n            ListNode* n = pq.top(); pq.pop();\n            t->next = n; t = n;\n            if (n->next) pq.push(n->next);\n        }\n        return dummy.next;\n    }\n};",
+    "complexity": {
+     "time": "O(N log k)",
+     "space": "O(k)"
+    }
+   },
+   {
+    "title": "Find K Pairs with Smallest Sums (#373)",
+    "link": "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/",
+    "difficulty": "Medium",
+    "statement": "Return the k pairs (one from each sorted array) with the smallest sums.",
+    "why": "A heap seeded with the first column and expanding one neighbour at a time explores only the needed pairs — O(k log k).",
+    "approach": [
+     "Push pairs (i, 0) for the first k rows.",
+     "Pop the smallest-sum pair; push (i, j+1) next.",
+     "Collect k pairs."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<int>> kSmallestPairs(vector<int>& a, vector<int>& b, int k) {\n        vector<vector<int>> res;\n        if (a.empty() || b.empty()) return res;\n        auto cmp = [&](pair<int,int>& x, pair<int,int>& y) {\n            return a[x.first] + b[x.second] > a[y.first] + b[y.second];\n        };\n        priority_queue<pair<int,int>, vector<pair<int,int>>, decltype(cmp)> pq(cmp);\n        for (int i = 0; i < (int)a.size() && i < k; i++) pq.push({i, 0});\n        while (k-- && !pq.empty()) {\n            auto [i, j] = pq.top(); pq.pop();\n            res.push_back({a[i], b[j]});\n            if (j + 1 < (int)b.size()) pq.push({i, j + 1});\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(k log k)",
+     "space": "O(k)"
+    }
+   }
   ]
  },
  {
@@ -4962,6 +5032,76 @@
   },
   "pitfalls": [
    "Forgetting the end-of-word flag so \"ca\" looks like a stored word."
+  ],
+  "problems": [
+   {
+    "title": "Implement Trie (Prefix Tree) (#208)",
+    "link": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+    "difficulty": "Medium",
+    "statement": "Implement insert, search, and startsWith.",
+    "why": "A 26-way node tree gives O(L) insert and lookup independent of the number of words — the defining trie structure.",
+    "approach": [
+     "Each node holds 26 child pointers and an end flag.",
+     "Walk/create nodes per character on insert.",
+     "search needs an end flag; startsWith just needs the path to exist."
+    ],
+    "code": "class Trie {\n    struct Node { Node* ch[26] = {}; bool end = false; };\n    Node* root;\n    Node* find(const string& s) {\n        Node* n = root;\n        for (char c : s) { if (!n->ch[c-'a']) return nullptr; n = n->ch[c-'a']; }\n        return n;\n    }\npublic:\n    Trie() { root = new Node(); }\n    void insert(string w) {\n        Node* n = root;\n        for (char c : w) { if (!n->ch[c-'a']) n->ch[c-'a'] = new Node(); n = n->ch[c-'a']; }\n        n->end = true;\n    }\n    bool search(string w) { Node* n = find(w); return n && n->end; }\n    bool startsWith(string p) { return find(p) != nullptr; }\n};",
+    "complexity": {
+     "time": "O(L) per op",
+     "space": "O(total chars)"
+    }
+   },
+   {
+    "title": "Design Add and Search Words (#211)",
+    "link": "https://leetcode.com/problems/design-add-and-search-words-data-structure/",
+    "difficulty": "Medium",
+    "statement": "Support addWord and search, where \".\" matches any single letter.",
+    "why": "A trie plus DFS handles the wildcard: on \".\", branch into all children — still efficient because only matching paths are explored.",
+    "approach": [
+     "Store words in a trie.",
+     "On search, recurse; a normal char follows one child, \".\" tries all 26.",
+     "Succeed at an end flag when the word is consumed."
+    ],
+    "code": "class WordDictionary {\n    struct Node { Node* ch[26] = {}; bool end = false; };\n    Node* root;\n    bool dfs(Node* n, const string& w, int i) {\n        if (!n) return false;\n        if (i == (int)w.size()) return n->end;\n        char c = w[i];\n        if (c == '.') {\n            for (int j = 0; j < 26; j++) if (dfs(n->ch[j], w, i + 1)) return true;\n            return false;\n        }\n        return dfs(n->ch[c-'a'], w, i + 1);\n    }\npublic:\n    WordDictionary() { root = new Node(); }\n    void addWord(string w) {\n        Node* n = root;\n        for (char c : w) { if (!n->ch[c-'a']) n->ch[c-'a'] = new Node(); n = n->ch[c-'a']; }\n        n->end = true;\n    }\n    bool search(string w) { return dfs(root, w, 0); }\n};",
+    "complexity": {
+     "time": "O(L) / O(26^dots)",
+     "space": "O(total chars)"
+    }
+   },
+   {
+    "title": "Word Search II (#212)",
+    "link": "https://leetcode.com/problems/word-search-ii/",
+    "difficulty": "Hard",
+    "statement": "Find all dictionary words present in a character grid.",
+    "why": "Building one trie of all words lets a single grid DFS match many words at once, pruning dead prefixes instantly — far faster than searching each word.",
+    "approach": [
+     "Insert all words into a trie, storing the full word at terminal nodes.",
+     "DFS the grid following trie edges; collect on terminal nodes.",
+     "Mark visited cells and prune when no child matches."
+    ],
+    "code": "class Solution {\n    struct Node { Node* ch[26] = {}; string word; };\n    Node* root;\n    void add(const string& w) {\n        Node* n = root;\n        for (char c : w) { if (!n->ch[c-'a']) n->ch[c-'a'] = new Node(); n = n->ch[c-'a']; }\n        n->word = w;\n    }\n    void dfs(vector<vector<char>>& b, int r, int c, Node* n, vector<string>& res) {\n        if (r < 0 || c < 0 || r >= (int)b.size() || c >= (int)b[0].size()) return;\n        char ch = b[r][c];\n        if (ch == '#' || !n->ch[ch-'a']) return;\n        n = n->ch[ch-'a'];\n        if (!n->word.empty()) { res.push_back(n->word); n->word.clear(); }\n        b[r][c] = '#';\n        dfs(b, r+1, c, n, res); dfs(b, r-1, c, n, res);\n        dfs(b, r, c+1, n, res); dfs(b, r, c-1, n, res);\n        b[r][c] = ch;\n    }\npublic:\n    vector<string> findWords(vector<vector<char>>& board, vector<string>& words) {\n        root = new Node();\n        for (auto& w : words) add(w);\n        vector<string> res;\n        for (int r = 0; r < (int)board.size(); r++)\n            for (int c = 0; c < (int)board[0].size(); c++)\n                dfs(board, r, c, root, res);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(cells·4·3^L)",
+     "space": "O(total chars)"
+    }
+   },
+   {
+    "title": "Replace Words (#648)",
+    "link": "https://leetcode.com/problems/replace-words/",
+    "difficulty": "Medium",
+    "statement": "Replace each word by the shortest dictionary root that prefixes it.",
+    "why": "A trie of roots finds the shortest matching prefix per word in O(word length) — ideal for prefix lookups.",
+    "approach": [
+     "Insert all roots into a trie with end flags.",
+     "For each word, walk the trie and stop at the first end flag.",
+     "Replace with that root (or keep the word)."
+    ],
+    "code": "class Solution {\n    struct Node { Node* ch[26] = {}; bool end = false; };\n    Node* root;\n    void insert(const string& w) {\n        Node* n = root;\n        for (char c : w) { if (!n->ch[c-'a']) n->ch[c-'a'] = new Node(); n = n->ch[c-'a']; }\n        n->end = true;\n    }\n    string shortestRoot(const string& word) {\n        Node* n = root; string pre;\n        for (char c : word) {\n            if (!n->ch[c-'a']) return word;\n            pre += c; n = n->ch[c-'a'];\n            if (n->end) return pre;\n        }\n        return word;\n    }\npublic:\n    string replaceWords(vector<string>& dict, string sentence) {\n        root = new Node();\n        for (auto& w : dict) insert(w);\n        stringstream ss(sentence);\n        string word, res;\n        while (ss >> word) { if (!res.empty()) res += \" \"; res += shortestRoot(word); }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(total chars)",
+     "space": "O(total chars)"
+    }
+   }
   ]
  },
  {
@@ -5989,6 +6129,57 @@
   "pitfalls": [
    "Applying a single rotation to a zig-zag (LR/RL) case.",
    "Forgetting to update heights after a rotation."
+  ],
+  "problems": [
+   {
+    "title": "Balance a Binary Search Tree (#1382)",
+    "link": "https://leetcode.com/problems/balance-a-binary-search-tree/",
+    "difficulty": "Medium",
+    "statement": "Rebuild a BST so it becomes height-balanced.",
+    "why": "The AVL goal — minimal height — is achieved directly here by an in-order flatten then a mid-root rebuild, the same balance invariant AVL maintains incrementally.",
+    "approach": [
+     "In-order traversal yields sorted values.",
+     "Recursively pick the middle as root to guarantee balance."
+    ],
+    "code": "class Solution {\n    vector<int> vals;\n    void inorder(TreeNode* n) { if (!n) return; inorder(n->left); vals.push_back(n->val); inorder(n->right); }\n    TreeNode* build(int l, int r) {\n        if (l > r) return nullptr;\n        int m = (l + r) / 2;\n        TreeNode* n = new TreeNode(vals[m]);\n        n->left = build(l, m - 1);\n        n->right = build(m + 1, r);\n        return n;\n    }\npublic:\n    TreeNode* balanceBST(TreeNode* root) { inorder(root); return build(0, vals.size() - 1); }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Insert into a Binary Search Tree (#701)",
+    "link": "https://leetcode.com/problems/insert-into-a-binary-search-tree/",
+    "difficulty": "Medium",
+    "statement": "Insert a value into a BST, keeping it a valid BST.",
+    "why": "BST insertion is the first half of AVL insertion (before rotations): descend by comparison to the correct empty slot — O(h).",
+    "approach": [
+     "If the subtree is empty, create the node.",
+     "Recurse left or right by comparing with the value."
+    ],
+    "code": "class Solution {\npublic:\n    TreeNode* insertIntoBST(TreeNode* root, int val) {\n        if (!root) return new TreeNode(val);\n        if (val < root->val) root->left = insertIntoBST(root->left, val);\n        else root->right = insertIntoBST(root->right, val);\n        return root;\n    }\n};",
+    "complexity": {
+     "time": "O(h)",
+     "space": "O(h)"
+    }
+   },
+   {
+    "title": "Delete Node in a BST (#450)",
+    "link": "https://leetcode.com/problems/delete-node-in-a-bst/",
+    "difficulty": "Medium",
+    "statement": "Delete a node from a BST and keep it valid.",
+    "why": "BST deletion — including the two-child in-order-successor swap — is the structural core AVL extends with rebalancing rotations.",
+    "approach": [
+     "Search for the key.",
+     "Zero/one child: splice in the single child.",
+     "Two children: replace with the in-order successor, then delete it from the right subtree."
+    ],
+    "code": "class Solution {\npublic:\n    TreeNode* deleteNode(TreeNode* root, int key) {\n        if (!root) return nullptr;\n        if (key < root->val) root->left = deleteNode(root->left, key);\n        else if (key > root->val) root->right = deleteNode(root->right, key);\n        else {\n            if (!root->left) return root->right;\n            if (!root->right) return root->left;\n            TreeNode* succ = root->right;\n            while (succ->left) succ = succ->left;\n            root->val = succ->val;\n            root->right = deleteNode(root->right, succ->val);\n        }\n        return root;\n    }\n};",
+    "complexity": {
+     "time": "O(h)",
+     "space": "O(h)"
+    }
+   }
   ]
  },
  {
@@ -6885,6 +7076,59 @@
   "pitfalls": [
    "Using index 0 in a Fenwick tree (infinite loop for i & -i = 0).",
    "Off-by-one on inclusive ranges."
+  ],
+  "problems": [
+   {
+    "title": "Range Sum Query - Mutable (#307)",
+    "link": "https://leetcode.com/problems/range-sum-query-mutable/",
+    "difficulty": "Medium",
+    "statement": "Support point updates and range-sum queries.",
+    "why": "A Fenwick (BIT) tree gives both update and prefix-sum in O(log n), the canonical structure for this problem.",
+    "approach": [
+     "Store a BIT of prefix sums.",
+     "update adjusts by the delta along i += i&-i.",
+     "sumRange = prefix(r) − prefix(l−1)."
+    ],
+    "code": "class NumArray {\n    vector<int> tree, nums;\n    int n;\n    void add(int i, int delta) { for (++i; i <= n; i += i & -i) tree[i] += delta; }\n    int query(int i) { int s = 0; for (++i; i > 0; i -= i & -i) s += tree[i]; return s; }\npublic:\n    NumArray(vector<int>& a) {\n        n = a.size(); nums = a; tree.assign(n + 1, 0);\n        for (int i = 0; i < n; i++) add(i, a[i]);\n    }\n    void update(int i, int val) { add(i, val - nums[i]); nums[i] = val; }\n    int sumRange(int l, int r) { return query(r) - (l > 0 ? query(l - 1) : 0); }\n};",
+    "complexity": {
+     "time": "O(log n) per op",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Create Sorted Array through Instructions (#1649)",
+    "link": "https://leetcode.com/problems/create-sorted-array-through-instructions/",
+    "difficulty": "Hard",
+    "statement": "Insert numbers one by one; each insertion costs min(#smaller, #larger) already placed.",
+    "why": "A Fenwick tree over the value domain counts how many inserted numbers are smaller/larger in O(log V) per step.",
+    "approach": [
+     "BIT indexed by value counts occurrences.",
+     "For each x: smaller = query(x−1), larger = seen − query(x).",
+     "Add min of the two to the cost; then insert x."
+    ],
+    "code": "class Solution {\n    vector<int> tree;\n    int n;\n    void add(int i) { for (++i; i <= n; i += i & -i) tree[i]++; }\n    int query(int i) { int s = 0; for (++i; i > 0; i -= i & -i) s += tree[i]; return s; }\npublic:\n    int createSortedArray(vector<int>& instructions) {\n        const int MOD = 1e9 + 7;\n        n = 100001; tree.assign(n + 1, 0);\n        long cost = 0; int seen = 0;\n        for (int x : instructions) {\n            int less = x > 0 ? query(x - 1) : 0;\n            int greater = seen - query(x);\n            cost = (cost + min(less, greater)) % MOD;\n            add(x); seen++;\n        }\n        return (int)cost;\n    }\n};",
+    "complexity": {
+     "time": "O(n log V)",
+     "space": "O(V)"
+    }
+   },
+   {
+    "title": "Count of Range Sum (#327)",
+    "link": "https://leetcode.com/problems/count-of-range-sum/",
+    "difficulty": "Hard",
+    "statement": "Count prefix-sum pairs whose difference falls in [lower, upper].",
+    "why": "Expressed over prefix sums, this is a range-count problem solvable with a Fenwick tree (coordinate-compressed) or, as shown, a merge sort that counts valid cross-pairs in O(n log n).",
+    "approach": [
+     "Build prefix sums.",
+     "During merge sort, for each left index slide two pointers to count right sums in [lower, upper].",
+     "Then merge normally."
+    ],
+    "code": "class Solution {\n    int go(vector<long>& s, int l, int r, int lower, int upper) {\n        if (l >= r) return 0;\n        int m = (l + r) / 2;\n        int cnt = go(s, l, m, lower, upper) + go(s, m + 1, r, lower, upper);\n        int lo = m + 1, hi = m + 1;\n        for (int i = l; i <= m; i++) {\n            while (lo <= r && s[lo] - s[i] < lower) lo++;\n            while (hi <= r && s[hi] - s[i] <= upper) hi++;\n            cnt += hi - lo;\n        }\n        vector<long> tmp; int i = l, j = m + 1;\n        while (i <= m && j <= r) tmp.push_back(s[i] <= s[j] ? s[i++] : s[j++]);\n        while (i <= m) tmp.push_back(s[i++]);\n        while (j <= r) tmp.push_back(s[j++]);\n        for (int k = 0; k < (int)tmp.size(); k++) s[l + k] = tmp[k];\n        return cnt;\n    }\npublic:\n    int countRangeSum(vector<int>& nums, int lower, int upper) {\n        int n = nums.size();\n        vector<long> s(n + 1, 0);\n        for (int i = 0; i < n; i++) s[i + 1] = s[i] + nums[i];\n        return go(s, 0, n, lower, upper);\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   }
   ]
  }
 ]

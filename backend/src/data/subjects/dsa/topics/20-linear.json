@@ -1224,6 +1224,92 @@
    "Forgetting to handle an empty list or a single node.",
    "Deleting the head without a dummy node.",
    "Moving fast.next.next without checking fast and fast.next for None."
+  ],
+  "problems": [
+   {
+    "title": "Reverse Linked List (#206)",
+    "link": "https://leetcode.com/problems/reverse-linked-list/",
+    "difficulty": "Easy",
+    "statement": "Reverse a singly linked list and return the new head.",
+    "why": "Re-pointing each node to its predecessor in one pass is O(n) time, O(1) space — no new list needed.",
+    "approach": [
+     "Keep prev = null and walk the list.",
+     "Save next, point current back to prev.",
+     "Advance prev and current; prev is the new head."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* reverseList(ListNode* head) {\n        ListNode* prev = nullptr;\n        while (head) {\n            ListNode* nxt = head->next;\n            head->next = prev;   // reverse the link\n            prev = head;\n            head = nxt;\n        }\n        return prev;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Merge Two Sorted Lists (#21)",
+    "link": "https://leetcode.com/problems/merge-two-sorted-lists/",
+    "difficulty": "Easy",
+    "statement": "Merge two sorted linked lists into one sorted list.",
+    "why": "A two-pointer merge splices existing nodes in O(n+m) with O(1) extra space — the merge step of merge sort.",
+    "approach": [
+     "Use a dummy head and a tail pointer.",
+     "Repeatedly attach the smaller of the two front nodes.",
+     "Append whatever list remains."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* mergeTwoLists(ListNode* a, ListNode* b) {\n        ListNode dummy, *t = &dummy;\n        while (a && b) {\n            if (a->val <= b->val) { t->next = a; a = a->next; }\n            else { t->next = b; b = b->next; }\n            t = t->next;\n        }\n        t->next = a ? a : b;\n        return dummy.next;\n    }\n};",
+    "complexity": {
+     "time": "O(n + m)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Linked List Cycle (#141)",
+    "link": "https://leetcode.com/problems/linked-list-cycle/",
+    "difficulty": "Easy",
+    "statement": "Detect whether a linked list has a cycle.",
+    "why": "Floyd's slow/fast pointers detect a cycle in O(n) time and O(1) space — no hash set of visited nodes.",
+    "approach": [
+     "Advance slow by 1 and fast by 2.",
+     "If they ever meet there is a cycle.",
+     "If fast reaches null, there is none."
+    ],
+    "code": "class Solution {\npublic:\n    bool hasCycle(ListNode* head) {\n        ListNode* slow = head; ListNode* fast = head;\n        while (fast && fast->next) {\n            slow = slow->next;\n            fast = fast->next->next;\n            if (slow == fast) return true;\n        }\n        return false;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Remove Nth Node From End (#19)",
+    "link": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+    "difficulty": "Medium",
+    "statement": "Remove the nth node from the end of the list in one pass.",
+    "why": "Two pointers n apart turn \"from the end\" into \"from the front\", so a single pass suffices.",
+    "approach": [
+     "Move fast n steps ahead from a dummy.",
+     "Advance fast and slow together until fast hits the end.",
+     "slow now sits before the target; unlink it."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* removeNthFromEnd(ListNode* head, int n) {\n        ListNode dummy; dummy.next = head;\n        ListNode* fast = &dummy; ListNode* slow = &dummy;\n        for (int i = 0; i < n; i++) fast = fast->next;\n        while (fast->next) { fast = fast->next; slow = slow->next; }\n        slow->next = slow->next->next;   // skip the nth-from-end\n        return dummy.next;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Middle of the Linked List (#876)",
+    "link": "https://leetcode.com/problems/middle-of-the-linked-list/",
+    "difficulty": "Easy",
+    "statement": "Return the middle node (second middle if even length).",
+    "why": "Slow/fast pointers find the middle in one pass without counting the length first.",
+    "approach": [
+     "Advance slow by 1, fast by 2.",
+     "When fast reaches the end, slow is at the middle."
+    ],
+    "code": "class Solution {\npublic:\n    ListNode* middleNode(ListNode* head) {\n        ListNode* slow = head; ListNode* fast = head;\n        while (fast && fast->next) { slow = slow->next; fast = fast->next->next; }\n        return slow;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -2413,6 +2499,76 @@
   "pitfalls": [
    "Popping from an empty stack.",
    "Forgetting to check that the stack is empty at the end."
+  ],
+  "problems": [
+   {
+    "title": "Valid Parentheses (#20)",
+    "link": "https://leetcode.com/problems/valid-parentheses/",
+    "difficulty": "Easy",
+    "statement": "Decide if a string of brackets ()[]{} is validly matched and nested.",
+    "why": "A stack matches the most recent opener to each closer — the natural LIFO structure for nesting, O(n).",
+    "approach": [
+     "Push every opening bracket.",
+     "On a closer, the top must be its matching opener (else invalid).",
+     "Valid only if the stack ends empty."
+    ],
+    "code": "class Solution {\npublic:\n    bool isValid(string s) {\n        stack<char> st;\n        for (char c : s) {\n            if (c=='('||c=='['||c=='{') st.push(c);\n            else {\n                if (st.empty()) return false;\n                char t = st.top(); st.pop();\n                if ((c==')'&&t!='(')||(c==']'&&t!='[')||(c=='}'&&t!='{')) return false;\n            }\n        }\n        return st.empty();\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Min Stack (#155)",
+    "link": "https://leetcode.com/problems/min-stack/",
+    "difficulty": "Medium",
+    "statement": "Design a stack supporting push, pop, top, and getMin all in O(1).",
+    "why": "Storing the running minimum alongside each element makes getMin O(1) without scanning.",
+    "approach": [
+     "Each entry stores its value and the min of the stack at that point.",
+     "push records min(x, current min).",
+     "getMin reads the top entry."
+    ],
+    "code": "class MinStack {\n    stack<pair<int,int>> st; // {value, min-so-far}\npublic:\n    void push(int x) { int mn = st.empty() ? x : min(x, st.top().second); st.push({x, mn}); }\n    void pop() { st.pop(); }\n    int top() { return st.top().first; }\n    int getMin() { return st.top().second; }\n};",
+    "complexity": {
+     "time": "O(1) per op",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Evaluate Reverse Polish Notation (#150)",
+    "link": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+    "difficulty": "Medium",
+    "statement": "Evaluate an arithmetic expression given in postfix (RPN).",
+    "why": "A stack naturally evaluates postfix: push operands, apply an operator to the top two — O(n), no parsing of precedence.",
+    "approach": [
+     "Push numbers onto the stack.",
+     "On an operator, pop two operands, apply, push the result.",
+     "The final stack top is the answer."
+    ],
+    "code": "class Solution {\npublic:\n    int evalRPN(vector<string>& tok) {\n        stack<long> st;\n        for (auto& t : tok) {\n            if (t==\"+\"||t==\"-\"||t==\"*\"||t==\"/\") {\n                long b = st.top(); st.pop();\n                long a = st.top(); st.pop();\n                st.push(t==\"+\"?a+b : t==\"-\"?a-b : t==\"*\"?a*b : a/b);\n            } else st.push(stol(t));\n        }\n        return st.top();\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Daily Temperatures (#739)",
+    "link": "https://leetcode.com/problems/daily-temperatures/",
+    "difficulty": "Medium",
+    "statement": "For each day, how many days until a warmer temperature (0 if none).",
+    "why": "A monotonic decreasing stack of indices resolves each \"next greater\" in amortized O(n), vs O(n²) brute force.",
+    "approach": [
+     "Keep a stack of indices with decreasing temperatures.",
+     "When today is warmer, pop and record the day gap for each popped index.",
+     "Push today."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> dailyTemperatures(vector<int>& a) {\n        int n = a.size();\n        vector<int> res(n, 0);\n        stack<int> st; // indices, decreasing temps\n        for (int i = 0; i < n; i++) {\n            while (!st.empty() && a[i] > a[st.top()]) {\n                int j = st.top(); st.pop();\n                res[j] = i - j;\n            }\n            st.push(i);\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   }
   ]
  },
  {
@@ -4357,6 +4513,76 @@
   "pitfalls": [
    "Using list.pop(0) in Python for a queue (it is O(n)); use deque.",
    "Mixing up full and empty when head == tail; keep a size counter."
+  ],
+  "problems": [
+   {
+    "title": "Implement Queue using Stacks (#232)",
+    "link": "https://leetcode.com/problems/implement-queue-using-stacks/",
+    "difficulty": "Easy",
+    "statement": "Build a FIFO queue using only two LIFO stacks.",
+    "why": "Two stacks (in/out) give amortized O(1) per op: each element is moved between stacks at most once.",
+    "approach": [
+     "push goes onto the in-stack.",
+     "For pop/peek, if out is empty pour in into out (reversing order).",
+     "Then the out-stack top is the front."
+    ],
+    "code": "class MyQueue {\n    stack<int> in, out;\n    void shift() { if (out.empty()) while (!in.empty()) { out.push(in.top()); in.pop(); } }\npublic:\n    void push(int x) { in.push(x); }\n    int pop() { shift(); int v = out.top(); out.pop(); return v; }\n    int peek() { shift(); return out.top(); }\n    bool empty() { return in.empty() && out.empty(); }\n};",
+    "complexity": {
+     "time": "O(1) amortized",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Sliding Window Maximum (#239)",
+    "link": "https://leetcode.com/problems/sliding-window-maximum/",
+    "difficulty": "Hard",
+    "statement": "Return the maximum of every window of size k as it slides across the array.",
+    "why": "A monotonic deque of indices keeps the window max at the front in amortized O(n) — a heap would be O(n log k).",
+    "approach": [
+     "Pop front indices that fall outside the window.",
+     "Pop back indices with smaller values (they can never be the max).",
+     "Push current; once the window is full, the front is the max."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> maxSlidingWindow(vector<int>& a, int k) {\n        deque<int> dq; vector<int> res;\n        for (int i = 0; i < (int)a.size(); i++) {\n            if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\n            while (!dq.empty() && a[dq.back()] < a[i]) dq.pop_back();\n            dq.push_back(i);\n            if (i >= k - 1) res.push_back(a[dq.front()]);\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(k)"
+    }
+   },
+   {
+    "title": "Number of Recent Calls (#933)",
+    "link": "https://leetcode.com/problems/number-of-recent-calls/",
+    "difficulty": "Easy",
+    "statement": "Count pings within the last 3000 ms of the current ping.",
+    "why": "A queue drops stale timestamps from the front, so each ping is O(1) amortized.",
+    "approach": [
+     "Enqueue the new timestamp t.",
+     "Dequeue anything older than t - 3000.",
+     "The queue size is the answer."
+    ],
+    "code": "class RecentCounter {\n    queue<int> q;\npublic:\n    int ping(int t) {\n        q.push(t);\n        while (q.front() < t - 3000) q.pop();\n        return q.size();\n    }\n};",
+    "complexity": {
+     "time": "O(1) amortized",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Design Circular Queue (#622)",
+    "link": "https://leetcode.com/problems/design-circular-queue/",
+    "difficulty": "Medium",
+    "statement": "Implement a fixed-capacity circular queue (ring buffer).",
+    "why": "A ring buffer reuses a fixed array with modular indexing — O(1) ops and O(k) memory, no shifting.",
+    "approach": [
+     "Track head and count; the tail is (head+count) % cap.",
+     "enQueue writes at the tail index; deQueue advances head.",
+     "Wrap indices with modulo."
+    ],
+    "code": "class MyCircularQueue {\n    vector<int> b; int head = 0, cnt = 0, cap;\npublic:\n    MyCircularQueue(int k) : b(k), cap(k) {}\n    bool enQueue(int v) { if (isFull()) return false; b[(head + cnt) % cap] = v; cnt++; return true; }\n    bool deQueue() { if (isEmpty()) return false; head = (head + 1) % cap; cnt--; return true; }\n    int Front() { return isEmpty() ? -1 : b[head]; }\n    int Rear() { return isEmpty() ? -1 : b[(head + cnt - 1) % cap]; }\n    bool isEmpty() { return cnt == 0; }\n    bool isFull() { return cnt == cap; }\n};",
+    "complexity": {
+     "time": "O(1) per op",
+     "space": "O(k)"
+    }
+   }
   ]
  },
  {
@@ -6289,6 +6515,76 @@
    "Using mutable objects as keys.",
    "Assuming hash maps keep insertion order in every language.",
    "Forgetting that iteration order of a set/map may be arbitrary."
+  ],
+  "problems": [
+   {
+    "title": "Two Sum (#1)",
+    "link": "https://leetcode.com/problems/two-sum/",
+    "difficulty": "Easy",
+    "statement": "Return indices of two numbers that add up to target.",
+    "why": "A hash map of seen values turns the pair search into O(n) with O(1) lookups, vs O(n²) brute force.",
+    "approach": [
+     "For each number, check if target - number was already seen.",
+     "If so, return the two indices.",
+     "Otherwise store the number with its index."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& a, int t) {\n        unordered_map<int,int> seen; // value -> index\n        for (int i = 0; i < (int)a.size(); i++) {\n            if (seen.count(t - a[i])) return { seen[t - a[i]], i };\n            seen[a[i]] = i;\n        }\n        return {};\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Group Anagrams (#49)",
+    "link": "https://leetcode.com/problems/group-anagrams/",
+    "difficulty": "Medium",
+    "statement": "Group words that are anagrams of each other.",
+    "why": "A sorted word is a canonical key, so a hash map buckets anagrams together in O(n·k log k).",
+    "approach": [
+     "Sort each word to get its canonical key.",
+     "Map key -> list of original words.",
+     "Collect the map values."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<string>> groupAnagrams(vector<string>& strs) {\n        unordered_map<string, vector<string>> m;\n        for (auto& s : strs) { string k = s; sort(k.begin(), k.end()); m[k].push_back(s); }\n        vector<vector<string>> res;\n        for (auto& p : m) res.push_back(p.second);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n·k log k)",
+     "space": "O(n·k)"
+    }
+   },
+   {
+    "title": "Longest Consecutive Sequence (#128)",
+    "link": "https://leetcode.com/problems/longest-consecutive-sequence/",
+    "difficulty": "Medium",
+    "statement": "Find the length of the longest run of consecutive integers (unsorted input).",
+    "why": "A hash set lets you start counting only at sequence beginnings, giving O(n) overall instead of O(n log n) sorting.",
+    "approach": [
+     "Put all numbers in a set.",
+     "Only start a count at x if x-1 is absent (a sequence start).",
+     "Extend while x+1 exists; track the best length."
+    ],
+    "code": "class Solution {\npublic:\n    int longestConsecutive(vector<int>& a) {\n        unordered_set<int> s(a.begin(), a.end());\n        int best = 0;\n        for (int x : s) {\n            if (!s.count(x - 1)) {               // start of a run\n                int cur = x, len = 1;\n                while (s.count(cur + 1)) { cur++; len++; }\n                best = max(best, len);\n            }\n        }\n        return best;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Top K Frequent Elements (#347)",
+    "link": "https://leetcode.com/problems/top-k-frequent-elements/",
+    "difficulty": "Medium",
+    "statement": "Return the k most frequent elements.",
+    "why": "Counting with a hash map then bucketing by frequency is O(n) — faster than an O(n log n) sort or O(n log k) heap.",
+    "approach": [
+     "Count frequencies in a hash map.",
+     "Bucket values by frequency (index = count).",
+     "Walk buckets from high to low and take k."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> topKFrequent(vector<int>& a, int k) {\n        unordered_map<int,int> cnt;\n        for (int x : a) cnt[x]++;\n        vector<vector<int>> bucket(a.size() + 1);\n        for (auto& p : cnt) bucket[p.second].push_back(p.first);\n        vector<int> res;\n        for (int f = a.size(); f >= 1 && (int)res.size() < k; f--)\n            for (int x : bucket[f]) { res.push_back(x); if ((int)res.size() == k) break; }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   }
   ]
  }
 ]

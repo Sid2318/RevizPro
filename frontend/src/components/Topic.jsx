@@ -42,6 +42,13 @@ export default function Topic({ id, topics }) {
   const idx = topics.findIndex((x) => x.id === id);
   const prev = topics[idx - 1], next = topics[idx + 1];
 
+  // section numbering: Concepts is 1; the rest shift if a Types section is present
+  const hasTypes = Array.isArray(t.types) && t.types.length > 0;
+  const nTypes = 2;
+  const nBA = 2 + (hasTypes ? 1 : 0);
+  const nViz = nBA + (ba ? 1 : 0);
+  const nEx = nViz + (Viz ? 1 : 0);
+
   return (
     <article>
       <header className="topic-head">
@@ -62,17 +69,36 @@ export default function Topic({ id, topics }) {
         ))}
       </div>
 
+      {hasTypes && (<>
+        <h2>{nTypes} · Types &amp; how they work</h2>
+        <div className="types">
+          {t.types.map((ty) => (
+            <div className="card type-card" key={ty.name}>
+              <h3>{ty.name}</h3>
+              <p><b>How it works:</b> {ty.how}</p>
+              {ty.use && <p className="muted"><b>Where it's used:</b> {ty.use}</p>}
+              {(ty.pros || ty.cons) && (
+                <p className="type-pc">
+                  {ty.pros && <span className="pro">👍 {ty.pros}</span>}
+                  {ty.cons && <span className="con">👎 {ty.cons}</span>}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </>)}
+
       {ba && (<>
-        <h2>2 · Before → After</h2>
+        <h2>{nBA} · Before → After</h2>
         <BeforeAfter data={ba} />
       </>)}
 
       {Viz && (<>
-        <h2>{ba ? '3' : '2'} · Try it yourself</h2>
+        <h2>{nViz} · Try it yourself</h2>
         <div className="viz-box"><Viz /></div>
       </>)}
 
-      <h2>{2 + (ba ? 1 : 0) + (Viz ? 1 : 0)} · Use it in system design</h2>
+      <h2>{nEx} · Use it in system design</h2>
       {t.examples.map((e) => (
         <section className="example" key={e.title}>
           <h3>{e.title}</h3>

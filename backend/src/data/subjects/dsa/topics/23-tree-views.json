@@ -20,7 +20,11 @@
     "analogy": "Shine a light from the right: only the rightmost node of each row is lit."
    }
   ],
-  "complexity": { "time": "O(n)", "space": "O(n)", "notes": "BFS queue holds up to one level" },
+  "complexity": {
+   "time": "O(n)",
+   "space": "O(n)",
+   "notes": "BFS queue holds up to one level"
+  },
   "visuals": [
    {
     "title": "Right view via level-order BFS",
@@ -53,13 +57,93 @@
      ]
     },
     "frames": [
-     { "note": "Tree: 1 with children 2,3; then 4 (right of 2), 5 and 6 (children of 3). Start BFS.", "line": 11, "cells": [1], "vars": { "level": 0 }, "states": { "0": "match" } },
-     { "note": "Level 0 has just [1]. Its last node is 1 → add to the view.", "line": 16, "cells": [1], "states": { "0": "match" } },
-     { "note": "Level 1 has [2, 3]. Process left to right.", "line": [13,14], "cells": [1], "vars": { "level": 1 } },
-     { "note": "Last node of level 1 is 3 → add to the view.", "line": 16, "cells": [1,3], "states": { "1": "match" } },
-     { "note": "Level 2 has [4, 5, 6].", "line": [13,14], "cells": [1,3], "vars": { "level": 2 } },
-     { "note": "Last node of level 2 is 6 → add to the view.", "line": 16, "cells": [1,3,6], "states": { "2": "match" } },
-     { "note": "Right view (what you see from the right): 1, 3, 6.", "line": 21, "cells": [1,3,6], "states": { "0": "match", "1": "match", "2": "match" } }
+     {
+      "note": "Tree: 1 with children 2,3; then 4 (right of 2), 5 and 6 (children of 3). Start BFS.",
+      "line": 11,
+      "cells": [
+       1
+      ],
+      "vars": {
+       "level": 0
+      },
+      "states": {
+       "0": "match"
+      }
+     },
+     {
+      "note": "Level 0 has just [1]. Its last node is 1 → add to the view.",
+      "line": 16,
+      "cells": [
+       1
+      ],
+      "states": {
+       "0": "match"
+      }
+     },
+     {
+      "note": "Level 1 has [2, 3]. Process left to right.",
+      "line": [
+       13,
+       14
+      ],
+      "cells": [
+       1
+      ],
+      "vars": {
+       "level": 1
+      }
+     },
+     {
+      "note": "Last node of level 1 is 3 → add to the view.",
+      "line": 16,
+      "cells": [
+       1,
+       3
+      ],
+      "states": {
+       "1": "match"
+      }
+     },
+     {
+      "note": "Level 2 has [4, 5, 6].",
+      "line": [
+       13,
+       14
+      ],
+      "cells": [
+       1,
+       3
+      ],
+      "vars": {
+       "level": 2
+      }
+     },
+     {
+      "note": "Last node of level 2 is 6 → add to the view.",
+      "line": 16,
+      "cells": [
+       1,
+       3,
+       6
+      ],
+      "states": {
+       "2": "match"
+      }
+     },
+     {
+      "note": "Right view (what you see from the right): 1, 3, 6.",
+      "line": 21,
+      "cells": [
+       1,
+       3,
+       6
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match"
+      }
+     }
     ]
    }
   ],
@@ -81,6 +165,75 @@
   "pitfalls": [
    "Using DFS for top/bottom view without tracking level can keep a deeper node over a shallower one at the same column.",
    "Forgetting to record the level size n before the inner loop — the queue grows as you push children."
+  ],
+  "problems": [
+   {
+    "title": "Binary Tree Right Side View (#199)",
+    "link": "https://leetcode.com/problems/binary-tree-right-side-view/",
+    "difficulty": "Medium",
+    "statement": "Return the values visible from the right side, top to bottom.",
+    "why": "Level-order BFS and taking the last node of each level gives exactly the right-side silhouette in O(n).",
+    "approach": [
+     "BFS level by level.",
+     "The last node processed in each level is the rightmost.",
+     "Collect those."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> rightSideView(TreeNode* root) {\n        vector<int> res;\n        if (!root) return res;\n        queue<TreeNode*> q; q.push(root);\n        while (!q.empty()) {\n            int n = q.size();\n            for (int i = 0; i < n; i++) {\n                TreeNode* c = q.front(); q.pop();\n                if (i == n - 1) res.push_back(c->val);   // rightmost in level\n                if (c->left) q.push(c->left);\n                if (c->right) q.push(c->right);\n            }\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Zigzag Level Order Traversal (#103)",
+    "link": "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/",
+    "difficulty": "Medium",
+    "statement": "Return level-order values but alternating left→right and right→left.",
+    "why": "Standard BFS plus a direction flag that reverses placement per level keeps it O(n) without extra reversals.",
+    "approach": [
+     "BFS by level.",
+     "Place values left-to-right on even levels, right-to-left on odd levels.",
+     "Flip the direction each level."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<int>> zigzagLevelOrder(TreeNode* root) {\n        vector<vector<int>> res;\n        if (!root) return res;\n        queue<TreeNode*> q; q.push(root);\n        bool ltr = true;\n        while (!q.empty()) {\n            int n = q.size();\n            vector<int> lvl(n);\n            for (int i = 0; i < n; i++) {\n                TreeNode* c = q.front(); q.pop();\n                lvl[ltr ? i : n - 1 - i] = c->val;\n                if (c->left) q.push(c->left);\n                if (c->right) q.push(c->right);\n            }\n            res.push_back(lvl);\n            ltr = !ltr;\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Level Order Traversal II (bottom-up) (#107)",
+    "link": "https://leetcode.com/problems/binary-tree-level-order-traversal-ii/",
+    "difficulty": "Medium",
+    "statement": "Return level-order values from bottom level up to the root.",
+    "why": "Do a normal top-down BFS then reverse — O(n), the simplest correct approach.",
+    "approach": [
+     "Collect levels top-down with BFS.",
+     "Reverse the list of levels at the end."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<int>> levelOrderBottom(TreeNode* root) {\n        vector<vector<int>> res;\n        if (!root) return res;\n        queue<TreeNode*> q; q.push(root);\n        while (!q.empty()) {\n            int n = q.size();\n            vector<int> lvl;\n            for (int i = 0; i < n; i++) {\n                TreeNode* c = q.front(); q.pop();\n                lvl.push_back(c->val);\n                if (c->left) q.push(c->left);\n                if (c->right) q.push(c->right);\n            }\n            res.push_back(lvl);\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Vertical Order Traversal (#987)",
+    "link": "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/",
+    "difficulty": "Hard",
+    "statement": "Group nodes by column (left −1, right +1); ties broken by row then value.",
+    "why": "A BFS tracking (col, row) with an ordered map by column, then row, then value produces the exact required ordering.",
+    "approach": [
+     "BFS carrying each node’s column and row.",
+     "Store values in map[col][row] as a sorted multiset (handles value ties).",
+     "Read columns left to right, rows top to bottom."
+    ],
+    "code": "class Solution {\npublic:\n    vector<vector<int>> verticalTraversal(TreeNode* root) {\n        map<int, map<int, multiset<int>>> m; // col -> row -> values\n        queue<tuple<TreeNode*,int,int>> q;\n        q.push({root, 0, 0});\n        while (!q.empty()) {\n            auto [c, col, row] = q.front(); q.pop();\n            m[col][row].insert(c->val);\n            if (c->left) q.push({c->left, col - 1, row + 1});\n            if (c->right) q.push({c->right, col + 1, row + 1});\n        }\n        vector<vector<int>> res;\n        for (auto& [col, rows] : m) {\n            vector<int> v;\n            for (auto& [row, vals] : rows) for (int x : vals) v.push_back(x);\n            res.push_back(v);\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(n log n)",
+     "space": "O(n)"
+    }
+   }
   ]
  }
 ]

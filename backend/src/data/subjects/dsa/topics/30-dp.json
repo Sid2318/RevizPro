@@ -2049,6 +2049,72 @@
    "Forgetting the base case or mixing up the fill order in tabulation.",
    "Using DP when subproblems do not overlap (just recursion is fine).",
    "Memoizing a function whose answer depends on extra state that is not in the key."
+  ],
+  "problems": [
+   {
+    "title": "Fibonacci Number (#509)",
+    "link": "https://leetcode.com/problems/fibonacci-number/",
+    "difficulty": "Easy",
+    "statement": "Return the nth Fibonacci number.",
+    "why": "The textbook first DP: each value depends only on the previous two, so two rolling variables give O(n) time and O(1) space.",
+    "approach": [
+     "Base: fib(0)=0, fib(1)=1.",
+     "Iterate, keeping only the last two values."
+    ],
+    "code": "class Solution {\npublic:\n    int fib(int n) {\n        if (n < 2) return n;\n        int a = 0, b = 1;\n        for (int i = 2; i <= n; i++) { int c = a + b; a = b; b = c; }\n        return b;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Climbing Stairs (#70)",
+    "link": "https://leetcode.com/problems/climbing-stairs/",
+    "difficulty": "Easy",
+    "statement": "Count distinct ways to climb n stairs taking 1 or 2 steps.",
+    "why": "ways(n) = ways(n-1) + ways(n-2) — it is Fibonacci in disguise, solved with two rolling variables.",
+    "approach": [
+     "ways to reach step i = ways(i-1) + ways(i-2).",
+     "Roll two variables up to n."
+    ],
+    "code": "class Solution {\npublic:\n    int climbStairs(int n) {\n        int a = 1, b = 1;\n        for (int i = 2; i <= n; i++) { int c = a + b; a = b; b = c; }\n        return b;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Min Cost Climbing Stairs (#746)",
+    "link": "https://leetcode.com/problems/min-cost-climbing-stairs/",
+    "difficulty": "Easy",
+    "statement": "Reach the top paying each step’s cost; you may start at step 0 or 1 and climb 1 or 2.",
+    "why": "The min cost to reach a step is its own choice between the two cheaper predecessors — a clean 1-D DP.",
+    "approach": [
+     "dp[i] = min(dp[i-1]+cost[i-1], dp[i-2]+cost[i-2]).",
+     "Answer is dp[n] (standing past the last step)."
+    ],
+    "code": "class Solution {\npublic:\n    int minCostClimbingStairs(vector<int>& cost) {\n        int n = cost.size(), a = 0, b = 0;\n        for (int i = 2; i <= n; i++) {\n            int c = min(b + cost[i-1], a + cost[i-2]);\n            a = b; b = c;\n        }\n        return b;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "House Robber (#198)",
+    "link": "https://leetcode.com/problems/house-robber/",
+    "difficulty": "Medium",
+    "statement": "Maximise loot from houses without robbing two adjacent ones.",
+    "why": "The canonical \"take or skip\" DP: at each house choose the better of skipping it or taking it plus the best up to two back.",
+    "approach": [
+     "cur = max(skip = prev-cur best, take = prev2 + house).",
+     "Roll two variables across the array."
+    ],
+    "code": "class Solution {\npublic:\n    int rob(vector<int>& nums) {\n        int prev = 0, cur = 0;\n        for (int x : nums) { int t = max(cur, prev + x); prev = cur; cur = t; }\n        return cur;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -2816,6 +2882,76 @@
    "Initialising min-DP with 0 instead of infinity.",
    "Greedy coin choice fails for coins like [1,3,4]; use DP.",
    "Off-by-one on the base cases (n=0 and n=1)."
+  ],
+  "problems": [
+   {
+    "title": "House Robber II (#213)",
+    "link": "https://leetcode.com/problems/house-robber-ii/",
+    "difficulty": "Medium",
+    "statement": "Like House Robber, but the houses are arranged in a circle.",
+    "why": "The circle just forbids taking both the first and last house, so run the linear DP twice (excluding one end each) and take the max.",
+    "approach": [
+     "Edge case: single house → return it.",
+     "Rob houses [0..n-2], then [1..n-1] with the linear DP.",
+     "Answer is the larger of the two."
+    ],
+    "code": "class Solution {\n    int robLine(vector<int>& a, int l, int r) {\n        int prev = 0, cur = 0;\n        for (int i = l; i <= r; i++) { int t = max(cur, prev + a[i]); prev = cur; cur = t; }\n        return cur;\n    }\npublic:\n    int rob(vector<int>& nums) {\n        int n = nums.size();\n        if (n == 1) return nums[0];\n        return max(robLine(nums, 0, n-2), robLine(nums, 1, n-1));\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   },
+   {
+    "title": "Decode Ways (#91)",
+    "link": "https://leetcode.com/problems/decode-ways/",
+    "difficulty": "Medium",
+    "statement": "Count ways to decode a digit string into letters (1→A … 26→Z).",
+    "why": "Each position depends on the last one or two digits being valid — a 1-D DP similar to climbing stairs, with validity checks.",
+    "approach": [
+     "dp[i] += dp[i-1] if the single digit is non-zero.",
+     "dp[i] += dp[i-2] if the last two digits form 10..26.",
+     "Return dp[n]."
+    ],
+    "code": "class Solution {\npublic:\n    int numDecodings(string s) {\n        int n = s.size();\n        vector<int> dp(n + 1, 0);\n        dp[0] = 1;\n        dp[1] = s[0] != '0' ? 1 : 0;\n        for (int i = 2; i <= n; i++) {\n            if (s[i-1] != '0') dp[i] += dp[i-1];\n            int two = (s[i-2] - '0') * 10 + (s[i-1] - '0');\n            if (two >= 10 && two <= 26) dp[i] += dp[i-2];\n        }\n        return dp[n];\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Word Break (#139)",
+    "link": "https://leetcode.com/problems/word-break/",
+    "difficulty": "Medium",
+    "statement": "Decide if a string can be segmented into dictionary words.",
+    "why": "dp[i] = \"prefix of length i is segmentable\"; checking each split point turns it into an O(n²) 1-D DP over prefixes.",
+    "approach": [
+     "dp[0] = true.",
+     "dp[i] true if some j<i has dp[j] and s[j..i) is a word.",
+     "Return dp[n]."
+    ],
+    "code": "class Solution {\npublic:\n    bool wordBreak(string s, vector<string>& dict) {\n        unordered_set<string> w(dict.begin(), dict.end());\n        int n = s.size();\n        vector<bool> dp(n + 1, false);\n        dp[0] = true;\n        for (int i = 1; i <= n; i++)\n            for (int j = 0; j < i; j++)\n                if (dp[j] && w.count(s.substr(j, i - j))) { dp[i] = true; break; }\n        return dp[n];\n    }\n};",
+    "complexity": {
+     "time": "O(n²·k)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Maximum Product Subarray (#152)",
+    "link": "https://leetcode.com/problems/maximum-product-subarray/",
+    "difficulty": "Medium",
+    "statement": "Find the contiguous subarray with the largest product.",
+    "why": "A negative number flips min and max, so tracking both running extremes (not just the max) is the key 1-D DP insight — O(n).",
+    "approach": [
+     "Track running max and min products ending here.",
+     "On a negative value, swap them before updating.",
+     "Update the global answer each step."
+    ],
+    "code": "class Solution {\npublic:\n    int maxProduct(vector<int>& nums) {\n        int mx = nums[0], mn = nums[0], ans = nums[0];\n        for (int i = 1; i < (int)nums.size(); i++) {\n            int x = nums[i];\n            if (x < 0) swap(mx, mn);\n            mx = max(x, mx * x);\n            mn = min(x, mn * x);\n            ans = max(ans, mx);\n        }\n        return ans;\n    }\n};",
+    "complexity": {
+     "time": "O(n)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -5147,6 +5283,76 @@
    "Looping w upward in the 1D version turns it into unbounded knapsack.",
    "Forgetting the wt <= w check (negative index).",
    "Using greedy by value/weight ratio: wrong for 0/1 (right for fractional)."
+  ],
+  "problems": [
+   {
+    "title": "Partition Equal Subset Sum (#416)",
+    "link": "https://leetcode.com/problems/partition-equal-subset-sum/",
+    "difficulty": "Medium",
+    "statement": "Can the array be split into two subsets of equal sum?",
+    "why": "This is subset-sum = total/2, the canonical 0/1 knapsack where each number is used at most once — 1-D boolean DP iterated backward.",
+    "approach": [
+     "If total is odd, impossible.",
+     "dp[j] = can we make sum j; iterate j downward per item (0/1 usage).",
+     "Return dp[total/2]."
+    ],
+    "code": "class Solution {\npublic:\n    bool canPartition(vector<int>& nums) {\n        int s = accumulate(nums.begin(), nums.end(), 0);\n        if (s % 2) return false;\n        int t = s / 2;\n        vector<bool> dp(t + 1, false);\n        dp[0] = true;\n        for (int x : nums)\n            for (int j = t; j >= x; j--)\n                dp[j] = dp[j] || dp[j - x];\n        return dp[t];\n    }\n};",
+    "complexity": {
+     "time": "O(n·sum)",
+     "space": "O(sum)"
+    }
+   },
+   {
+    "title": "Target Sum (#494)",
+    "link": "https://leetcode.com/problems/target-sum/",
+    "difficulty": "Medium",
+    "statement": "Count ways to assign + / − to numbers so they sum to a target.",
+    "why": "Rearranging gives subset-sum = (total+target)/2, so it is a counting 0/1 knapsack — dp counts ways instead of feasibility.",
+    "approach": [
+     "Check (total+target) is even and reachable.",
+     "dp[j] += dp[j-x], iterating j downward.",
+     "Return dp[(total+target)/2]."
+    ],
+    "code": "class Solution {\npublic:\n    int findTargetSumWays(vector<int>& nums, int target) {\n        int s = accumulate(nums.begin(), nums.end(), 0);\n        if (abs(target) > s || (s + target) % 2) return 0;\n        int t = (s + target) / 2;\n        vector<int> dp(t + 1, 0);\n        dp[0] = 1;\n        for (int x : nums)\n            for (int j = t; j >= x; j--)\n                dp[j] += dp[j - x];\n        return dp[t];\n    }\n};",
+    "complexity": {
+     "time": "O(n·sum)",
+     "space": "O(sum)"
+    }
+   },
+   {
+    "title": "Ones and Zeroes (#474)",
+    "link": "https://leetcode.com/problems/ones-and-zeroes/",
+    "difficulty": "Medium",
+    "statement": "Pick the most strings whose total 0s ≤ m and 1s ≤ n.",
+    "why": "A 0/1 knapsack with two capacities (zeros and ones); a 2-D DP iterated backward per string handles both constraints.",
+    "approach": [
+     "Count zeros/ones in each string.",
+     "dp[i][j] = max strings using ≤ i zeros, j ones; iterate both backward.",
+     "Return dp[m][n]."
+    ],
+    "code": "class Solution {\npublic:\n    int findMaxForm(vector<string>& strs, int m, int n) {\n        vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));\n        for (auto& s : strs) {\n            int ones = count(s.begin(), s.end(), '1');\n            int zeros = s.size() - ones;\n            for (int i = m; i >= zeros; i--)\n                for (int j = n; j >= ones; j--)\n                    dp[i][j] = max(dp[i][j], 1 + dp[i - zeros][j - ones]);\n        }\n        return dp[m][n];\n    }\n};",
+    "complexity": {
+     "time": "O(L·m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Last Stone Weight II (#1049)",
+    "link": "https://leetcode.com/problems/last-stone-weight-ii/",
+    "difficulty": "Medium",
+    "statement": "Smash stones pairwise; minimise the final remaining weight.",
+    "why": "Splitting stones into two piles to minimise the difference is subset-sum closest to total/2 — a 0/1 knapsack.",
+    "approach": [
+     "Target the largest reachable sum ≤ total/2.",
+     "Boolean knapsack over stones.",
+     "Answer = total − 2·bestReachable."
+    ],
+    "code": "class Solution {\npublic:\n    int lastStoneWeightII(vector<int>& stones) {\n        int s = accumulate(stones.begin(), stones.end(), 0);\n        int t = s / 2;\n        vector<bool> dp(t + 1, false);\n        dp[0] = true;\n        for (int x : stones)\n            for (int j = t; j >= x; j--)\n                dp[j] = dp[j] || dp[j - x];\n        for (int j = t; j >= 0; j--)\n            if (dp[j]) return s - 2 * j;\n        return s;\n    }\n};",
+    "complexity": {
+     "time": "O(n·sum)",
+     "space": "O(sum)"
+    }
+   }
   ]
  },
  {
@@ -6092,6 +6298,76 @@
   "pitfalls": [
    "Wrong loop order gives permutations when combinations are asked.",
    "Not initialising ways[0] = 1."
+  ],
+  "problems": [
+   {
+    "title": "Coin Change (#322)",
+    "link": "https://leetcode.com/problems/coin-change/",
+    "difficulty": "Medium",
+    "statement": "Fewest coins to make an amount (unlimited coins of each type), or -1.",
+    "why": "Each coin may be reused, so this is the unbounded knapsack: iterate the amount forward so a coin can be taken multiple times — O(amount·coins).",
+    "approach": [
+     "dp[0]=0, rest = ∞.",
+     "For each coin, forward-update dp[j] = min(dp[j], dp[j-coin]+1).",
+     "Return dp[amount] or -1."
+    ],
+    "code": "class Solution {\npublic:\n    int coinChange(vector<int>& coins, int amount) {\n        vector<int> dp(amount + 1, amount + 1);\n        dp[0] = 0;\n        for (int c : coins)\n            for (int j = c; j <= amount; j++)\n                dp[j] = min(dp[j], dp[j - c] + 1);\n        return dp[amount] > amount ? -1 : dp[amount];\n    }\n};",
+    "complexity": {
+     "time": "O(amount·n)",
+     "space": "O(amount)"
+    }
+   },
+   {
+    "title": "Coin Change II (#518)",
+    "link": "https://leetcode.com/problems/coin-change-ii/",
+    "difficulty": "Medium",
+    "statement": "Count the number of combinations that make an amount.",
+    "why": "Counting unbounded combinations: looping coins outside and amount inside counts each combination once (not permutations) — O(amount·coins).",
+    "approach": [
+     "dp[0]=1.",
+     "Outer loop over coins (avoids counting orderings).",
+     "Inner forward loop: dp[j] += dp[j-coin]."
+    ],
+    "code": "class Solution {\npublic:\n    int change(int amount, vector<int>& coins) {\n        vector<int> dp(amount + 1, 0);\n        dp[0] = 1;\n        for (int c : coins)\n            for (int j = c; j <= amount; j++)\n                dp[j] += dp[j - c];\n        return dp[amount];\n    }\n};",
+    "complexity": {
+     "time": "O(amount·n)",
+     "space": "O(amount)"
+    }
+   },
+   {
+    "title": "Perfect Squares (#279)",
+    "link": "https://leetcode.com/problems/perfect-squares/",
+    "difficulty": "Medium",
+    "statement": "Fewest perfect-square numbers summing to n.",
+    "why": "The \"items\" are squares reusable any number of times — an unbounded knapsack minimising count, O(n·√n).",
+    "approach": [
+     "dp[0]=0, rest = ∞.",
+     "For each square i·i, forward-update dp[j]=min(dp[j], dp[j-i·i]+1).",
+     "Return dp[n]."
+    ],
+    "code": "class Solution {\npublic:\n    int numSquares(int n) {\n        vector<int> dp(n + 1, INT_MAX);\n        dp[0] = 0;\n        for (int i = 1; i * i <= n; i++)\n            for (int j = i * i; j <= n; j++)\n                dp[j] = min(dp[j], dp[j - i * i] + 1);\n        return dp[n];\n    }\n};",
+    "complexity": {
+     "time": "O(n·√n)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Combination Sum IV (#377)",
+    "link": "https://leetcode.com/problems/combination-sum-iv/",
+    "difficulty": "Medium",
+    "statement": "Count ordered sequences of numbers summing to target (order matters).",
+    "why": "Because order counts, the amount loop goes outside and numbers inside — the complement of Coin Change II, showing how loop order encodes permutations vs combinations.",
+    "approach": [
+     "dp[0]=1.",
+     "Outer loop over target values, inner over numbers.",
+     "dp[j] += dp[j-x]; use unsigned to avoid overflow."
+    ],
+    "code": "class Solution {\npublic:\n    int combinationSum4(vector<int>& nums, int target) {\n        vector<unsigned> dp(target + 1, 0);\n        dp[0] = 1;\n        for (int j = 1; j <= target; j++)\n            for (int x : nums)\n                if (j >= x) dp[j] += dp[j - x];\n        return dp[target];\n    }\n};",
+    "complexity": {
+     "time": "O(target·n)",
+     "space": "O(target)"
+    }
+   }
   ]
  }
 ]

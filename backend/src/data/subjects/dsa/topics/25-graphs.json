@@ -20,7 +20,11 @@
     "p": "Depth-first search follows one path as far as it goes before backtracking. It uses recursion (the call stack) or an explicit stack. It is the basis for cycle detection, topological sort and connected components."
    }
   ],
-  "complexity": { "time": "O(V + E)", "space": "O(V)", "notes": "adjacency list; visited array" },
+  "complexity": {
+   "time": "O(V + E)",
+   "space": "O(V)",
+   "notes": "adjacency list; visited array"
+  },
   "visuals": [
    {
     "title": "BFS from node 0 (queue, level by level)",
@@ -45,13 +49,184 @@
      ]
     },
     "frames": [
-     { "note": "Edges: 0-1, 0-2, 1-3, 2-3, 2-4, 3-5, 4-5. Mark 0 visited, enqueue it.", "line": 4, "cells": [0,1,2,3,4,5], "states": { "0": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [0] } ] },
-     { "note": "Dequeue 0, visit it. Its neighbors are 1 and 2.", "line": [6,7], "cells": [0,1,2,3,4,5], "states": { "0": "compare" }, "vars": { "u": 0 }, "lists": [ { "name": "queue", "kind": "queue", "items": [] } ] },
-     { "note": "Enqueue unvisited neighbors 1 and 2.", "line": [9,10,11], "states": { "0": "compare", "1": "match", "2": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [1,2] } ] },
-     { "note": "Dequeue 1, visit. Enqueue its unvisited neighbor 3.", "line": [6,7,11], "states": { "0": "match", "1": "compare", "2": "match", "3": "match" }, "vars": { "u": 1 }, "lists": [ { "name": "queue", "kind": "queue", "items": [2,3] } ] },
-     { "note": "Dequeue 2, visit. Enqueue unvisited neighbor 4 (3 is already queued).", "line": [6,7,11], "states": { "0": "match", "1": "match", "2": "compare", "3": "match", "4": "match" }, "vars": { "u": 2 }, "lists": [ { "name": "queue", "kind": "queue", "items": [3,4] } ] },
-     { "note": "Dequeue 3, visit. Enqueue 5.", "line": [6,7,11], "states": { "0": "match", "1": "match", "2": "match", "3": "compare", "4": "match", "5": "match" }, "vars": { "u": 3 }, "lists": [ { "name": "queue", "kind": "queue", "items": [4,5] } ] },
-     { "note": "Finish 4 and 5. BFS order: 0, 1, 2, 3, 4, 5 — level by level.", "line": 13, "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match", "5": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [] } ] }
+     {
+      "note": "Edges: 0-1, 0-2, 1-3, 2-3, 2-4, 3-5, 4-5. Mark 0 visited, enqueue it.",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "states": {
+       "0": "match"
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Dequeue 0, visit it. Its neighbors are 1 and 2.",
+      "line": [
+       6,
+       7
+      ],
+      "cells": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "states": {
+       "0": "compare"
+      },
+      "vars": {
+       "u": 0
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": []
+       }
+      ]
+     },
+     {
+      "note": "Enqueue unvisited neighbors 1 and 2.",
+      "line": [
+       9,
+       10,
+       11
+      ],
+      "states": {
+       "0": "compare",
+       "1": "match",
+       "2": "match"
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         1,
+         2
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Dequeue 1, visit. Enqueue its unvisited neighbor 3.",
+      "line": [
+       6,
+       7,
+       11
+      ],
+      "states": {
+       "0": "match",
+       "1": "compare",
+       "2": "match",
+       "3": "match"
+      },
+      "vars": {
+       "u": 1
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         2,
+         3
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Dequeue 2, visit. Enqueue unvisited neighbor 4 (3 is already queued).",
+      "line": [
+       6,
+       7,
+       11
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "compare",
+       "3": "match",
+       "4": "match"
+      },
+      "vars": {
+       "u": 2
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         3,
+         4
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Dequeue 3, visit. Enqueue 5.",
+      "line": [
+       6,
+       7,
+       11
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match",
+       "3": "compare",
+       "4": "match",
+       "5": "match"
+      },
+      "vars": {
+       "u": 3
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         4,
+         5
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Finish 4 and 5. BFS order: 0, 1, 2, 3, 4, 5 — level by level.",
+      "line": 13,
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match",
+       "3": "match",
+       "4": "match",
+       "5": "match"
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": []
+       }
+      ]
+     }
     ]
    },
    {
@@ -70,13 +245,177 @@
      ]
     },
     "frames": [
-     { "note": "Visit 0. Recurse into its first unvisited neighbor, 1.", "line": [2,3], "cells": [0,1,2,3,4,5], "states": { "0": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0] } ] },
-     { "note": "Visit 1. Go deeper to neighbor 3.", "line": [2,3], "states": { "0": "match", "1": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1] } ] },
-     { "note": "Visit 3. Neighbor 1 is done; go to 2.", "line": [2,3], "states": { "0": "match", "1": "match", "3": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1,3] } ] },
-     { "note": "Visit 2. Neighbors 0, 3 done; go to 4.", "line": [2,3], "states": { "0": "match", "1": "match", "2": "compare", "3": "match" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1,3,2] } ] },
-     { "note": "Visit 4. Go to 5.", "line": [2,3], "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1,3,2,4] } ] },
-     { "note": "Visit 5. All neighbors visited — unwind the recursion.", "line": [5,6], "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match", "5": "compare" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [0,1,3,2,4,5] } ] },
-     { "note": "DFS order: 0, 1, 3, 2, 4, 5 — deep first, then backtrack.", "line": 7, "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match", "5": "match" }, "lists": [ { "name": "call stack", "kind": "stack", "items": [] } ] }
+     {
+      "note": "Visit 0. Recurse into its first unvisited neighbor, 1.",
+      "line": [
+       2,
+       3
+      ],
+      "cells": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "states": {
+       "0": "compare"
+      },
+      "lists": [
+       {
+        "name": "call stack",
+        "kind": "stack",
+        "items": [
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Visit 1. Go deeper to neighbor 3.",
+      "line": [
+       2,
+       3
+      ],
+      "states": {
+       "0": "match",
+       "1": "compare"
+      },
+      "lists": [
+       {
+        "name": "call stack",
+        "kind": "stack",
+        "items": [
+         0,
+         1
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Visit 3. Neighbor 1 is done; go to 2.",
+      "line": [
+       2,
+       3
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "3": "compare"
+      },
+      "lists": [
+       {
+        "name": "call stack",
+        "kind": "stack",
+        "items": [
+         0,
+         1,
+         3
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Visit 2. Neighbors 0, 3 done; go to 4.",
+      "line": [
+       2,
+       3
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "compare",
+       "3": "match"
+      },
+      "lists": [
+       {
+        "name": "call stack",
+        "kind": "stack",
+        "items": [
+         0,
+         1,
+         3,
+         2
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Visit 4. Go to 5.",
+      "line": [
+       2,
+       3
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match",
+       "3": "match",
+       "4": "compare"
+      },
+      "lists": [
+       {
+        "name": "call stack",
+        "kind": "stack",
+        "items": [
+         0,
+         1,
+         3,
+         2,
+         4
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Visit 5. All neighbors visited — unwind the recursion.",
+      "line": [
+       5,
+       6
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match",
+       "3": "match",
+       "4": "match",
+       "5": "compare"
+      },
+      "lists": [
+       {
+        "name": "call stack",
+        "kind": "stack",
+        "items": [
+         0,
+         1,
+         3,
+         2,
+         4,
+         5
+        ]
+       }
+      ]
+     },
+     {
+      "note": "DFS order: 0, 1, 3, 2, 4, 5 — deep first, then backtrack.",
+      "line": 7,
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match",
+       "3": "match",
+       "4": "match",
+       "5": "match"
+      },
+      "lists": [
+       {
+        "name": "call stack",
+        "kind": "stack",
+        "items": []
+       }
+      ]
+     }
     ]
    }
   ],
@@ -98,6 +437,75 @@
   "pitfalls": [
    "Forgetting the visited array — cycles cause infinite loops.",
    "Marking a node visited when dequeuing instead of enqueuing in BFS, which can queue duplicates."
+  ],
+  "problems": [
+   {
+    "title": "Number of Islands (#200)",
+    "link": "https://leetcode.com/problems/number-of-islands/",
+    "difficulty": "Medium",
+    "statement": "Count connected groups of 1s in a grid (4-directionally).",
+    "why": "Each unvisited land cell starts one flood-fill that sinks its whole island, so the number of flood-fills = number of islands — O(m·n).",
+    "approach": [
+     "Scan every cell.",
+     "On an unvisited 1, DFS/BFS and mark all connected land as visited.",
+     "Increment the count once per flood-fill."
+    ],
+    "code": "class Solution {\n    void dfs(vector<vector<char>>& g, int r, int c) {\n        if (r < 0 || c < 0 || r >= g.size() || c >= g[0].size() || g[r][c] != '1') return;\n        g[r][c] = '0';\n        dfs(g, r+1, c); dfs(g, r-1, c); dfs(g, r, c+1); dfs(g, r, c-1);\n    }\npublic:\n    int numIslands(vector<vector<char>>& g) {\n        int cnt = 0;\n        for (int r = 0; r < g.size(); r++)\n            for (int c = 0; c < g[0].size(); c++)\n                if (g[r][c] == '1') { cnt++; dfs(g, r, c); }\n        return cnt;\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Clone Graph (#133)",
+    "link": "https://leetcode.com/problems/clone-graph/",
+    "difficulty": "Medium",
+    "statement": "Deep-copy a connected undirected graph given a node reference.",
+    "why": "A hash map from original→clone lets one DFS copy each node exactly once and wire neighbours without infinite loops — O(V+E).",
+    "approach": [
+     "Keep a map old→new.",
+     "On first visit, create the clone and store it before recursing (breaks cycles).",
+     "Recurse to clone and attach each neighbour."
+    ],
+    "code": "class Solution {\n    unordered_map<Node*, Node*> seen;\npublic:\n    Node* cloneGraph(Node* node) {\n        if (!node) return nullptr;\n        if (seen.count(node)) return seen[node];\n        Node* copy = new Node(node->val);\n        seen[node] = copy;\n        for (Node* nb : node->neighbors)\n            copy->neighbors.push_back(cloneGraph(nb));\n        return copy;\n    }\n};",
+    "complexity": {
+     "time": "O(V+E)",
+     "space": "O(V)"
+    }
+   },
+   {
+    "title": "Rotting Oranges (#994)",
+    "link": "https://leetcode.com/problems/rotting-oranges/",
+    "difficulty": "Medium",
+    "statement": "Each minute rot spreads to adjacent fresh oranges; return minutes until none fresh, or -1.",
+    "why": "Rot spreads one layer per minute from all sources at once — exactly multi-source BFS, where levels count minutes — O(m·n).",
+    "approach": [
+     "Enqueue all rotten cells; count fresh ones.",
+     "BFS level by level, rotting neighbours and decrementing the fresh count.",
+     "Minutes = levels processed; return -1 if any fresh remain."
+    ],
+    "code": "class Solution {\npublic:\n    int orangesRotting(vector<vector<int>>& g) {\n        int m = g.size(), n = g[0].size(), fresh = 0, mins = 0;\n        queue<pair<int,int>> q;\n        for (int r = 0; r < m; r++) for (int c = 0; c < n; c++) {\n            if (g[r][c] == 2) q.push({r, c});\n            else if (g[r][c] == 1) fresh++;\n        }\n        int dr[] = {1,-1,0,0}, dc[] = {0,0,1,-1};\n        while (!q.empty() && fresh) {\n            int sz = q.size();\n            while (sz--) {\n                auto [r, c] = q.front(); q.pop();\n                for (int k = 0; k < 4; k++) {\n                    int nr = r+dr[k], nc = c+dc[k];\n                    if (nr<0||nc<0||nr>=m||nc>=n||g[nr][nc]!=1) continue;\n                    g[nr][nc] = 2; fresh--; q.push({nr, nc});\n                }\n            }\n            mins++;\n        }\n        return fresh ? -1 : mins;\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Flood Fill (#733)",
+    "link": "https://leetcode.com/problems/flood-fill/",
+    "difficulty": "Easy",
+    "statement": "Recolour a region connected to a start pixel.",
+    "why": "The classic DFS/BFS fill — spread to same-colour neighbours — is the direct model of the problem, O(m·n).",
+    "approach": [
+     "Record the start colour; stop if it equals the new colour.",
+     "DFS from the start, recolouring matching neighbours."
+    ],
+    "code": "class Solution {\n    void dfs(vector<vector<int>>& img, int r, int c, int old, int nw) {\n        if (r<0||c<0||r>=img.size()||c>=img[0].size()||img[r][c]!=old) return;\n        img[r][c] = nw;\n        dfs(img,r+1,c,old,nw); dfs(img,r-1,c,old,nw);\n        dfs(img,r,c+1,old,nw); dfs(img,r,c-1,old,nw);\n    }\npublic:\n    vector<vector<int>> floodFill(vector<vector<int>>& img, int sr, int sc, int color) {\n        if (img[sr][sc] != color) dfs(img, sr, sc, img[sr][sc], color);\n        return img;\n    }\n};",
+    "complexity": {
+     "time": "O(m·n)",
+     "space": "O(m·n)"
+    }
+   }
   ]
  },
  {
@@ -121,7 +529,11 @@
     "p": "Kruskal's MST, detecting cycles in an undirected graph, grouping connected elements, and many offline connectivity problems. See mst-kruskal."
    }
   ],
-  "complexity": { "time": "O(α(N)) amortized per op", "space": "O(N)", "notes": "α = inverse Ackermann ≈ constant" },
+  "complexity": {
+   "time": "O(α(N)) amortized per op",
+   "space": "O(N)",
+   "notes": "α = inverse Ackermann ≈ constant"
+  },
   "visuals": [
    {
     "title": "Union by rank + path compression",
@@ -151,12 +563,103 @@
      ]
     },
     "frames": [
-     { "note": "Each node starts as its own parent (6 separate sets). Cells show parent[].", "line": 4, "cells": [0,1,2,3,4,5] },
-     { "note": "unite(0,1): equal ranks, attach 1 under 0. parent[1] = 0.", "line": [16,17], "cells": [0,0,2,3,4,5], "states": { "1": "swap" } },
-     { "note": "unite(2,3): attach 3 under 2. parent[3] = 2.", "line": [16,17], "cells": [0,0,2,2,4,5], "states": { "3": "swap" } },
-     { "note": "unite(1,3): find(1)=0, find(3)=2. Two different roots.", "line": 14, "cells": [0,0,2,2,4,5], "vars": { "find(1)": 0, "find(3)": 2 } },
-     { "note": "Equal ranks: attach root 2 under root 0. parent[2] = 0.", "line": [17,18], "cells": [0,0,0,2,4,5], "states": { "2": "swap" } },
-     { "note": "A later find(3) compresses the path so parent[3] points straight to 0.", "line": 9, "cells": [0,0,0,0,4,5], "states": { "3": "match" } }
+     {
+      "note": "Each node starts as its own parent (6 separate sets). Cells show parent[].",
+      "line": 4,
+      "cells": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     {
+      "note": "unite(0,1): equal ranks, attach 1 under 0. parent[1] = 0.",
+      "line": [
+       16,
+       17
+      ],
+      "cells": [
+       0,
+       0,
+       2,
+       3,
+       4,
+       5
+      ],
+      "states": {
+       "1": "swap"
+      }
+     },
+     {
+      "note": "unite(2,3): attach 3 under 2. parent[3] = 2.",
+      "line": [
+       16,
+       17
+      ],
+      "cells": [
+       0,
+       0,
+       2,
+       2,
+       4,
+       5
+      ],
+      "states": {
+       "3": "swap"
+      }
+     },
+     {
+      "note": "unite(1,3): find(1)=0, find(3)=2. Two different roots.",
+      "line": 14,
+      "cells": [
+       0,
+       0,
+       2,
+       2,
+       4,
+       5
+      ],
+      "vars": {
+       "find(1)": 0,
+       "find(3)": 2
+      }
+     },
+     {
+      "note": "Equal ranks: attach root 2 under root 0. parent[2] = 0.",
+      "line": [
+       17,
+       18
+      ],
+      "cells": [
+       0,
+       0,
+       0,
+       2,
+       4,
+       5
+      ],
+      "states": {
+       "2": "swap"
+      }
+     },
+     {
+      "note": "A later find(3) compresses the path so parent[3] points straight to 0.",
+      "line": 9,
+      "cells": [
+       0,
+       0,
+       0,
+       0,
+       4,
+       5
+      ],
+      "states": {
+       "3": "match"
+      }
+     }
     ]
    }
   ],
@@ -178,6 +681,57 @@
   "pitfalls": [
    "Uniting raw elements instead of their roots.",
    "Skipping path compression or rank, which can degrade to O(N) per operation."
+  ],
+  "problems": [
+   {
+    "title": "Number of Provinces (#547)",
+    "link": "https://leetcode.com/problems/number-of-provinces/",
+    "difficulty": "Medium",
+    "statement": "Given an adjacency matrix of cities, count connected components.",
+    "why": "Union-Find merges directly connected cities; the number of distinct roots is the number of provinces — near O(n²·α).",
+    "approach": [
+     "Union i and j whenever isConnected[i][j] = 1.",
+     "Count the cities that are their own root."
+    ],
+    "code": "class Solution {\n    vector<int> p;\n    int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }\npublic:\n    int findCircleNum(vector<vector<int>>& m) {\n        int n = m.size(); p.resize(n);\n        for (int i = 0; i < n; i++) p[i] = i;\n        for (int i = 0; i < n; i++)\n            for (int j = i+1; j < n; j++)\n                if (m[i][j]) p[find(i)] = find(j);\n        int c = 0;\n        for (int i = 0; i < n; i++) if (find(i) == i) c++;\n        return c;\n    }\n};",
+    "complexity": {
+     "time": "O(n²·α)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Number of Operations to Make Network Connected (#1319)",
+    "link": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/",
+    "difficulty": "Medium",
+    "statement": "Given n computers and cables, return the min cable moves to connect all, or -1.",
+    "why": "With k components you need k−1 extra cables; a redundant cable (one inside an already-merged pair) supplies a spare. Union-Find counts both — O(E·α).",
+    "approach": [
+     "If cables < n−1, return −1 (impossible).",
+     "Union each cable; count redundant ones (endpoints already joined).",
+     "Answer = components − 1."
+    ],
+    "code": "class Solution {\n    vector<int> p;\n    int find(int x) { return p[x]==x ? x : p[x]=find(p[x]); }\npublic:\n    int makeConnected(int n, vector<vector<int>>& cables) {\n        if ((int)cables.size() < n - 1) return -1;\n        p.resize(n);\n        for (int i = 0; i < n; i++) p[i] = i;\n        int comps = n;\n        for (auto& e : cables)\n            if (find(e[0]) != find(e[1])) { p[find(e[0])] = find(e[1]); comps--; }\n        return comps - 1;\n    }\n};",
+    "complexity": {
+     "time": "O(E·α)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Satisfiability of Equality Equations (#990)",
+    "link": "https://leetcode.com/problems/satisfiability-of-equality-equations/",
+    "difficulty": "Medium",
+    "statement": "Given a==b / a!=b constraints over variables, decide if all can hold.",
+    "why": "Union all equalities first, then any inequality whose two sides share a root is a contradiction — Union-Find over 26 letters.",
+    "approach": [
+     "Process all \"==\" equations, unioning the variables.",
+     "For each \"!=\", fail if the two variables already share a root."
+    ],
+    "code": "class Solution {\n    vector<int> p;\n    int find(int x) { return p[x]==x ? x : p[x]=find(p[x]); }\npublic:\n    bool equationsPossible(vector<string>& eqs) {\n        p.resize(26);\n        for (int i = 0; i < 26; i++) p[i] = i;\n        for (auto& e : eqs) if (e[1]=='=') p[find(e[0]-'a')] = find(e[3]-'a');\n        for (auto& e : eqs) if (e[1]=='!' && find(e[0]-'a')==find(e[3]-'a')) return false;\n        return true;\n    }\n};",
+    "complexity": {
+     "time": "O(n·α)",
+     "space": "O(1)"
+    }
+   }
   ]
  },
  {
@@ -201,7 +755,11 @@
     "p": "Prim's grows one tree from a start node, repeatedly adding the cheapest edge leaving the tree (using a priority queue). Kruskal is edge-centric and great for sparse graphs; Prim is node-centric. See union-find."
    }
   ],
-  "complexity": { "time": "O(E log E) Kruskal · O(E log V) Prim", "space": "O(V + E)", "notes": "sorting dominates Kruskal" },
+  "complexity": {
+   "time": "O(E log E) Kruskal · O(E log V) Prim",
+   "space": "O(V + E)",
+   "notes": "sorting dominates Kruskal"
+  },
   "visuals": [
    {
     "title": "Kruskal on 5 nodes, sorted edges",
@@ -227,14 +785,117 @@
      ]
     },
     "frames": [
-     { "note": "All edges sorted by weight. Each cell is an edge 'u-v:w'.", "line": [4,5], "cells": ["0-1:1","1-2:2","0-2:2","2-3:3","3-4:4","2-4:5"] },
-     { "note": "0-1 (w=1): different sets → add it. total = 1.", "line": [9,10,11], "states": { "0": "match" }, "vars": { "total": 1 } },
-     { "note": "1-2 (w=2): different sets → add. total = 3.", "line": [9,10,11], "states": { "0": "match", "1": "match" }, "vars": { "total": 3 } },
-     { "note": "0-2 (w=2): 0 and 2 already connected → skip (would make a cycle).", "line": 9, "states": { "0": "match", "1": "match", "2": "swap" }, "vars": { "total": 3 } },
-     { "note": "2-3 (w=3): add. total = 6.", "line": [10,11], "states": { "0": "match", "1": "match", "2": "swap", "3": "match" }, "vars": { "total": 6 } },
-     { "note": "3-4 (w=4): add. total = 10. We now have V-1 = 4 edges.", "line": [10,11], "states": { "0": "match", "1": "match", "2": "swap", "3": "match", "4": "match" }, "vars": { "total": 10 } },
-     { "note": "2-4 (w=5): already connected → skip.", "line": 9, "states": { "0": "match", "1": "match", "2": "swap", "3": "match", "4": "match", "5": "swap" }, "vars": { "total": 10 } },
-     { "note": "Minimum spanning tree weight = 10.", "line": 14, "vars": { "total": 10 } }
+     {
+      "note": "All edges sorted by weight. Each cell is an edge 'u-v:w'.",
+      "line": [
+       4,
+       5
+      ],
+      "cells": [
+       "0-1:1",
+       "1-2:2",
+       "0-2:2",
+       "2-3:3",
+       "3-4:4",
+       "2-4:5"
+      ]
+     },
+     {
+      "note": "0-1 (w=1): different sets → add it. total = 1.",
+      "line": [
+       9,
+       10,
+       11
+      ],
+      "states": {
+       "0": "match"
+      },
+      "vars": {
+       "total": 1
+      }
+     },
+     {
+      "note": "1-2 (w=2): different sets → add. total = 3.",
+      "line": [
+       9,
+       10,
+       11
+      ],
+      "states": {
+       "0": "match",
+       "1": "match"
+      },
+      "vars": {
+       "total": 3
+      }
+     },
+     {
+      "note": "0-2 (w=2): 0 and 2 already connected → skip (would make a cycle).",
+      "line": 9,
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "swap"
+      },
+      "vars": {
+       "total": 3
+      }
+     },
+     {
+      "note": "2-3 (w=3): add. total = 6.",
+      "line": [
+       10,
+       11
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "swap",
+       "3": "match"
+      },
+      "vars": {
+       "total": 6
+      }
+     },
+     {
+      "note": "3-4 (w=4): add. total = 10. We now have V-1 = 4 edges.",
+      "line": [
+       10,
+       11
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "swap",
+       "3": "match",
+       "4": "match"
+      },
+      "vars": {
+       "total": 10
+      }
+     },
+     {
+      "note": "2-4 (w=5): already connected → skip.",
+      "line": 9,
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "swap",
+       "3": "match",
+       "4": "match",
+       "5": "swap"
+      },
+      "vars": {
+       "total": 10
+      }
+     },
+     {
+      "note": "Minimum spanning tree weight = 10.",
+      "line": 14,
+      "vars": {
+       "total": 10
+      }
+     }
     ]
    }
   ],
@@ -256,6 +917,42 @@
   "pitfalls": [
    "Forgetting the cycle check and ending up with more than V-1 edges.",
    "Using Kruskal without a fast union-find, losing the log-linear bound."
+  ],
+  "problems": [
+   {
+    "title": "Min Cost to Connect All Points (#1584)",
+    "link": "https://leetcode.com/problems/min-cost-to-connect-all-points/",
+    "difficulty": "Medium",
+    "statement": "Connect all points with minimum total Manhattan-distance edges.",
+    "why": "This is a minimum spanning tree over a complete graph; Kruskal (sort all edges, union greedily) is textbook — O(n² log n).",
+    "approach": [
+     "Build all pairwise edges with Manhattan distance.",
+     "Sort edges ascending.",
+     "Union-Find: add an edge only if it joins two components; stop after n−1 edges."
+    ],
+    "code": "class Solution {\n    vector<int> p;\n    int find(int x) { return p[x]==x ? x : p[x]=find(p[x]); }\npublic:\n    int minCostConnectPoints(vector<vector<int>>& pts) {\n        int n = pts.size();\n        vector<array<int,3>> e;\n        for (int i = 0; i < n; i++)\n            for (int j = i+1; j < n; j++)\n                e.push_back({abs(pts[i][0]-pts[j][0]) + abs(pts[i][1]-pts[j][1]), i, j});\n        sort(e.begin(), e.end());\n        p.resize(n);\n        for (int i = 0; i < n; i++) p[i] = i;\n        int cost = 0, used = 0;\n        for (auto& [w, a, b] : e) {\n            if (find(a) != find(b)) { p[find(a)] = find(b); cost += w; if (++used == n-1) break; }\n        }\n        return cost;\n    }\n};",
+    "complexity": {
+     "time": "O(n² log n)",
+     "space": "O(n²)"
+    }
+   },
+   {
+    "title": "Find Critical and Pseudo-Critical Edges in MST (#1489)",
+    "link": "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/",
+    "difficulty": "Hard",
+    "statement": "Classify each edge as critical (in every MST) or pseudo-critical (in some MST).",
+    "why": "Repeated Kruskal runs reveal each edge’s role: excluding it raises the MST weight ⇒ critical; forcing it keeps weight equal ⇒ pseudo-critical.",
+    "approach": [
+     "Compute the base MST weight with Kruskal.",
+     "Critical: skip edge e; if MST is impossible or costs more, e is critical.",
+     "Pseudo-critical: force e in first; if total still equals base weight, it is pseudo-critical."
+    ],
+    "code": "class Solution {\n    vector<int> p;\n    int find(int x){return p[x]==x?x:p[x]=find(p[x]);}\n    int mst(int n, vector<array<int,4>>& e, int skip, int force) {\n        p.resize(n); for (int i=0;i<n;i++) p[i]=i;\n        int w=0, cnt=0;\n        if (force>=0){ w+=e[force][2]; p[find(e[force][0])]=find(e[force][1]); cnt++; }\n        for (int i=0;i<(int)e.size();i++){\n            if (i==skip) continue;\n            if (find(e[i][0])!=find(e[i][1])){ p[find(e[i][0])]=find(e[i][1]); w+=e[i][2]; cnt++; }\n        }\n        return cnt==n-1 ? w : INT_MAX;\n    }\npublic:\n    vector<vector<int>> findCriticalAndPseudoCriticalEdges(int n, vector<vector<int>>& edges) {\n        vector<array<int,4>> e;\n        for (int i=0;i<(int)edges.size();i++) e.push_back({edges[i][0],edges[i][1],edges[i][2],i});\n        sort(e.begin(), e.end(), [](auto&a, auto&b){ return a[2]<b[2]; });\n        int base = mst(n, e, -1, -1);\n        vector<int> crit, pseudo;\n        for (int i=0;i<(int)e.size();i++){\n            if (mst(n, e, i, -1) > base) crit.push_back(e[i][3]);\n            else if (mst(n, e, -1, i) == base) pseudo.push_back(e[i][3]);\n        }\n        return {crit, pseudo};\n    }\n};",
+    "complexity": {
+     "time": "O(E²·α)",
+     "space": "O(E)"
+    }
+   }
   ]
  },
  {
@@ -279,7 +976,11 @@
     "p": "A binary heap of (distance, node) pairs makes 'take the closest' efficient. Stale entries (a node already finalized at a smaller distance) are simply skipped when popped."
    }
   ],
-  "complexity": { "time": "O((V + E) log V)", "space": "O(V)", "notes": "binary-heap priority queue; non-negative weights" },
+  "complexity": {
+   "time": "O((V + E) log V)",
+   "space": "O(V)",
+   "notes": "binary-heap priority queue; non-negative weights"
+  },
   "visuals": [
    {
     "title": "Dijkstra from node 0 (dist array)",
@@ -308,14 +1009,150 @@
      ]
     },
     "frames": [
-     { "note": "Edges: 0→1(4), 0→2(1), 2→1(2), 1→3(1), 2→3(5), 3→4(3). dist[0]=0, rest ∞.", "line": [6,7], "cells": [0,"∞","∞","∞","∞"], "states": { "0": "match" } },
-     { "note": "Pop node 0 (d=0). Relax its edges to 1 and 2.", "line": [9,11], "cells": [0,"∞","∞","∞","∞"], "pointers": { "u": 0 } },
-     { "note": "dist[1] = 4, dist[2] = 1.", "line": 13, "cells": [0,4,1,"∞","∞"], "states": { "1": "compare", "2": "compare" }, "pointers": { "u": 0 } },
-     { "note": "Pop node 2 (d=1, the smallest). Relax 1 and 3.", "line": [9,11], "cells": [0,4,1,"∞","∞"], "states": { "2": "match" }, "pointers": { "u": 2 } },
-     { "note": "dist[1] = min(4, 1+2) = 3, dist[3] = 6.", "line": 13, "cells": [0,3,1,6,"∞"], "states": { "1": "compare", "3": "compare" }, "pointers": { "u": 2 } },
-     { "note": "Pop node 1 (d=3). Relax 3: dist[3] = min(6, 3+1) = 4.", "line": 13, "cells": [0,3,1,4,"∞"], "states": { "1": "match", "3": "compare" }, "pointers": { "u": 1 } },
-     { "note": "Pop node 3 (d=4). Relax 4: dist[4] = 7.", "line": 13, "cells": [0,3,1,4,7], "states": { "3": "match", "4": "compare" }, "pointers": { "u": 3 } },
-     { "note": "Shortest distances from 0: [0, 3, 1, 4, 7].", "line": 17, "cells": [0,3,1,4,7], "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match" } }
+     {
+      "note": "Edges: 0→1(4), 0→2(1), 2→1(2), 1→3(1), 2→3(5), 3→4(3). dist[0]=0, rest ∞.",
+      "line": [
+       6,
+       7
+      ],
+      "cells": [
+       0,
+       "∞",
+       "∞",
+       "∞",
+       "∞"
+      ],
+      "states": {
+       "0": "match"
+      }
+     },
+     {
+      "note": "Pop node 0 (d=0). Relax its edges to 1 and 2.",
+      "line": [
+       9,
+       11
+      ],
+      "cells": [
+       0,
+       "∞",
+       "∞",
+       "∞",
+       "∞"
+      ],
+      "pointers": {
+       "u": 0
+      }
+     },
+     {
+      "note": "dist[1] = 4, dist[2] = 1.",
+      "line": 13,
+      "cells": [
+       0,
+       4,
+       1,
+       "∞",
+       "∞"
+      ],
+      "states": {
+       "1": "compare",
+       "2": "compare"
+      },
+      "pointers": {
+       "u": 0
+      }
+     },
+     {
+      "note": "Pop node 2 (d=1, the smallest). Relax 1 and 3.",
+      "line": [
+       9,
+       11
+      ],
+      "cells": [
+       0,
+       4,
+       1,
+       "∞",
+       "∞"
+      ],
+      "states": {
+       "2": "match"
+      },
+      "pointers": {
+       "u": 2
+      }
+     },
+     {
+      "note": "dist[1] = min(4, 1+2) = 3, dist[3] = 6.",
+      "line": 13,
+      "cells": [
+       0,
+       3,
+       1,
+       6,
+       "∞"
+      ],
+      "states": {
+       "1": "compare",
+       "3": "compare"
+      },
+      "pointers": {
+       "u": 2
+      }
+     },
+     {
+      "note": "Pop node 1 (d=3). Relax 3: dist[3] = min(6, 3+1) = 4.",
+      "line": 13,
+      "cells": [
+       0,
+       3,
+       1,
+       4,
+       "∞"
+      ],
+      "states": {
+       "1": "match",
+       "3": "compare"
+      },
+      "pointers": {
+       "u": 1
+      }
+     },
+     {
+      "note": "Pop node 3 (d=4). Relax 4: dist[4] = 7.",
+      "line": 13,
+      "cells": [
+       0,
+       3,
+       1,
+       4,
+       7
+      ],
+      "states": {
+       "3": "match",
+       "4": "compare"
+      },
+      "pointers": {
+       "u": 3
+      }
+     },
+     {
+      "note": "Shortest distances from 0: [0, 3, 1, 4, 7].",
+      "line": 17,
+      "cells": [
+       0,
+       3,
+       1,
+       4,
+       7
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match",
+       "3": "match",
+       "4": "match"
+      }
+     }
     ]
    }
   ],
@@ -337,6 +1174,59 @@
   "pitfalls": [
    "Running Dijkstra with negative edges — the greedy guarantee fails.",
    "Not skipping stale heap entries, re-processing finalized nodes."
+  ],
+  "problems": [
+   {
+    "title": "Path With Minimum Effort (#1631)",
+    "link": "https://leetcode.com/problems/path-with-minimum-effort/",
+    "difficulty": "Medium",
+    "statement": "Minimize the maximum absolute height difference along a path from top-left to bottom-right.",
+    "why": "Dijkstra with \"effort so far = max edge on the path\" as the key finds the minimax path — a weighted shortest-path variant, O(m·n·log(m·n)).",
+    "approach": [
+     "Min-heap keyed by the path’s current max difference.",
+     "Relax a neighbour with max(effort, |Δheight|).",
+     "First time you pop the target, that effort is optimal."
+    ],
+    "code": "class Solution {\npublic:\n    int minimumEffortPath(vector<vector<int>>& h) {\n        int m = h.size(), n = h[0].size();\n        vector<vector<int>> eff(m, vector<int>(n, INT_MAX));\n        priority_queue<array<int,3>, vector<array<int,3>>, greater<>> pq;\n        pq.push({0, 0, 0}); eff[0][0] = 0;\n        int dr[] = {1,-1,0,0}, dc[] = {0,0,1,-1};\n        while (!pq.empty()) {\n            auto [e, r, c] = pq.top(); pq.pop();\n            if (r == m-1 && c == n-1) return e;\n            if (e > eff[r][c]) continue;\n            for (int k = 0; k < 4; k++) {\n                int nr = r+dr[k], nc = c+dc[k];\n                if (nr<0||nc<0||nr>=m||nc>=n) continue;\n                int ne = max(e, abs(h[nr][nc]-h[r][c]));\n                if (ne < eff[nr][nc]) { eff[nr][nc] = ne; pq.push({ne, nr, nc}); }\n            }\n        }\n        return 0;\n    }\n};",
+    "complexity": {
+     "time": "O(m·n·log(m·n))",
+     "space": "O(m·n)"
+    }
+   },
+   {
+    "title": "Path with Maximum Probability (#1514)",
+    "link": "https://leetcode.com/problems/path-with-maximum-probability/",
+    "difficulty": "Medium",
+    "statement": "Find the path from start to end with the highest product of edge success probabilities.",
+    "why": "Maximising a product of positive weights is Dijkstra with a max-heap — relaxation multiplies instead of adds, O(E log V).",
+    "approach": [
+     "Build an adjacency list of (neighbour, prob).",
+     "Max-heap keyed by probability so far; start at 1.0.",
+     "Relax by multiplying; first pop of end is the answer."
+    ],
+    "code": "class Solution {\npublic:\n    double maxProbability(int n, vector<vector<int>>& edges, vector<double>& prob, int start, int end) {\n        vector<vector<pair<int,double>>> g(n);\n        for (int i = 0; i < (int)edges.size(); i++) {\n            g[edges[i][0]].push_back({edges[i][1], prob[i]});\n            g[edges[i][1]].push_back({edges[i][0], prob[i]});\n        }\n        vector<double> best(n, 0.0); best[start] = 1.0;\n        priority_queue<pair<double,int>> pq; pq.push({1.0, start});\n        while (!pq.empty()) {\n            auto [pr, u] = pq.top(); pq.pop();\n            if (u == end) return pr;\n            if (pr < best[u]) continue;\n            for (auto& [v, w] : g[u])\n                if (pr * w > best[v]) { best[v] = pr * w; pq.push({best[v], v}); }\n        }\n        return 0.0;\n    }\n};",
+    "complexity": {
+     "time": "O(E log V)",
+     "space": "O(V+E)"
+    }
+   },
+   {
+    "title": "Swim in Rising Water (#778)",
+    "link": "https://leetcode.com/problems/swim-in-rising-water/",
+    "difficulty": "Hard",
+    "statement": "Find the minimum time t such that a path from top-left to bottom-right exists where all cells ≤ t.",
+    "why": "Dijkstra-style: the cost of a path is the max cell on it, so a min-heap always expanding the lowest reachable cell gives the minimax time — O(n²·log n).",
+    "approach": [
+     "Min-heap keyed by the highest elevation seen so far on the path.",
+     "Pop the smallest; its value is the answer when it is the target.",
+     "Push neighbours with max(current, neighbour elevation)."
+    ],
+    "code": "class Solution {\npublic:\n    int swimInWater(vector<vector<int>>& g) {\n        int n = g.size();\n        vector<vector<bool>> vis(n, vector<bool>(n, false));\n        priority_queue<array<int,3>, vector<array<int,3>>, greater<>> pq;\n        pq.push({g[0][0], 0, 0});\n        int dr[] = {1,-1,0,0}, dc[] = {0,0,1,-1};\n        while (!pq.empty()) {\n            auto [t, r, c] = pq.top(); pq.pop();\n            if (r == n-1 && c == n-1) return t;\n            if (vis[r][c]) continue;\n            vis[r][c] = true;\n            for (int k = 0; k < 4; k++) {\n                int nr = r+dr[k], nc = c+dc[k];\n                if (nr<0||nc<0||nr>=n||nc>=n||vis[nr][nc]) continue;\n                pq.push({max(t, g[nr][nc]), nr, nc});\n            }\n        }\n        return -1;\n    }\n};",
+    "complexity": {
+     "time": "O(n²·log n)",
+     "space": "O(n²)"
+    }
+   }
   ]
  },
  {
@@ -360,7 +1250,11 @@
     "p": "Simpler than Dijkstra and more general, but O(V·E) — slower. Use it only when negative edges are possible. See dijkstra."
    }
   ],
-  "complexity": { "time": "O(V · E)", "space": "O(V)", "notes": "handles negative edges; detects negative cycles" },
+  "complexity": {
+   "time": "O(V · E)",
+   "space": "O(V)",
+   "notes": "handles negative edges; detects negative cycles"
+  },
   "visuals": [
    {
     "title": "Bellman-Ford with a negative edge",
@@ -384,13 +1278,101 @@
      ]
     },
     "frames": [
-     { "note": "Edges: 0→1(4), 0→2(5), 1→2(-3), 2→3(2), 1→3(6). dist[0]=0, rest ∞.", "line": 3, "cells": [0,"∞","∞","∞"], "states": { "0": "match" } },
-     { "note": "Pass 1: 0→1 sets dist[1]=4, 0→2 sets dist[2]=5.", "line": 8, "cells": [0,4,5,"∞"], "states": { "1": "compare", "2": "compare" } },
-     { "note": "Pass 1: edge 1→2 (w = -3) improves dist[2] = 4 - 3 = 1.", "line": 8, "cells": [0,4,1,"∞"], "states": { "2": "compare" } },
-     { "note": "Pass 1: 2→3 sets dist[3] = 1 + 2 = 3.", "line": 8, "cells": [0,4,1,3], "states": { "3": "compare" } },
-     { "note": "Pass 2 relaxes every edge again, but nothing improves → distances are stable.", "line": [4,5], "cells": [0,4,1,3] },
-     { "note": "The extra pass finds no further improvement → there is no negative cycle.", "line": [9,10], "cells": [0,4,1,3] },
-     { "note": "Shortest distances from 0: [0, 4, 1, 3]. Negative edges handled correctly.", "line": 12, "cells": [0,4,1,3], "states": { "0": "match", "1": "match", "2": "match", "3": "match" } }
+     {
+      "note": "Edges: 0→1(4), 0→2(5), 1→2(-3), 2→3(2), 1→3(6). dist[0]=0, rest ∞.",
+      "line": 3,
+      "cells": [
+       0,
+       "∞",
+       "∞",
+       "∞"
+      ],
+      "states": {
+       "0": "match"
+      }
+     },
+     {
+      "note": "Pass 1: 0→1 sets dist[1]=4, 0→2 sets dist[2]=5.",
+      "line": 8,
+      "cells": [
+       0,
+       4,
+       5,
+       "∞"
+      ],
+      "states": {
+       "1": "compare",
+       "2": "compare"
+      }
+     },
+     {
+      "note": "Pass 1: edge 1→2 (w = -3) improves dist[2] = 4 - 3 = 1.",
+      "line": 8,
+      "cells": [
+       0,
+       4,
+       1,
+       "∞"
+      ],
+      "states": {
+       "2": "compare"
+      }
+     },
+     {
+      "note": "Pass 1: 2→3 sets dist[3] = 1 + 2 = 3.",
+      "line": 8,
+      "cells": [
+       0,
+       4,
+       1,
+       3
+      ],
+      "states": {
+       "3": "compare"
+      }
+     },
+     {
+      "note": "Pass 2 relaxes every edge again, but nothing improves → distances are stable.",
+      "line": [
+       4,
+       5
+      ],
+      "cells": [
+       0,
+       4,
+       1,
+       3
+      ]
+     },
+     {
+      "note": "The extra pass finds no further improvement → there is no negative cycle.",
+      "line": [
+       9,
+       10
+      ],
+      "cells": [
+       0,
+       4,
+       1,
+       3
+      ]
+     },
+     {
+      "note": "Shortest distances from 0: [0, 4, 1, 3]. Negative edges handled correctly.",
+      "line": 12,
+      "cells": [
+       0,
+       4,
+       1,
+       3
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match",
+       "3": "match"
+      }
+     }
     ]
    }
   ],
@@ -412,6 +1394,42 @@
   "pitfalls": [
    "Relaxing from an unreached node (dist == INF) and overflowing.",
    "Skipping the extra pass and silently returning wrong distances on a negative cycle."
+  ],
+  "problems": [
+   {
+    "title": "Cheapest Flights Within K Stops (#787)",
+    "link": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+    "difficulty": "Medium",
+    "statement": "Find the cheapest price from src to dst using at most K stops.",
+    "why": "The stop limit maps perfectly onto Bellman-Ford: relaxing edges exactly K+1 times bounds the number of hops, which Dijkstra cannot cleanly do — O(K·E).",
+    "approach": [
+     "Keep a dist array; relax all edges K+1 rounds.",
+     "Each round reads a snapshot of the previous round (so a path can’t gain extra hops within one round).",
+     "Answer is dist[dst] or −1."
+    ],
+    "code": "class Solution {\npublic:\n    int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int K) {\n        vector<int> dist(n, INT_MAX);\n        dist[src] = 0;\n        for (int i = 0; i <= K; i++) {\n            vector<int> tmp = dist;\n            for (auto& f : flights) {\n                if (dist[f[0]] == INT_MAX) continue;\n                tmp[f[1]] = min(tmp[f[1]], dist[f[0]] + f[2]);\n            }\n            dist = tmp;\n        }\n        return dist[dst] == INT_MAX ? -1 : dist[dst];\n    }\n};",
+    "complexity": {
+     "time": "O(K·E)",
+     "space": "O(n)"
+    }
+   },
+   {
+    "title": "Network Delay Time (#743)",
+    "link": "https://leetcode.com/problems/network-delay-time/",
+    "difficulty": "Medium",
+    "statement": "Find the time for a signal from node k to reach all nodes (or -1).",
+    "why": "Single-source shortest path over a weighted directed graph; Bellman-Ford relaxes every edge V−1 times and the answer is the max finalized distance — O(V·E).",
+    "approach": [
+     "Init dist[k] = 0, others ∞.",
+     "Relax all edges V−1 times.",
+     "Answer = max over all dist; −1 if any stays ∞."
+    ],
+    "code": "class Solution {\npublic:\n    int networkDelayTime(vector<vector<int>>& times, int n, int k) {\n        vector<int> dist(n + 1, INT_MAX);\n        dist[k] = 0;\n        for (int i = 1; i < n; i++)\n            for (auto& t : times)\n                if (dist[t[0]] != INT_MAX && dist[t[0]] + t[2] < dist[t[1]])\n                    dist[t[1]] = dist[t[0]] + t[2];\n        int ans = 0;\n        for (int i = 1; i <= n; i++) {\n            if (dist[i] == INT_MAX) return -1;\n            ans = max(ans, dist[i]);\n        }\n        return ans;\n    }\n};",
+    "complexity": {
+     "time": "O(V·E)",
+     "space": "O(V)"
+    }
+   }
   ]
  },
  {
@@ -435,7 +1453,11 @@
     "p": "Great for dense graphs or when you need every pair's distance and V is small (a few hundred). It also handles negative edges (no negative cycles). O(V^3)."
    }
   ],
-  "complexity": { "time": "O(V^3)", "space": "O(V^2)", "notes": "all pairs; negative edges ok, no negative cycles" },
+  "complexity": {
+   "time": "O(V^3)",
+   "space": "O(V^2)",
+   "notes": "all pairs; negative edges ok, no negative cycles"
+  },
   "visuals": [
    {
     "title": "All-pairs on 4 nodes (distance matrix)",
@@ -454,12 +1476,200 @@
      ]
     },
     "frames": [
-     { "note": "Start matrix: direct edges, 0 on the diagonal, ∞ where there is no edge.", "line": 2, "grid": [[0,3,8,"∞"],["∞",0,1,7],["∞","∞",0,2],["∞","∞","∞",0]] },
-     { "note": "k=0: allow paths through node 0. Nothing points into 0, so no change.", "line": 3, "grid": [[0,3,8,"∞"],["∞",0,1,7],["∞","∞",0,2],["∞","∞","∞",0]] },
-     { "note": "k=1: 0→1→2 = 4 beats 8; 0→1→3 = 10 beats ∞.", "line": [6,7], "grid": [[0,3,4,10],["∞",0,1,7],["∞","∞",0,2],["∞","∞","∞",0]], "states": { "0,2": "match", "0,3": "compare" } },
-     { "note": "k=2: 0→2→3 = 6 beats 10; 1→2→3 = 3 beats 7.", "line": [6,7], "grid": [[0,3,4,6],["∞",0,1,3],["∞","∞",0,2],["∞","∞","∞",0]], "states": { "0,3": "match", "1,3": "match" } },
-     { "note": "k=3: node 3 has no outgoing edges → no change.", "line": 3, "grid": [[0,3,4,6],["∞",0,1,3],["∞","∞",0,2],["∞","∞","∞",0]] },
-     { "note": "All-pairs shortest paths computed in O(V^3).", "line": 8, "grid": [[0,3,4,6],["∞",0,1,3],["∞","∞",0,2],["∞","∞","∞",0]] }
+     {
+      "note": "Start matrix: direct edges, 0 on the diagonal, ∞ where there is no edge.",
+      "line": 2,
+      "grid": [
+       [
+        0,
+        3,
+        8,
+        "∞"
+       ],
+       [
+        "∞",
+        0,
+        1,
+        7
+       ],
+       [
+        "∞",
+        "∞",
+        0,
+        2
+       ],
+       [
+        "∞",
+        "∞",
+        "∞",
+        0
+       ]
+      ]
+     },
+     {
+      "note": "k=0: allow paths through node 0. Nothing points into 0, so no change.",
+      "line": 3,
+      "grid": [
+       [
+        0,
+        3,
+        8,
+        "∞"
+       ],
+       [
+        "∞",
+        0,
+        1,
+        7
+       ],
+       [
+        "∞",
+        "∞",
+        0,
+        2
+       ],
+       [
+        "∞",
+        "∞",
+        "∞",
+        0
+       ]
+      ]
+     },
+     {
+      "note": "k=1: 0→1→2 = 4 beats 8; 0→1→3 = 10 beats ∞.",
+      "line": [
+       6,
+       7
+      ],
+      "grid": [
+       [
+        0,
+        3,
+        4,
+        10
+       ],
+       [
+        "∞",
+        0,
+        1,
+        7
+       ],
+       [
+        "∞",
+        "∞",
+        0,
+        2
+       ],
+       [
+        "∞",
+        "∞",
+        "∞",
+        0
+       ]
+      ],
+      "states": {
+       "0,2": "match",
+       "0,3": "compare"
+      }
+     },
+     {
+      "note": "k=2: 0→2→3 = 6 beats 10; 1→2→3 = 3 beats 7.",
+      "line": [
+       6,
+       7
+      ],
+      "grid": [
+       [
+        0,
+        3,
+        4,
+        6
+       ],
+       [
+        "∞",
+        0,
+        1,
+        3
+       ],
+       [
+        "∞",
+        "∞",
+        0,
+        2
+       ],
+       [
+        "∞",
+        "∞",
+        "∞",
+        0
+       ]
+      ],
+      "states": {
+       "0,3": "match",
+       "1,3": "match"
+      }
+     },
+     {
+      "note": "k=3: node 3 has no outgoing edges → no change.",
+      "line": 3,
+      "grid": [
+       [
+        0,
+        3,
+        4,
+        6
+       ],
+       [
+        "∞",
+        0,
+        1,
+        3
+       ],
+       [
+        "∞",
+        "∞",
+        0,
+        2
+       ],
+       [
+        "∞",
+        "∞",
+        "∞",
+        0
+       ]
+      ]
+     },
+     {
+      "note": "All-pairs shortest paths computed in O(V^3).",
+      "line": 8,
+      "grid": [
+       [
+        0,
+        3,
+        4,
+        6
+       ],
+       [
+        "∞",
+        0,
+        1,
+        3
+       ],
+       [
+        "∞",
+        "∞",
+        0,
+        2
+       ],
+       [
+        "∞",
+        "∞",
+        "∞",
+        0
+       ]
+      ]
+     }
     ]
    }
   ],
@@ -481,6 +1691,42 @@
   "pitfalls": [
    "Putting the k loop inside i/j — the DP order breaks.",
    "Adding to ∞ and overflowing; guard or use a large sentinel, not INT_MAX."
+  ],
+  "problems": [
+   {
+    "title": "Find the City With the Smallest Number of Neighbors (#1334)",
+    "link": "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/",
+    "difficulty": "Medium",
+    "statement": "Find the city that can reach the fewest others within a distance threshold.",
+    "why": "We need all-pairs shortest paths on a small dense graph; Floyd-Warshall computes them in one O(V³) triple loop, then counting is trivial.",
+    "approach": [
+     "Init a dist matrix from edges; diagonal 0.",
+     "Floyd-Warshall: for each k, relax dist[i][j] via k.",
+     "For each city, count reachable cities ≤ threshold; pick the fewest (highest index on tie)."
+    ],
+    "code": "class Solution {\npublic:\n    int findTheCity(int n, vector<vector<int>>& edges, int threshold) {\n        vector<vector<int>> d(n, vector<int>(n, 1e9));\n        for (int i = 0; i < n; i++) d[i][i] = 0;\n        for (auto& e : edges) { d[e[0]][e[1]] = e[2]; d[e[1]][e[0]] = e[2]; }\n        for (int k = 0; k < n; k++)\n            for (int i = 0; i < n; i++)\n                for (int j = 0; j < n; j++)\n                    d[i][j] = min(d[i][j], d[i][k] + d[k][j]);\n        int best = n, city = 0;\n        for (int i = 0; i < n; i++) {\n            int c = 0;\n            for (int j = 0; j < n; j++) if (i != j && d[i][j] <= threshold) c++;\n            if (c <= best) { best = c; city = i; }\n        }\n        return city;\n    }\n};",
+    "complexity": {
+     "time": "O(V³)",
+     "space": "O(V²)"
+    }
+   },
+   {
+    "title": "Evaluate Division (#399)",
+    "link": "https://leetcode.com/problems/evaluate-division/",
+    "difficulty": "Medium",
+    "statement": "Answer a/c queries given chained ratios like a/b and b/c.",
+    "why": "Ratios form a weighted graph; chaining them is a reachability-with-product problem that Floyd-Warshall solves for all pairs in O(V³).",
+    "approach": [
+     "Map each variable to an index; set ratio[i][i]=1.",
+     "Fill direct edges a/b and b/a.",
+     "Floyd-Warshall with multiplication to get every pair; answer queries or −1 if unreachable."
+    ],
+    "code": "class Solution {\npublic:\n    vector<double> calcEquation(vector<vector<string>>& eq, vector<double>& vals, vector<vector<string>>& q) {\n        unordered_map<string,int> id; int n = 0;\n        for (auto& e : eq) for (auto& s : e) if (!id.count(s)) id[s] = n++;\n        vector<vector<double>> r(n, vector<double>(n, 0));\n        for (int i = 0; i < n; i++) r[i][i] = 1;\n        for (int i = 0; i < (int)eq.size(); i++) {\n            int a = id[eq[i][0]], b = id[eq[i][1]];\n            r[a][b] = vals[i]; r[b][a] = 1 / vals[i];\n        }\n        for (int k = 0; k < n; k++)\n            for (int i = 0; i < n; i++)\n                for (int j = 0; j < n; j++)\n                    if (r[i][k] && r[k][j]) r[i][j] = r[i][k] * r[k][j];\n        vector<double> res;\n        for (auto& Q : q) {\n            if (!id.count(Q[0]) || !id.count(Q[1]) || !r[id[Q[0]]][id[Q[1]]]) res.push_back(-1.0);\n            else res.push_back(r[id[Q[0]]][id[Q[1]]]);\n        }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(V³)",
+     "space": "O(V²)"
+    }
+   }
   ]
  },
  {
@@ -504,7 +1750,11 @@
     "p": "If the output has fewer than V nodes, some nodes never reached in-degree zero — the graph has a cycle and no topological order exists. DFS can also produce an order via reverse finish times."
    }
   ],
-  "complexity": { "time": "O(V + E)", "space": "O(V)", "notes": "DAG only; short output means a cycle" },
+  "complexity": {
+   "time": "O(V + E)",
+   "space": "O(V)",
+   "notes": "DAG only; short output means a cycle"
+  },
   "visuals": [
    {
     "title": "Kahn's algorithm (in-degree queue)",
@@ -530,13 +1780,215 @@
      ]
     },
     "frames": [
-     { "note": "Edges: 5→2, 5→0, 4→0, 4→1, 2→3, 3→1. Compute in-degrees.", "line": 4, "cells": [2,2,1,1,0,0] },
-     { "note": "Enqueue all nodes with in-degree 0: nodes 4 and 5.", "line": 7, "cells": [2,2,1,1,0,0], "states": { "4": "match", "5": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [4,5] }, { "name": "order", "kind": "list", "items": [] } ] },
-     { "note": "Pop 4, output it. Decrement in-degree of 0 and 1.", "line": [9,10,12], "cells": [1,1,1,1,0,0], "vars": { "u": 4 }, "lists": [ { "name": "queue", "kind": "queue", "items": [5] }, { "name": "order", "kind": "list", "items": [4] } ] },
-     { "note": "Pop 5, output. in-degree of 2→0 and 0→0: enqueue both.", "line": [9,10,12], "cells": [0,1,0,1,0,0], "states": { "0": "match", "2": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [2,0] }, { "name": "order", "kind": "list", "items": [4,5] } ] },
-     { "note": "Pop 2, output. in-degree of 3→0: enqueue 3.", "line": [9,10,12], "cells": [0,1,0,0,0,0], "states": { "3": "match" }, "lists": [ { "name": "queue", "kind": "queue", "items": [0,3] }, { "name": "order", "kind": "list", "items": [4,5,2] } ] },
-     { "note": "Pop 0, then 3 (which enqueues 1), then 1.", "line": [9,10,12], "cells": [0,0,0,0,0,0], "lists": [ { "name": "queue", "kind": "queue", "items": [] }, { "name": "order", "kind": "list", "items": [4,5,2,0,3,1] } ] },
-     { "note": "Topological order: 4, 5, 2, 0, 3, 1 — every edge points forward.", "line": 14, "cells": [0,0,0,0,0,0], "states": { "0": "match", "1": "match", "2": "match", "3": "match", "4": "match", "5": "match" } }
+     {
+      "note": "Edges: 5→2, 5→0, 4→0, 4→1, 2→3, 3→1. Compute in-degrees.",
+      "line": 4,
+      "cells": [
+       2,
+       2,
+       1,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "note": "Enqueue all nodes with in-degree 0: nodes 4 and 5.",
+      "line": 7,
+      "cells": [
+       2,
+       2,
+       1,
+       1,
+       0,
+       0
+      ],
+      "states": {
+       "4": "match",
+       "5": "match"
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         4,
+         5
+        ]
+       },
+       {
+        "name": "order",
+        "kind": "list",
+        "items": []
+       }
+      ]
+     },
+     {
+      "note": "Pop 4, output it. Decrement in-degree of 0 and 1.",
+      "line": [
+       9,
+       10,
+       12
+      ],
+      "cells": [
+       1,
+       1,
+       1,
+       1,
+       0,
+       0
+      ],
+      "vars": {
+       "u": 4
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         5
+        ]
+       },
+       {
+        "name": "order",
+        "kind": "list",
+        "items": [
+         4
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Pop 5, output. in-degree of 2→0 and 0→0: enqueue both.",
+      "line": [
+       9,
+       10,
+       12
+      ],
+      "cells": [
+       0,
+       1,
+       0,
+       1,
+       0,
+       0
+      ],
+      "states": {
+       "0": "match",
+       "2": "match"
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         2,
+         0
+        ]
+       },
+       {
+        "name": "order",
+        "kind": "list",
+        "items": [
+         4,
+         5
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Pop 2, output. in-degree of 3→0: enqueue 3.",
+      "line": [
+       9,
+       10,
+       12
+      ],
+      "cells": [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0
+      ],
+      "states": {
+       "3": "match"
+      },
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": [
+         0,
+         3
+        ]
+       },
+       {
+        "name": "order",
+        "kind": "list",
+        "items": [
+         4,
+         5,
+         2
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Pop 0, then 3 (which enqueues 1), then 1.",
+      "line": [
+       9,
+       10,
+       12
+      ],
+      "cells": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "lists": [
+       {
+        "name": "queue",
+        "kind": "queue",
+        "items": []
+       },
+       {
+        "name": "order",
+        "kind": "list",
+        "items": [
+         4,
+         5,
+         2,
+         0,
+         3,
+         1
+        ]
+       }
+      ]
+     },
+     {
+      "note": "Topological order: 4, 5, 2, 0, 3, 1 — every edge points forward.",
+      "line": 14,
+      "cells": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "states": {
+       "0": "match",
+       "1": "match",
+       "2": "match",
+       "3": "match",
+       "4": "match",
+       "5": "match"
+      }
+     }
     ]
    }
   ],
@@ -558,6 +2010,59 @@
   "pitfalls": [
    "Assuming a unique order — many valid orders usually exist.",
    "Not handling the cycle case (output size < V)."
+  ],
+  "problems": [
+   {
+    "title": "Course Schedule II (#210)",
+    "link": "https://leetcode.com/problems/course-schedule-ii/",
+    "difficulty": "Medium",
+    "statement": "Return a valid order to take all courses given prerequisites, or empty if impossible.",
+    "why": "A valid ordering of a DAG is exactly a topological sort; Kahn’s BFS on in-degrees produces one and detects cycles — O(V+E).",
+    "approach": [
+     "Build adjacency + in-degree counts.",
+     "Queue all zero in-degree nodes; pop, append to order, decrement neighbours.",
+     "If the order has all V nodes, return it; else a cycle exists → empty."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> findOrder(int n, vector<vector<int>>& pre) {\n        vector<vector<int>> g(n);\n        vector<int> indeg(n, 0);\n        for (auto& p : pre) { g[p[1]].push_back(p[0]); indeg[p[0]]++; }\n        queue<int> q;\n        for (int i = 0; i < n; i++) if (!indeg[i]) q.push(i);\n        vector<int> order;\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            order.push_back(u);\n            for (int v : g[u]) if (--indeg[v] == 0) q.push(v);\n        }\n        return (int)order.size() == n ? order : vector<int>{};\n    }\n};",
+    "complexity": {
+     "time": "O(V+E)",
+     "space": "O(V+E)"
+    }
+   },
+   {
+    "title": "Find Eventual Safe States (#802)",
+    "link": "https://leetcode.com/problems/find-eventual-safe-states/",
+    "difficulty": "Medium",
+    "statement": "Return nodes from which every path leads to a terminal node (no cycle).",
+    "why": "Reverse the edges and run topological (Kahn) peeling from terminal nodes: anything removable is safe, anything stuck in a cycle is not — O(V+E).",
+    "approach": [
+     "Build the reverse graph and out-degree (= reverse in-degree).",
+     "Start from nodes with out-degree 0 (terminals).",
+     "Peel; every node reached this way is safe. Return sorted."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> eventualSafeNodes(vector<vector<int>>& graph) {\n        int n = graph.size();\n        vector<vector<int>> rev(n);\n        vector<int> out(n, 0);\n        for (int u = 0; u < n; u++) { out[u] = graph[u].size(); for (int v : graph[u]) rev[v].push_back(u); }\n        queue<int> q;\n        for (int i = 0; i < n; i++) if (!out[i]) q.push(i);\n        vector<bool> safe(n, false);\n        while (!q.empty()) {\n            int u = q.front(); q.pop(); safe[u] = true;\n            for (int v : rev[u]) if (--out[v] == 0) q.push(v);\n        }\n        vector<int> res;\n        for (int i = 0; i < n; i++) if (safe[i]) res.push_back(i);\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(V+E)",
+     "space": "O(V+E)"
+    }
+   },
+   {
+    "title": "Minimum Height Trees (#310)",
+    "link": "https://leetcode.com/problems/minimum-height-trees/",
+    "difficulty": "Medium",
+    "statement": "Find the root(s) that minimise a tree’s height (1 or 2 answers).",
+    "why": "Topological-style leaf peeling from the outside in converges on the 1–2 central nodes, which are the optimal roots — O(V).",
+    "approach": [
+     "Compute degrees; queue all leaves (degree 1).",
+     "Peel leaves layer by layer, reducing neighbour degrees.",
+     "The last ≤2 remaining nodes are the centroids = answers."
+    ],
+    "code": "class Solution {\npublic:\n    vector<int> findMinHeightTrees(int n, vector<vector<int>>& edges) {\n        if (n == 1) return {0};\n        vector<vector<int>> g(n);\n        vector<int> deg(n, 0);\n        for (auto& e : edges) { g[e[0]].push_back(e[1]); g[e[1]].push_back(e[0]); deg[e[0]]++; deg[e[1]]++; }\n        queue<int> q;\n        for (int i = 0; i < n; i++) if (deg[i] == 1) q.push(i);\n        int rem = n;\n        while (rem > 2) {\n            int sz = q.size(); rem -= sz;\n            while (sz--) {\n                int u = q.front(); q.pop();\n                for (int v : g[u]) if (--deg[v] == 1) q.push(v);\n            }\n        }\n        vector<int> res;\n        while (!q.empty()) { res.push_back(q.front()); q.pop(); }\n        return res;\n    }\n};",
+    "complexity": {
+     "time": "O(V)",
+     "space": "O(V)"
+    }
+   }
   ]
  },
  {
@@ -581,7 +2086,11 @@
     "p": "Detecting deadlocks, validating that prerequisites form a DAG (so a topological order exists), and finding redundant dependencies. See topological-sort."
    }
   ],
-  "complexity": { "time": "O(V + E)", "space": "O(V)", "notes": "recursion stack + color array" },
+  "complexity": {
+   "time": "O(V + E)",
+   "space": "O(V)",
+   "notes": "recursion stack + color array"
+  },
   "visuals": [
    {
     "title": "Directed cycle via three-color DFS",
@@ -603,11 +2112,85 @@
      ]
     },
     "frames": [
-     { "note": "Edges: 0→1, 1→2, 2→0, 2→3. DFS from 0. Mark 0 gray (on the path).", "line": 3, "cells": [1,0,0,0], "states": { "0": "compare" } },
-     { "note": "Follow 0→1. Mark 1 gray.", "line": [3,4], "cells": [1,1,0,0], "states": { "0": "compare", "1": "compare" } },
-     { "note": "Follow 1→2. Mark 2 gray.", "line": [3,4], "cells": [1,1,1,0], "states": { "0": "compare", "1": "compare", "2": "compare" } },
-     { "note": "Edge 2→0: node 0 is gray (still on the path) → back-edge found.", "line": 5, "cells": [1,1,1,0], "states": { "0": "swap", "1": "compare", "2": "compare" } },
-     { "note": "A back-edge to a gray node means the graph has a cycle.", "line": 5, "cells": [1,1,1,0], "states": { "0": "swap" }, "vars": { "result": "cycle" } }
+     {
+      "note": "Edges: 0→1, 1→2, 2→0, 2→3. DFS from 0. Mark 0 gray (on the path).",
+      "line": 3,
+      "cells": [
+       1,
+       0,
+       0,
+       0
+      ],
+      "states": {
+       "0": "compare"
+      }
+     },
+     {
+      "note": "Follow 0→1. Mark 1 gray.",
+      "line": [
+       3,
+       4
+      ],
+      "cells": [
+       1,
+       1,
+       0,
+       0
+      ],
+      "states": {
+       "0": "compare",
+       "1": "compare"
+      }
+     },
+     {
+      "note": "Follow 1→2. Mark 2 gray.",
+      "line": [
+       3,
+       4
+      ],
+      "cells": [
+       1,
+       1,
+       1,
+       0
+      ],
+      "states": {
+       "0": "compare",
+       "1": "compare",
+       "2": "compare"
+      }
+     },
+     {
+      "note": "Edge 2→0: node 0 is gray (still on the path) → back-edge found.",
+      "line": 5,
+      "cells": [
+       1,
+       1,
+       1,
+       0
+      ],
+      "states": {
+       "0": "swap",
+       "1": "compare",
+       "2": "compare"
+      }
+     },
+     {
+      "note": "A back-edge to a gray node means the graph has a cycle.",
+      "line": 5,
+      "cells": [
+       1,
+       1,
+       1,
+       0
+      ],
+      "states": {
+       "0": "swap"
+      },
+      "vars": {
+       "result": "cycle"
+      }
+     }
     ]
    }
   ],
@@ -629,6 +2212,59 @@
   "pitfalls": [
    "Using only visited/not-visited for directed graphs — you need the gray 'on-stack' state.",
    "In undirected DFS, flagging the edge back to the immediate parent as a cycle."
+  ],
+  "problems": [
+   {
+    "title": "Course Schedule (#207)",
+    "link": "https://leetcode.com/problems/course-schedule/",
+    "difficulty": "Medium",
+    "statement": "Decide if all courses can be finished (no prerequisite cycle).",
+    "why": "This is cycle detection in a directed graph; DFS 3-colouring (white/gray/black) flags a back edge to a gray node as a cycle — O(V+E).",
+    "approach": [
+     "Colour nodes: 0 unvisited, 1 in-progress, 2 done.",
+     "During DFS, hitting a gray (1) node means a cycle.",
+     "If no cycle anywhere, courses can be finished."
+    ],
+    "code": "class Solution {\n    vector<vector<int>> g;\n    vector<int> state;\n    bool cycle(int u) {\n        state[u] = 1;\n        for (int v : g[u]) {\n            if (state[v] == 1) return true;\n            if (state[v] == 0 && cycle(v)) return true;\n        }\n        state[u] = 2;\n        return false;\n    }\npublic:\n    bool canFinish(int n, vector<vector<int>>& pre) {\n        g.assign(n, {}); state.assign(n, 0);\n        for (auto& p : pre) g[p[1]].push_back(p[0]);\n        for (int i = 0; i < n; i++) if (state[i] == 0 && cycle(i)) return false;\n        return true;\n    }\n};",
+    "complexity": {
+     "time": "O(V+E)",
+     "space": "O(V+E)"
+    }
+   },
+   {
+    "title": "Redundant Connection (#684)",
+    "link": "https://leetcode.com/problems/redundant-connection/",
+    "difficulty": "Medium",
+    "statement": "In a tree plus one extra edge, return the edge that creates a cycle.",
+    "why": "Union-Find adds edges one by one; the first edge whose endpoints already share a root is exactly the cycle-closing edge — O(E·α).",
+    "approach": [
+     "Initialise DSU over all nodes.",
+     "For each edge, if its two ends already connected, it is the answer.",
+     "Otherwise union them."
+    ],
+    "code": "class Solution {\n    vector<int> p;\n    int find(int x) { return p[x]==x ? x : p[x]=find(p[x]); }\npublic:\n    vector<int> findRedundantConnection(vector<vector<int>>& edges) {\n        p.resize(edges.size() + 1);\n        for (int i = 0; i < (int)p.size(); i++) p[i] = i;\n        for (auto& e : edges) {\n            if (find(e[0]) == find(e[1])) return e;\n            p[find(e[0])] = find(e[1]);\n        }\n        return {};\n    }\n};",
+    "complexity": {
+     "time": "O(E·α)",
+     "space": "O(V)"
+    }
+   },
+   {
+    "title": "Is Graph Bipartite? (#785)",
+    "link": "https://leetcode.com/problems/is-graph-bipartite/",
+    "difficulty": "Medium",
+    "statement": "Decide if a graph’s nodes can be 2-coloured so no edge joins same colours.",
+    "why": "A graph is bipartite iff it has no odd-length cycle; BFS/DFS 2-colouring detects a conflicting edge in O(V+E).",
+    "approach": [
+     "Colour each unvisited node, then alternate colours across edges.",
+     "If a neighbour already has the same colour, it is not bipartite.",
+     "Repeat for every component."
+    ],
+    "code": "class Solution {\npublic:\n    bool isBipartite(vector<vector<int>>& g) {\n        int n = g.size();\n        vector<int> color(n, 0);\n        for (int s = 0; s < n; s++) {\n            if (color[s]) continue;\n            queue<int> q; q.push(s); color[s] = 1;\n            while (!q.empty()) {\n                int u = q.front(); q.pop();\n                for (int v : g[u]) {\n                    if (!color[v]) { color[v] = -color[u]; q.push(v); }\n                    else if (color[v] == color[u]) return false;\n                }\n            }\n        }\n        return true;\n    }\n};",
+    "complexity": {
+     "time": "O(V+E)",
+     "space": "O(V)"
+    }
+   }
   ]
  }
 ]

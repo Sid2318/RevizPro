@@ -1,0 +1,99 @@
+{
+  "scaling": [
+    { "name": "Vertical Scaling (Scale Up)", "how": "Add more power — CPU, RAM, faster disk — to a single machine.", "use": "Early-stage apps and databases that are hard to split (a single primary SQL server).", "pros": "Simple, no app changes, no distribution logic.", "cons": "Hard hardware ceiling, usually needs downtime, single point of failure." },
+    { "name": "Horizontal Scaling (Scale Out)", "how": "Add more machines and spread load across them behind a load balancer.", "use": "Stateless web/app tiers and anything that must grow past one box.", "pros": "Near-linear growth, fault tolerant (lose one node, others serve).", "cons": "Requires statelessness, a load balancer, and data partitioning." }
+  ],
+  "load-balancing": [
+    { "name": "Round Robin", "how": "Send each new request to the next server in rotation.", "use": "Homogeneous, stateless servers with similar request costs.", "cons": "Ignores how busy or powerful each server actually is." },
+    { "name": "Weighted Round Robin", "how": "Give each server traffic in proportion to a configured weight (its capacity).", "use": "Mixed hardware where some servers are stronger than others." },
+    { "name": "Least Connections", "how": "Route to the server currently handling the fewest active connections.", "use": "Long-lived or uneven requests (streaming, websockets, slow queries)." },
+    { "name": "Least Response Time", "how": "Pick the server with the lowest current latency (and often fewest connections).", "use": "Latency-sensitive traffic where responsiveness matters most." },
+    { "name": "IP Hash / Consistent Hashing", "how": "Hash the client IP or a key to always map the same client to the same server.", "use": "Sticky sessions and cache locality (requests hit the warm cache).", "cons": "Uneven load if keys are skewed." },
+    { "name": "Layer 4 vs Layer 7", "how": "L4 routes by IP/port without reading the payload (fast, protocol-agnostic); L7 reads HTTP (URL, headers, cookies) to route, terminate TLS, and do path-based routing.", "use": "L4 for raw throughput/TCP; L7 for smart HTTP routing and API gateways." }
+  ],
+  "caching": [
+    { "name": "Cache-Aside (Lazy Loading)", "how": "App checks the cache first; on a miss it reads the DB and writes the value into the cache.", "use": "The default for read-heavy workloads (Redis/Memcached in front of a DB).", "cons": "First read is always a miss; data can go stale — guard with a TTL." },
+    { "name": "Read-Through", "how": "The app always asks the cache, and the cache itself loads from the DB on a miss.", "use": "When a cache library/layer manages loading so app code stays simple." },
+    { "name": "Write-Through", "how": "Every write goes to the cache and the DB synchronously, keeping them in sync.", "use": "Read-heavy data that must always be fresh in cache.", "cons": "Adds latency to every write." },
+    { "name": "Write-Back (Write-Behind)", "how": "Write to the cache immediately and flush to the DB asynchronously later.", "use": "Write-heavy workloads that can tolerate a small risk of loss.", "cons": "Data loss if the cache node dies before flushing." },
+    { "name": "Write-Around", "how": "Writes go straight to the DB and skip the cache; the cache fills only on later reads.", "use": "Data written once and rarely re-read, to avoid flooding the cache." },
+    { "name": "Eviction policies (LRU / LFU / FIFO / TTL)", "how": "When the cache is full it must evict: LRU drops the least recently used, LFU the least frequently used, FIFO the oldest inserted, and TTL expires entries after a fixed time.", "use": "LRU is the common default; LFU suits stable hot sets; TTL bounds staleness." }
+  ],
+  "databases": [
+    { "name": "Relational (SQL)", "how": "Data in tables of rows and columns with a fixed schema, joins, and ACID transactions, queried with SQL.", "use": "Structured data and strong consistency — payments, orders, ERP (PostgreSQL, MySQL)." },
+    { "name": "Key-Value", "how": "A giant hash map: store and fetch a value by its key in O(1), minimal query features.", "use": "Caching, sessions, feature flags, counters (Redis, DynamoDB)." },
+    { "name": "Document", "how": "Store JSON-like documents with flexible, nested schemas; query by fields inside them.", "use": "Catalogs, user profiles, content where shape varies (MongoDB)." },
+    { "name": "Wide-Column", "how": "Rows with dynamic columns grouped into column families, optimized for huge write throughput and range scans.", "use": "Time-series, event logs, massive scale (Cassandra, Bigtable, HBase)." },
+    { "name": "Graph", "how": "Model data as nodes and edges and traverse relationships directly instead of joining.", "use": "Social graphs, recommendations, fraud detection (Neo4j)." }
+  ],
+  "queues": [
+    { "name": "Point-to-Point (Work Queue)", "how": "Each message is delivered to and processed by exactly one consumer from a pool.", "use": "Background jobs and task distribution across workers." },
+    { "name": "Publish-Subscribe (Topic)", "how": "A message is broadcast to every subscriber of a topic.", "use": "Event fan-out — one event, many independent reactions (notifications, analytics)." },
+    { "name": "At-Most-Once Delivery", "how": "Fire and forget; no retries, so a message may be lost but never duplicated.", "use": "High-volume metrics where occasional loss is acceptable." },
+    { "name": "At-Least-Once Delivery", "how": "Redeliver until the consumer acknowledges, so messages may arrive more than once.", "use": "Most systems — pair it with idempotent consumers to handle duplicates." },
+    { "name": "Exactly-Once Delivery", "how": "Deduplicate and use transactions so each message takes effect once.", "use": "Billing and payments.", "cons": "Expensive and hard; often emulated with at-least-once + idempotency." }
+  ],
+  "rate-limiting": [
+    { "name": "Token Bucket", "how": "Tokens refill at a steady rate up to a capacity; each request spends a token, and an empty bucket rejects. Saved-up tokens allow short bursts.", "use": "APIs that want a steady rate but tolerate bursts (Stripe, AWS, Nginx)." },
+    { "name": "Leaky Bucket", "how": "Requests enter a fixed-size queue and leave at a constant rate; overflow is dropped, smoothing bursts into a steady stream.", "use": "Traffic shaping where a constant output rate matters." },
+    { "name": "Fixed Window Counter", "how": "Count requests per fixed window (e.g. 100/minute) and reset the counter each window.", "use": "Simple, cheap limits.", "cons": "Allows up to 2× the limit around a window boundary." },
+    { "name": "Sliding Window Log", "how": "Store a timestamp for every request and count those within the trailing window — exact.", "use": "When precise limiting is required.", "cons": "Memory grows with request volume." },
+    { "name": "Sliding Window Counter", "how": "Blend the current and previous fixed-window counts by how far into the window you are — approximates the log cheaply.", "use": "Production API gateways wanting accuracy without the memory cost." }
+  ],
+  "cdn": [
+    { "name": "Pull CDN", "how": "The CDN fetches content from your origin on the first request to each edge, then caches it for a TTL.", "use": "Most websites — low maintenance, cache fills on demand.", "cons": "First request to each edge is a slow cache miss." },
+    { "name": "Push CDN", "how": "You proactively upload (push) content to the CDN; it serves what you placed there.", "use": "Large or infrequently changing files where you want full control.", "cons": "You manage what's stored and when it expires." },
+    { "name": "TTL & Invalidation", "how": "Cached objects carry a time-to-live; to update sooner you purge/invalidate or change the URL (cache busting with versioned filenames).", "use": "Balancing freshness against origin load for static assets." }
+  ],
+  "api-design": [
+    { "name": "REST", "how": "Resources addressed by URLs and manipulated with HTTP verbs; stateless, usually JSON.", "use": "Public web APIs and standard CRUD services." },
+    { "name": "GraphQL", "how": "A single endpoint where the client asks for exactly the fields it needs in one query.", "use": "Mobile and rich UIs that want to avoid over- and under-fetching.", "cons": "Caching and rate-limiting are harder than REST." },
+    { "name": "gRPC", "how": "Strongly-typed binary Protobuf over HTTP/2 with code generation and streaming.", "use": "Fast internal service-to-service calls in microservices." },
+    { "name": "WebSocket", "how": "A persistent full-duplex connection so server and client push messages anytime.", "use": "Realtime chat, multiplayer, live dashboards." },
+    { "name": "Webhooks", "how": "Your server calls the client's URL when an event happens (reverse of polling).", "use": "Event notifications between systems (payment succeeded, build finished)." }
+  ],
+  "realtime": [
+    { "name": "Short Polling", "how": "The client asks the server for updates on a fixed interval.", "use": "Simple cases with infrequent updates.", "cons": "Wasteful requests and update latency up to the interval." },
+    { "name": "Long Polling", "how": "The server holds the request open until data is ready (or it times out), then the client immediately re-requests.", "use": "Near-realtime without WebSocket support.", "cons": "Ties up connections; still request/response." },
+    { "name": "Server-Sent Events (SSE)", "how": "A single long-lived HTTP stream pushing events one way, server → client, with auto-reconnect.", "use": "Feeds, notifications, live scores/tickers." },
+    { "name": "WebSockets", "how": "A persistent TCP connection carrying messages both ways with low overhead.", "use": "Chat, collaborative editing, games — anything truly bidirectional." }
+  ],
+  "resilience": [
+    { "name": "Timeout", "how": "Cap how long you wait for any dependency before giving up.", "use": "Everywhere — the first defense against one slow service hanging yours." },
+    { "name": "Retry with Backoff + Jitter", "how": "Retry transient failures, waiting exponentially longer each time with randomness to avoid synchronized retries.", "use": "Flaky networks and brief blips.", "cons": "Without backoff, retries can amplify an outage." },
+    { "name": "Circuit Breaker", "how": "After too many failures, stop calling a dependency and fail fast; periodically probe to see if it recovered.", "use": "Preventing cascading failures from a sick downstream service." },
+    { "name": "Bulkhead", "how": "Isolate resources (separate thread pools/connection pools) per dependency so one saturating failure can't sink everything.", "use": "Services that call several downstreams." },
+    { "name": "Fallback / Graceful Degradation", "how": "Return a default, cached, or partial response when a dependency is down.", "use": "Keep non-critical features from breaking the whole page." },
+    { "name": "Idempotency", "how": "Design operations so repeating them has no extra effect (dedupe via idempotency keys).", "use": "Safe retries and at-least-once message delivery (payments)." }
+  ],
+  "microservices": [
+    { "name": "Synchronous (REST / gRPC)", "how": "One service calls another and waits for the response.", "use": "When the caller needs the result immediately.", "cons": "Tighter coupling and risk of cascading failures." },
+    { "name": "Asynchronous (Messaging / Events)", "how": "Services communicate through queues or an event bus and don't wait on each other.", "use": "Decoupling, spiky workloads, and long-running workflows." },
+    { "name": "API Gateway", "how": "A single entry point that routes to services and handles auth, rate limiting, and aggregation.", "use": "The client-facing edge of a microservice system." },
+    { "name": "Service Discovery", "how": "Services register themselves and look each other up dynamically instead of hardcoding addresses.", "use": "Autoscaling fleets where instances come and go." },
+    { "name": "Saga", "how": "Model a cross-service transaction as a sequence of local transactions, each with a compensating undo on failure.", "use": "Consistency across services without a distributed lock (order → payment → shipping)." }
+  ],
+  "dns": [
+    { "name": "Round-Robin DNS", "how": "Return multiple A records and rotate them so clients spread across IPs.", "use": "Cheap, simple load distribution.", "cons": "No health awareness; caching skews balance." },
+    { "name": "Geo / GeoDNS Routing", "how": "Resolve to the server nearest the user's region.", "use": "Lower latency and data-residency routing for global apps." },
+    { "name": "Latency-Based Routing", "how": "Return the endpoint with the lowest measured latency to the resolver.", "use": "Multi-region deployments optimizing for speed." },
+    { "name": "Weighted Routing", "how": "Split traffic by configured percentages across endpoints.", "use": "Canary releases and gradual migrations." },
+    { "name": "Failover Routing", "how": "Send traffic to a primary, and switch to a standby when health checks fail.", "use": "Active-passive disaster recovery." }
+  ],
+  "probabilistic": [
+    { "name": "Bloom Filter", "how": "A bit array plus k hash functions; answers set membership with no false negatives but some false positives.", "use": "'Have I seen this?' checks to skip expensive lookups (DBs, caches, crawlers)." },
+    { "name": "Counting Bloom Filter", "how": "Replace bits with small counters so items can also be removed.", "use": "Bloom-filter use cases that need deletion." },
+    { "name": "Count-Min Sketch", "how": "A 2D grid of counters with multiple hashes gives approximate frequency counts in fixed memory.", "use": "Heavy hitters and trending items in high-volume streams." },
+    { "name": "HyperLogLog", "how": "Estimate the number of distinct items from the pattern of leading zeros in hashes, using tiny memory.", "use": "Unique visitor / cardinality counts at scale (Redis PFCOUNT)." }
+  ],
+  "object-storage": [
+    { "name": "Object Storage", "how": "Store blobs with metadata under a key in a flat namespace, accessed over HTTP; virtually unlimited.", "use": "Media, backups, logs, and static assets (S3, GCS).", "cons": "Not for low-latency random writes or file-system semantics." },
+    { "name": "Block Storage", "how": "Expose raw fixed-size blocks like a virtual hard disk the OS formats.", "use": "Databases and VM disks needing low latency (EBS)." },
+    { "name": "File Storage", "how": "Hierarchical files and folders shared over a network protocol (NFS/SMB).", "use": "Shared file systems and legacy apps expecting a mounted drive." }
+  ],
+  "observability": [
+    { "name": "Logs", "how": "Timestamped, discrete records of individual events, ideally structured (JSON).", "use": "Debugging a specific incident — what exactly happened and when." },
+    { "name": "Metrics", "how": "Numeric time-series aggregates — counters, gauges, histograms — cheap to store and query.", "use": "Dashboards and alerting on trends (error rate, p99 latency, QPS)." },
+    { "name": "Traces", "how": "Follow a single request across services as a tree of timed spans.", "use": "Finding the bottleneck or failure in a distributed call chain." }
+  ]
+}

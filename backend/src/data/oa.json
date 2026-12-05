@@ -32,8 +32,8 @@
       "stack": "Django",
       "tests": 6,
       "description": "A back-office tool for a retailer's returns team. Agents log a customer's return request, add the returned items, move the request through an approval workflow, and watch a filterable list and a summary of everything in flight.",
-      "backendPath": "backend/oa-practice/mock-01-returns-desk",
-      "frontendPath": "frontend/oa-practice/mock-01-returns-desk",
+      "backendPath": "backend/src/oa-practice/mock-01-returns-desk",
+      "frontendPath": "frontend/src/oa-practice/mock-01-returns-desk",
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-01-returns-desk.zip"
     },
     {
@@ -45,8 +45,8 @@
       "stack": "Django",
       "tests": 6,
       "description": "An internal tool where employees request time off and managers approve or reject it. The desk tracks each employee's annual leave balance, shows who is out on a given day, and reports leave by department.",
-      "backendPath": "backend/oa-practice/mock-02-leave-desk",
-      "frontendPath": "frontend/oa-practice/mock-02-leave-desk",
+      "backendPath": "backend/src/oa-practice/mock-02-leave-desk",
+      "frontendPath": "frontend/src/oa-practice/mock-02-leave-desk",
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-02-leave-desk.zip"
     },
     {
@@ -58,8 +58,8 @@
       "stack": "Django",
       "tests": 6,
       "description": "An internal tool for warehouse cycle counts. A manager schedules a count session for a storage location, the assigned counter records the quantity found for each product, submits the session, and a different person approves it, which updates the stock levels. The desk also reports shortages by location.",
-      "backendPath": "backend/oa-practice/mock-03-stock-count-desk",
-      "frontendPath": "frontend/oa-practice/mock-03-stock-count-desk",
+      "backendPath": "backend/src/oa-practice/mock-03-stock-count-desk",
+      "frontendPath": "frontend/src/oa-practice/mock-03-stock-count-desk",
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-03-stock-count-desk.zip"
     },
     {
@@ -71,8 +71,8 @@
       "stack": "Django",
       "tests": 6,
       "description": "An internal tool for a support team. Agents log tickets for requesters, assign them, move them through a status workflow, exchange comments, and watch how well resolution deadlines are met.",
-      "backendPath": "backend/oa-practice/mock-04-help-desk",
-      "frontendPath": "frontend/oa-practice/mock-04-help-desk",
+      "backendPath": "backend/src/oa-practice/mock-04-help-desk",
+      "frontendPath": "frontend/src/oa-practice/mock-04-help-desk",
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-04-help-desk.zip"
     },
     {
@@ -84,8 +84,8 @@
       "stack": "Django",
       "tests": 6,
       "description": "An internal tool for a shared equipment cage. A clerk lends out laptops, cameras, audio gear and tools to borrowers, extends loans, takes items back, charges late fees, and reviews what each borrower has used.",
-      "backendPath": "backend/oa-practice/mock-05-equipment-loan-desk",
-      "frontendPath": "frontend/oa-practice/mock-05-equipment-loan-desk",
+      "backendPath": "backend/src/oa-practice/mock-05-equipment-loan-desk",
+      "frontendPath": "frontend/src/oa-practice/mock-05-equipment-loan-desk",
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-05-equipment-loan-desk.zip"
     },
     {
@@ -97,7 +97,7 @@
       "stack": "C++",
       "tests": 6,
       "description": "A small command-line tool for a store that staffs its shifts. Staff members ask to take shifts. The tool reads the staff list, the open shifts, the requests and a few house rules, decides each request in order, works out the pay for every approved shift, and writes a results file and a per-person summary.",
-      "backendPath": "backend/oa-practice/mock-06-shift-roster-desk",
+      "backendPath": "backend/src/oa-practice/mock-06-shift-roster-desk",
       "frontendPath": null,
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-06-shift-roster-desk.zip"
     },
@@ -110,8 +110,8 @@
       "stack": "Node.js",
       "tests": 6,
       "description": "An internal tool for a community center. Organizers publish events with a limited number of seats, attendees sign up (optionally bringing guests), and people who do not fit go on a waitlist that fills up as seats free up.",
-      "backendPath": "backend/oa-practice/mock-07-event-signup-desk",
-      "frontendPath": "frontend/oa-practice/mock-07-event-signup-desk",
+      "backendPath": "backend/src/oa-practice/mock-07-event-signup-desk",
+      "frontendPath": "frontend/src/oa-practice/mock-07-event-signup-desk",
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-07-event-signup-desk.zip"
     },
     {
@@ -123,7 +123,7 @@
       "stack": "Spring Boot",
       "tests": 6,
       "description": "An internal tool for a building maintenance team. People report jobs as work orders, a manager assigns them, technicians move them through a simple workflow and record the parts they use, and every change is kept in a history.",
-      "backendPath": "backend/oa-practice/mock-08-work-order-desk",
+      "backendPath": "backend/src/oa-practice/mock-08-work-order-desk",
       "frontendPath": null,
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-08-work-order-desk.zip"
     },
@@ -136,7 +136,7 @@
       "stack": "Spring Boot",
       "tests": 6,
       "description": "An internal tool for an office with meeting rooms. People book a room for a time slot, retry safely if their request is repeated, cancel with a fee that depends on how late they cancel, and a manager reads availability and monthly figures for each room.",
-      "backendPath": "backend/oa-practice/mock-09-room-booking-desk",
+      "backendPath": "backend/src/oa-practice/mock-09-room-booking-desk",
       "frontendPath": null,
       "downloadUrl": "https://github.com/Anirudhpahwa/ai-assisted-oa-practice/releases/latest/download/mock-09-room-booking-desk.zip"
     }

@@ -3,8 +3,8 @@
 Run once (and re-run if the mocks change):  python -I tools/build_oa.py
 
 Each mock is split across the app's two trees: its server code + README live in
-backend/oa-practice/<mock>/, and its (reference-only) client in
-frontend/oa-practice/<mock>/ when it has one. This parses the collection's
+backend/src/oa-practice/<mock>/, and its (reference-only) client in
+frontend/src/oa-practice/<mock>/ when it has one. This parses the collection's
 top-level README table (domain / tests / stack / zip) and each mock's README
 (title + first paragraph) into a static catalog the "OA Practice" area serves.
 """
@@ -13,8 +13,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "backend" / "oa-practice"          # backend tree holds READMEs + table
-FRONTEND_SRC = ROOT / "frontend" / "oa-practice"  # only mocks with a client
+SRC = ROOT / "backend" / "src" / "oa-practice"          # backend tree holds READMEs + table
+FRONTEND_SRC = ROOT / "frontend" / "src" / "oa-practice"  # only mocks with a client
 OUT = ROOT / "backend" / "src" / "data" / "oa.json"
 
 EMOJI = {
@@ -98,8 +98,8 @@ def main():
             "stack": stack.strip(),
             "tests": int(tests),
             "description": first_paragraph(mock_md),
-            "backendPath": f"backend/oa-practice/{mid}",
-            "frontendPath": f"frontend/oa-practice/{mid}" if has_frontend else None,
+            "backendPath": f"backend/src/oa-practice/{mid}",
+            "frontendPath": f"frontend/src/oa-practice/{mid}" if has_frontend else None,
             "downloadUrl": url.strip(),
         })
 

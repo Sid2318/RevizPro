@@ -1,0 +1,267 @@
+[
+ {
+  "topic": "Backend & APIs",
+  "q": "Which HTTP method is safe (never changes data) and idempotent?",
+  "options": ["POST", "GET", "PATCH", "None of these"],
+  "answer": 1,
+  "explain": "GET only reads; calling it any number of times changes nothing. POST is neither safe nor idempotent."
+ },
+ {
+  "topic": "Backend & APIs",
+  "q": "You send PUT /users/1 with body { role: 'editor' } to a user that also has a name. What happens?",
+  "options": [
+   "Only role changes; name is kept",
+   "The whole resource is replaced; name becomes missing",
+   "The request is rejected",
+   "A new user is created"
+  ],
+  "answer": 1,
+  "explain": "PUT replaces the entire resource. For a partial change that preserves name, use PATCH."
+ },
+ {
+  "topic": "Backend & APIs",
+  "q": "req.body is undefined in your Express POST handler. The most likely cause?",
+  "options": [
+   "The client used GET",
+   "You didn't register app.use(express.json())",
+   "The route param is wrong",
+   "CORS blocked it"
+  ],
+  "answer": 1,
+  "explain": "Without a body-parsing middleware (express.json()), Express never populates req.body."
+ },
+ {
+  "topic": "Backend & APIs",
+  "q": "In /users/:id/posts?sort=new, which is the route param and which is the query param?",
+  "options": [
+   ":id is query, sort is route",
+   ":id is route (req.params), sort is query (req.query)",
+   "Both are route params",
+   "Both are query params"
+  ],
+  "answer": 1,
+  "explain": "Path segments marked with : are route params (req.params); everything after ? is query (req.query)."
+ },
+ {
+  "topic": "Backend & APIs",
+  "q": "An Express error-handling middleware is identified by…",
+  "options": [
+   "Being registered first",
+   "Having four arguments (err, req, res, next)",
+   "Returning a Promise",
+   "Being named errorHandler"
+  ],
+  "answer": 1,
+  "explain": "Express treats a middleware with four parameters as the error handler, and it should be registered last."
+ },
+ {
+  "topic": "Backend & APIs",
+  "q": "A user is logged in but tries to delete another user's account without permission. Correct status code?",
+  "options": ["401 Unauthorized", "403 Forbidden", "400 Bad Request", "404 Not Found"],
+  "answer": 1,
+  "explain": "401 means not authenticated; 403 means authenticated but not allowed — which fits here."
+ },
+ {
+  "topic": "Backend & APIs",
+  "q": "Which statement about CORS is true?",
+  "options": [
+   "It is enforced by the server for all clients",
+   "It is enforced by the browser; curl/Postman ignore it",
+   "It encrypts the request body",
+   "It replaces authentication"
+  ],
+  "answer": 1,
+  "explain": "CORS is a browser mechanism. Non-browser clients ignore it, so it is not a security substitute for auth."
+ },
+ {
+  "topic": "Backend & APIs",
+  "q": "Two independent async calls getUser() and getPosts() — fastest correct way to run them?",
+  "options": [
+   "await getUser(); await getPosts();",
+   "await Promise.all([getUser(), getPosts()])",
+   "Call them without await",
+   "Wrap each in a separate try/catch sequentially"
+  ],
+  "answer": 1,
+  "explain": "Promise.all runs independent promises concurrently, taking about max(a,b) instead of a+b."
+ },
+ {
+  "topic": "Backend & APIs",
+  "q": "Correct status code to return right after successfully creating a resource with POST?",
+  "options": ["200 OK", "201 Created", "204 No Content", "302 Found"],
+  "answer": 1,
+  "explain": "201 Created signals a new resource was made (often with a Location header)."
+ },
+ {
+  "topic": "Database",
+  "q": "What is guaranteed about a PRIMARY KEY column?",
+  "options": [
+   "It can be NULL but must be unique",
+   "It must be unique AND NOT NULL",
+   "It must be an integer",
+   "There can be several per table"
+  ],
+  "answer": 1,
+  "explain": "A primary key is unique and not null, and a table has exactly one."
+ },
+ {
+  "topic": "Database",
+  "q": "Which clause filters GROUPS after aggregation?",
+  "options": ["WHERE", "HAVING", "ORDER BY", "GROUP BY"],
+  "answer": 1,
+  "explain": "WHERE filters rows before grouping; HAVING filters the aggregated groups and can use COUNT/SUM/etc."
+ },
+ {
+  "topic": "Database",
+  "q": "You want all customers, including those with no orders. Which join?",
+  "options": ["INNER JOIN", "LEFT JOIN (customers on the left)", "CROSS JOIN", "A subquery only"],
+  "answer": 1,
+  "explain": "LEFT JOIN keeps every left-side row, filling NULLs where the right (orders) has no match."
+ },
+ {
+  "topic": "Database",
+  "q": "Putting a right-table condition in the WHERE clause of a LEFT JOIN usually…",
+  "options": [
+   "Has no effect",
+   "Turns it into an INNER JOIN (drops the NULL rows)",
+   "Causes a syntax error",
+   "Makes it a FULL JOIN"
+  ],
+  "answer": 1,
+  "explain": "The WHERE removes rows where the right side is NULL, effectively behaving like an inner join. Put the condition in ON instead."
+ },
+ {
+  "topic": "Database",
+  "q": "An index primarily improves…",
+  "options": [
+   "Write speed (INSERT/UPDATE)",
+   "Read/lookup speed, at the cost of slower writes and more storage",
+   "Storage usage (makes it smaller)",
+   "Transaction isolation"
+  ],
+  "answer": 1,
+  "explain": "A B-tree index makes lookups O(log n) instead of a full scan, but every write must maintain it."
+ },
+ {
+  "topic": "Database",
+  "q": "What does ACID's 'Atomicity' mean?",
+  "options": [
+   "Reads are always fast",
+   "All statements in a transaction succeed or none do",
+   "Each row is stored once",
+   "Transactions never block each other"
+  ],
+  "answer": 1,
+  "explain": "Atomicity: the transaction is all-or-nothing — on any failure it rolls back entirely."
+ },
+ {
+  "topic": "Database",
+  "q": "Which correctly tests for missing values?",
+  "options": ["WHERE email = NULL", "WHERE email IS NULL", "WHERE email == NULL", "WHERE email <> ''"],
+  "answer": 1,
+  "explain": "NULL comparisons with = yield UNKNOWN; you must use IS NULL / IS NOT NULL."
+ },
+ {
+  "topic": "Database",
+  "q": "3NF (third normal form) removes which kind of dependency?",
+  "options": [
+   "Partial dependency on part of a composite key",
+   "Transitive dependency (non-key depending on another non-key)",
+   "Any foreign key",
+   "Multi-valued dependency"
+  ],
+  "answer": 1,
+  "explain": "3NF requires non-key columns to depend only on the key, not on other non-key columns (no transitive deps). Partial deps are 2NF."
+ },
+ {
+  "topic": "Database",
+  "q": "Why prefer parameterized queries ($1, ?) over string concatenation?",
+  "options": [
+   "They are shorter to type",
+   "They prevent SQL injection",
+   "They are required by Postgres",
+   "They run without an index"
+  ],
+  "answer": 1,
+  "explain": "Bound parameters separate code from data, so malicious input can't alter the SQL — the core defense against injection."
+ },
+ {
+  "topic": "ORM",
+  "q": "What does an ORM fundamentally do?",
+  "options": [
+   "Replaces the database entirely",
+   "Maps classes/objects to tables/rows and generates SQL",
+   "Encrypts all queries",
+   "Only runs migrations"
+  ],
+  "answer": 1,
+  "explain": "An ORM maps your language's objects to relational rows and generates the underlying SQL for you."
+ },
+ {
+  "topic": "ORM",
+  "q": "In Prisma, you need the FIRST admin ordered by newest. Which method?",
+  "options": [
+   "findUnique({ where: { role: 'admin' } })",
+   "findFirst({ where: { role: 'admin' }, orderBy: { createdAt: 'desc' } })",
+   "findMany() then [0] always",
+   "create()"
+  ],
+  "answer": 1,
+  "explain": "role isn't unique, so findUnique is invalid; findFirst matches a non-unique condition and supports orderBy."
+ },
+ {
+  "topic": "ORM",
+  "q": "findMany returns what when nothing matches?",
+  "options": ["null", "An empty array []", "undefined", "It throws"],
+  "answer": 1,
+  "explain": "findMany always returns an array — empty when there are no matches (unlike findUnique/findFirst which return null)."
+ },
+ {
+  "topic": "ORM",
+  "q": "The N+1 query problem is best fixed by…",
+  "options": [
+   "Adding more indexes",
+   "Eager-loading the relation (e.g. Prisma include)",
+   "Using a bigger connection pool",
+   "Switching to raw SQL only"
+  ],
+  "answer": 1,
+  "explain": "Eager loading fetches the relations up front in one/few queries instead of one query per parent in a loop."
+ },
+ {
+  "topic": "ORM",
+  "q": "Eager loading vs lazy loading — which statement is correct?",
+  "options": [
+   "Eager loads relations only when accessed",
+   "Eager loads relations with the parent; lazy loads them on access",
+   "Lazy loading never causes N+1",
+   "They are the same thing"
+  ],
+  "answer": 1,
+  "explain": "Eager fetches related data alongside the parent (fewer round trips); lazy fetches on first access (risking N+1 in loops)."
+ },
+ {
+  "topic": "ORM",
+  "q": "Inside a Prisma $transaction(async (tx) => {...}), which client should the queries use?",
+  "options": [
+   "The global prisma client",
+   "The tx handle passed to the callback",
+   "A new PrismaClient per query",
+   "Raw SQL only"
+  ],
+  "answer": 1,
+  "explain": "Queries must use tx so they are part of the transaction; using the global client runs them outside it."
+ },
+ {
+  "topic": "ORM",
+  "q": "Best practice for changing a production database schema with an ORM?",
+  "options": [
+   "sequelize.sync({ force: true }) or prisma db push",
+   "Committed migration files (prisma migrate deploy / sequelize db:migrate)",
+   "Edit the tables by hand in prod",
+   "Never change the schema"
+  ],
+  "answer": 1,
+  "explain": "Migrations are versioned, reviewable and repeatable; sync/force and db push can drop data and aren't safe for prod."
+ }
+]

@@ -1,0 +1,477 @@
+[
+ {
+  "id": "http-methods",
+  "section": "Backend & APIs",
+  "emoji": "🚦",
+  "title": "GET vs POST vs PUT vs PATCH vs DELETE",
+  "summary": "HTTP verbs describe the intent of a request. Choosing the right one makes an API predictable, cacheable and safe to retry.",
+  "concepts": [
+   {
+    "h": "GET — read",
+    "p": "Fetch a resource. No request body. Should be safe (never changes data) and idempotent (same result no matter how many times you call it). Responses can be cached.",
+    "analogy": "Reading a page of a book — looking never changes the book."
+   },
+   {
+    "h": "POST — create",
+    "p": "Create a new resource or trigger an action. Carries a body. NOT idempotent: two POSTs usually create two records.",
+    "analogy": "Dropping a new letter in the mailbox — do it twice and two letters are sent."
+   },
+   {
+    "h": "PUT — replace",
+    "p": "Replace a resource entirely at a known URL. Idempotent: sending the same full object again leaves the same final state. Missing fields are typically reset.",
+    "analogy": "Overwriting a whole file — the old contents are gone."
+   },
+   {
+    "h": "PATCH — partial update",
+    "p": "Update only the fields you send; the rest stay unchanged. Often used for small edits like toggling a flag.",
+    "analogy": "Editing one line of a document instead of retyping it."
+   },
+   {
+    "h": "DELETE — remove",
+    "p": "Remove a resource. Idempotent: deleting an already-deleted item still ends with it gone (often a 404 the second time)."
+   }
+  ],
+  "examples": [
+   {
+    "title": "A full CRUD resource in Express",
+    "code": {
+     "lang": "js",
+     "text": "const express = require('express');\nconst app = express();\napp.use(express.json()); // parse JSON bodies\n\nlet users = [{ id: 1, name: 'Ann', role: 'admin' }];\n\napp.get('/users', (req, res) => res.json(users));                 // read all\napp.get('/users/:id', (req, res) => {                             // read one\n  const u = users.find(u => u.id === Number(req.params.id));\n  return u ? res.json(u) : res.status(404).json({ error: 'not found' });\n});\napp.post('/users', (req, res) => {                                // create\n  const user = { id: Date.now(), ...req.body };\n  users.push(user);\n  res.status(201).json(user);\n});\napp.put('/users/:id', (req, res) => {                             // replace\n  const i = users.findIndex(u => u.id === Number(req.params.id));\n  users[i] = { id: users[i].id, ...req.body };\n  res.json(users[i]);\n});\napp.patch('/users/:id', (req, res) => {                           // partial\n  const u = users.find(u => u.id === Number(req.params.id));\n  Object.assign(u, req.body);\n  res.json(u);\n});\napp.delete('/users/:id', (req, res) => {                          // remove\n  users = users.filter(u => u.id !== Number(req.params.id));\n  res.status(204).end();\n});\n\napp.listen(3000);"
+    }
+   },
+   {
+    "title": "PUT vs PATCH on the same record",
+    "problem": "User is { id: 1, name: 'Ann', role: 'admin' }. We send only { role: 'editor' }.",
+    "code": {
+     "lang": "js",
+     "text": "// PUT /users/1  body: { role: 'editor' }\n// -> replaces whole object; name is now MISSING/undefined\n// result: { id: 1, role: 'editor' }\n\n// PATCH /users/1 body: { role: 'editor' }\n// -> merges; name is kept\n// result: { id: 1, name: 'Ann', role: 'editor' }"
+    },
+    "explanation": "Use PUT when the client sends the complete resource, PATCH when it sends only the changed fields."
+   }
+  ],
+  "takeaways": [
+   "GET is safe + idempotent; POST is neither",
+   "PUT replaces the whole resource; PATCH updates part of it",
+   "Idempotent verbs (GET, PUT, DELETE) are safe to retry after a network error"
+  ],
+  "pitfalls": [
+   "Using GET to change data (breaks caching and can be triggered by prefetchers)",
+   "Using PUT for partial updates and accidentally wiping fields you didn't send"
+  ]
+ },
+ {
+  "id": "request-response-body",
+  "section": "Backend & APIs",
+  "emoji": "📦",
+  "title": "Request body vs Response body",
+  "summary": "The body is the payload carried with a request or a response — the actual data, separate from the URL and headers.",
+  "concepts": [
+   {
+    "h": "Request body",
+    "p": "Data the client sends to the server, usually with POST/PUT/PATCH. GET/DELETE normally have no body. Most APIs send JSON. The server must parse it (e.g. express.json())."
+   },
+   {
+    "h": "Response body",
+    "p": "Data the server sends back. For a REST API this is usually JSON — the created/updated resource, a list, or an error object. Some responses (204 No Content) have no body."
+   },
+   {
+    "h": "It must be parsed",
+    "p": "A body arrives as raw bytes. Middleware turns it into a JS object based on Content-Type. Without a body parser, req.body is undefined."
+   },
+   {
+    "h": "URL vs body",
+    "p": "Identifying info (which resource) goes in the URL; the payload (field values) goes in the body. Never put passwords or large data in the URL — it gets logged."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Reading the request body, writing the response body",
+    "code": {
+     "lang": "js",
+     "text": "app.use(express.json()); // enables req.body for JSON requests\n\napp.post('/login', (req, res) => {\n  const { email, password } = req.body;   // <- request body\n  if (!email || !password)\n    return res.status(400).json({ error: 'email and password required' });\n  // ...verify...\n  res.json({ token: 'abc123', user: { email } }); // <- response body\n});"
+    }
+   },
+   {
+    "title": "What the wire actually looks like",
+    "code": {
+     "lang": "http",
+     "text": "POST /login HTTP/1.1\nContent-Type: application/json\n\n{ \"email\": \"a@b.com\", \"password\": \"secret\" }   <-- request body\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{ \"token\": \"abc123\" }                           <-- response body"
+    }
+   }
+  ],
+  "takeaways": [
+   "Request body = client → server payload; response body = server → client payload",
+   "You must register a parser (express.json()) or req.body is undefined",
+   "204 responses carry no body"
+  ],
+  "pitfalls": [
+   "Forgetting express.json(), then wondering why req.body is undefined",
+   "Sending a body with GET — many tools and proxies ignore it"
+  ]
+ },
+ {
+  "id": "headers-content-type",
+  "section": "Backend & APIs",
+  "emoji": "🏷️",
+  "title": "Headers and Content-Type",
+  "summary": "Headers are key–value metadata about a request or response — who's asking, what format the body is in, auth tokens, caching rules.",
+  "concepts": [
+   {
+    "h": "What headers carry",
+    "p": "Metadata, not the payload: Content-Type, Authorization, Accept, User-Agent, Cache-Control, Set-Cookie, etc. They travel with every request and response."
+   },
+   {
+    "h": "Content-Type",
+    "p": "Tells the receiver how to interpret the body. application/json for JSON, application/x-www-form-urlencoded or multipart/form-data for forms/uploads, text/html for pages. The server picks its body parser based on this."
+   },
+   {
+    "h": "Accept",
+    "p": "The client's wish for the response format: Accept: application/json asks the server to reply with JSON. This is content negotiation."
+   },
+   {
+    "h": "Custom & standard headers",
+    "p": "Authorization: Bearer <token> carries auth. Cache-Control controls caching. You can add custom headers (often prefixed historically with X-, e.g. X-Request-Id)."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Reading and setting headers in Express",
+    "code": {
+     "lang": "js",
+     "text": "app.post('/upload', (req, res) => {\n  const type = req.get('Content-Type');       // read a header\n  const auth = req.get('Authorization');\n\n  res.set('Cache-Control', 'no-store');        // set a header\n  res.set('X-Request-Id', crypto.randomUUID());\n  res.status(201).json({ received: type });\n});"
+    }
+   },
+   {
+    "title": "Client must declare the Content-Type",
+    "code": {
+     "lang": "js",
+     "text": "await fetch('/users', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' }, // or server won't parse it\n  body: JSON.stringify({ name: 'Ann' }),\n});"
+    },
+    "explanation": "If you JSON.stringify the body but forget the Content-Type header, express.json() skips it and req.body stays empty."
+   }
+  ],
+  "takeaways": [
+   "Headers = metadata; Content-Type describes the body format",
+   "The server chooses its parser from Content-Type",
+   "Authorization header is the standard place for tokens"
+  ],
+  "pitfalls": [
+   "Sending JSON without Content-Type: application/json",
+   "Putting secrets in custom headers that get logged by proxies"
+  ]
+ },
+ {
+  "id": "route-query-params",
+  "section": "Backend & APIs",
+  "emoji": "🔗",
+  "title": "Route params vs Query params",
+  "summary": "Two ways to pass data in a URL: route params identify a resource; query params filter, sort or paginate it.",
+  "concepts": [
+   {
+    "h": "Route (path) params",
+    "p": "Part of the path itself, marked with a colon in Express: /users/:id. They identify WHICH resource. Read with req.params.",
+    "analogy": "A house number — it points to one specific house."
+   },
+   {
+    "h": "Query params",
+    "p": "After the ? in the URL: /users?role=admin&page=2. Key–value pairs for filtering, sorting, searching, pagination. Read with req.query. Optional by nature.",
+    "analogy": "Search filters on a shopping site — narrow down the same catalog."
+   },
+   {
+    "h": "Everything is a string",
+    "p": "Both params and query values arrive as strings. Convert to Number/Boolean yourself (Number(req.params.id))."
+   },
+   {
+    "h": "When to use which",
+    "p": "Use a route param for a single identified resource (/orders/42). Use query params for collections with options (/orders?status=paid&sort=date)."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Both in one route",
+    "code": {
+     "lang": "js",
+     "text": "// GET /users/1/posts?sort=new&limit=10\napp.get('/users/:id/posts', (req, res) => {\n  const userId = Number(req.params.id);        // route param -> 1\n  const { sort = 'old', limit = '20' } = req.query; // query params\n  res.json({ userId, sort, limit: Number(limit) });\n});\n// -> { userId: 1, sort: 'new', limit: 10 }"
+    }
+   }
+  ],
+  "takeaways": [
+   "Route param = which resource (req.params); query param = how to filter it (req.query)",
+   "Both arrive as strings — convert types yourself",
+   "Query params are optional; route params are usually required"
+  ],
+  "pitfalls": [
+   "Comparing req.params.id (string) with a numeric id using === and getting false",
+   "Putting required identifiers in the query string instead of the path"
+  ]
+ },
+ {
+  "id": "middleware",
+  "section": "Backend & APIs",
+  "emoji": "⛓️",
+  "title": "Middleware",
+  "summary": "Functions that run in order on the way to your route handler. Each can inspect/modify the request, end it early, or pass control on with next().",
+  "concepts": [
+   {
+    "h": "The (req, res, next) signature",
+    "p": "A middleware receives the request, the response, and next. Call next() to hand off to the following middleware/handler, or send a response to stop the chain."
+   },
+   {
+    "h": "The chain",
+    "p": "Express runs middleware in the order registered. Common uses: body parsing, logging, authentication, validation, rate limiting — cross-cutting concerns shared by many routes.",
+    "analogy": "Airport checkpoints: check-in, security, boarding — each must pass before the next."
+   },
+   {
+    "h": "Scope: global vs route",
+    "p": "app.use(fn) runs on every request. app.get('/x', mw, handler) runs mw only for that route. Order matters — register parsers and auth before the routes that need them."
+   },
+   {
+    "h": "Error-handling middleware",
+    "p": "A middleware with FOUR args (err, req, res, next) is Express's error handler. Call next(err) anywhere to jump to it."
+   }
+  ],
+  "examples": [
+   {
+    "title": "A logger, an auth guard, and an error handler",
+    "code": {
+     "lang": "js",
+     "text": "// 1. runs for every request\napp.use((req, res, next) => {\n  console.log(req.method, req.url);\n  next(); // pass control on\n});\n\n// 2. route-specific guard\nfunction requireAuth(req, res, next) {\n  if (!req.get('Authorization'))\n    return res.status(401).json({ error: 'login required' }); // stop here\n  next();\n}\napp.get('/me', requireAuth, (req, res) => res.json({ ok: true }));\n\n// 3. error handler — note the 4 args, registered LAST\napp.use((err, req, res, next) => {\n  console.error(err);\n  res.status(500).json({ error: 'server error' });\n});"
+    }
+   }
+  ],
+  "takeaways": [
+   "Middleware runs in registration order; next() passes control",
+   "Send a response to short-circuit the chain (e.g. 401 on bad auth)",
+   "Error middleware has 4 args and is registered last"
+  ],
+  "pitfalls": [
+   "Forgetting next() — the request hangs forever",
+   "Registering a route before the middleware it depends on (e.g. auth after the route)"
+  ]
+ },
+ {
+  "id": "status-codes",
+  "section": "Backend & APIs",
+  "emoji": "🔢",
+  "title": "HTTP Status codes",
+  "summary": "A 3-digit number in every response telling the client what happened. The first digit is the category.",
+  "concepts": [
+   {
+    "h": "2xx — success",
+    "p": "200 OK (general success), 201 Created (new resource, often with a Location header), 204 No Content (success, nothing to return — e.g. after DELETE)."
+   },
+   {
+    "h": "3xx — redirection",
+    "p": "301 Moved Permanently, 302 Found (temporary), 304 Not Modified (cached copy is still fresh)."
+   },
+   {
+    "h": "4xx — client error",
+    "p": "400 Bad Request (malformed input), 401 Unauthorized (not authenticated), 403 Forbidden (authenticated but not allowed), 404 Not Found, 409 Conflict (e.g. duplicate), 422 Unprocessable Entity, 429 Too Many Requests."
+   },
+   {
+    "h": "5xx — server error",
+    "p": "500 Internal Server Error (unexpected crash), 502 Bad Gateway, 503 Service Unavailable. These are the server's fault, not the client's."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Returning the right code",
+    "code": {
+     "lang": "js",
+     "text": "app.post('/users', (req, res) => {\n  if (!req.body.email)\n    return res.status(400).json({ error: 'email required' });     // bad input\n  if (emailExists(req.body.email))\n    return res.status(409).json({ error: 'email already used' });  // conflict\n  const user = createUser(req.body);\n  res.status(201).json(user);                                     // created\n});"
+    }
+   }
+  ],
+  "takeaways": [
+   "401 = who are you? (not logged in). 403 = I know you, but no (not allowed)",
+   "201 for create, 204 for delete/no-body success",
+   "4xx is the client's fault; 5xx is the server's fault"
+  ],
+  "pitfalls": [
+   "Returning 200 with an { error } body — clients can't detect failure by status",
+   "Using 400 for auth problems instead of 401/403"
+  ]
+ },
+ {
+  "id": "rest-apis",
+  "section": "Backend & APIs",
+  "emoji": "🌐",
+  "title": "REST APIs",
+  "summary": "A style for designing APIs around resources (nouns) and HTTP verbs, using predictable URLs and status codes.",
+  "concepts": [
+   {
+    "h": "Resources are nouns",
+    "p": "Model your API around things: /users, /orders, /orders/42/items. The HTTP verb says what to do; the URL says what to do it to. Avoid verbs in URLs like /getUser."
+   },
+   {
+    "h": "Standard verb → action mapping",
+    "p": "GET /users (list), GET /users/1 (read), POST /users (create), PUT/PATCH /users/1 (update), DELETE /users/1 (remove). Consistency makes the API guessable."
+   },
+   {
+    "h": "Statelessness",
+    "p": "Each request carries everything the server needs (e.g. an auth token). The server keeps no per-client session in memory, which makes it easy to scale horizontally."
+   },
+   {
+    "h": "Representations & conventions",
+    "p": "Resources are usually returned as JSON. Use nested URLs for relationships, query params for filtering/pagination, and proper status codes. Version with /v1/ when needed."
+   }
+  ],
+  "examples": [
+   {
+    "title": "A RESTful resource layout",
+    "code": {
+     "lang": "http",
+     "text": "GET    /api/v1/posts            # list posts (supports ?author=1&page=2)\nPOST   /api/v1/posts            # create a post\nGET    /api/v1/posts/42         # read post 42\nPATCH  /api/v1/posts/42         # update some fields of post 42\nDELETE /api/v1/posts/42         # delete post 42\nGET    /api/v1/posts/42/comments # comments belonging to post 42"
+    }
+   }
+  ],
+  "takeaways": [
+   "URLs are nouns, HTTP methods are the verbs",
+   "Stateless: each request is self-contained",
+   "Use nesting for relationships, query params for filtering"
+  ],
+  "pitfalls": [
+   "Verbs in the URL (/createUser) instead of POST /users",
+   "Ignoring status codes and returning 200 for everything"
+  ]
+ },
+ {
+  "id": "auth",
+  "section": "Backend & APIs",
+  "emoji": "🔐",
+  "title": "Authentication and Authorization",
+  "summary": "Authentication = who are you? Authorization = what are you allowed to do? Two separate steps that often run as middleware.",
+  "concepts": [
+   {
+    "h": "Authentication (AuthN)",
+    "p": "Verify identity: check an email/password, then issue a credential (a session cookie or a token). Later requests prove identity by sending that credential."
+   },
+   {
+    "h": "Authorization (AuthZ)",
+    "p": "Given a known user, decide if they may do this action — role checks (admin vs user), ownership checks (can only edit your own posts), permissions."
+   },
+   {
+    "h": "Sessions vs JWT",
+    "p": "Session: server stores session data, client holds a session-id cookie (stateful). JWT: a signed token holding claims (user id, role) that the server verifies without a lookup (stateless). JWTs scale easily but can't be revoked before expiry."
+   },
+   {
+    "h": "Hash passwords",
+    "p": "Never store raw passwords. Hash with bcrypt/argon2 (salted, slow). Compare with the library's compare function."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Login issues a JWT; middleware verifies it; a route checks role",
+    "code": {
+     "lang": "js",
+     "text": "const jwt = require('jsonwebtoken');\nconst bcrypt = require('bcrypt');\n\napp.post('/login', async (req, res) => {\n  const user = await db.user.findByEmail(req.body.email);\n  if (!user || !(await bcrypt.compare(req.body.password, user.hash)))\n    return res.status(401).json({ error: 'invalid credentials' });\n  const token = jwt.sign({ sub: user.id, role: user.role }, process.env.SECRET, { expiresIn: '1h' });\n  res.json({ token });\n});\n\n// AuthN middleware: proves who you are\nfunction auth(req, res, next) {\n  const token = (req.get('Authorization') || '').replace('Bearer ', '');\n  try { req.user = jwt.verify(token, process.env.SECRET); next(); }\n  catch { res.status(401).json({ error: 'invalid token' }); }\n}\n\n// AuthZ check: are you allowed?\nfunction requireAdmin(req, res, next) {\n  if (req.user.role !== 'admin') return res.status(403).json({ error: 'forbidden' });\n  next();\n}\n\napp.delete('/users/:id', auth, requireAdmin, deleteUser);"
+    }
+   }
+  ],
+  "takeaways": [
+   "AuthN = identity (401 if missing); AuthZ = permission (403 if denied)",
+   "Hash passwords with bcrypt/argon2 — never store plaintext",
+   "Sessions are stateful; JWTs are stateless but hard to revoke early"
+  ],
+  "pitfalls": [
+   "Confusing 401 (not authenticated) with 403 (not authorized)",
+   "Trusting claims in a JWT without verifying its signature",
+   "Storing JWTs in localStorage where XSS can steal them (prefer httpOnly cookies)"
+  ]
+ },
+ {
+  "id": "cors",
+  "section": "Backend & APIs",
+  "emoji": "🧩",
+  "title": "CORS",
+  "summary": "Cross-Origin Resource Sharing: browser rules that control which websites may call your API from JavaScript. Enforced by the browser, configured by the server.",
+  "concepts": [
+   {
+    "h": "The same-origin policy",
+    "p": "By default a browser blocks fetch() to a different origin (scheme + host + port). So a page at app.com calling api.other.com is blocked unless the API opts in."
+   },
+   {
+    "h": "How the server opts in",
+    "p": "The API returns Access-Control-Allow-Origin (and related) headers naming the allowed origins. The browser reads them and decides whether to expose the response to JS."
+   },
+   {
+    "h": "Preflight (OPTIONS)",
+    "p": "For non-simple requests (custom headers, PUT/DELETE, JSON with certain types) the browser first sends an OPTIONS 'preflight' asking permission, before the real request."
+   },
+   {
+    "h": "It's browser-only",
+    "p": "CORS protects users in browsers. curl, Postman and server-to-server calls ignore it — so CORS is not a substitute for authentication."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Enabling CORS for a specific origin in Express",
+    "code": {
+     "lang": "js",
+     "text": "const cors = require('cors');\n\napp.use(cors({\n  origin: 'https://app.example.com', // who may call us (or a list/function)\n  methods: ['GET', 'POST', 'PUT', 'DELETE'],\n  allowedHeaders: ['Content-Type', 'Authorization'],\n  credentials: true,                 // allow cookies/Authorization\n}));\n// The cors middleware also answers the OPTIONS preflight automatically."
+    }
+   }
+  ],
+  "takeaways": [
+   "CORS is enforced by the browser and configured via server response headers",
+   "Non-simple requests trigger an OPTIONS preflight",
+   "CORS is not security against non-browser clients — still authenticate"
+  ],
+  "pitfalls": [
+   "Using origin: '*' together with credentials: true (not allowed)",
+   "Thinking a CORS error is a server crash — it's the browser blocking the response"
+  ]
+ },
+ {
+  "id": "async-await-promises",
+  "section": "Backend & APIs",
+  "emoji": "⏳",
+  "title": "Async/await and Promises",
+  "summary": "JavaScript is single-threaded; async code lets it wait for I/O (DB, network, files) without blocking. Promises model a future value; async/await is cleaner syntax over them.",
+  "concepts": [
+   {
+    "h": "A Promise",
+    "p": "An object representing a value that will arrive later. It is pending, then either fulfilled (resolve) or rejected (reject). You react with .then()/.catch()."
+   },
+   {
+    "h": "async/await",
+    "p": "An async function always returns a Promise. await pauses inside it until a Promise settles, giving synchronous-looking code. Wrap awaits in try/catch to handle rejections."
+   },
+   {
+    "h": "The event loop (why it matters)",
+    "p": "await doesn't block the thread — the engine runs other work while I/O is pending, then resumes. This is how one Node process serves many concurrent requests."
+   },
+   {
+    "h": "Parallel vs sequential",
+    "p": "Awaiting one after another runs them in series. Promise.all([...]) runs independent operations concurrently and waits for all — much faster when they don't depend on each other."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Sequential vs parallel",
+    "code": {
+     "lang": "js",
+     "text": "// Sequential: ~ a + b ms (b waits for a)\nconst user = await getUser(id);\nconst posts = await getPosts(id);\n\n// Parallel: ~ max(a, b) ms (independent calls at once)\nconst [user2, posts2] = await Promise.all([getUser(id), getPosts(id)]);"
+    }
+   },
+   {
+    "title": "Error handling in an async route",
+    "code": {
+     "lang": "js",
+     "text": "app.get('/users/:id', async (req, res, next) => {\n  try {\n    const user = await db.user.findById(req.params.id); // may reject\n    if (!user) return res.status(404).json({ error: 'not found' });\n    res.json(user);\n  } catch (err) {\n    next(err); // hand off to the error-handling middleware\n  }\n});"
+    },
+    "explanation": "An unhandled rejection inside an async route won't be caught by Express automatically — use try/catch and next(err), or an async wrapper."
+   }
+  ],
+  "takeaways": [
+   "async functions return Promises; await pauses without blocking the thread",
+   "Use Promise.all for independent work to run it concurrently",
+   "Always try/catch awaited calls in routes and forward errors with next(err)"
+  ],
+  "pitfalls": [
+   "Forgetting await — you get a pending Promise instead of the value",
+   "await in a for-loop when the iterations are independent (slow; use Promise.all)",
+   "Unhandled promise rejections crashing the process"
+  ]
+ }
+]

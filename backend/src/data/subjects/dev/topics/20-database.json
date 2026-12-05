@@ -1,0 +1,454 @@
+[
+ {
+  "id": "primary-foreign-key",
+  "section": "Database",
+  "emoji": "🔑",
+  "title": "Primary key and Foreign key",
+  "summary": "A primary key uniquely identifies a row; a foreign key links a row to another table, enforcing relationships.",
+  "concepts": [
+   {
+    "h": "Primary key (PK)",
+    "p": "One or more columns that uniquely identify each row. Must be unique and NOT NULL. A table has exactly one PK. Often a surrogate id (auto-increment or UUID).",
+    "analogy": "A passport number — one per person, never blank."
+   },
+   {
+    "h": "Foreign key (FK)",
+    "p": "A column that references the primary key of another (or the same) table. It enforces referential integrity: you can't reference a parent row that doesn't exist.",
+    "analogy": "An order form listing a customer id — that customer must actually exist."
+   },
+   {
+    "h": "ON DELETE behavior",
+    "p": "What happens to children when the parent is deleted: CASCADE (delete children too), SET NULL (orphan them), or RESTRICT/NO ACTION (block the delete)."
+   },
+   {
+    "h": "Composite & natural keys",
+    "p": "A PK can span multiple columns (common in junction tables, e.g. (student_id, course_id)). A natural key uses real data (email); a surrogate key is a generated id."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Declaring PK and FK",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TABLE customers (\n  id    SERIAL PRIMARY KEY,          -- surrogate PK\n  email TEXT UNIQUE NOT NULL\n);\n\nCREATE TABLE orders (\n  id          SERIAL PRIMARY KEY,\n  customer_id INT NOT NULL\n    REFERENCES customers(id)         -- foreign key\n    ON DELETE CASCADE,               -- delete orders with the customer\n  total       NUMERIC(10,2) NOT NULL\n);\n\n-- Junction table with a composite PK (many-to-many)\nCREATE TABLE enrollments (\n  student_id INT REFERENCES students(id),\n  course_id  INT REFERENCES courses(id),\n  PRIMARY KEY (student_id, course_id)\n);"
+    }
+   }
+  ],
+  "takeaways": [
+   "PK = unique + not null, one per table; FK = a reference to another table's key",
+   "FKs enforce that referenced rows exist (referential integrity)",
+   "ON DELETE CASCADE/SET NULL/RESTRICT controls what happens to children"
+  ],
+  "pitfalls": [
+   "Inserting a child row before the parent exists → FK violation",
+   "Forgetting an index on the FK column, making joins and deletes slow"
+  ]
+ },
+ {
+  "id": "crud",
+  "section": "Database",
+  "emoji": "✏️",
+  "title": "CRUD operations",
+  "summary": "Create, Read, Update, Delete — the four basic operations on stored data, mapped to INSERT, SELECT, UPDATE, DELETE in SQL.",
+  "concepts": [
+   {
+    "h": "Create — INSERT",
+    "p": "Add new rows. You can insert one or many, and RETURNING gives back generated values like the new id (Postgres)."
+   },
+   {
+    "h": "Read — SELECT",
+    "p": "Query rows. Choose columns, filter with WHERE, sort with ORDER BY, page with LIMIT/OFFSET."
+   },
+   {
+    "h": "Update — UPDATE",
+    "p": "Change existing rows. ALWAYS include a WHERE — an UPDATE without one changes every row."
+   },
+   {
+    "h": "Delete — DELETE",
+    "p": "Remove rows matching WHERE. Like UPDATE, a missing WHERE deletes the whole table's contents."
+   }
+  ],
+  "examples": [
+   {
+    "title": "CRUD in SQL",
+    "code": {
+     "lang": "sql",
+     "text": "-- Create\nINSERT INTO users (name, email) VALUES ('Ann', 'ann@x.com') RETURNING id;\n-- Read\nSELECT id, name FROM users WHERE email = 'ann@x.com';\n-- Update (note the WHERE!)\nUPDATE users SET name = 'Anna' WHERE id = 1;\n-- Delete\nDELETE FROM users WHERE id = 1;"
+    }
+   },
+   {
+    "title": "CRUD from Node with the pg driver (parameterized)",
+    "code": {
+     "lang": "js",
+     "text": "const { rows } = await pool.query(\n  'INSERT INTO users(name, email) VALUES ($1, $2) RETURNING *',\n  ['Ann', 'ann@x.com']   // values are bound, never string-concatenated\n);\nconst user = rows[0];\n\nconst read = await pool.query('SELECT * FROM users WHERE id = $1', [user.id]);"
+    },
+    "explanation": "Using $1/$2 placeholders (parameterized queries) prevents SQL injection — never build SQL by concatenating user input."
+   }
+  ],
+  "takeaways": [
+   "CRUD = INSERT / SELECT / UPDATE / DELETE",
+   "UPDATE and DELETE without WHERE hit every row — always filter",
+   "Always use parameterized queries ($1, ?) to avoid SQL injection"
+  ],
+  "pitfalls": [
+   "Running UPDATE/DELETE without WHERE",
+   "String-concatenating user input into SQL (injection risk)"
+  ]
+ },
+ {
+  "id": "where-group-having",
+  "section": "Database",
+  "emoji": "🔎",
+  "title": "WHERE, GROUP BY and HAVING",
+  "summary": "WHERE filters individual rows; GROUP BY collapses rows into groups; HAVING filters those groups after aggregation.",
+  "concepts": [
+   {
+    "h": "WHERE — filter rows",
+    "p": "Keeps only rows matching a condition, BEFORE any grouping. Cannot use aggregate functions like COUNT()."
+   },
+   {
+    "h": "GROUP BY — bucket rows",
+    "p": "Splits rows into groups sharing the same value(s), then computes an aggregate (COUNT, SUM, AVG, MIN, MAX) per group. Every selected column must be grouped or aggregated.",
+    "analogy": "Sorting laundry into color piles, then counting each pile."
+   },
+   {
+    "h": "HAVING — filter groups",
+    "p": "Like WHERE but applied AFTER grouping, so it CAN use aggregates: HAVING COUNT(*) > 5."
+   },
+   {
+    "h": "Logical order",
+    "p": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. That's why column aliases from SELECT aren't visible in WHERE."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Customers with more than 2 paid orders",
+    "code": {
+     "lang": "sql",
+     "text": "SELECT customer_id, COUNT(*) AS order_count, SUM(total) AS spent\nFROM orders\nWHERE status = 'paid'           -- filter rows first\nGROUP BY customer_id             -- bucket by customer\nHAVING COUNT(*) > 2              -- keep big spenders only\nORDER BY spent DESC;"
+    },
+    "dryRun": [
+     { "step": "WHERE status='paid'", "state": "drop unpaid orders" },
+     { "step": "GROUP BY customer_id", "state": "one row per customer" },
+     { "step": "HAVING COUNT(*)>2", "state": "keep customers with 3+ paid orders" }
+    ]
+   }
+  ],
+  "takeaways": [
+   "WHERE filters rows before grouping; HAVING filters groups after",
+   "Aggregates (COUNT/SUM/AVG) belong in HAVING, not WHERE",
+   "Every selected column must be grouped or inside an aggregate"
+  ],
+  "pitfalls": [
+   "Using an aggregate in WHERE (use HAVING)",
+   "Selecting a non-grouped, non-aggregated column"
+  ]
+ },
+ {
+  "id": "joins",
+  "section": "Database",
+  "emoji": "🤝",
+  "title": "INNER, LEFT and RIGHT JOIN",
+  "summary": "Joins combine rows from two tables by matching a column. The type decides what happens to rows with no match.",
+  "concepts": [
+   {
+    "h": "INNER JOIN",
+    "p": "Only rows that have a match in BOTH tables. Unmatched rows on either side are dropped.",
+    "analogy": "Only people who both RSVP'd and showed up."
+   },
+   {
+    "h": "LEFT JOIN",
+    "p": "All rows from the LEFT table, plus matches from the right. Where there's no match, right-side columns are NULL. Great for 'all customers and their orders, even customers with none'."
+   },
+   {
+    "h": "RIGHT JOIN",
+    "p": "Mirror of LEFT: all rows from the RIGHT table, with NULLs where the left has no match. Any RIGHT JOIN can be rewritten as a LEFT JOIN by swapping table order."
+   },
+   {
+    "h": "Anti-join trick",
+    "p": "LEFT JOIN then WHERE right.id IS NULL finds rows with NO match — e.g. customers who never ordered."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Customers and their orders",
+    "code": {
+     "lang": "sql",
+     "text": "-- Only customers who have orders\nSELECT c.name, o.total\nFROM customers c\nINNER JOIN orders o ON o.customer_id = c.id;\n\n-- ALL customers, even those with no orders (order columns NULL)\nSELECT c.name, o.total\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id;\n\n-- Customers who never ordered (anti-join)\nSELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;"
+    }
+   }
+  ],
+  "takeaways": [
+   "INNER = matches in both; LEFT = all left + matching right (NULLs otherwise)",
+   "RIGHT JOIN = LEFT JOIN with the tables swapped",
+   "LEFT JOIN ... WHERE right IS NULL = rows with no match"
+  ],
+  "pitfalls": [
+   "Putting a right-table filter in WHERE turns a LEFT JOIN into an INNER JOIN — put it in the ON clause",
+   "Forgetting the ON condition → accidental cross join (every row × every row)"
+  ]
+ },
+ {
+  "id": "subqueries",
+  "section": "Database",
+  "emoji": "🪆",
+  "title": "Subqueries",
+  "summary": "A query nested inside another. Used to filter, compute a value, or build a derived table.",
+  "concepts": [
+   {
+    "h": "Non-correlated subquery",
+    "p": "Runs once, independently, and feeds its result to the outer query. E.g. salary > (SELECT AVG(salary) FROM emp)."
+   },
+   {
+    "h": "Correlated subquery",
+    "p": "References a column from the outer row, so it conceptually re-runs per outer row. E.g. employees earning more than their OWN department's average."
+   },
+   {
+    "h": "IN / EXISTS / scalar",
+    "p": "IN checks membership in a list. EXISTS checks whether any row comes back (stops at the first). A scalar subquery in SELECT returns a single value per row."
+   },
+   {
+    "h": "Derived tables & CTEs",
+    "p": "A subquery in FROM is a derived table (needs an alias). A WITH ... AS (...) CTE is a named, readable subquery you can reference below."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Three flavors",
+    "code": {
+     "lang": "sql",
+     "text": "-- Non-correlated: above the global average\nSELECT name FROM emp\nWHERE salary > (SELECT AVG(salary) FROM emp);\n\n-- EXISTS: departments that have at least one employee\nSELECT d.name FROM dept d\nWHERE EXISTS (SELECT 1 FROM emp e WHERE e.dept_id = d.id);\n\n-- CTE (readable): top spender per city\nWITH spend AS (\n  SELECT city, customer_id, SUM(total) AS s\n  FROM orders GROUP BY city, customer_id\n)\nSELECT * FROM spend WHERE s > 1000;"
+    }
+   }
+  ],
+  "takeaways": [
+   "Non-correlated runs once; correlated depends on the outer row",
+   "Prefer EXISTS/NOT EXISTS over IN/NOT IN when NULLs are possible",
+   "CTEs (WITH) make complex subqueries readable"
+  ],
+  "pitfalls": [
+   "NOT IN with a NULL in the list returns no rows — use NOT EXISTS",
+   "Correlated subqueries can be slow; a JOIN is often faster"
+  ]
+ },
+ {
+  "id": "indexing",
+  "section": "Database",
+  "emoji": "⚡",
+  "title": "Indexing",
+  "summary": "An index is a sorted lookup structure (usually a B-tree) that lets the database find rows without scanning the whole table — at the cost of extra storage and slower writes.",
+  "concepts": [
+   {
+    "h": "Why it speeds reads",
+    "p": "Without an index, a WHERE/JOIN does a full table scan (O(n)). A B-tree index finds matching rows in O(log n), like a book's index instead of reading every page.",
+    "analogy": "A phone book sorted by name vs. reading every entry."
+   },
+   {
+    "h": "What to index",
+    "p": "Columns used in WHERE, JOIN (foreign keys), ORDER BY, and uniqueness constraints. A UNIQUE index also enforces no duplicates."
+   },
+   {
+    "h": "The write trade-off",
+    "p": "Every INSERT/UPDATE/DELETE must also update the indexes. Too many indexes slow writes and waste space — index what you actually query."
+   },
+   {
+    "h": "Composite indexes & order",
+    "p": "An index on (a, b) helps WHERE a = ? and WHERE a = ? AND b = ?, but not WHERE b = ? alone (leftmost-prefix rule)."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Creating and reasoning about indexes",
+    "code": {
+     "lang": "sql",
+     "text": "-- Speeds up: SELECT * FROM users WHERE email = ?\nCREATE UNIQUE INDEX idx_users_email ON users(email);\n\n-- Speeds up joins/filters on the FK\nCREATE INDEX idx_orders_customer ON orders(customer_id);\n\n-- Composite: helps WHERE status=? AND created_at>?\nCREATE INDEX idx_orders_status_date ON orders(status, created_at);\n\n-- Check whether a query uses an index\nEXPLAIN ANALYZE SELECT * FROM users WHERE email = 'a@b.com';"
+    }
+   }
+  ],
+  "takeaways": [
+   "Indexes turn full scans (O(n)) into O(log n) lookups",
+   "Index WHERE/JOIN/ORDER BY columns; each index slows writes",
+   "Composite index (a,b) follows the leftmost-prefix rule"
+  ],
+  "pitfalls": [
+   "Indexing everything — writes slow down and space balloons",
+   "Wrapping an indexed column in a function (WHERE lower(email)=...) disables the index unless you index the expression"
+  ]
+ },
+ {
+  "id": "constraints",
+  "section": "Database",
+  "emoji": "🛡️",
+  "title": "Constraints",
+  "summary": "Rules the database enforces on columns so bad data can never be written, no matter which app or query tries.",
+  "concepts": [
+   {
+    "h": "NOT NULL & DEFAULT",
+    "p": "NOT NULL forbids empty values. DEFAULT supplies a value when none is given (e.g. created_at DEFAULT now())."
+   },
+   {
+    "h": "UNIQUE & PRIMARY KEY",
+    "p": "UNIQUE forbids duplicate values in a column. PRIMARY KEY = UNIQUE + NOT NULL and marks the row's identity."
+   },
+   {
+    "h": "FOREIGN KEY",
+    "p": "Ensures a referenced row exists (referential integrity) and controls cascade behavior on delete/update."
+   },
+   {
+    "h": "CHECK",
+    "p": "A boolean rule per row, e.g. CHECK (price >= 0) or CHECK (status IN ('open','closed')). Rejects rows that violate it."
+   }
+  ],
+  "examples": [
+   {
+    "title": "A table with several constraints",
+    "code": {
+     "lang": "sql",
+     "text": "CREATE TABLE products (\n  id        SERIAL PRIMARY KEY,\n  sku       TEXT UNIQUE NOT NULL,\n  price     NUMERIC(10,2) NOT NULL CHECK (price >= 0),\n  status    TEXT NOT NULL DEFAULT 'active'\n            CHECK (status IN ('active', 'discontinued')),\n  category_id INT REFERENCES categories(id) ON DELETE SET NULL\n);"
+    },
+    "explanation": "The DB rejects a negative price, a duplicate sku, a NULL price, or an invalid status — even if the application code has a bug."
+   }
+  ],
+  "takeaways": [
+   "Constraints keep data valid at the source, independent of app code",
+   "PRIMARY KEY = UNIQUE + NOT NULL",
+   "CHECK enforces per-row business rules"
+  ],
+  "pitfalls": [
+   "Relying only on app-side validation — a second service can bypass it",
+   "Adding a NOT NULL column without a DEFAULT to a table that already has rows"
+  ]
+ },
+ {
+  "id": "transactions-acid",
+  "section": "Database",
+  "emoji": "💳",
+  "title": "Transactions and ACID",
+  "summary": "A transaction groups several statements into one all-or-nothing unit. ACID describes the guarantees a good transactional database makes.",
+  "concepts": [
+   {
+    "h": "Atomicity",
+    "p": "All statements succeed or none do. If any step fails, the whole transaction rolls back to the starting state.",
+    "analogy": "A bank transfer: debit AND credit, or neither."
+   },
+   {
+    "h": "Consistency",
+    "p": "A transaction moves the database from one valid state to another — constraints (FKs, CHECKs) always hold at commit."
+   },
+   {
+    "h": "Isolation",
+    "p": "Concurrent transactions don't corrupt each other. Isolation levels (READ COMMITTED, REPEATABLE READ, SERIALIZABLE) trade strictness against performance."
+   },
+   {
+    "h": "Durability",
+    "p": "Once committed, the change survives crashes (written to disk / the write-ahead log)."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Money transfer as a transaction (pg)",
+    "code": {
+     "lang": "js",
+     "text": "const client = await pool.connect();\ntry {\n  await client.query('BEGIN');\n  await client.query('UPDATE accounts SET balance = balance - $1 WHERE id = $2', [100, 'A']);\n  await client.query('UPDATE accounts SET balance = balance + $1 WHERE id = $2', [100, 'B']);\n  await client.query('COMMIT');   // both succeed together\n} catch (e) {\n  await client.query('ROLLBACK'); // any failure → undo everything\n  throw e;\n} finally {\n  client.release();\n}"
+    }
+   }
+  ],
+  "takeaways": [
+   "A transaction is all-or-nothing (BEGIN → COMMIT or ROLLBACK)",
+   "ACID = Atomicity, Consistency, Isolation, Durability",
+   "Higher isolation = fewer anomalies but more contention"
+  ],
+  "pitfalls": [
+   "Forgetting ROLLBACK on error, leaving a connection in a broken transaction",
+   "Doing slow work (HTTP calls) inside a transaction, holding locks too long"
+  ]
+ },
+ {
+  "id": "normalization",
+  "section": "Database",
+  "emoji": "🧹",
+  "title": "Normalization",
+  "summary": "Organizing tables to reduce redundancy so each fact is stored once, avoiding update anomalies.",
+  "concepts": [
+   {
+    "h": "1NF — atomic values",
+    "p": "Each cell holds a single value; no comma-separated lists or repeating groups. Each row is unique."
+   },
+   {
+    "h": "2NF — no partial dependency",
+    "p": "Applies to composite keys: every non-key column must depend on the WHOLE key, not just part of it."
+   },
+   {
+    "h": "3NF — no transitive dependency",
+    "p": "Non-key columns depend only on the key, not on other non-key columns. (e.g. don't store city AND the zip that determines it in the same table.)"
+   },
+   {
+    "h": "When to denormalize",
+    "p": "Normalization avoids anomalies but needs joins. For read-heavy or analytics workloads you may deliberately denormalize (duplicate data) for speed."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Splitting a redundant table",
+    "code": {
+     "lang": "sql",
+     "text": "-- Unnormalized: customer name repeated on every order row\n-- orders(id, customer_name, customer_email, total)  -- update anomaly!\n\n-- Normalized: store the customer once, reference it\nCREATE TABLE customers (id SERIAL PRIMARY KEY, name TEXT, email TEXT);\nCREATE TABLE orders (\n  id SERIAL PRIMARY KEY,\n  customer_id INT REFERENCES customers(id),  -- no repeated name/email\n  total NUMERIC\n);"
+    },
+    "explanation": "Now changing a customer's email is a single UPDATE, not one per order — no risk of some rows going stale."
+   }
+  ],
+  "takeaways": [
+   "Normalize so each fact lives in exactly one place",
+   "1NF atomic → 2NF whole-key → 3NF no transitive deps",
+   "Denormalize deliberately for read performance, accepting redundancy"
+  ],
+  "pitfalls": [
+   "Over-normalizing until every query needs five joins",
+   "Storing derived/duplicated data without a plan to keep it in sync"
+  ]
+ },
+ {
+  "id": "null-handling",
+  "section": "Database",
+  "emoji": "⬜",
+  "title": "NULL handling",
+  "summary": "NULL means 'unknown / missing', not zero or empty string. It follows three-valued logic and surprises people constantly.",
+  "concepts": [
+   {
+    "h": "NULL is not a value",
+    "p": "It's the absence of one. NULL = NULL is NOT true — it's UNKNOWN. Use IS NULL / IS NOT NULL to test for it."
+   },
+   {
+    "h": "Three-valued logic",
+    "p": "Comparisons with NULL yield UNKNOWN, which WHERE treats as 'don't keep'. So salary > 100 silently drops rows where salary IS NULL."
+   },
+   {
+    "h": "Aggregates ignore NULL",
+    "p": "COUNT(col) skips NULLs (but COUNT(*) counts rows). AVG/SUM ignore NULLs, so AVG(bonus) ≠ SUM(bonus)/COUNT(*)."
+   },
+   {
+    "h": "COALESCE & NULLIF",
+    "p": "COALESCE(a, b, c) returns the first non-NULL. NULLIF(a, b) returns NULL if a = b. Use these to supply defaults."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Common NULL gotchas",
+    "code": {
+     "lang": "sql",
+     "text": "-- Wrong: never matches, even for NULL emails\nSELECT * FROM users WHERE email = NULL;\n-- Right:\nSELECT * FROM users WHERE email IS NULL;\n\n-- Supply a default for display\nSELECT name, COALESCE(phone, 'n/a') AS phone FROM users;\n\n-- NOT IN surprise: returns NO rows if the subquery yields a NULL\nSELECT * FROM users\nWHERE id NOT IN (SELECT manager_id FROM users); -- use NOT EXISTS instead"
+    }
+   }
+  ],
+  "takeaways": [
+   "NULL = unknown; test with IS NULL, never = NULL",
+   "NULL comparisons are UNKNOWN and get filtered out by WHERE",
+   "COALESCE supplies defaults; aggregates skip NULLs"
+  ],
+  "pitfalls": [
+   "= NULL instead of IS NULL",
+   "NOT IN with a NULL in the list returning zero rows",
+   "Assuming COUNT(column) counts every row (it skips NULLs)"
+  ]
+ }
+]

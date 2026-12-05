@@ -11,7 +11,7 @@ export const config = {
   // built frontend served in production: <repo>/frontend/dist
   distDir: resolve(__dirname, '..', '..', '..', 'frontend', 'dist'),
   // display order for the subject areas
-  subjectOrder: ['dsa', 'os', 'cn', 'oop', 'dbms'],
+  subjectOrder: ['dsa', 'os', 'cn', 'oop', 'dbms', 'dev'],
 };
 
 export default config;

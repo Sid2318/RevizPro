@@ -1,0 +1,7 @@
+{
+ "id": "dev",
+ "emoji": "🛠️",
+ "name": "Web Development",
+ "tagline": "Backend APIs, databases and ORMs with Node.js, Express, Prisma & Sequelize",
+ "color": "#10b981"
+}

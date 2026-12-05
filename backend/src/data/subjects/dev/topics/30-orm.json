@@ -1,0 +1,439 @@
+[
+ {
+  "id": "what-is-orm",
+  "section": "ORM",
+  "emoji": "🗺️",
+  "title": "What is an ORM?",
+  "summary": "An Object–Relational Mapper lets you work with database rows as normal objects in your language, generating the SQL for you.",
+  "concepts": [
+   {
+    "h": "Objects ↔ tables",
+    "p": "An ORM maps a class/model to a table, an instance to a row, and a property to a column. You call methods like user.save() instead of writing INSERT.",
+    "analogy": "A translator between your JS objects and the database's tables."
+   },
+   {
+    "h": "What it gives you",
+    "p": "Type safety, autocompletion, less boilerplate, migrations, and portability across databases. You think in terms of your domain, not SQL strings."
+   },
+   {
+    "h": "Popular Node ORMs",
+    "p": "Prisma (schema-first, generated typed client), Sequelize (mature, model classes), TypeORM, Drizzle. They differ in style but share the mapping idea."
+   },
+   {
+    "h": "It's a leaky abstraction",
+    "p": "The SQL is still there underneath. For performance you often need to know what queries the ORM emits (and sometimes drop to raw SQL)."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Same create, ORM vs raw SQL",
+    "codes": {
+     "prisma": "const user = await prisma.user.create({\n  data: { name: 'Ann', email: 'ann@x.com' },\n});",
+     "sequelize": "const user = await User.create({ name: 'Ann', email: 'ann@x.com' });",
+     "raw sql": "INSERT INTO users (name, email) VALUES ('Ann', 'ann@x.com');"
+    }
+   }
+  ],
+  "takeaways": [
+   "An ORM maps classes→tables, objects→rows, properties→columns",
+   "It generates SQL so you write less boilerplate and get type safety",
+   "It's a leaky abstraction — know the SQL underneath"
+  ],
+  "pitfalls": [
+   "Treating the ORM as magic and ignoring the queries it generates",
+   "Expecting one ORM style to fit every database feature"
+  ]
+ },
+ {
+  "id": "orm-vs-raw-sql",
+  "section": "ORM",
+  "emoji": "⚖️",
+  "title": "ORM vs raw SQL",
+  "summary": "ORMs speed up everyday CRUD and keep code type-safe; raw SQL gives full control for complex or performance-critical queries. Most real apps use both.",
+  "concepts": [
+   {
+    "h": "ORM strengths",
+    "p": "Fast development, type safety, protection from injection, automatic migrations, readable relationship loading. Great for standard CRUD and simple joins."
+   },
+   {
+    "h": "Raw SQL strengths",
+    "p": "Full power: window functions, CTEs, complex aggregations, database-specific features, and hand-tuned performance. Clearer for very complex queries."
+   },
+   {
+    "h": "The hybrid approach",
+    "p": "Use the ORM for 90% of CRUD, and drop to raw SQL (via the ORM's escape hatch) for the few heavy queries. Both can run in the same codebase."
+   },
+   {
+    "h": "Safety either way",
+    "p": "ORMs parameterize automatically. With raw SQL you must use parameters ($1, ?) yourself — never concatenate user input."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Dropping to raw SQL inside an ORM",
+    "codes": {
+     "prisma": "// Parameterized raw query — still injection-safe\nconst rows = await prisma.$queryRaw`\n  SELECT customer_id, SUM(total) AS spent\n  FROM orders GROUP BY customer_id HAVING SUM(total) > ${1000}`;",
+     "sequelize": "const [rows] = await sequelize.query(\n  'SELECT customer_id, SUM(total) AS spent FROM orders GROUP BY customer_id HAVING SUM(total) > :min',\n  { replacements: { min: 1000 } }\n);"
+    }
+   }
+  ],
+  "takeaways": [
+   "ORM = fast, safe CRUD; raw SQL = control for complex/perf-critical queries",
+   "Real apps mix both — ORM for most, raw SQL for the hard 10%",
+   "Parameterize raw SQL yourself; ORMs do it automatically"
+  ],
+  "pitfalls": [
+   "Forcing a very complex report through the ORM and fighting its API",
+   "Concatenating input into $queryRawUnsafe / manual strings (injection)"
+  ]
+ },
+ {
+  "id": "prisma-crud",
+  "section": "ORM",
+  "emoji": "▲",
+  "title": "Prisma CRUD operations",
+  "summary": "Prisma is schema-first: you define models in schema.prisma, generate a typed client, and call prisma.model.create/findMany/update/delete.",
+  "concepts": [
+   {
+    "h": "The schema",
+    "p": "schema.prisma declares your models and the datasource. prisma generate builds a fully typed client from it."
+   },
+   {
+    "h": "Create & read",
+    "p": "create({ data }) inserts. findMany({ where, select, orderBy, take, skip }) queries lists; findUnique finds by a unique field."
+   },
+   {
+    "h": "Update & delete",
+    "p": "update({ where, data }) edits by unique key; updateMany for bulk. delete({ where }) / deleteMany remove. upsert creates or updates."
+   },
+   {
+    "h": "select & include",
+    "p": "select picks specific fields; include pulls in related records. Shaping the result avoids over-fetching."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Model + full CRUD",
+    "codes": {
+     "schema.prisma": "model User {\n  id    Int    @id @default(autoincrement())\n  email String @unique\n  name  String?\n  posts Post[]\n}",
+     "crud.js": "// Create\nconst u = await prisma.user.create({ data: { email: 'a@x.com', name: 'Ann' } });\n// Read many with filter + paging\nconst users = await prisma.user.findMany({\n  where: { name: { contains: 'An' } },\n  orderBy: { id: 'desc' }, take: 10, skip: 0,\n});\n// Read one by unique field\nconst one = await prisma.user.findUnique({ where: { email: 'a@x.com' } });\n// Update\nawait prisma.user.update({ where: { id: u.id }, data: { name: 'Anna' } });\n// Upsert\nawait prisma.user.upsert({\n  where: { email: 'a@x.com' },\n  update: { name: 'Anna' }, create: { email: 'a@x.com', name: 'Anna' },\n});\n// Delete\nawait prisma.user.delete({ where: { id: u.id } });"
+    }
+   }
+  ],
+  "takeaways": [
+   "Prisma is schema-first: define models → prisma generate → typed client",
+   "create / findMany / findUnique / update / delete / upsert cover CRUD",
+   "Use select/include to shape exactly what you fetch"
+  ],
+  "pitfalls": [
+   "Forgetting to re-run prisma generate after editing the schema",
+   "Using findUnique on a non-unique field (only unique fields are allowed)"
+  ]
+ },
+ {
+  "id": "sequelize-basics",
+  "section": "ORM",
+  "emoji": "🔷",
+  "title": "Sequelize basics",
+  "summary": "Sequelize is a model-class ORM: you define models with data types, then call class methods like Model.create/findAll/update/destroy.",
+  "concepts": [
+   {
+    "h": "Defining a model",
+    "p": "sequelize.define('User', { fields with DataTypes }) or a class extending Model. It maps to a table (pluralized by default)."
+   },
+   {
+    "h": "Querying",
+    "p": "findAll({ where, order, limit, offset }) for lists, findByPk(id) / findOne({ where }) for one. Operators live under Op (Op.gt, Op.like)."
+   },
+   {
+    "h": "Writing",
+    "p": "create(values) inserts; instance.save() persists changes; update(values, { where }) for bulk; destroy({ where }) deletes."
+   },
+   {
+    "h": "Sync vs migrations",
+    "p": "sequelize.sync() can auto-create tables in dev, but production should use migrations (sequelize-cli) for controlled schema changes."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Define, then CRUD",
+    "code": {
+     "lang": "js",
+     "text": "const { Sequelize, DataTypes, Op } = require('sequelize');\nconst sequelize = new Sequelize(process.env.DATABASE_URL);\n\nconst User = sequelize.define('User', {\n  email: { type: DataTypes.STRING, unique: true, allowNull: false },\n  name:  { type: DataTypes.STRING },\n});\n\nawait User.create({ email: 'a@x.com', name: 'Ann' });        // create\nconst users = await User.findAll({                           // read\n  where: { name: { [Op.like]: 'An%' } },\n  order: [['id', 'DESC']], limit: 10,\n});\nconst u = await User.findByPk(1);                            // read one\nu.name = 'Anna'; await u.save();                             // update\nawait User.destroy({ where: { id: 1 } });                    // delete"
+    }
+   }
+  ],
+  "takeaways": [
+   "Sequelize models are classes with DataTypes fields",
+   "findAll/findByPk/findOne read; create/save/update/destroy write",
+   "Use Op.* for operators; use migrations (not sync) in production"
+  ],
+  "pitfalls": [
+   "Relying on sync({ force: true }) in production — it drops tables",
+   "Forgetting Op for operators (where: { age: { [Op.gt]: 18 } })"
+  ]
+ },
+ {
+  "id": "find-methods",
+  "section": "ORM",
+  "emoji": "🔍",
+  "title": "findUnique vs findFirst vs findMany",
+  "summary": "Three Prisma read methods with different guarantees: by unique key, first match, or all matches.",
+  "concepts": [
+   {
+    "h": "findUnique",
+    "p": "Looks up by a UNIQUE field or primary key (id, email). Returns the one record or null. Can only filter on unique columns — fastest, most precise."
+   },
+   {
+    "h": "findFirst",
+    "p": "Returns the FIRST record matching any where clause (+ optional orderBy). Works on non-unique conditions. Use it when you want one row from many possibilities."
+   },
+   {
+    "h": "findMany",
+    "p": "Returns an ARRAY of all matching records (empty array if none). Supports where, orderBy, take, skip for lists and pagination."
+   },
+   {
+    "h": "Choosing",
+    "p": "Known unique key → findUnique. 'Any one matching X, maybe sorted' → findFirst. A list → findMany."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Side by side",
+    "code": {
+     "lang": "js",
+     "text": "// By unique field -> one or null\nconst byEmail = await prisma.user.findUnique({ where: { email: 'a@x.com' } });\n\n// First match of a non-unique condition, newest first\nconst newestAdmin = await prisma.user.findFirst({\n  where: { role: 'admin' },\n  orderBy: { createdAt: 'desc' },\n});\n\n// All matches as an array (with paging)\nconst admins = await prisma.user.findMany({\n  where: { role: 'admin' }, take: 20, skip: 0,\n});"
+    },
+    "explanation": "findUnique would reject where: { role: 'admin' } because role isn't unique — that's exactly when you reach for findFirst."
+   }
+  ],
+  "takeaways": [
+   "findUnique: unique key, one-or-null, fastest",
+   "findFirst: first match of any condition, supports orderBy",
+   "findMany: an array of all matches, supports pagination"
+  ],
+  "pitfalls": [
+   "Using findUnique with a non-unique filter (not allowed)",
+   "Expecting findMany to return null — it returns [] when nothing matches"
+  ]
+ },
+ {
+  "id": "relationships",
+  "section": "ORM",
+  "emoji": "🔗",
+  "title": "Relationships",
+  "summary": "ORMs model one-to-one, one-to-many and many-to-many links between records, and let you read related data together.",
+  "concepts": [
+   {
+    "h": "One-to-many",
+    "p": "A user has many posts; a post belongs to one user. Modeled with a foreign key on the 'many' side (post.authorId)."
+   },
+   {
+    "h": "Many-to-many",
+    "p": "A post has many tags, a tag has many posts. Needs a join table. Prisma manages an implicit join table; Sequelize uses belongsToMany with through."
+   },
+   {
+    "h": "One-to-one",
+    "p": "A user has one profile. A unique foreign key enforces the single link."
+   },
+   {
+    "h": "Loading related data",
+    "p": "Prisma uses include; Sequelize uses include with the model. This fetches parents and children in a controlled way."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Define relations and fetch together",
+    "codes": {
+     "schema.prisma": "model User {\n  id    Int    @id @default(autoincrement())\n  posts Post[]\n}\nmodel Post {\n  id       Int  @id @default(autoincrement())\n  author   User @relation(fields: [authorId], references: [id])\n  authorId Int\n}",
+     "prisma.js": "// Fetch users WITH their posts (one query graph)\nconst usersWithPosts = await prisma.user.findMany({\n  include: { posts: true },\n});",
+     "sequelize.js": "User.hasMany(Post, { foreignKey: 'authorId' });\nPost.belongsTo(User, { foreignKey: 'authorId' });\nconst users = await User.findAll({ include: Post });"
+    }
+   }
+  ],
+  "takeaways": [
+   "One-to-many = FK on the many side; many-to-many = join table",
+   "Prisma loads relations with include; Sequelize with include + associations",
+   "Declare associations (hasMany/belongsTo) before you can include them"
+  ],
+  "pitfalls": [
+   "Forgetting to declare the association, so include throws",
+   "Over-including deep relations and fetching far more than you need"
+  ]
+ },
+ {
+  "id": "migrations",
+  "section": "ORM",
+  "emoji": "📜",
+  "title": "Migrations",
+  "summary": "Version-controlled, incremental changes to your database schema — so every environment and teammate gets the same structure, repeatably.",
+  "concepts": [
+   {
+    "h": "Why migrations",
+    "p": "The schema evolves (new column, new table). Migrations record each change as a file you commit, so dev/staging/prod stay in sync and changes are reviewable and reversible."
+   },
+   {
+    "h": "Prisma Migrate",
+    "p": "Edit schema.prisma, run prisma migrate dev --name add_x. Prisma diffs the schema, writes a SQL migration file, and applies it. prisma migrate deploy applies pending ones in prod."
+   },
+   {
+    "h": "Sequelize migrations",
+    "p": "sequelize-cli generates migration files with up() (apply) and down() (revert). db:migrate runs them; db:migrate:undo reverts."
+   },
+   {
+    "h": "Forward-only discipline",
+    "p": "Never edit an already-applied migration — write a new one. Keep migrations small and backward-compatible for zero-downtime deploys."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Commands and a Sequelize migration file",
+    "codes": {
+     "prisma (cli)": "# after editing schema.prisma\nnpx prisma migrate dev --name add_role_to_user   # dev: create + apply\nnpx prisma migrate deploy                         # prod: apply pending",
+     "sequelize migration": "module.exports = {\n  async up(queryInterface, Sequelize) {\n    await queryInterface.addColumn('Users', 'role', {\n      type: Sequelize.STRING, allowNull: false, defaultValue: 'user',\n    });\n  },\n  async down(queryInterface) {\n    await queryInterface.removeColumn('Users', 'role');\n  },\n};"
+    }
+   }
+  ],
+  "takeaways": [
+   "Migrations are committed, incremental, repeatable schema changes",
+   "Prisma: migrate dev (local) / migrate deploy (prod); Sequelize: up()/down()",
+   "Never edit an applied migration — add a new one"
+  ],
+  "pitfalls": [
+   "Using db push / sync to change prod schema instead of migrations",
+   "Writing a migration with no down() / no rollback path"
+  ]
+ },
+ {
+  "id": "orm-transactions",
+  "section": "ORM",
+  "emoji": "💳",
+  "title": "Transactions (in ORMs)",
+  "summary": "ORMs expose transactions so multiple writes commit together or roll back together — the same ACID guarantee, with a nicer API.",
+  "concepts": [
+   {
+    "h": "Prisma interactive transaction",
+    "p": "prisma.$transaction(async (tx) => { ... }) runs your callback; if it throws, everything rolls back. Use tx (not prisma) for the enclosed queries."
+   },
+   {
+    "h": "Prisma batch transaction",
+    "p": "prisma.$transaction([q1, q2]) runs an array of queries atomically when they don't depend on each other's results."
+   },
+   {
+    "h": "Sequelize transaction",
+    "p": "sequelize.transaction(async (t) => { ... }) (managed) auto-commits/rolls back. Pass { transaction: t } to each query inside."
+   },
+   {
+    "h": "Keep them short",
+    "p": "A transaction holds locks. Do only DB work inside; avoid external HTTP calls or long computation that would hold locks and cause contention."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Atomic transfer in both ORMs",
+    "codes": {
+     "prisma": "await prisma.$transaction(async (tx) => {\n  await tx.account.update({ where: { id: 'A' }, data: { balance: { decrement: 100 } } });\n  await tx.account.update({ where: { id: 'B' }, data: { balance: { increment: 100 } } });\n}); // throw anywhere -> both roll back",
+     "sequelize": "await sequelize.transaction(async (t) => {\n  await Account.decrement('balance', { by: 100, where: { id: 'A' }, transaction: t });\n  await Account.increment('balance', { by: 100, where: { id: 'B' }, transaction: t });\n});"
+    }
+   }
+  ],
+  "takeaways": [
+   "Wrap related writes in a transaction so they commit/rollback together",
+   "Prisma: $transaction (interactive or array); Sequelize: sequelize.transaction",
+   "Pass the tx/t handle to every query inside the transaction"
+  ],
+  "pitfalls": [
+   "Using the global client instead of the tx handle inside the transaction",
+   "Holding a transaction open across slow external calls"
+  ]
+ },
+ {
+  "id": "n-plus-one",
+  "section": "ORM",
+  "emoji": "➕",
+  "title": "The N+1 query problem",
+  "summary": "A classic ORM performance trap: 1 query to fetch a list, then N more queries to fetch each item's relation — N+1 round trips instead of 1 or 2.",
+  "concepts": [
+   {
+    "h": "How it happens",
+    "p": "You fetch N users (1 query), then loop and lazily access user.posts, firing one query per user. 100 users = 101 queries.",
+    "analogy": "Making 100 separate trips to the store instead of one trip with a full list."
+   },
+   {
+    "h": "The fix: eager load",
+    "p": "Tell the ORM to fetch the relations up front — Prisma include, Sequelize include. The ORM then uses one query (or a small constant number) instead of N."
+   },
+   {
+    "h": "Spotting it",
+    "p": "Enable query logging. A burst of near-identical SELECTs differing only by id is the signature of N+1."
+   },
+   {
+    "h": "Other fixes",
+    "p": "Batch with WHERE id IN (...), use a DataLoader to coalesce requests (common in GraphQL), or a join/raw query for complex cases."
+   }
+  ],
+  "examples": [
+   {
+    "title": "N+1 vs eager loading",
+    "code": {
+     "lang": "js",
+     "text": "// ❌ N+1: 1 query for users, then 1 per user for posts\nconst users = await prisma.user.findMany();\nfor (const u of users) {\n  u.posts = await prisma.post.findMany({ where: { authorId: u.id } }); // N queries\n}\n\n// ✅ Eager load: the ORM fetches posts alongside users\nconst usersWithPosts = await prisma.user.findMany({\n  include: { posts: true },\n});"
+    }
+   }
+  ],
+  "takeaways": [
+   "N+1 = 1 list query + N relation queries in a loop",
+   "Fix by eager-loading relations (include) instead of lazy per-item",
+   "Turn on query logging to detect repeated SELECTs"
+  ],
+  "pitfalls": [
+   "Accessing a relation inside a loop without including it",
+   "Not noticing until production, where N is large"
+  ]
+ },
+ {
+  "id": "lazy-vs-eager",
+  "section": "ORM",
+  "emoji": "🐢",
+  "title": "Lazy loading vs Eager loading",
+  "summary": "Two strategies for when related data is fetched: lazy fetches on first access (more queries), eager fetches up front with the parent (fewer queries).",
+  "concepts": [
+   {
+    "h": "Lazy loading",
+    "p": "Related records load only when you access them. Saves work if you never touch the relation, but causes N+1 when you access it in a loop.",
+    "analogy": "Ordering dessert only if and when you decide you want it."
+   },
+   {
+    "h": "Eager loading",
+    "p": "Related records are fetched together with the parent in the same query/round trip (include). Best when you KNOW you'll need them.",
+    "analogy": "Ordering the full meal upfront so everything arrives together."
+   },
+   {
+    "h": "Trade-off",
+    "p": "Eager = fewer round trips but may over-fetch data you don't use. Lazy = minimal data but risks many round trips. Choose per use-case."
+   },
+   {
+    "h": "In practice",
+    "p": "Prisma is explicit: nothing loads unless you include/select it (effectively eager-on-demand). Sequelize supports both lazy (instance.getPosts()) and eager (include)."
+   }
+  ],
+  "examples": [
+   {
+    "title": "Sequelize: lazy vs eager",
+    "code": {
+     "lang": "js",
+     "text": "// Eager: posts come with the user, one query graph\nconst user = await User.findByPk(1, { include: Post });\nconsole.log(user.Posts);\n\n// Lazy: fetched only when you ask, a separate query now\nconst u = await User.findByPk(1);\nconst posts = await u.getPosts(); // extra round trip here"
+    }
+   }
+  ],
+  "takeaways": [
+   "Lazy loads relations on access; eager loads them with the parent",
+   "Eager (include) when you'll use the relation; lazy when you might not",
+   "Eager avoids N+1; lazy avoids over-fetching"
+  ],
+  "pitfalls": [
+   "Lazy loading inside a loop → N+1",
+   "Eager loading large relations you don't actually use"
+  ]
+ }
+]

@@ -1,0 +1,154 @@
+{
+ "sections": [
+  {
+   "title": "HTTP methods",
+   "items": [
+    ["GET", "read; safe + idempotent; no body; cacheable"],
+    ["POST", "create / action; has body; NOT idempotent"],
+    ["PUT", "replace whole resource; idempotent"],
+    ["PATCH", "partial update; only sent fields change"],
+    ["DELETE", "remove; idempotent"]
+   ]
+  },
+  {
+   "title": "Status codes",
+   "items": [
+    ["200 / 201 / 204", "OK / Created / No Content"],
+    ["400", "bad request (malformed input)"],
+    ["401 vs 403", "not authenticated vs not allowed"],
+    ["404 / 409", "not found / conflict (duplicate)"],
+    ["429", "too many requests (rate limit)"],
+    ["500 / 503", "server error / unavailable"]
+   ]
+  },
+  {
+   "title": "Request anatomy",
+   "items": [
+    ["Route param", "req.params — which resource (/users/:id)"],
+    ["Query param", "req.query — filter/sort/paginate (?page=2)"],
+    ["Body", "req.body — payload (needs express.json())"],
+    ["Headers", "metadata: Content-Type, Authorization, Accept"],
+    ["Content-Type", "application/json, form-urlencoded, multipart"]
+   ]
+  },
+  {
+   "title": "Express essentials",
+   "items": [
+    ["Middleware", "(req, res, next) runs in order; call next()"],
+    ["Error handler", "(err, req, res, next) — 4 args, registered last"],
+    ["Body parser", "app.use(express.json())"],
+    ["Auth guard", "middleware → 401 if no/invalid token"],
+    ["Role guard", "middleware → 403 if role not allowed"]
+   ]
+  },
+  {
+   "title": "Auth",
+   "items": [
+    ["AuthN", "who are you (identity) → 401"],
+    ["AuthZ", "what may you do (permission) → 403"],
+    ["Passwords", "hash with bcrypt/argon2, never plaintext"],
+    ["Session", "stateful; server stores, cookie holds id"],
+    ["JWT", "stateless signed token; hard to revoke early"]
+   ]
+  },
+  {
+   "title": "CORS & async",
+   "items": [
+    ["CORS", "browser-only; server sets Allow-Origin headers"],
+    ["Preflight", "OPTIONS for PUT/DELETE/custom headers"],
+    ["Promise", "pending → fulfilled / rejected"],
+    ["async/await", "returns a Promise; await pauses, not blocks"],
+    ["Promise.all", "run independent awaits in parallel"]
+   ]
+  },
+  {
+   "title": "SQL — keys & CRUD",
+   "items": [
+    ["Primary key", "unique + NOT NULL; one per table"],
+    ["Foreign key", "references another PK; integrity + cascade"],
+    ["INSERT ... RETURNING", "create + get generated id"],
+    ["UPDATE/DELETE", "ALWAYS add WHERE"],
+    ["Parameterize", "$1 / ? — never concatenate input"]
+   ]
+  },
+  {
+   "title": "SQL — querying",
+   "items": [
+    ["WHERE", "filter rows (no aggregates)"],
+    ["GROUP BY", "bucket rows; aggregate per group"],
+    ["HAVING", "filter groups (aggregates OK)"],
+    ["INNER JOIN", "matches in both tables"],
+    ["LEFT JOIN", "all left + NULLs for missing right"],
+    ["Logical order", "FROM→WHERE→GROUP→HAVING→SELECT→ORDER→LIMIT"]
+   ]
+  },
+  {
+   "title": "SQL — integrity & NULL",
+   "items": [
+    ["Index", "B-tree: O(n) scan → O(log n); slows writes"],
+    ["Constraints", "NOT NULL, UNIQUE, CHECK, FK"],
+    ["Transaction", "BEGIN → COMMIT / ROLLBACK (all-or-nothing)"],
+    ["ACID", "Atomic, Consistent, Isolated, Durable"],
+    ["NULL", "unknown; use IS NULL, not = NULL"],
+    ["COALESCE", "first non-NULL value (default)"]
+   ]
+  },
+  {
+   "title": "ORM core",
+   "items": [
+    ["ORM", "maps class→table, object→row, prop→column"],
+    ["ORM vs raw SQL", "ORM for CRUD, raw SQL for complex/perf"],
+    ["Prisma", "schema-first; prisma generate → typed client"],
+    ["Sequelize", "model classes; DataTypes; Op.* operators"],
+    ["Migrations", "committed, incremental schema changes"]
+   ]
+  },
+  {
+   "title": "Prisma finders",
+   "items": [
+    ["findUnique", "by unique key; one or null"],
+    ["findFirst", "first match of any where; supports orderBy"],
+    ["findMany", "array of all matches; take/skip paging"],
+    ["include", "eager-load relations"],
+    ["$transaction", "atomic multi-write (use tx handle)"]
+   ]
+  },
+  {
+   "title": "ORM performance",
+   "items": [
+    ["N+1", "1 list query + N relation queries in a loop"],
+    ["Fix N+1", "eager-load with include (1–2 queries)"],
+    ["Lazy", "load relation on access; risks N+1"],
+    ["Eager", "load with parent; may over-fetch"],
+    ["Relationships", "1:N = FK on many side; M:N = join table"]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "PUT vs PATCH",
+   "rows": [
+    ["PUT", "send the WHOLE object; missing fields reset"],
+    ["PATCH", "send only changed fields; rest preserved"]
+   ]
+  },
+  {
+   "title": "401 vs 403",
+   "rows": [
+    ["401 Unauthorized", "not authenticated — who are you?"],
+    ["403 Forbidden", "authenticated but not allowed"]
+   ]
+  },
+  {
+   "title": "Prisma vs Sequelize (quick map)",
+   "rows": [
+    ["Create", "prisma.m.create / Model.create"],
+    ["Read one", "findUnique / findByPk"],
+    ["Read many", "findMany / findAll"],
+    ["Update", "update / instance.save or update"],
+    ["Delete", "delete / destroy"],
+    ["Eager load", "include: {rel} / include: Model"]
+   ]
+  }
+ ]
+}

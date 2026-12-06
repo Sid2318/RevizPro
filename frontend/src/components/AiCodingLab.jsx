@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { byId, REPOS } from '../data/repos.js';
+import { byId, REPOS } from '../data/repos.jsx';
 import { runProject } from '../repoengine.js';
 import { aiReply } from '../aiengine.js';
 import CodeEditor from './CodeEditor.jsx';

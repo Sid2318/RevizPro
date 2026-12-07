@@ -14,7 +14,7 @@ import AiCodingLab from './components/AiCodingLab.jsx';
 import CheatHub from './components/CheatHub.jsx';
 import OAHome from './components/OAHome.jsx';
 import OADetail from './components/OADetail.jsx';
-import { AI_META, REPOS } from './data/repos.js';
+import { AI_META, REPOS } from './data/repos.jsx';
 import Logo from './components/Logo.jsx';
 
 const useHash = () => {

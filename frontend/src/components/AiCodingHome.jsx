@@ -1,5 +1,5 @@
 import React from 'react';
-import { AI_META, INTRO, HOW_TO, RULES, REPOS } from '../data/repos.js';
+import { AI_META, INTRO, HOW_TO, RULES, REPOS } from '../data/repos.jsx';
 
 export default function AiCodingHome() {
   return (

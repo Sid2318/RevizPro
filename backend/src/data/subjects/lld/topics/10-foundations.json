@@ -1,0 +1,179 @@
+[
+ {
+  "id": "solid",
+  "section": "Foundations",
+  "emoji": "🧱",
+  "title": "SOLID Principles",
+  "summary": "Five rules that keep classes small, swappable and easy to change without breaking callers.",
+  "concepts": [
+   { "h": "Why SOLID", "p": "Low-level design is judged on how cleanly responsibilities are split. SOLID is the shared vocabulary interviewers use to talk about good class design." },
+   { "h": "S - Single Responsibility", "p": "A class should have one reason to change. Mixing persistence, business rules and formatting in one class means every unrelated change risks the others.", "analogy": "A chef cooks; a cashier bills. One person doing both drops plates." },
+   { "h": "O - Open/Closed", "p": "Open for extension, closed for modification. Add new behaviour by adding a new class, not by editing a working one with more if/else branches." },
+   { "h": "L - Liskov Substitution", "p": "A subclass must work anywhere its parent is expected. If Square extends Rectangle but breaks setWidth, callers get surprises." },
+   { "h": "I - Interface Segregation", "p": "Prefer many small interfaces over one fat one. A Printer should not be forced to implement scan() just because it implements a giant Machine interface." },
+   { "h": "D - Dependency Inversion", "p": "Depend on abstractions, not concretions. High-level code talks to a PaymentGateway interface, not directly to StripeClient, so you can swap the implementation." }
+  ],
+  "visuals": [
+   {
+    "title": "Open/Closed + Dependency Inversion in action",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 360],
+     "nodes": [
+      { "id": "Checkout", "x": 320, "y": 55, "label": "Checkout", "shape": "box", "w": 180, "h": 42, "sub": ["total(amt, Discount)"] },
+      { "id": "Discount", "x": 320, "y": 175, "label": "<<interface>> Discount", "shape": "box", "w": 200, "h": 42, "sub": ["apply(amt)"] },
+      { "id": "NoDiscount", "x": 120, "y": 300, "label": "NoDiscount", "shape": "box", "w": 130, "h": 40 },
+      { "id": "PercentOff", "x": 320, "y": 300, "label": "PercentOff", "shape": "box", "w": 130, "h": 40 },
+      { "id": "BOGO", "x": 520, "y": 300, "label": "BuyOneGetOne", "shape": "box", "w": 150, "h": 40 }
+     ],
+     "edges": [
+      { "from": "Checkout", "to": "Discount", "label": "depends on", "directed": true },
+      { "from": "NoDiscount", "to": "Discount", "label": "implements", "directed": true, "dashed": true },
+      { "from": "PercentOff", "to": "Discount", "label": "implements", "directed": true, "dashed": true },
+      { "from": "BOGO", "to": "Discount", "label": "implements", "directed": true, "dashed": true }
+     ]
+    },
+    "frames": [
+     { "note": "Checkout depends on the Discount abstraction, not on any concrete discount (Dependency Inversion).", "states": { "Checkout": "current", "Discount": "active" }, "edgeStates": { "Checkout-Discount": "active" } },
+     { "note": "Existing discounts implement the interface and plug straight in.", "states": { "Discount": "active", "NoDiscount": "active", "PercentOff": "active" }, "edgeStates": { "NoDiscount-Discount": "active", "PercentOff-Discount": "active" } },
+     { "note": "Need a new rule? Add BuyOneGetOne as a NEW class. Checkout is never edited - that is Open/Closed.", "states": { "BOGO": "new", "Checkout": "done" }, "edgeStates": { "BOGO-Discount": "active" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Open/Closed with a strategy",
+    "problem": "Add new discount types without editing the checkout.",
+    "codes": {
+     "java": "interface Discount { double apply(double amt); }\n\nclass NoDiscount implements Discount {\n  public double apply(double a) { return a; }\n}\nclass PercentOff implements Discount {\n  private final double p;\n  PercentOff(double p) { this.p = p; }\n  public double apply(double a) { return a * (1 - p); }\n}\n\nclass Checkout {\n  double total(double amt, Discount d) { return d.apply(amt); }\n}",
+     "python": "from abc import ABC, abstractmethod\n\nclass Discount(ABC):\n    @abstractmethod\n    def apply(self, amt: float) -> float: ...\n\nclass NoDiscount(Discount):\n    def apply(self, amt): return amt\n\nclass PercentOff(Discount):\n    def __init__(self, p): self.p = p\n    def apply(self, amt): return amt * (1 - self.p)\n\nclass Checkout:\n    def total(self, amt, d: Discount): return d.apply(amt)"
+    },
+    "explanation": "Adding a BuyOneGetOne discount is a new class, not an edit to Checkout. That is Open/Closed plus Dependency Inversion in one small pattern."
+   }
+  ],
+  "takeaways": [
+   "Name the principle you are using when you justify a class split in an interview.",
+   "SRP drives the class list; DIP drives the interfaces between them.",
+   "Over-applying SOLID creates needless abstraction - apply it where change is likely."
+  ],
+  "pitfalls": [
+   "Turning every class into an interface 'just in case' - add abstractions where variation actually exists.",
+   "Confusing SRP (one reason to change) with 'one method per class'."
+  ]
+ },
+ {
+  "id": "relationships",
+  "section": "Foundations",
+  "emoji": "🔗",
+  "title": "UML Relationships",
+  "summary": "Association, aggregation, composition and inheritance - the arrows you draw and defend in an LLD round.",
+  "concepts": [
+   { "h": "Association", "p": "A 'uses / knows' link. A Driver uses a Car; both can exist independently. The weakest relationship." },
+   { "h": "Aggregation", "p": "A 'has-a' whole/part where parts outlive the whole. A Team has Players, but players exist if the team disbands.", "analogy": "A playlist has songs; deleting the playlist keeps the songs." },
+   { "h": "Composition", "p": "A stronger 'has-a' where parts die with the whole. A House has Rooms; destroy the house and the rooms are gone too.", "analogy": "An order has order-lines; the lines make no sense without the order." },
+   { "h": "Inheritance", "p": "An 'is-a' link. A Car is a Vehicle. Powerful but rigid - prefer composition when behaviour needs to vary at runtime." },
+   { "h": "Dependency", "p": "A transient 'needs briefly' link, usually a method parameter. A ReportService depends on a Clock passed into generate()." }
+  ],
+  "visuals": [
+   {
+    "title": "Vehicle class relationships",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 360],
+     "nodes": [
+      { "id": "Vehicle", "x": 320, "y": 60, "label": "Vehicle", "shape": "box", "w": 160, "h": 40, "sub": ["+ id", "+ start()"] },
+      { "id": "Car", "x": 200, "y": 190, "label": "Car", "shape": "box", "w": 150, "h": 40, "sub": ["is-a Vehicle"] },
+      { "id": "Engine", "x": 460, "y": 190, "label": "Engine", "shape": "box", "w": 150, "h": 40, "sub": ["part of Car"] },
+      { "id": "Driver", "x": 200, "y": 310, "label": "Driver", "shape": "box", "w": 150, "h": 40, "sub": ["uses a Car"] }
+     ],
+     "edges": [
+      { "from": "Car", "to": "Vehicle", "label": "is-a", "directed": true },
+      { "from": "Car", "to": "Engine", "label": "has-a (composition)", "directed": true },
+      { "from": "Driver", "to": "Car", "label": "uses", "directed": true, "dashed": true }
+     ]
+    },
+    "frames": [
+     { "note": "Car is-a Vehicle: inheritance. Car can be used anywhere a Vehicle is expected.", "states": { "Car": "current", "Vehicle": "active" }, "edgeStates": { "Car-Vehicle": "active" } },
+     { "note": "Car has-a Engine via composition: the engine is created and destroyed with the car.", "states": { "Car": "current", "Engine": "active" }, "edgeStates": { "Car-Engine": "active" } },
+     { "note": "Driver uses a Car: a plain association (dashed), both live independently.", "states": { "Driver": "current", "Car": "active" }, "edgeStates": { "Driver-Car": "active" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Composition vs inheritance for behaviour",
+    "problem": "A Car needs different engines without a subclass explosion (DieselCar, ElectricCar, HybridCar...).",
+    "codes": {
+     "java": "interface Engine { void start(); }\nclass Diesel implements Engine { public void start() {} }\nclass Electric implements Engine { public void start() {} }\n\nclass Car {            // composition: Car HAS-A Engine\n  private final Engine engine;\n  Car(Engine engine) { this.engine = engine; }\n  void drive() { engine.start(); }\n}\n// new Car(new Electric()) - swap behaviour at runtime, no new subclass."
+    },
+    "explanation": "Composition lets one Car class support any engine. Inheritance would force a new subclass per engine type - the thing LSP and OCP warn against."
+   }
+  ],
+  "takeaways": [
+   "Prefer composition over inheritance when behaviour varies at runtime.",
+   "Composition = parts die with the whole; aggregation = parts outlive it.",
+   "In an interview, state the relationship and defend why (lifetime and substitutability)."
+  ]
+ },
+ {
+  "id": "design-patterns",
+  "section": "Foundations",
+  "emoji": "🧩",
+  "title": "Design Patterns Overview",
+  "summary": "The three families of Gang-of-Four patterns and the handful you actually reach for in LLD rounds.",
+  "concepts": [
+   { "h": "What a pattern is", "p": "A named, reusable solution to a recurring design problem. Patterns are a vocabulary - saying 'use a Strategy here' conveys a whole design in two words.", "analogy": "Like chess openings: known-good moves you adapt, not memorise blindly." },
+   { "h": "Creational", "p": "How objects are made. Factory (create by type without new everywhere), Builder (assemble complex objects step by step), Singleton (one shared instance - use sparingly)." },
+   { "h": "Structural", "p": "How objects are composed. Adapter (make an incompatible interface fit), Decorator (add behaviour by wrapping), Facade (one simple front over a messy subsystem)." },
+   { "h": "Behavioral", "p": "How objects interact. Strategy (swap an algorithm at runtime), Observer (notify many listeners), State (behaviour changes with internal state)." },
+   { "h": "Don't over-pattern", "p": "Reach for a pattern when real variation or duplication appears, not pre-emptively. The wrong pattern is worse than none." }
+  ],
+  "visuals": [
+   {
+    "title": "The three pattern families",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 340],
+     "nodes": [
+      { "id": "Root", "x": 320, "y": 50, "label": "GoF Patterns", "shape": "box", "w": 170, "h": 40 },
+      { "id": "Create", "x": 130, "y": 170, "label": "Creational", "shape": "box", "w": 150, "h": 40, "sub": ["Factory", "Builder", "Singleton"] },
+      { "id": "Struct", "x": 320, "y": 170, "label": "Structural", "shape": "box", "w": 150, "h": 40, "sub": ["Adapter", "Decorator", "Facade"] },
+      { "id": "Behav", "x": 510, "y": 170, "label": "Behavioral", "shape": "box", "w": 150, "h": 40, "sub": ["Strategy", "Observer", "State"] }
+     ],
+     "edges": [
+      { "from": "Root", "to": "Create", "directed": true },
+      { "from": "Root", "to": "Struct", "directed": true },
+      { "from": "Root", "to": "Behav", "directed": true }
+     ]
+    },
+    "frames": [
+     { "note": "GoF patterns split into three families by what problem they solve.", "states": { "Root": "current" } },
+     { "note": "Creational: control how objects are built.", "states": { "Create": "active" }, "edgeStates": { "Root-Create": "active" } },
+     { "note": "Structural: control how objects are wired together.", "states": { "Struct": "active" }, "edgeStates": { "Root-Struct": "active" } },
+     { "note": "Behavioral: control how objects talk and vary behaviour - the ones that show up most in LLD.", "states": { "Behav": "current" }, "edgeStates": { "Root-Behav": "active" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Factory: create by type without scattering 'new'",
+    "problem": "Build the right Shape from a string without if/else all over the codebase.",
+    "codes": {
+     "java": "interface Shape { double area(); }\nclass Circle implements Shape { double r; Circle(double r){this.r=r;} public double area(){return Math.PI*r*r;} }\nclass Square implements Shape { double s; Square(double s){this.s=s;} public double area(){return s*s;} }\n\nclass ShapeFactory {\n  static Shape create(String type, double size) {\n    return switch (type) {\n      case \"circle\" -> new Circle(size);\n      case \"square\" -> new Square(size);\n      default -> throw new IllegalArgumentException(type);\n    };\n  }\n}",
+     "python": "from abc import ABC, abstractmethod\nimport math\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...\n\nclass Circle(Shape):\n    def __init__(self, r): self.r = r\n    def area(self): return math.pi * self.r ** 2\n\nclass Square(Shape):\n    def __init__(self, s): self.s = s\n    def area(self): return self.s ** 2\n\ndef shape_factory(kind, size):\n    return {'circle': Circle, 'square': Square}[kind](size)"
+    },
+    "explanation": "Creation logic lives in one place. Callers ask the factory for a Shape and never touch concrete constructors - easy to extend, easy to test."
+   }
+  ],
+  "takeaways": [
+   "Learn Strategy, Observer, State, Factory and Decorator well - they cover most LLD rounds.",
+   "Patterns are a vocabulary: name the pattern to convey a whole design fast.",
+   "Behavioral patterns pair naturally with SOLID (Strategy = Open/Closed).",
+   "Apply patterns in response to real variation, never pre-emptively."
+  ],
+  "pitfalls": [
+   "Forcing a Singleton where a plain injected dependency would be cleaner and testable.",
+   "Naming a pattern you can't justify - interviewers will ask why."
+  ]
+ }
+]

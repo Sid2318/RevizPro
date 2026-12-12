@@ -1,0 +1,59 @@
+[
+ {
+  "topic": "Design Patterns",
+  "q": "Strategy, Observer and State belong to which family of GoF patterns?",
+  "options": ["Creational", "Structural", "Behavioral", "Functional"],
+  "answer": 2,
+  "explain": "Behavioral patterns govern how objects interact and vary behaviour at runtime."
+ },
+ {
+  "topic": "Design Patterns",
+  "q": "You need to add logging and compression to a stream by wrapping it in layers. Which pattern fits?",
+  "options": ["Singleton", "Decorator", "Factory", "Observer"],
+  "answer": 1,
+  "explain": "Decorator adds behaviour by wrapping an object with the same interface, stackable in layers."
+ },
+ {
+  "topic": "Design Patterns",
+  "q": "Which pattern pairs most directly with the Open/Closed principle for swapping algorithms?",
+  "options": ["Strategy", "Adapter", "Singleton", "Facade"],
+  "answer": 0,
+  "explain": "Strategy lets you add a new algorithm as a new class without editing the context - exactly Open/Closed."
+ },
+ {
+  "topic": "Vending Machine",
+  "q": "Why is the State pattern preferred over a status flag with if/else in a vending machine?",
+  "options": [
+   "It uses less memory",
+   "Each state owns its own behaviour, so adding a state doesn't edit the others",
+   "It removes the need for inventory",
+   "It makes coins optional"
+  ],
+  "answer": 1,
+  "explain": "One class per state keeps transitions explicit and makes the design Open/Closed."
+ },
+ {
+  "topic": "Vending Machine",
+  "q": "In the State design, what should each action method typically return?",
+  "options": [
+   "A boolean success flag",
+   "The next State the machine should be in",
+   "The remaining balance",
+   "Nothing (void)"
+  ],
+  "answer": 1,
+  "explain": "Returning the next state keeps transitions in one place and easy to follow."
+ },
+ {
+  "topic": "Tic-Tac-Toe",
+  "q": "To check a win in O(1) per move on an N x N board, you should:",
+  "options": [
+   "Rescan the whole board each move",
+   "Keep running per-row, per-column and diagonal counters",
+   "Store every past board state",
+   "Only check after the board is full"
+  ],
+  "answer": 1,
+  "explain": "Using +1/-1 counters per row, column and the two diagonals, a magnitude of N signals a win in O(1)."
+ }
+]

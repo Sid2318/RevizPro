@@ -1,0 +1,45 @@
+{
+ "sections": [
+  {
+   "title": "Percentages & profit",
+   "items": [
+    ["% change", "(new - old) / old * 100"],
+    ["Successive %", "multiply factors: +20% then -20% = 0.96"],
+    ["Profit%", "(SP - CP) / CP * 100 (base = cost)"],
+    ["Discount%", "on marked price, not cost"],
+    ["Handy fractions", "25%=1/4, 20%=1/5, 12.5%=1/8"]
+   ]
+  },
+  {
+   "title": "Speed, time & work",
+   "items": [
+    ["Core", "distance = speed x time"],
+    ["km/h -> m/s", "multiply by 5/18"],
+    ["Avg speed (equal dist)", "2ab / (a + b) (harmonic)"],
+    ["Work", "rate = 1/time; add rates"],
+    ["Relative speed", "add approaching, subtract chasing"]
+   ]
+  },
+  {
+   "title": "Verbal & reasoning",
+   "items": [
+    ["Comprehension", "read question stems first"],
+    ["Inference", "must follow necessarily, not just plausibly"],
+    ["Assumption", "unstated premise; use the negation test"],
+    ["Strengthen/weaken", "add support / add alternative cause"],
+    ["Trap options", "too extreme, out of scope, or off-question"]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "Number series cues",
+   "rows": [
+    ["Constant difference", "arithmetic: +k each step"],
+    ["Constant ratio", "geometric: *k each step"],
+    ["Growing difference", "quadratic, e.g. n(n+1)"],
+    ["Alternating", "two interleaved series"]
+   ]
+  }
+ ]
+}

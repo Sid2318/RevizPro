@@ -1,0 +1,134 @@
+[
+ {
+  "topic": "SOLID",
+  "q": "The 'O' in SOLID says software entities should be:",
+  "options": [
+   "Open for modification, closed for extension",
+   "Open for extension, closed for modification",
+   "Open to everyone via public fields",
+   "Closed to inheritance entirely"
+  ],
+  "answer": 1,
+  "explain": "Open/Closed: add behaviour by adding new code (a new class/strategy), not by editing working code."
+ },
+ {
+  "topic": "SOLID",
+  "q": "A Square subclass of Rectangle breaks callers that set width and height independently. Which principle is violated?",
+  "options": [
+   "Single Responsibility",
+   "Interface Segregation",
+   "Liskov Substitution",
+   "Dependency Inversion"
+  ],
+  "answer": 2,
+  "explain": "Liskov: a subtype must be usable anywhere the base type is. Square changes Rectangle's expected behaviour, so it is not substitutable."
+ },
+ {
+  "topic": "SOLID",
+  "q": "High-level code depending on a PaymentGateway interface instead of StripeClient directly is an example of:",
+  "options": [
+   "Dependency Inversion",
+   "Single Responsibility",
+   "Open/Closed only",
+   "Interface Segregation only"
+  ],
+  "answer": 0,
+  "explain": "Dependency Inversion: depend on abstractions, not concrete implementations, so the implementation can be swapped."
+ },
+ {
+  "topic": "Relationships",
+  "q": "A House has Rooms that cease to exist when the House is destroyed. This is:",
+  "options": [
+   "Association",
+   "Aggregation",
+   "Composition",
+   "Dependency"
+  ],
+  "answer": 2,
+  "explain": "Composition is a strong has-a where the parts share the whole's lifetime."
+ },
+ {
+  "topic": "Relationships",
+  "q": "A Team has Players who still exist if the team disbands. This lifetime relationship is:",
+  "options": [
+   "Composition",
+   "Aggregation",
+   "Inheritance",
+   "Realization"
+  ],
+  "answer": 1,
+  "explain": "Aggregation is a has-a where parts can outlive the whole (independent lifetimes)."
+ },
+ {
+  "topic": "Relationships",
+  "q": "Why is composition often preferred over inheritance for varying behaviour?",
+  "options": [
+   "It always runs faster",
+   "It lets behaviour be swapped at runtime without a subclass per variant",
+   "It removes the need for interfaces",
+   "It makes all fields public"
+  ],
+  "answer": 1,
+  "explain": "Composition injects a collaborator you can swap at runtime, avoiding a combinatorial explosion of subclasses."
+ },
+ {
+  "topic": "Parking Lot",
+  "q": "In the parking lot design, where should fee calculation live?",
+  "options": [
+   "Inside ParkingLot.unpark directly",
+   "Inside the ParkingSpot class",
+   "Behind a swappable PricingStrategy interface",
+   "In the Vehicle subclass"
+  ],
+  "answer": 2,
+  "explain": "A PricingStrategy keeps billing separate from allocation (SRP) and lets new fee models be added without editing the lot (OCP)."
+ },
+ {
+  "topic": "Parking Lot",
+  "q": "Two vehicles try to take the same spot at once. The key concern is:",
+  "options": [
+   "Pricing fairness",
+   "A race condition on the spot's free state",
+   "The UML diagram arrows",
+   "Choosing the right design pattern name"
+  ],
+  "answer": 1,
+  "explain": "Allocation must be thread-safe (lock or atomic compare-and-set) so one spot is not handed to two vehicles."
+ },
+ {
+  "topic": "Elevator",
+  "q": "The SCAN (elevator) scheduling strategy means a car:",
+  "options": [
+   "Serves requests strictly in FIFO order",
+   "Keeps moving one direction serving all targets, then reverses",
+   "Always returns to the ground floor between requests",
+   "Picks the newest request first every time"
+  ],
+  "answer": 1,
+  "explain": "SCAN sweeps one direction serving every target in its path, then reverses - reducing direction changes and starvation."
+ },
+ {
+  "topic": "Elevator",
+  "q": "Why model each elevator car as a state machine (IDLE / MOVING_UP / MOVING_DOWN)?",
+  "options": [
+   "It is required by Java",
+   "It makes transitions explicit and the behaviour testable",
+   "It removes the need for a scheduler",
+   "It guarantees O(1) scheduling"
+  ],
+  "answer": 1,
+  "explain": "Explicit states make the allowed transitions clear and let you unit-test the car independently of the scheduler."
+ },
+ {
+  "topic": "Approach",
+  "q": "What is the best first step in an LLD interview?",
+  "options": [
+   "Immediately write getters and setters",
+   "Clarify requirements, then list classes and each class's single responsibility",
+   "Pick a design pattern before understanding the problem",
+   "Draw the database schema first"
+  ],
+  "answer": 1,
+  "explain": "Clarify scope, then derive the class list from responsibilities. Patterns emerge from the design; they are not the starting point."
+ }
+]

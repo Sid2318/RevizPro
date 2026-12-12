@@ -1,0 +1,46 @@
+{
+ "sections": [
+  {
+   "title": "STAR structure",
+   "items": [
+    ["S - Situation", "1-2 sentences of context"],
+    ["T - Task", "the specific goal/problem you owned"],
+    ["A - Action", "what YOU did and why (the bulk)"],
+    ["R - Result", "quantified outcome + lesson learned"],
+    ["Timing", "~90s-2min; ~60% on Action"]
+   ]
+  },
+  {
+   "title": "Scoring rubric",
+   "items": [
+    ["Structure", "clear STAR arc, not rambling"],
+    ["Ownership", "first-person 'I', specific actions"],
+    ["Impact", "measurable outcome"],
+    ["Self-awareness", "names the lesson / what to change"],
+    ["Values fit", "maps to the company's stated values"]
+   ]
+  },
+  {
+   "title": "Prompts to prepare",
+   "items": [
+    ["Tell me about yourself", "present -> past highlight -> why this role"],
+    ["Conflict", "disagreement -> data-driven resolution"],
+    ["Failure", "own it -> recover -> lesson applied"],
+    ["Leadership", "influence without authority -> group outcome"],
+    ["Proud project", "hard problem -> your part -> metrics"],
+    ["Why us", "specific researched reason + your goals"]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "Do / Don't",
+   "rows": [
+    ["Do", "rehearse aloud and time yourself"],
+    ["Do", "reuse 5-6 stories across prompts"],
+    ["Don't", "memorise word-for-word scripts"],
+    ["Don't", "end on the problem instead of the lesson"]
+   ]
+  }
+ ]
+}

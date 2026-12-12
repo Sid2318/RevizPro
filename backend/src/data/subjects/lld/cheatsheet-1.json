@@ -1,0 +1,53 @@
+{
+ "sections": [
+  {
+   "title": "SOLID",
+   "items": [
+    ["S - Single Responsibility", "one reason to change per class"],
+    ["O - Open/Closed", "extend by adding classes, not editing them"],
+    ["L - Liskov Substitution", "subtype usable wherever base is expected"],
+    ["I - Interface Segregation", "many small interfaces > one fat one"],
+    ["D - Dependency Inversion", "depend on abstractions, not concretions"]
+   ]
+  },
+  {
+   "title": "Relationships",
+   "items": [
+    ["Association", "uses / knows; independent lifetimes"],
+    ["Aggregation", "has-a; parts outlive the whole"],
+    ["Composition", "has-a; parts die with the whole"],
+    ["Inheritance", "is-a; prefer composition for runtime variation"],
+    ["Dependency", "needs briefly, usually a method parameter"]
+   ]
+  },
+  {
+   "title": "Common patterns in LLD",
+   "items": [
+    ["Strategy", "swap an algorithm (pricing, scheduling) at runtime"],
+    ["Factory", "centralise object creation by type"],
+    ["Singleton", "one shared instance (use sparingly)"],
+    ["Observer", "notify many listeners of state changes"],
+    ["State", "object behaviour changes with its state (elevator car)"]
+   ]
+  },
+  {
+   "title": "Interview approach",
+   "items": [
+    ["1. Clarify", "scope, scale, edge cases, read/write mix"],
+    ["2. Entities", "list classes + one responsibility each"],
+    ["3. Relationships", "draw associations and defend lifetimes"],
+    ["4. Interfaces", "put variation (pricing, scheduling) behind interfaces"],
+    ["5. Concurrency", "guard shared mutable state (allocation)"]
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "title": "Composition vs inheritance",
+   "rows": [
+    ["Use inheritance", "a true, stable is-a with no runtime variation"],
+    ["Use composition", "behaviour varies or is injected at runtime"]
+   ]
+  }
+ ]
+}

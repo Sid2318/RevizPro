@@ -1,0 +1,111 @@
+[
+ {
+  "id": "reading-reasoning",
+  "section": "Verbal",
+  "emoji": "📖",
+  "title": "Reading & Logical Reasoning",
+  "summary": "How to attack reading-comprehension and assumption/inference questions under OA time pressure.",
+  "concepts": [
+   { "h": "Read the question first", "p": "For comprehension, skim the question stems before the passage so you know what to hunt for. Then read with purpose instead of memorising every detail." },
+   { "h": "Fact vs inference", "p": "A 'fact' question is answered directly by the text. An 'inference' must follow necessarily from the text - not merely be plausible or true in the real world." },
+   { "h": "Assumption questions", "p": "An assumption is an unstated premise the argument needs to hold. Test it with negation: if negating the option breaks the argument, it is the assumption." },
+   { "h": "Strengthen vs weaken", "p": "Strengthen = add evidence that makes the conclusion more likely. Weaken = introduce an alternative cause or a counterexample. Watch for scope shifts between premise and conclusion." },
+   { "h": "Eliminate traps", "p": "Wrong options are often too extreme ('always', 'never'), out of scope, or a true statement that does not answer the question. Cross them out deliberately." }
+  ],
+  "visuals": [
+   {
+    "title": "How an assumption bridges evidence to conclusion",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 300],
+     "nodes": [
+      { "id": "Evidence", "x": 120, "y": 200, "label": "Evidence", "shape": "box", "w": 150, "h": 44, "sub": ["visits doubled"] },
+      { "id": "Assume", "x": 320, "y": 70, "label": "Assumption", "shape": "box", "w": 180, "h": 44, "sub": ["visitors buy at", "the same rate"] },
+      { "id": "Concl", "x": 520, "y": 200, "label": "Conclusion", "shape": "box", "w": 150, "h": 44, "sub": ["sales will double"] }
+     ],
+     "edges": [
+      { "from": "Evidence", "to": "Assume", "directed": true },
+      { "from": "Assume", "to": "Concl", "label": "bridges", "directed": true }
+     ]
+    },
+    "frames": [
+     { "note": "The argument offers evidence: website visits doubled.", "states": { "Evidence": "current" } },
+     { "note": "It jumps to a conclusion: sales will double. But evidence alone doesn't get us there.", "states": { "Concl": "current" } },
+     { "note": "A hidden assumption bridges the gap: the new visitors buy at the same rate.", "states": { "Assume": "found" }, "edgeStates": { "Evidence-Assume": "active", "Assume-Concl": "active" } },
+     { "note": "Negation test: if the extra visitors DON'T buy, the bridge collapses - confirming it is the assumption.", "states": { "Assume": "error" }, "edgeStates": { "Assume-Concl": "error" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Find the assumption",
+    "problem": "Argument: 'Our new ad doubled website visits, so it will double sales.' What must be assumed?",
+    "dryRun": [
+     { "step": "Identify conclusion", "state": "the ad will double sales" },
+     { "step": "Identify evidence", "state": "visits doubled" },
+     { "step": "Gap between them", "state": "visits must convert to sales at the same rate" },
+     { "step": "Negation test", "state": "if extra visitors do NOT buy, the conclusion fails -> that is the assumption" }
+    ],
+    "explanation": "The argument assumes the new visitors convert like existing ones. Negating that assumption collapses the conclusion, which confirms it."
+   }
+  ],
+  "takeaways": [
+   "Read question stems before the passage to read with purpose.",
+   "Inference must follow necessarily - not just be plausible.",
+   "Use the negation test to confirm an assumption.",
+   "Eliminate extreme or out-of-scope options first."
+  ],
+  "pitfalls": [
+   "Picking an answer that is true in reality but not supported by the passage.",
+   "Confusing 'could be true' with 'must be true' on inference questions."
+  ]
+ },
+ {
+  "id": "sentence-correction",
+  "section": "Verbal",
+  "emoji": "✏️",
+  "title": "Sentence Correction",
+  "summary": "The handful of grammar errors OA sentence-correction questions test again and again.",
+  "concepts": [
+   { "h": "Subject-verb agreement", "p": "The verb agrees with the true subject, not a nearby noun. 'The box of chocolates IS (not are) on the table' - the subject is 'box', not 'chocolates'." },
+   { "h": "Tense consistency", "p": "Keep tenses consistent unless the meaning requires a shift. 'He finished the report and sends it' should be 'and sent it'." },
+   { "h": "Parallelism", "p": "Items in a list must share grammatical form. 'She likes reading, writing and to code' breaks parallelism; use 'reading, writing and coding'.", "analogy": "A list is a row of matching shapes - one odd shape stands out." },
+   { "h": "Misplaced modifiers", "p": "A modifier must sit next to what it describes. 'Running late, the bus was missed' wrongly says the bus was running late; fix to 'Running late, I missed the bus'." },
+   { "h": "Pronoun clarity", "p": "Every pronoun needs one clear antecedent. 'When Mia met Sara, she was nervous' is ambiguous - name who 'she' is." }
+  ],
+  "visuals": [
+   {
+    "title": "Five common errors and their fixes",
+    "kind": "table",
+    "frames": [
+     { "note": "Each row is an error type OA questions love to test.", "tables": [{ "name": "Error -> Fix", "columns": ["Type", "Wrong", "Right"], "rows": [["Subject-verb", "box of pens are", "box of pens is"], ["Tense", "finished and sends", "finished and sent"], ["Parallelism", "reading, writing, to code", "reading, writing, coding"], ["Modifier", "Running late, the bus was missed", "Running late, I missed the bus"], ["Pronoun", "Mia met Sara, she was nervous", "name who 'she' is"]] }] },
+     { "note": "Subject-verb: match the verb to the real subject ('box'), not the nearby 'pens'.", "tables": [{ "name": "Error -> Fix", "columns": ["Type", "Wrong", "Right"], "rows": [["Subject-verb", "box of pens are", "box of pens is"], ["Tense", "finished and sends", "finished and sent"], ["Parallelism", "reading, writing, to code", "reading, writing, coding"], ["Modifier", "Running late, the bus was missed", "Running late, I missed the bus"], ["Pronoun", "Mia met Sara, she was nervous", "name who 'she' is"]], "rowStates": { "0": "found" } }] },
+     { "note": "Parallelism: every list item must share the same grammatical form.", "tables": [{ "name": "Error -> Fix", "columns": ["Type", "Wrong", "Right"], "rows": [["Subject-verb", "box of pens are", "box of pens is"], ["Tense", "finished and sends", "finished and sent"], ["Parallelism", "reading, writing, to code", "reading, writing, coding"], ["Modifier", "Running late, the bus was missed", "Running late, I missed the bus"], ["Pronoun", "Mia met Sara, she was nervous", "name who 'she' is"]], "rowStates": { "2": "found" } }] },
+     { "note": "Modifier: place it next to what it describes, or the sentence says something absurd.", "tables": [{ "name": "Error -> Fix", "columns": ["Type", "Wrong", "Right"], "rows": [["Subject-verb", "box of pens are", "box of pens is"], ["Tense", "finished and sends", "finished and sent"], ["Parallelism", "reading, writing, to code", "reading, writing, coding"], ["Modifier", "Running late, the bus was missed", "Running late, I missed the bus"], ["Pronoun", "Mia met Sara, she was nervous", "name who 'she' is"]], "rowStates": { "3": "found" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Spot the error",
+    "problem": "'Neither the manager nor the employees was aware of the policy.'",
+    "dryRun": [
+     { "step": "Rule", "state": "with 'neither...nor', the verb agrees with the NEARER subject" },
+     { "step": "Nearer subject", "state": "'employees' (plural)" },
+     { "step": "Fix", "state": "'Neither the manager nor the employees WERE aware'" }
+    ],
+    "explanation": "Agreement traps hide behind correlative conjunctions. Find the true (or nearer) subject before choosing the verb."
+   }
+  ],
+  "takeaways": [
+   "Match the verb to the real subject, ignoring nouns in between.",
+   "Keep list items parallel in grammatical form.",
+   "Put modifiers next to what they modify.",
+   "Give every pronoun one unambiguous antecedent."
+  ],
+  "pitfalls": [
+   "Letting a noun right before the verb dictate agreement.",
+   "Overlooking a dangling modifier because the sentence 'sounds' fine."
+  ]
+ }
+]

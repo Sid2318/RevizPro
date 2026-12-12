@@ -1,0 +1,62 @@
+[
+ {
+  "topic": "Tricky Questions",
+  "q": "What makes a strong 'greatest weakness' answer?",
+  "options": [
+   "A fake weakness like 'I work too hard'",
+   "A real, non-fatal weakness plus what you're doing about it",
+   "Saying you have no weaknesses",
+   "A weakness central to the job"
+  ],
+  "answer": 1,
+  "explain": "Name a genuine, non-fatal weakness and spend most of the answer on the concrete fix and early results."
+ },
+ {
+  "topic": "Tricky Questions",
+  "q": "When asked why you're leaving your current job, you should:",
+  "options": [
+   "Explain in detail what's wrong with your manager",
+   "Frame it positively as moving toward growth or scope",
+   "Say the pay is too low",
+   "Refuse to answer"
+  ],
+  "answer": 1,
+  "explain": "Stay positive and forward-looking. Badmouthing a current employer signals you'll do the same about the next one."
+ },
+ {
+  "topic": "Tricky Questions",
+  "q": "'Disagree and commit' on a manager-conflict question demonstrates:",
+  "options": [
+   "That you never argue",
+   "Respectful pushback with data, then full support once decided",
+   "That you always win arguments",
+   "That you avoid decisions"
+  ],
+  "answer": 1,
+  "explain": "Push back respectfully with evidence, then commit to the decision - it signals maturity, not insubordination."
+ },
+ {
+  "topic": "Questions to Ask",
+  "q": "At 'any questions for us?', the worst response is:",
+  "options": [
+   "'What does success look like in 90 days?'",
+   "'No, I'm all good.'",
+   "'How does the team handle code review?'",
+   "'What's the team's biggest challenge?'"
+  ],
+  "answer": 1,
+  "explain": "Having no questions reads as low interest. Always prepare several thoughtful ones."
+ },
+ {
+  "topic": "Questions to Ask",
+  "q": "In an early technical round, which question is best to avoid leading with?",
+  "options": [
+   "How does the team collaborate?",
+   "What does growth look like here?",
+   "How much vacation and what are the perks?",
+   "What's the biggest current challenge?"
+  ],
+  "answer": 2,
+  "explain": "Save pay, perks and time-off for the recruiter or offer stage; lead with role, team and growth."
+ }
+]

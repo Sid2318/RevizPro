@@ -1,0 +1,152 @@
+[
+ {
+  "id": "common-prompts",
+  "section": "Practice",
+  "emoji": "💬",
+  "title": "Common Prompts to Rehearse",
+  "summary": "Six high-frequency behavioral questions with what a strong STAR answer must cover for each.",
+  "concepts": [
+   { "h": "How to use this", "p": "Pick a real story for each prompt, then draft it in STAR bullets. Rehearse aloud and time yourself - aim for under two minutes." },
+   { "h": "Reuse your stories", "p": "One strong project can answer several prompts (leadership, conflict, impact). Prepare 5-6 stories, not 20, and bend them to the question." },
+   { "h": "Signpost the structure", "p": "Briefly flag the arc as you go ('the situation was...', 'so I...', 'the result was...'). It helps the interviewer score you and keeps you on track." }
+  ],
+  "visuals": [
+   {
+    "title": "A few stories cover many prompts",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 340],
+     "nodes": [
+      { "id": "Stories", "x": 130, "y": 170, "label": "5-6 Stories", "shape": "box", "w": 150, "h": 48, "sub": ["your best", "projects"] },
+      { "id": "Conflict", "x": 430, "y": 55, "label": "Conflict", "shape": "box", "w": 150, "h": 38 },
+      { "id": "Failure", "x": 500, "y": 130, "label": "Failure", "shape": "box", "w": 150, "h": 38 },
+      { "id": "Lead", "x": 500, "y": 210, "label": "Leadership", "shape": "box", "w": 150, "h": 38 },
+      { "id": "Impact", "x": 430, "y": 285, "label": "Proud project", "shape": "box", "w": 160, "h": 38 }
+     ],
+     "edges": [
+      { "from": "Stories", "to": "Conflict", "directed": true },
+      { "from": "Stories", "to": "Failure", "directed": true },
+      { "from": "Stories", "to": "Lead", "directed": true },
+      { "from": "Stories", "to": "Impact", "directed": true }
+     ]
+    },
+    "frames": [
+     { "note": "Start from 5-6 strong, real stories.", "states": { "Stories": "current" } },
+     { "note": "One project with a disagreement answers the Conflict prompt...", "states": { "Conflict": "active" }, "edgeStates": { "Stories-Conflict": "active" } },
+     { "note": "...the same project, framed differently, covers Failure and Leadership.", "states": { "Failure": "active", "Lead": "active" }, "edgeStates": { "Stories-Failure": "active", "Stories-Lead": "active" } },
+     { "note": "And its outcome answers 'a project you're proud of'. Prepare stories, not scripts.", "states": { "Impact": "found" }, "edgeStates": { "Stories-Impact": "active" } }
+    ]
+   }
+  ],
+  "examples": [
+   { "title": "Tell me about yourself", "problem": "Usually the opener - not your life story.", "explanation": "Cover: present (current role/focus), a relevant past highlight, and why this role/team is the logical next step. 60-90 seconds, tailored to the job. Strong answer connects one concrete achievement to what the team needs." },
+   { "title": "Tell me about a time you faced conflict on a team", "problem": "Tests collaboration and maturity.", "explanation": "Cover: the disagreement and stakes (S/T), how you sought to understand the other view and drove to a decision with data (A), the resolution and the working relationship afterwards (R). Avoid villain-ising the other person." },
+   { "title": "Describe a time you failed or made a mistake", "problem": "Tests ownership and self-awareness.", "explanation": "Cover: a real failure you owned (not a humble-brag), the action you took to contain and recover, the measurable recovery, and the concrete habit you changed afterwards. End on the lesson, not the problem." },
+   { "title": "Tell me about a time you showed leadership", "problem": "Leadership without authority counts.", "explanation": "Cover: a moment you stepped up (owning an ambiguous problem, unblocking others, mentoring). Emphasise influence and the outcome for the group, not a job title." },
+   { "title": "Describe a project you're proud of", "problem": "Tests impact and depth.", "explanation": "Cover: why it mattered, the hard technical or people problem, YOUR specific contribution, and quantified impact (users, latency, revenue, time saved). Be ready for deep follow-up questions." },
+   { "title": "Why this company / why this role?", "problem": "Tests motivation and research.", "explanation": "Cover: a specific, genuine reason tied to the product, team or values (not generic praise), connected to your own goals and strengths. Name something concrete you learned about them." }
+  ],
+  "takeaways": [
+   "Draft each prompt in STAR bullets, then rehearse aloud and time it.",
+   "Map 5-6 reusable stories across the common prompt themes.",
+   "For 'why us', cite something specific you researched - never generic praise.",
+   "Prepare for follow-ups: interviewers probe the Action in depth."
+  ],
+  "pitfalls": [
+   "Memorising word-for-word scripts - they sound robotic and break under follow-ups.",
+   "Generic 'why this company' answers that would fit any employer."
+  ]
+ },
+ {
+  "id": "tricky-questions",
+  "section": "Practice",
+  "emoji": "🌶️",
+  "title": "Handling Tricky Questions",
+  "summary": "The uncomfortable prompts - weakness, a gap, why you're leaving - and how to answer them without hurting yourself.",
+  "concepts": [
+   { "h": "Greatest weakness", "p": "Name a real, non-fatal weakness and, crucially, what you're actively doing about it. 'I used to over-polish before sharing; now I share rough drafts early for feedback.' Avoid the fake 'I work too hard'." },
+   { "h": "Why are you leaving?", "p": "Stay positive and forward-looking. Frame it as moving toward growth, scope or a mission - never as badmouthing your current employer, which reads as a future risk." },
+   { "h": "Employment gaps", "p": "Address it briefly, honestly and without apology (upskilling, caregiving, a failed venture, health - now resolved), then pivot to what you're ready to do now. Confidence defuses it." },
+   { "h": "Disagreeing with a manager", "p": "Show you can push back respectfully with data, then commit once a decision is made - 'disagree and commit'. It signals maturity, not insubordination." },
+   { "h": "Salary expectations", "p": "Deflect early-stage questions to a researched range, or ask about the band. Anchor on market data for the role and location, not your current pay." }
+  ],
+  "visuals": [
+   {
+    "title": "Weakness answer: the recovery is the point",
+    "kind": "timeline",
+    "rows": ["Answer"],
+    "bars": [
+     { "row": "Answer", "start": 0, "end": 8, "label": "Name real weakness", "color": 6 },
+     { "row": "Answer", "start": 8, "end": 22, "label": "What you're doing about it", "color": 1 },
+     { "row": "Answer", "start": 22, "end": 30, "label": "Early result", "color": 2 }
+    ],
+    "maxTime": 30,
+    "frames": [
+     { "note": "Briefly name a genuine, non-fatal weakness - honesty buys credibility.", "time": 8 },
+     { "note": "Spend most of the answer on the fix: the habit or system you put in place.", "time": 22 },
+     { "note": "Close with an early sign it's working. The growth, not the flaw, is what they score.", "time": 30 }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Greatest weakness, done well",
+    "problem": "'What's your greatest weakness?'",
+    "explanation": "'I used to hold work back until it felt perfect, which slowed feedback. I now timebox a first pass and share it early - on the last project that cut a review cycle and caught a design issue two weeks sooner.' It is specific, shows self-awareness, and the fix dominates the answer."
+   }
+  ],
+  "takeaways": [
+   "For weakness: pick a real one and spend most of the answer on the fix.",
+   "Never badmouth a current/former employer - frame moves as growth.",
+   "Address gaps briefly and without apology, then pivot forward.",
+   "'Disagree and commit' shows maturity on manager-conflict questions."
+  ],
+  "pitfalls": [
+   "The fake weakness ('I'm a perfectionist') - interviewers see straight through it.",
+   "Venting about your current job - it signals you'll do the same about theirs."
+  ]
+ },
+ {
+  "id": "questions-to-ask",
+  "section": "Practice",
+  "emoji": "❓",
+  "title": "Questions to Ask the Interviewer",
+  "summary": "The end-of-interview 'any questions for us?' is still scored - thoughtful questions signal genuine interest.",
+  "concepts": [
+   { "h": "Always have questions", "p": "'No, I'm good' reads as low interest. Prepare 4-5 so you still have fresh ones after some get answered during the conversation." },
+   { "h": "About the role", "p": "'What does success look like in the first 90 days?' or 'What's the biggest challenge facing the team right now?' show you're thinking about delivering, not just getting hired." },
+   { "h": "About the team and growth", "p": "Ask how the team collaborates, how feedback and code review work, and what growth or mentorship looks like. It signals you plan to stay and improve." },
+   { "h": "Smart, not interrogating", "p": "Be curious, not demanding. Avoid leading with pay/perks/time-off in early rounds; save logistics for the recruiter or offer stage." },
+   { "h": "Listen and follow up", "p": "The best questions build on what the interviewer just said. It turns Q&A into a real conversation, which is itself a strong signal." }
+  ],
+  "visuals": [
+   {
+    "title": "What to ask, by area",
+    "kind": "table",
+    "frames": [
+     { "note": "Prepare questions across a few areas so you always have a good one left.", "tables": [{ "name": "Good questions", "columns": ["Area", "Example question"], "rows": [["Role", "What does success look like in 90 days?"], ["Team", "How does the team do code review and feedback?"], ["Growth", "What does mentorship / progression look like?"], ["Challenges", "What's the team's biggest challenge right now?"]] }] },
+     { "note": "Role questions show you're focused on delivering value early.", "tables": [{ "name": "Good questions", "columns": ["Area", "Example question"], "rows": [["Role", "What does success look like in 90 days?"], ["Team", "How does the team do code review and feedback?"], ["Growth", "What does mentorship / progression look like?"], ["Challenges", "What's the team's biggest challenge right now?"]], "rowStates": { "0": "found" } }] },
+     { "note": "Growth questions signal you intend to stay and improve.", "tables": [{ "name": "Good questions", "columns": ["Area", "Example question"], "rows": [["Role", "What does success look like in 90 days?"], ["Team", "How does the team do code review and feedback?"], ["Growth", "What does mentorship / progression look like?"], ["Challenges", "What's the team's biggest challenge right now?"]], "rowStates": { "2": "found" } }] },
+     { "note": "A question about challenges turns the end of the interview into a real discussion.", "tables": [{ "name": "Good questions", "columns": ["Area", "Example question"], "rows": [["Role", "What does success look like in 90 days?"], ["Team", "How does the team do code review and feedback?"], ["Growth", "What does mentorship / progression look like?"], ["Challenges", "What's the team's biggest challenge right now?"]], "rowStates": { "3": "found" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Turning an answer into a follow-up",
+    "problem": "The interviewer mentions the team is 'migrating to a new platform'.",
+    "explanation": "Follow up: 'That's interesting - what's been the hardest part of the migration, and where would a new hire plug in?' It shows you listened, you're already thinking about contributing, and it keeps the conversation going on their terms."
+   }
+  ],
+  "takeaways": [
+   "Always prepare 4-5 questions; 'no questions' signals low interest.",
+   "Favour role, team, growth and challenge questions over perks early on.",
+   "Build questions on what the interviewer just said.",
+   "Save salary/logistics for the recruiter or offer stage."
+  ],
+  "pitfalls": [
+   "Leading with time-off and perks in a first technical round.",
+   "Asking something a 10-second look at their website would answer."
+  ]
+ }
+]

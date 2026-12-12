@@ -1,0 +1,120 @@
+[
+ {
+  "id": "star-method",
+  "section": "Method",
+  "emoji": "⭐",
+  "title": "The STAR Method",
+  "summary": "A four-part structure that turns a vague 'tell me about a time...' into a crisp, results-driven story.",
+  "concepts": [
+   { "h": "S - Situation", "p": "Set the scene in one or two sentences: the project, your role, and why it mattered. Give just enough context for the rest to make sense - don't narrate your whole quarter.", "analogy": "The establishing shot of a film, not the full back-story." },
+   { "h": "T - Task", "p": "State the specific problem or goal you owned. Make your personal responsibility explicit - interviewers are scoring you, not your team." },
+   { "h": "A - Action", "p": "The heart of the answer: what YOU did, step by step, and why you chose it. Use 'I' more than 'we'. This should be the longest part." },
+   { "h": "R - Result", "p": "Close with the outcome, quantified where possible ('cut build time 40%', 'unblocked 3 teams'). Add what you learned or would do differently." },
+   { "h": "Keep it tight", "p": "Aim for 90 seconds to 2 minutes. A rough split is 15% Situation, 10% Task, 60% Action, 15% Result. Prepare 5-6 flexible stories that each cover several themes." }
+  ],
+  "visuals": [
+   {
+    "title": "How to spend ~2 minutes across STAR",
+    "kind": "timeline",
+    "rows": ["Answer"],
+    "bars": [
+     { "row": "Answer", "start": 0, "end": 18, "label": "Situation", "color": 0 },
+     { "row": "Answer", "start": 18, "end": 30, "label": "Task", "color": 1 },
+     { "row": "Answer", "start": 30, "end": 102, "label": "Action", "color": 2 },
+     { "row": "Answer", "start": 102, "end": 120, "label": "Result", "color": 3 }
+    ],
+    "maxTime": 120,
+    "frames": [
+     { "note": "Open with Situation - about 15% of your time, just enough context.", "time": 18 },
+     { "note": "Then Task - a quick 10%: the specific goal YOU owned.", "time": 30 },
+     { "note": "Action is the heart - roughly 60% of the answer, in the first person ('I').", "time": 102 },
+     { "note": "Finish with Result - a quantified outcome plus a lesson, the final 15%.", "time": 120 }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Worked answer: 'Tell me about a conflict with a teammate'",
+    "problem": "A behavioral prompt about handling disagreement.",
+    "explanation": "S: On a 3-person project, a teammate and I disagreed on whether to rewrite a flaky module or patch it before a demo. T: I owned the demo's reliability and had two days. A: I asked for 30 minutes to list the actual failing cases, we found only two root causes, so I proposed patching those now and scheduling the rewrite after the demo; I wrote the patch and added tests, they owned the rewrite ticket. R: The demo passed with zero failures, the rewrite shipped the next sprint, and we adopted 'reproduce before arguing' as a habit. Note the heavy 'I', the concrete numbers, and the forward-looking lesson."
+   }
+  ],
+  "takeaways": [
+   "Spend most of your words on Action, told in the first person ('I').",
+   "Always land a quantified Result plus a lesson learned.",
+   "Prepare 5-6 reusable stories covering conflict, failure, leadership and impact.",
+   "Keep each answer to roughly 90 seconds - rehearse out loud."
+  ],
+  "pitfalls": [
+   "Drowning the answer in Situation and never reaching the Result.",
+   "Saying 'we' so much the interviewer can't tell what YOU did."
+  ]
+ },
+ {
+  "id": "rubric",
+  "section": "Method",
+  "emoji": "📋",
+  "title": "How Interviewers Score You",
+  "summary": "The hidden rubric behind behavioral rounds - know the signals they tick so you can hit them on purpose.",
+  "concepts": [
+   { "h": "Structure", "p": "Did the answer follow a clear arc (STAR) or ramble? A structured answer is itself a signal of clear thinking and communication." },
+   { "h": "Ownership", "p": "Could they tell what YOU did versus the team? Specific first-person actions score far higher than vague collective credit." },
+   { "h": "Impact", "p": "Was there a real, ideally measurable outcome? Numbers and business/user impact beat 'it went well'." },
+   { "h": "Self-awareness", "p": "For failure or conflict prompts, do you name what you learned and what you'd change? Reflection signals growth, not weakness." },
+   { "h": "Values fit", "p": "Many companies map answers to named leadership values (ownership, bias for action, customer focus). Phrasing your lesson in those terms helps." }
+  ],
+  "visuals": [
+   {
+    "title": "The five signals behind one answer",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 360],
+     "nodes": [
+      { "id": "Answer", "x": 320, "y": 185, "label": "Your Answer", "shape": "box", "w": 150, "h": 44 },
+      { "id": "Structure", "x": 320, "y": 55, "label": "Structure", "shape": "box", "w": 130, "h": 38 },
+      { "id": "Ownership", "x": 110, "y": 120, "label": "Ownership", "shape": "box", "w": 130, "h": 38 },
+      { "id": "Impact", "x": 540, "y": 120, "label": "Impact", "shape": "box", "w": 120, "h": 38 },
+      { "id": "Aware", "x": 130, "y": 300, "label": "Self-awareness", "shape": "box", "w": 160, "h": 38 },
+      { "id": "Values", "x": 520, "y": 300, "label": "Values fit", "shape": "box", "w": 130, "h": 38 }
+     ],
+     "edges": [
+      { "from": "Answer", "to": "Structure", "directed": true },
+      { "from": "Answer", "to": "Ownership", "directed": true },
+      { "from": "Answer", "to": "Impact", "directed": true },
+      { "from": "Answer", "to": "Aware", "directed": true },
+      { "from": "Answer", "to": "Values", "directed": true }
+     ]
+    },
+    "frames": [
+     { "note": "One answer is scored on five signals at once.", "states": { "Answer": "current" } },
+     { "note": "Structure: a clear STAR arc shows organised thinking.", "states": { "Structure": "active" }, "edgeStates": { "Answer-Structure": "active" } },
+     { "note": "Ownership + Impact: what YOU did, and the measurable result.", "states": { "Ownership": "active", "Impact": "active" }, "edgeStates": { "Answer-Ownership": "active", "Answer-Impact": "active" } },
+     { "note": "Self-awareness + Values fit: the lesson learned, phrased in the company's language.", "states": { "Aware": "found", "Values": "found" }, "edgeStates": { "Answer-Aware": "active", "Answer-Values": "active" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Turning a weak answer into a strong one",
+    "problem": "Prompt: 'Tell me about a time you failed.'",
+    "dryRun": [
+     { "step": "Weak", "state": "'A project failed but it wasn't really my fault and we moved on.'" },
+     { "step": "Add ownership", "state": "'I under-estimated the migration and missed the deadline by a week.'" },
+     { "step": "Add action", "state": "'I flagged it early, cut scope with the PM, and split the rollout into two safe phases.'" },
+     { "step": "Add lesson (impact + self-awareness)", "state": "'Phase one shipped on time; I now add a 20% buffer and a dry-run step to every migration plan.'" }
+    ],
+    "explanation": "The strong version hits four rubric signals - ownership, action, measurable recovery, and a concrete lesson - without sounding defensive."
+   }
+  ],
+  "takeaways": [
+   "Interviewers tick structure, ownership, impact, self-awareness and values fit.",
+   "Blame-free ownership of a failure scores higher than a non-failure story.",
+   "Map your lesson to the company's stated values when you know them.",
+   "A measurable result is the single biggest differentiator."
+  ],
+  "pitfalls": [
+   "Choosing a 'failure' that is secretly a humble-brag - it reads as evasive.",
+   "Ending on the problem instead of the recovery and lesson."
+  ]
+ }
+]

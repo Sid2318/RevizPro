@@ -1,0 +1,89 @@
+[
+ {
+  "topic": "Percentages",
+  "q": "A price rises from 80 to 100. What is the percentage increase?",
+  "options": ["20%", "25%", "15%", "80%"],
+  "answer": 1,
+  "explain": "(100 - 80)/80 * 100 = 20/80 * 100 = 25%. Always divide by the old value."
+ },
+ {
+  "topic": "Percentages",
+  "q": "A number is increased by 20% then decreased by 20%. Net change?",
+  "options": ["0%", "-4%", "+4%", "-2%"],
+  "answer": 1,
+  "explain": "1.20 * 0.80 = 0.96, a 4% decrease. Successive percents multiply, not add."
+ },
+ {
+  "topic": "Profit & Loss",
+  "q": "Cost price 200, sold at 250. Profit percent?",
+  "options": ["20%", "25%", "50%", "30%"],
+  "answer": 1,
+  "explain": "Profit% = (250 - 200)/200 * 100 = 25%. Profit is measured on cost price."
+ },
+ {
+  "topic": "Discounts",
+  "q": "Marked price 2000, successive discounts of 10% then 20%. Final price?",
+  "options": ["1400", "1440", "1500", "1360"],
+  "answer": 1,
+  "explain": "2000 * 0.90 * 0.80 = 1440. A combined factor of 0.72, i.e. a single 28% discount."
+ },
+ {
+  "topic": "Ratios",
+  "q": "Split 3500 in the ratio 3:4. The larger share is:",
+  "options": ["1500", "2000", "1750", "2100"],
+  "answer": 1,
+  "explain": "7 parts total, each 500. Shares are 1500 and 2000."
+ },
+ {
+  "topic": "Speed",
+  "q": "Convert 72 km/h to m/s.",
+  "options": ["20 m/s", "25 m/s", "18 m/s", "15 m/s"],
+  "answer": 0,
+  "explain": "Multiply by 5/18: 72 * 5/18 = 20 m/s."
+ },
+ {
+  "topic": "Average Speed",
+  "q": "Equal distances are covered at 60 and 40 km/h. Average speed?",
+  "options": ["50 km/h", "48 km/h", "45 km/h", "52 km/h"],
+  "answer": 1,
+  "explain": "Equal distances use the harmonic mean: 2*60*40/(60+40) = 4800/100 = 48 km/h."
+ },
+ {
+  "topic": "Work",
+  "q": "A finishes a job in 12 days, B in 18 days. Together they take:",
+  "options": ["6 days", "7.2 days", "9 days", "7.5 days"],
+  "answer": 1,
+  "explain": "Rates 1/12 + 1/18 = 5/36 per day, so time = 36/5 = 7.2 days."
+ },
+ {
+  "topic": "Reasoning",
+  "q": "Which option is an INFERENCE that must be true: 'All the roses in the garden are red.'",
+  "options": [
+   "The garden has only roses",
+   "Any rose in that garden is red",
+   "Red flowers are roses",
+   "The garden has many flowers"
+  ],
+  "answer": 1,
+  "explain": "Only 'any rose in that garden is red' follows necessarily. The others add unstated claims."
+ },
+ {
+  "topic": "Reasoning",
+  "q": "Argument: 'Ad visits doubled, so sales will double.' The key assumption is that:",
+  "options": [
+   "The ad was expensive",
+   "New visitors convert to buyers at the same rate",
+   "Sales were low before",
+   "The website is fast"
+  ],
+  "answer": 1,
+  "explain": "The jump from visits to sales needs the same conversion rate. Negate it and the conclusion fails."
+ },
+ {
+  "topic": "Series",
+  "q": "Find the next term: 2, 6, 12, 20, 30, ?",
+  "options": ["36", "40", "42", "44"],
+  "answer": 2,
+  "explain": "Differences are 4, 6, 8, 10, 12 -> next is 30 + 12 = 42. (Terms are n*(n+1).)"
+ }
+]

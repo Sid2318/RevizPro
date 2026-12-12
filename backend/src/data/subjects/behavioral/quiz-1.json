@@ -1,0 +1,64 @@
+[
+ {
+  "topic": "STAR",
+  "q": "What does the 'A' in the STAR method stand for?",
+  "options": ["Analysis", "Action", "Answer", "Assessment"],
+  "answer": 1,
+  "explain": "STAR = Situation, Task, Action, Result. Action - what you personally did - should be the largest part."
+ },
+ {
+  "topic": "STAR",
+  "q": "In a STAR answer, which section should take up the most time?",
+  "options": ["Situation", "Task", "Action", "Result"],
+  "answer": 2,
+  "explain": "Action is the heart of the answer - roughly 60% - because it shows what you specifically did and why."
+ },
+ {
+  "topic": "Ownership",
+  "q": "Why is overusing 'we' instead of 'I' a problem in behavioral answers?",
+  "options": [
+   "It sounds arrogant",
+   "The interviewer can't tell what YOU actually did",
+   "It takes too long",
+   "It breaks the STAR order"
+  ],
+  "answer": 1,
+  "explain": "Interviewers score your individual contribution. Specific first-person actions signal ownership."
+ },
+ {
+  "topic": "Failure prompts",
+  "q": "For 'tell me about a time you failed', the strongest answers end with:",
+  "options": [
+   "An explanation of why it wasn't your fault",
+   "A measurable recovery and a concrete lesson you applied",
+   "A different success story instead",
+   "A promise it will never happen again"
+  ],
+  "answer": 1,
+  "explain": "Own the failure, show the recovery, and end on the habit you changed. Reflection signals growth."
+ },
+ {
+  "topic": "Result",
+  "q": "Which result statement is strongest?",
+  "options": [
+   "It went pretty well in the end",
+   "The team was happy",
+   "We cut page load time 40% and reduced bounce rate",
+   "I worked really hard on it"
+  ],
+  "answer": 2,
+  "explain": "Quantified, outcome-focused results are the single biggest differentiator in behavioral scoring."
+ },
+ {
+  "topic": "Why this company",
+  "q": "The best answer to 'why do you want to work here?' is:",
+  "options": [
+   "You're a great company with smart people",
+   "A specific reason tied to their product or values, linked to your goals",
+   "The salary and benefits are good",
+   "It's a well-known brand"
+  ],
+  "answer": 1,
+  "explain": "Specific, researched motivation connected to your own goals shows genuine interest and preparation."
+ }
+]

@@ -1,0 +1,204 @@
+[
+ {
+  "id": "percentages-ratios",
+  "section": "Quant",
+  "emoji": "📊",
+  "title": "Percentages & Ratios",
+  "summary": "The most common OA quant topic: percentage change, profit/loss and splitting amounts by ratio.",
+  "concepts": [
+   { "h": "Percentage as a fraction", "p": "x% means x/100. To take 15% of 240, compute 240 * 15/100 = 36. Learn to convert common percents to fractions (25% = 1/4, 12.5% = 1/8) to go faster." },
+   { "h": "Percentage change", "p": "change% = (new - old) / old * 100. A price going 80 -> 100 is +25%; going 100 -> 80 is -20%. The base differs, so increase and decrease percents are not symmetric.", "analogy": "Going up a hill then back down the same height is not the same % of each starting point." },
+   { "h": "Successive changes", "p": "A +20% then -20% is not 0%: 100 -> 120 -> 96, a net -4%. Multiply factors: 1.20 * 0.80 = 0.96." },
+   { "h": "Profit and loss", "p": "profit% is on cost price: profit% = (SP - CP)/CP * 100. A CP of 200 sold at 250 is a 25% profit. Discount% is on marked price, not cost." },
+   { "h": "Ratios", "p": "Split 3500 in ratio 3:4 -> 7 parts, each 500, giving 1500 and 2000. Scale ratios to a common total before comparing." }
+  ],
+  "visuals": [
+   {
+    "title": "Successive discount: 2000 at 10% then 20%",
+    "kind": "table",
+    "frames": [
+     { "note": "Start from the marked price of 2000.", "tables": [{ "name": "Price steps", "columns": ["Stage", "Factor", "Price"], "rows": [["Marked price", "-", "2000"], ["After 10% off", "x 0.90", "1800"], ["After 20% off", "x 0.80", "1440"]], "rowStates": { "0": "current" } }] },
+     { "note": "First discount: 2000 x 0.90 = 1800.", "tables": [{ "name": "Price steps", "columns": ["Stage", "Factor", "Price"], "rows": [["Marked price", "-", "2000"], ["After 10% off", "x 0.90", "1800"], ["After 20% off", "x 0.80", "1440"]], "rowStates": { "1": "active" } }] },
+     { "note": "Second discount on the NEW price: 1800 x 0.80 = 1440.", "tables": [{ "name": "Price steps", "columns": ["Stage", "Factor", "Price"], "rows": [["Marked price", "-", "2000"], ["After 10% off", "x 0.90", "1800"], ["After 20% off", "x 0.80", "1440"]], "rowStates": { "2": "found" } }] },
+     { "note": "Combined factor 0.90 x 0.80 = 0.72, i.e. a single 28% discount - not 30%.", "tables": [{ "name": "Price steps", "columns": ["Stage", "Factor", "Price"], "rows": [["Marked price", "-", "2000"], ["After 10% off", "x 0.90", "1800"], ["After 20% off", "x 0.80", "1440"]], "rowStates": { "0": "dim", "1": "dim", "2": "found" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Successive discount",
+    "problem": "A jacket marked 2000 has two successive discounts of 10% then 20%. Final price?",
+    "dryRun": [
+     { "step": "Apply 10%", "state": "2000 * 0.90 = 1800" },
+     { "step": "Apply 20% on 1800", "state": "1800 * 0.80 = 1440" },
+     { "step": "Net factor check", "state": "0.90 * 0.80 = 0.72 -> 2000 * 0.72 = 1440" }
+    ],
+    "explanation": "Successive percents multiply. Two discounts of 10% and 20% are a single 28% discount, not 30%."
+   }
+  ],
+  "takeaways": [
+   "Percentage change always divides by the OLD value (the base).",
+   "Successive changes multiply factors; they never simply add.",
+   "Profit% is on cost; discount% is on marked price - don't mix the bases.",
+   "Memorise fraction equivalents of common percents for speed."
+  ],
+  "pitfalls": [
+   "Assuming +20% then -20% returns to the start (it loses 4%).",
+   "Taking profit% on selling price instead of cost price."
+  ]
+ },
+ {
+  "id": "speed-time-work",
+  "section": "Quant",
+  "emoji": "⏱️",
+  "title": "Speed, Time & Work",
+  "summary": "Two interchangeable OA staples: distance = speed x time, and jobs done via per-unit-time rates.",
+  "concepts": [
+   { "h": "Core relation", "p": "distance = speed x time. Keep units consistent: convert km/h to m/s by multiplying by 5/18, and m/s to km/h by 18/5." },
+   { "h": "Average speed", "p": "For equal distances at speeds a and b, average speed is the harmonic mean 2ab/(a+b), NOT (a+b)/2. Going 60 then 40 over equal legs averages 48, not 50." },
+   { "h": "Work as rates", "p": "If A finishes a job in 10 days, A's rate is 1/10 per day. Rates add: A (1/10) and B (1/15) together do 1/10 + 1/15 = 1/6, so 6 days.", "analogy": "Two taps filling a tank - add how much each fills per minute." },
+   { "h": "Relative speed", "p": "Moving toward each other, speeds add; same direction, speeds subtract. A train passing a pole covers its own length; passing a platform covers length + platform." }
+  ],
+  "visuals": [
+   {
+    "title": "Two workers: alone vs together",
+    "kind": "timeline",
+    "rows": ["A alone", "B alone", "Together"],
+    "bars": [
+     { "row": "A alone", "start": 0, "end": 12, "label": "12 days", "color": 0 },
+     { "row": "B alone", "start": 0, "end": 18, "label": "18 days", "color": 1 },
+     { "row": "Together", "start": 0, "end": 7.2, "label": "7.2 days", "color": 2 }
+    ],
+    "maxTime": 18,
+    "frames": [
+     { "note": "A alone needs 12 days (rate 1/12), B alone needs 18 days (rate 1/18).", "time": 0 },
+     { "note": "Working together the rates add: 1/12 + 1/18 = 5/36 per day.", "time": 4 },
+     { "note": "Together they finish in 36/5 = 7.2 days - faster than either alone.", "time": 7.2 },
+     { "note": "By day 12 A would just be finishing; B alone would still have 6 days to go.", "time": 12 },
+     { "note": "B alone only finishes at day 18. Combining rates is the whole trick.", "time": 18 }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Combined work",
+    "problem": "A does a job in 12 days, B in 18 days. Working together, how long?",
+    "dryRun": [
+     { "step": "A's rate", "state": "1/12 of the job per day" },
+     { "step": "B's rate", "state": "1/18 of the job per day" },
+     { "step": "Combined rate", "state": "1/12 + 1/18 = 3/36 + 2/36 = 5/36 per day" },
+     { "step": "Time = 1 / rate", "state": "36/5 = 7.2 days" }
+    ],
+    "explanation": "Convert each worker to a per-day rate, add the rates, then invert to get total time."
+   }
+  ],
+  "takeaways": [
+   "distance = speed x time; lock your units first (5/18 and 18/5 conversions).",
+   "Equal-distance average speed is the harmonic mean, not the arithmetic mean.",
+   "Turn work problems into per-unit-time rates, then add the rates.",
+   "Relative speed: add when approaching, subtract when chasing."
+  ],
+  "pitfalls": [
+   "Averaging two speeds with (a+b)/2 when the distances are equal.",
+   "Mixing km/h and m/s in the same equation."
+  ]
+ },
+ {
+  "id": "number-systems",
+  "section": "Quant",
+  "emoji": "🔢",
+  "title": "Number Systems: HCF & LCM",
+  "summary": "Divisibility, prime factorisation and the HCF/LCM relationship that underpins many OA word problems.",
+  "concepts": [
+   { "h": "Prime factorisation", "p": "Every integer breaks into primes uniquely: 12 = 2^2 x 3, 18 = 2 x 3^2. This factorisation is the key to HCF and LCM." },
+   { "h": "HCF (GCD)", "p": "The highest common factor takes the LOWEST power of each shared prime: HCF(12,18) = 2^1 x 3^1 = 6. It answers 'largest equal group size'." },
+   { "h": "LCM", "p": "The lowest common multiple takes the HIGHEST power of every prime present: LCM(12,18) = 2^2 x 3^2 = 36. It answers 'when do cycles coincide'.", "analogy": "Two blinking lights at 12s and 18s both blink together every 36s (the LCM)." },
+   { "h": "The identity", "p": "For any two numbers, HCF x LCM = product of the numbers. Check: 6 x 36 = 216 = 12 x 18. Handy when one of the four is unknown." },
+   { "h": "Divisibility shortcuts", "p": "Div by 3 if digit sum is divisible by 3; by 4 if last two digits are; by 9 if digit sum is divisible by 9; by 11 if the alternating digit sum is." }
+  ],
+  "visuals": [
+   {
+    "title": "HCF and LCM of 12 and 18 from prime factors",
+    "kind": "table",
+    "frames": [
+     { "note": "Factorise both numbers into primes.", "tables": [{ "name": "Prime factors", "columns": ["Value", "Power of 2", "Power of 3"], "rows": [["12", "2^2", "3^1"], ["18", "2^1", "3^2"], ["HCF (min powers)", "2^1", "3^1"], ["LCM (max powers)", "2^2", "3^2"]], "rowStates": { "0": "active", "1": "active" } }] },
+     { "note": "HCF takes the LOWEST power of each shared prime: 2^1 x 3^1 = 6.", "tables": [{ "name": "Prime factors", "columns": ["Value", "Power of 2", "Power of 3"], "rows": [["12", "2^2", "3^1"], ["18", "2^1", "3^2"], ["HCF (min powers)", "2^1", "3^1"], ["LCM (max powers)", "2^2", "3^2"]], "rowStates": { "2": "found" } }] },
+     { "note": "LCM takes the HIGHEST power of every prime: 2^2 x 3^2 = 36.", "tables": [{ "name": "Prime factors", "columns": ["Value", "Power of 2", "Power of 3"], "rows": [["12", "2^2", "3^1"], ["18", "2^1", "3^2"], ["HCF (min powers)", "2^1", "3^1"], ["LCM (max powers)", "2^2", "3^2"]], "rowStates": { "3": "found" } }] },
+     { "note": "Check the identity: HCF x LCM = 6 x 36 = 216 = 12 x 18.", "tables": [{ "name": "Prime factors", "columns": ["Value", "Power of 2", "Power of 3"], "rows": [["12", "2^2", "3^1"], ["18", "2^1", "3^2"], ["HCF (min powers)", "2^1", "3^1"], ["LCM (max powers)", "2^2", "3^2"]], "rowStates": { "2": "match", "3": "match" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "When do the lights blink together?",
+    "problem": "Two lights blink every 12 s and 18 s. They just blinked together; when is the next joint blink?",
+    "dryRun": [
+     { "step": "Need a common cycle", "state": "smallest time that is a multiple of both 12 and 18" },
+     { "step": "That is the LCM", "state": "LCM(12,18) = 2^2 x 3^2 = 36" },
+     { "step": "Answer", "state": "they next blink together after 36 seconds" }
+    ],
+    "explanation": "'Coincide / together again' -> LCM. 'Largest equal group / cut into equal pieces' -> HCF."
+   }
+  ],
+  "takeaways": [
+   "HCF = lowest powers of shared primes; LCM = highest powers of all primes.",
+   "HCF x LCM = product of the two numbers.",
+   "'Coincide again' means LCM; 'largest equal groups' means HCF.",
+   "Memorise divisibility rules for 3, 4, 9 and 11 to factor fast."
+  ],
+  "pitfalls": [
+   "Swapping min/max powers for HCF vs LCM.",
+   "Using the identity for more than two numbers (it only holds for pairs)."
+  ]
+ },
+ {
+  "id": "probability-counting",
+  "section": "Quant",
+  "emoji": "🎲",
+  "title": "Probability & Counting",
+  "summary": "Basic counting, the P = favourable / total rule, and the dice sample space OAs love to test.",
+  "concepts": [
+   { "h": "Probability basics", "p": "For equally likely outcomes, P(event) = favourable outcomes / total outcomes. Every probability sits between 0 and 1." },
+   { "h": "Counting the sample space", "p": "Rolling two dice gives 6 x 6 = 36 ordered outcomes. Listing the grid of sums makes 'P(sum = 7)' obvious rather than guessy." },
+   { "h": "Permutations vs combinations", "p": "Order matters -> permutation nPr = n!/(n-r)!. Order doesn't -> combination nCr = n!/(r!(n-r)!). Arranging 3 of 5 books: 5P3 = 60; choosing 3 of 5: 5C3 = 10.", "analogy": "A race podium (order matters) vs a committee (order doesn't)." },
+   { "h": "Complement trick", "p": "P(at least one) is often easier as 1 - P(none). P(at least one 6 in two rolls) = 1 - (5/6)^2 = 11/36." },
+   { "h": "Add vs multiply", "p": "Multiply probabilities for independent events happening together (AND); add for mutually exclusive alternatives (OR)." }
+  ],
+  "visuals": [
+   {
+    "title": "Two dice: outcomes that sum to 7",
+    "kind": "grid",
+    "rowLabels": ["d1=1", "d1=2", "d1=3", "d1=4", "d1=5", "d1=6"],
+    "colLabels": ["d2=1", "d2=2", "d2=3", "d2=4", "d2=5", "d2=6"],
+    "frames": [
+     { "note": "Each cell is the SUM of the two dice. There are 6 x 6 = 36 equally likely outcomes.", "grid": [[2, 3, 4, 5, 6, 7], [3, 4, 5, 6, 7, 8], [4, 5, 6, 7, 8, 9], [5, 6, 7, 8, 9, 10], [6, 7, 8, 9, 10, 11], [7, 8, 9, 10, 11, 12]] },
+     { "note": "Highlight every cell equal to 7 - they form the anti-diagonal.", "grid": [[2, 3, 4, 5, 6, 7], [3, 4, 5, 6, 7, 8], [4, 5, 6, 7, 8, 9], [5, 6, 7, 8, 9, 10], [6, 7, 8, 9, 10, 11], [7, 8, 9, 10, 11, 12]], "states": { "0,5": "found", "1,4": "found", "2,3": "found", "3,2": "found", "4,1": "found", "5,0": "found" } },
+     { "note": "6 favourable outcomes out of 36, so P(sum = 7) = 6/36 = 1/6 - the most likely sum.", "grid": [[2, 3, 4, 5, 6, 7], [3, 4, 5, 6, 7, 8], [4, 5, 6, 7, 8, 9], [5, 6, 7, 8, 9, 10], [6, 7, 8, 9, 10, 11], [7, 8, 9, 10, 11, 12]], "states": { "0,5": "match", "1,4": "match", "2,3": "match", "3,2": "match", "4,1": "match", "5,0": "match" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "At least one six",
+    "problem": "Roll two dice. What is P(at least one six)?",
+    "dryRun": [
+     { "step": "Use the complement", "state": "P(at least one 6) = 1 - P(no 6)" },
+     { "step": "P(no 6 on one die)", "state": "5/6" },
+     { "step": "Both dice show no 6", "state": "(5/6) x (5/6) = 25/36" },
+     { "step": "Answer", "state": "1 - 25/36 = 11/36" }
+    ],
+    "explanation": "'At least one' is usually fastest via 1 - P(none). Independent events multiply."
+   }
+  ],
+  "takeaways": [
+   "P = favourable / total for equally likely outcomes.",
+   "Permutations count order; combinations don't (nPr vs nCr).",
+   "'At least one' is easiest as 1 - P(none).",
+   "AND independent -> multiply; OR exclusive -> add."
+  ],
+  "pitfalls": [
+   "Treating two-dice outcomes as unordered (there are 36, not 21).",
+   "Adding probabilities for events that can happen together."
+  ]
+ }
+]

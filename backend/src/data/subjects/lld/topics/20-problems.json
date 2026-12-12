@@ -1,0 +1,240 @@
+[
+ {
+  "id": "parking-lot",
+  "section": "Design Problems",
+  "emoji": "🅿️",
+  "title": "Design a Parking Lot",
+  "summary": "The classic LLD warm-up: model spots, vehicles, tickets and pricing with clean, extensible classes.",
+  "concepts": [
+   { "h": "1. Clarify requirements", "p": "Multiple levels, each with rows of spots. Spot sizes: motorcycle, compact, large. A vehicle takes the smallest spot it fits. Issue a ticket on entry, charge on exit by duration." },
+   { "h": "2. Core classes", "p": "ParkingLot -> Level -> ParkingSpot. Vehicle is abstract with Motorcycle/Car/Truck subclasses. Ticket links a vehicle to a spot and an entry time. A PricingStrategy computes the fee." },
+   { "h": "3. Spot allocation", "p": "Level.findSpot(vehicle) returns the first free spot whose size fits. Keep free spots per size in separate lists/queues so allocation is O(1) instead of scanning everything." },
+   { "h": "4. Ticketing and pricing", "p": "park() reserves a spot and returns a Ticket. unpark() frees the spot and asks a PricingStrategy for the fee. Strategy is an interface so hourly, flat or dynamic pricing swap in without touching the lot." },
+   { "h": "5. Concurrency", "p": "Two cars must not grab the same spot. Guard the free-spot structure with a lock (or an atomic compare-and-set on the spot's state) so allocation is thread-safe." }
+  ],
+  "visuals": [
+   {
+    "title": "Parking lot class diagram",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 360],
+     "nodes": [
+      { "id": "Lot", "x": 320, "y": 50, "label": "ParkingLot", "shape": "box", "w": 170, "h": 40, "sub": ["park(v)", "unpark(t)"] },
+      { "id": "Level", "x": 320, "y": 160, "label": "Level", "shape": "box", "w": 160, "h": 40, "sub": ["findSpot(v)"] },
+      { "id": "Spot", "x": 130, "y": 280, "label": "ParkingSpot", "shape": "box", "w": 150, "h": 40, "sub": ["size", "isFree"] },
+      { "id": "Ticket", "x": 320, "y": 280, "label": "Ticket", "shape": "box", "w": 130, "h": 40, "sub": ["entryTime"] },
+      { "id": "Pricing", "x": 510, "y": 280, "label": "PricingStrategy", "shape": "box", "w": 150, "h": 40, "sub": ["fee(ticket)"] }
+     ],
+     "edges": [
+      { "from": "Lot", "to": "Level", "label": "has many", "directed": true },
+      { "from": "Level", "to": "Spot", "label": "has many", "directed": true },
+      { "from": "Lot", "to": "Ticket", "label": "issues", "directed": true },
+      { "from": "Lot", "to": "Pricing", "label": "uses", "directed": true, "dashed": true }
+     ]
+    },
+    "frames": [
+     { "note": "A ParkingLot composes Levels, and each Level composes ParkingSpots.", "states": { "Lot": "current", "Level": "active", "Spot": "active" }, "edgeStates": { "Lot-Level": "active", "Level-Spot": "active" } },
+     { "note": "On entry the lot finds a spot and issues a Ticket recording the entry time.", "states": { "Lot": "current", "Ticket": "new" }, "edgeStates": { "Lot-Ticket": "active" } },
+     { "note": "On exit the lot asks a swappable PricingStrategy for the fee - Open/Closed in action.", "states": { "Lot": "current", "Pricing": "active" }, "edgeStates": { "Lot-Pricing": "active" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Spot allocation and ticketing",
+    "problem": "Park the smallest-fitting free spot and issue a ticket.",
+    "codes": {
+     "java": "enum Size { MOTORCYCLE, COMPACT, LARGE }\n\nclass ParkingSpot {\n  final Size size; private boolean free = true;\n  ParkingSpot(Size s) { this.size = s; }\n  boolean fits(Size v) { return size.ordinal() >= v.ordinal(); }\n  synchronized boolean take() { if (!free) return false; free = false; return true; }\n  synchronized void release() { free = true; }\n}\n\nclass Level {\n  private final List<ParkingSpot> spots;\n  Level(List<ParkingSpot> s) { this.spots = s; }\n  ParkingSpot findSpot(Size v) {\n    for (ParkingSpot s : spots) if (s.fits(v) && s.take()) return s;\n    return null;                 // level full for this size\n  }\n}\n\nclass Ticket {\n  final ParkingSpot spot; final long entry = System.currentTimeMillis();\n  Ticket(ParkingSpot spot) { this.spot = spot; }\n}",
+     "python": "from enum import IntEnum\nimport time, threading\n\nclass Size(IntEnum):\n    MOTORCYCLE = 0; COMPACT = 1; LARGE = 2\n\nclass ParkingSpot:\n    def __init__(self, size): self.size = size; self.free = True; self._lock = threading.Lock()\n    def fits(self, v): return self.size >= v\n    def take(self):\n        with self._lock:\n            if not self.free: return False\n            self.free = False; return True\n    def release(self): self.free = True\n\nclass Level:\n    def __init__(self, spots): self.spots = spots\n    def find_spot(self, v):\n        for s in self.spots:\n            if s.fits(v) and s.take(): return s\n        return None\n\nclass Ticket:\n    def __init__(self, spot): self.spot = spot; self.entry = time.time()"
+    },
+    "explanation": "take() is synchronized so two threads cannot grab one spot. Pricing is intentionally left to a separate strategy object, keeping allocation and billing independent (SRP)."
+   }
+  ],
+  "takeaways": [
+   "Start by listing classes and their one responsibility each before writing methods.",
+   "Make pricing a strategy interface so new fee models are new classes, not edits.",
+   "Call out the concurrency guard on spot allocation - interviewers look for it.",
+   "Keep free spots bucketed by size for O(1) allocation at scale."
+  ],
+  "pitfalls": [
+   "Putting pricing logic inside ParkingLot - violates SRP and OCP.",
+   "Forgetting the race condition when two vehicles target the same spot."
+  ]
+ },
+ {
+  "id": "elevator",
+  "section": "Design Problems",
+  "emoji": "🛗",
+  "title": "Design an Elevator System",
+  "summary": "Model cars, requests and a scheduling strategy that decides who gets picked up next.",
+  "concepts": [
+   { "h": "1. Clarify requirements", "p": "N elevator cars in a building of M floors. Two request types: external (hall button up/down on a floor) and internal (floor button inside a car). Minimise wait and travel time." },
+   { "h": "2. Core classes", "p": "ElevatorSystem holds Elevator cars and a Scheduler. Each Elevator has a current floor, a direction and a set of target floors. A Request has a source floor and a direction (or destination)." },
+   { "h": "3. Scheduling strategy", "p": "The Scheduler assigns each request to a car. A common approach is SCAN (the elevator algorithm): keep moving in one direction serving all targets, then reverse. Make Scheduler an interface so you can swap SCAN for nearest-car or load-aware strategies." },
+   { "h": "4. State machine", "p": "Each car is a small state machine: IDLE -> MOVING_UP / MOVING_DOWN -> stops to open doors -> back to moving or IDLE when no targets remain. Direction only flips when there is nothing further ahead." },
+   { "h": "5. Extensibility", "p": "Express elevators, VIP priority or maintenance mode all become new Scheduler rules or car states - no rewrite of the core loop." }
+  ],
+  "visuals": [
+   {
+    "title": "Elevator car state machine",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 320],
+     "nodes": [
+      { "id": "Idle", "x": 320, "y": 60, "label": "IDLE", "shape": "box", "w": 130, "h": 40 },
+      { "id": "Up", "x": 150, "y": 190, "label": "MOVING_UP", "shape": "box", "w": 150, "h": 40 },
+      { "id": "Down", "x": 490, "y": 190, "label": "MOVING_DOWN", "shape": "box", "w": 160, "h": 40 }
+     ],
+     "edges": [
+      { "from": "Idle", "to": "Up", "label": "request above", "directed": true },
+      { "from": "Idle", "to": "Down", "label": "request below", "directed": true },
+      { "from": "Up", "to": "Down", "label": "nothing above", "directed": true },
+      { "from": "Down", "to": "Idle", "label": "no targets", "directed": true }
+     ]
+    },
+    "frames": [
+     { "note": "A car sits IDLE until a request arrives.", "states": { "Idle": "current" } },
+     { "note": "A request above moves the car UP; it serves every target on the way (SCAN).", "states": { "Up": "current" }, "edgeStates": { "Idle-Up": "active" } },
+     { "note": "With nothing left above, it reverses to DOWN rather than oscillating.", "states": { "Down": "current" }, "edgeStates": { "Up-Down": "active" } },
+     { "note": "When no targets remain in either direction, the car returns to IDLE.", "states": { "Idle": "done" }, "edgeStates": { "Down-Idle": "active" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "SCAN scheduling for one car",
+    "problem": "Serve all targets in the current direction before reversing.",
+    "codes": {
+     "java": "enum Dir { UP, DOWN, IDLE }\n\nclass Elevator {\n  int floor = 0; Dir dir = Dir.IDLE;\n  final TreeSet<Integer> targets = new TreeSet<>();\n\n  void request(int f) { targets.add(f); if (dir == Dir.IDLE) dir = f > floor ? Dir.UP : Dir.DOWN; }\n\n  void step() {\n    if (targets.isEmpty()) { dir = Dir.IDLE; return; }\n    Integer next = dir == Dir.UP ? targets.ceiling(floor) : targets.floor(floor);\n    if (next == null) { dir = dir == Dir.UP ? Dir.DOWN : Dir.UP; return; } // reverse\n    floor += dir == Dir.UP ? 1 : -1;\n    if (targets.contains(floor)) { targets.remove(floor); openDoors(); }\n  }\n  void openDoors() { /* pause, let people in/out */ }\n}",
+     "python": "from enum import Enum\nimport bisect\n\nclass Dir(Enum): UP = 1; DOWN = -1; IDLE = 0\n\nclass Elevator:\n    def __init__(self): self.floor = 0; self.dir = Dir.IDLE; self.targets = set()\n    def request(self, f):\n        self.targets.add(f)\n        if self.dir == Dir.IDLE:\n            self.dir = Dir.UP if f > self.floor else Dir.DOWN\n    def step(self):\n        if not self.targets: self.dir = Dir.IDLE; return\n        ahead = [t for t in self.targets if (t >= self.floor) == (self.dir == Dir.UP)]\n        if not ahead:                      # reverse\n            self.dir = Dir.DOWN if self.dir == Dir.UP else Dir.UP; return\n        self.floor += self.dir.value\n        if self.floor in self.targets:\n            self.targets.remove(self.floor)  # open doors"
+    },
+    "explanation": "The car keeps going one way until nothing is ahead, then reverses - the SCAN/elevator algorithm. Swapping step()/request() into a Scheduler interface lets you assign requests across multiple cars."
+   }
+  ],
+  "takeaways": [
+   "Model each car as an explicit state machine - it makes the behaviour testable.",
+   "Put the pick-up decision behind a Scheduler interface so the strategy is swappable.",
+   "SCAN avoids starvation and reduces direction changes versus naive FIFO.",
+   "Separate external (hall) and internal (car) requests in your request model."
+  ],
+  "pitfalls": [
+   "Letting the car flip direction on every request (oscillation) instead of finishing a sweep.",
+   "Baking one scheduling rule into the Elevator class, so new strategies need a rewrite."
+  ]
+ },
+ {
+  "id": "vending-machine",
+  "section": "Design Problems",
+  "emoji": "🥤",
+  "title": "Design a Vending Machine",
+  "summary": "The textbook use of the State pattern: the same button behaves differently depending on the machine's state.",
+  "concepts": [
+   { "h": "1. Clarify requirements", "p": "Select a product, insert coins, dispense when paid, return change, and refund on cancel. Handle sold-out items and insufficient funds cleanly." },
+   { "h": "2. Why the State pattern", "p": "Pressing 'dispense' means nothing until money is in. Instead of giant if/else on a status flag, give each state its own class that defines what each action does.", "analogy": "A traffic light: the same 'go' signal means different things at red vs green." },
+   { "h": "3. Core states", "p": "Idle (waiting for selection), HasMoney (accepting coins), Dispensing (vending + change), SoldOut. Each state handles selectProduct(), insertCoin(), dispense() and returns the next state." },
+   { "h": "4. Inventory and change", "p": "An Inventory tracks stock per slot; a CoinManager computes change. Both are separate objects so the state machine stays about flow, not accounting (SRP)." },
+   { "h": "5. Extensibility", "p": "Card payments or a new 'Maintenance' mode become new state classes or a new payment strategy - the existing states are untouched." }
+  ],
+  "visuals": [
+   {
+    "title": "Vending machine state machine",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 320],
+     "nodes": [
+      { "id": "Idle", "x": 110, "y": 160, "label": "Idle", "shape": "box", "w": 120, "h": 40, "sub": ["select()"] },
+      { "id": "Money", "x": 320, "y": 70, "label": "HasMoney", "shape": "box", "w": 140, "h": 40, "sub": ["insertCoin()"] },
+      { "id": "Disp", "x": 530, "y": 160, "label": "Dispensing", "shape": "box", "w": 140, "h": 40, "sub": ["give item"] },
+      { "id": "Sold", "x": 320, "y": 260, "label": "SoldOut", "shape": "box", "w": 130, "h": 40 }
+     ],
+     "edges": [
+      { "from": "Idle", "to": "Money", "label": "select product", "directed": true },
+      { "from": "Money", "to": "Disp", "label": "paid enough", "directed": true },
+      { "from": "Money", "to": "Idle", "label": "cancel / refund", "directed": true, "dashed": true },
+      { "from": "Disp", "to": "Idle", "label": "item + change", "directed": true },
+      { "from": "Idle", "to": "Sold", "label": "no stock", "directed": true, "dashed": true }
+     ]
+    },
+    "frames": [
+     { "note": "Idle: the machine waits for a product selection.", "states": { "Idle": "current" } },
+     { "note": "Select a product -> HasMoney. Now insertCoin() is meaningful and dispense() is still blocked.", "states": { "Money": "current" }, "edgeStates": { "Idle-Money": "active" } },
+     { "note": "Enough money in -> Dispensing: hand over the item and compute change.", "states": { "Disp": "current" }, "edgeStates": { "Money-Disp": "active" } },
+     { "note": "After dispensing, return to Idle. Cancel at any point refunds and also returns to Idle.", "states": { "Idle": "done" }, "edgeStates": { "Disp-Idle": "active", "Money-Idle": "active" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "State pattern skeleton",
+    "problem": "Make each action depend on the current state without a flag-based switch.",
+    "codes": {
+     "java": "interface State {\n  State selectProduct(String id);\n  State insertCoin(int cents);\n  State dispense();\n}\n\nclass IdleState implements State {\n  private final Machine m;\n  IdleState(Machine m) { this.m = m; }\n  public State selectProduct(String id) {\n    if (!m.inventory.inStock(id)) return this;      // ignore, stay idle\n    m.select(id); return new HasMoneyState(m);\n  }\n  public State insertCoin(int c) { return this; }   // no product chosen yet\n  public State dispense() { return this; }           // nothing to dispense\n}\n\nclass HasMoneyState implements State {\n  private final Machine m;\n  HasMoneyState(Machine m) { this.m = m; }\n  public State selectProduct(String id) { return this; }\n  public State insertCoin(int c) {\n    m.addBalance(c);\n    return m.paidEnough() ? new DispensingState(m) : this;\n  }\n  public State dispense() { return this; }            // not paid yet\n}",
+     "python": "from abc import ABC, abstractmethod\n\nclass State(ABC):\n    @abstractmethod\n    def select(self, pid): ...\n    @abstractmethod\n    def insert_coin(self, cents): ...\n    @abstractmethod\n    def dispense(self): ...\n\nclass Idle(State):\n    def __init__(self, m): self.m = m\n    def select(self, pid):\n        if not self.m.inventory.in_stock(pid): return self\n        self.m.selected = pid; return HasMoney(self.m)\n    def insert_coin(self, c): return self\n    def dispense(self): return self\n\nclass HasMoney(State):\n    def __init__(self, m): self.m = m\n    def select(self, pid): return self\n    def insert_coin(self, c):\n        self.m.balance += c\n        return Dispensing(self.m) if self.m.paid_enough() else self\n    def dispense(self): return self"
+    },
+    "explanation": "Each state returns the next state. Invalid actions just return self, so there is no sprawling switch and adding a state never edits the others (Open/Closed)."
+   }
+  ],
+  "takeaways": [
+   "The State pattern replaces status-flag if/else chains with one class per state.",
+   "Each action returns the next state, keeping transitions explicit and testable.",
+   "Keep inventory and change-making in separate classes (SRP).",
+   "New payment methods or modes become new classes, not edits to existing states."
+  ],
+  "pitfalls": [
+   "Leaking money/inventory logic into state classes instead of delegating.",
+   "Forgetting the cancel/refund transition out of HasMoney."
+  ]
+ },
+ {
+  "id": "tic-tac-toe",
+  "section": "Design Problems",
+  "emoji": "⭕",
+  "title": "Design Tic-Tac-Toe",
+  "summary": "A compact board-game design: model the board, players and turns, and detect a win efficiently.",
+  "concepts": [
+   { "h": "1. Clarify requirements", "p": "Two players, an N x N board (3x3 classic), alternating turns, detect win (row, column or diagonal) or draw. Make N configurable so the same code scales to larger boards." },
+   { "h": "2. Core classes", "p": "Game owns a Board and a list of Players and tracks whose turn it is. Board holds the grid and exposes move(row, col, mark). A Player has a mark (X or O)." },
+   { "h": "3. Win check in O(1) per move", "p": "Instead of scanning the whole board each move, keep running counts: per-row sums, per-column sums, and the two diagonals. Add +1 for X and -1 for O; a magnitude of N means that line is won.", "analogy": "Tallying votes as they come in rather than recounting the whole box each time." },
+   { "h": "4. Turn and end state", "p": "After a valid move, check the four relevant counters for the played cell. If none wins and the board is full, it is a draw. Game is a small state machine: IN_PROGRESS -> WIN or DRAW." },
+   { "h": "5. Extensibility", "p": "A bot player is just another Player implementation whose move() picks a cell (e.g. minimax). The Game loop does not change." }
+  ],
+  "visuals": [
+   {
+    "title": "A game to a top-row win for X",
+    "kind": "grid",
+    "rowLabels": ["r0", "r1", "r2"],
+    "colLabels": ["c0", "c1", "c2"],
+    "frames": [
+     { "note": "Empty 3x3 board. X goes first.", "grid": [["", "", ""], ["", "", ""], ["", "", ""]] },
+     { "note": "X plays (0,0). Row-0 count for X is now 1.", "grid": [["X", "", ""], ["", "", ""], ["", "", ""]], "states": { "0,0": "new" } },
+     { "note": "O plays the center (1,1).", "grid": [["X", "", ""], ["", "O", ""], ["", "", ""]], "states": { "1,1": "new" } },
+     { "note": "X plays (0,1). Row-0 count for X is 2.", "grid": [["X", "X", ""], ["", "O", ""], ["", "", ""]], "states": { "0,1": "new" } },
+     { "note": "O plays (2,2).", "grid": [["X", "X", ""], ["", "O", ""], ["", "", "O"]], "states": { "2,2": "new" } },
+     { "note": "X plays (0,2): row-0 count hits 3 = N. The win check fires on the top row.", "grid": [["X", "X", "X"], ["", "O", ""], ["", "", "O"]], "states": { "0,2": "new" } },
+     { "note": "Top row complete - X wins. Only the touched row/col/diagonal counters were checked, so each move is O(1).", "grid": [["X", "X", "X"], ["", "O", ""], ["", "", "O"]], "states": { "0,0": "found", "0,1": "found", "0,2": "found" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "O(1) win detection with running counters",
+    "problem": "Decide if the just-played move wins without scanning the whole board.",
+    "codes": {
+     "java": "class Board {\n  private final int n;\n  private final int[] rows, cols;\n  private int diag, anti;\n  Board(int n) { this.n = n; rows = new int[n]; cols = new int[n]; }\n\n  // mark = +1 for X, -1 for O. Returns true if this move wins.\n  boolean move(int r, int c, int mark) {\n    rows[r] += mark; cols[c] += mark;\n    if (r == c) diag += mark;\n    if (r + c == n - 1) anti += mark;\n    int win = n * mark;\n    return rows[r] == win || cols[c] == win || diag == win || anti == win;\n  }\n}",
+     "python": "class Board:\n    def __init__(self, n):\n        self.n = n\n        self.rows = [0] * n\n        self.cols = [0] * n\n        self.diag = self.anti = 0\n\n    def move(self, r, c, mark):      # mark = +1 (X) or -1 (O)\n        self.rows[r] += mark\n        self.cols[c] += mark\n        if r == c: self.diag += mark\n        if r + c == self.n - 1: self.anti += mark\n        win = self.n * mark\n        return (self.rows[r] == win or self.cols[c] == win\n                or self.diag == win or self.anti == win)"
+    },
+    "explanation": "Each mark adjusts at most four counters, and we only check those four. Win detection is O(1) per move instead of O(N^2), which matters on large boards."
+   }
+  ],
+  "takeaways": [
+   "Keep running row/column/diagonal counts for O(1) win checks per move.",
+   "Model Game, Board and Player separately; make N configurable.",
+   "Treat game status as a small state machine (IN_PROGRESS / WIN / DRAW).",
+   "A bot is just another Player implementation - the game loop is unchanged."
+  ],
+  "pitfalls": [
+   "Re-scanning the whole board after every move (O(N^2) when O(1) suffices).",
+   "Forgetting the anti-diagonal (r + c == n - 1) in the win check."
+  ]
+ }
+]

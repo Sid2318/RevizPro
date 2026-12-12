@@ -1,0 +1,128 @@
+[
+  {
+    "topic": "Permutations And Combinations",
+    "q": "In how many ways can the letters of the word LEADER be arranged?",
+    "options": ["720", "360", "120", "240"],
+    "answer": 1,
+    "explain": "LEADER has 6 letters with E repeated twice, so 6!/2! = 720/2 = 360."
+  },
+  {
+    "topic": "Permutations And Combinations",
+    "q": "In how many ways can 6 people be seated around a circular table?",
+    "options": ["720", "120", "60", "24"],
+    "answer": 1,
+    "explain": "Circular arrangements of n distinct people = (n-1)! = 5! = 120."
+  },
+  {
+    "topic": "Permutations And Combinations",
+    "q": "How many 3-digit numbers can be formed using digits 1 to 9 if repetition is allowed?",
+    "options": ["504", "729", "720", "900"],
+    "answer": 1,
+    "explain": "Each of the 3 positions can take any of 9 digits independently, so 9^3 = 729."
+  },
+  {
+    "topic": "Permutations And Combinations",
+    "q": "From 8 men and 6 women, in how many ways can a committee of 4 be formed with exactly 2 women?",
+    "options": ["420", "560", "280", "210"],
+    "answer": 0,
+    "explain": "Choose 2 women from 6 and 2 men from 8: 6C2 * 8C2 = 15 * 28 = 420."
+  },
+  {
+    "topic": "Permutations And Combinations",
+    "q": "In how many ways can 5 boys and 3 girls sit in a row so that all 3 girls are together?",
+    "options": ["4320", "720", "5040", "2880"],
+    "answer": 0,
+    "explain": "Treat the 3 girls as one block: 6 units arrange in 6! = 720 ways, and the girls within the block in 3! = 6 ways, giving 720 * 6 = 4320."
+  },
+  {
+    "topic": "Permutations And Combinations",
+    "q": "How many diagonals does a convex polygon with 10 sides have?",
+    "options": ["45", "35", "40", "30"],
+    "answer": 1,
+    "explain": "Total segments between vertices = 10C2 = 45; subtract the 10 sides to get 45 - 10 = 35 diagonals."
+  },
+  {
+    "topic": "Probability",
+    "q": "Two fair dice are rolled. What is the probability that the sum is 9?",
+    "options": ["1/6", "1/9", "1/12", "5/36"],
+    "answer": 1,
+    "explain": "Sum 9 occurs as (3,6),(4,5),(5,4),(6,3) = 4 ways out of 36, so 4/36 = 1/9."
+  },
+  {
+    "topic": "Probability",
+    "q": "A card is drawn from a standard deck of 52. What is the probability it is a king or a heart?",
+    "options": ["4/13", "17/52", "16/52", "1/4"],
+    "answer": 0,
+    "explain": "P(king) + P(heart) - P(king of hearts) = 4/52 + 13/52 - 1/52 = 16/52 = 4/13."
+  },
+  {
+    "topic": "Probability",
+    "q": "A fair coin is tossed 4 times. What is the probability of getting at least one head?",
+    "options": ["15/16", "1/16", "7/8", "1/2"],
+    "answer": 0,
+    "explain": "P(at least one head) = 1 - P(all tails) = 1 - (1/2)^4 = 1 - 1/16 = 15/16."
+  },
+  {
+    "topic": "Probability",
+    "q": "A bag has 5 red and 4 blue balls. Two balls are drawn without replacement. What is the probability both are red?",
+    "options": ["5/18", "2/9", "5/9", "25/81"],
+    "answer": 0,
+    "explain": "P = (5/9)*(4/8) = 20/72 = 5/18; equivalently 5C2/9C2 = 10/36 = 5/18."
+  },
+  {
+    "topic": "Probability",
+    "q": "If P(A) = 0.5, P(B) = 0.4 and A, B are independent, what is P(A or B)?",
+    "options": ["0.7", "0.9", "0.2", "0.6"],
+    "answer": 0,
+    "explain": "Independent so P(A and B) = 0.5*0.4 = 0.2; P(A or B) = 0.5 + 0.4 - 0.2 = 0.7."
+  },
+  {
+    "topic": "Probability",
+    "q": "A number is chosen at random from 1 to 20. What is the probability it is a multiple of 3 or 5?",
+    "options": ["9/20", "1/2", "2/5", "11/20"],
+    "answer": 0,
+    "explain": "Multiples of 3: 6 numbers; of 5: 4 numbers; of 15: 1 number. 6 + 4 - 1 = 9, so 9/20."
+  },
+  {
+    "topic": "Set Theory And Venn Diagrams",
+    "q": "In a group, n(A) = 25, n(B) = 30 and n(A n B) = 10. What is n(A u B)?",
+    "options": ["45", "55", "65", "40"],
+    "answer": 0,
+    "explain": "n(A u B) = n(A) + n(B) - n(A n B) = 25 + 30 - 10 = 45."
+  },
+  {
+    "topic": "Set Theory And Venn Diagrams",
+    "q": "In a class of 50, 30 like tea and 25 like coffee; everyone likes at least one. How many like both?",
+    "options": ["5", "10", "15", "20"],
+    "answer": 0,
+    "explain": "n(both) = n(Tea) + n(Coffee) - n(union) = 30 + 25 - 50 = 5."
+  },
+  {
+    "topic": "Set Theory And Venn Diagrams",
+    "q": "Out of 120 students: 60 play cricket, 50 hockey, 40 tennis; 20 cricket and hockey, 15 hockey and tennis, 18 cricket and tennis, 8 all three. How many play at least one game?",
+    "options": ["105", "120", "95", "100"],
+    "answer": 0,
+    "explain": "60+50+40 - (20+15+18) + 8 = 150 - 53 + 8 = 105 play at least one game."
+  },
+  {
+    "topic": "Set Theory And Venn Diagrams",
+    "q": "In a town of 100 people, 70 read paper A and 55 read paper B. What is the minimum number who read both?",
+    "options": ["25", "15", "30", "20"],
+    "answer": 0,
+    "explain": "Minimum overlap = n(A) + n(B) - total = 70 + 55 - 100 = 25 (positive, so achievable)."
+  },
+  {
+    "topic": "Set Theory And Venn Diagrams",
+    "q": "In a survey, pairwise overlaps sum to 40 and 6 people are in all three sets. How many are in exactly two sets?",
+    "options": ["22", "28", "34", "16"],
+    "answer": 0,
+    "explain": "Exactly two = (sum of pairwise overlaps) - 3*n(triple) = 40 - 3*6 = 40 - 18 = 22."
+  },
+  {
+    "topic": "Set Theory And Venn Diagrams",
+    "q": "If n(U) = 80, n(A) = 45, n(B) = 35 and 10 belong to neither set, what is n(A n B)?",
+    "options": ["10", "15", "5", "20"],
+    "answer": 0,
+    "explain": "n(A u B) = 80 - 10 = 70; n(A n B) = 45 + 35 - 70 = 10."
+  }
+]

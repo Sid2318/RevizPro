@@ -1,0 +1,401 @@
+[
+  {
+    "id": "geometry",
+    "section": "Geometry & Mensuration",
+    "emoji": "📐",
+    "title": "Geometry",
+    "summary": "The rules of angles, triangles, circles and polygons that let you deduce unknown measures from a few given ones.",
+    "concepts": [
+      {
+        "h": "Angles on Lines and Parallel Lines",
+        "p": "Angles on a straight line sum to 180 degrees and angles around a point sum to 360 degrees. When a transversal cuts two parallel lines, corresponding angles are equal, alternate angles are equal, and co-interior (same-side) angles sum to 180 degrees. Spotting one angle often unlocks every other angle in the figure.",
+        "analogy": "Parallel lines are like train tracks: a crossing beam makes the same angle with both rails."
+      },
+      {
+        "h": "Triangle Angle-Sum and Exterior Angle",
+        "p": "The three interior angles of any triangle sum to 180 degrees. The exterior angle of a triangle equals the sum of the two opposite (non-adjacent) interior angles. These two facts resolve most angle-chasing problems without any extra construction.",
+        "analogy": "Turning fully around a triangle's corners is one straight-line's worth of turn, 180 degrees."
+      },
+      {
+        "h": "Similarity and Congruence",
+        "p": "Congruent triangles are identical in shape and size, proved by SSS, SAS, ASA, or RHS. Similar triangles have equal angles and proportional sides, proved by AA, SAS, or SSS similarity. In similar figures the ratio of areas equals the square of the ratio of corresponding sides.",
+        "analogy": "Similarity is a photocopy zoomed to a scale; congruence is the original and an exact duplicate."
+      },
+      {
+        "h": "Pythagoras and Common Triples",
+        "p": "In a right triangle the square on the hypotenuse equals the sum of squares on the legs: a^2 + b^2 = c^2. Memorising triples speeds recognition: (3,4,5), (5,12,13), (8,15,17), (7,24,25) and their multiples. Any triangle with sides in these ratios is right-angled.",
+        "analogy": "The hypotenuse is the diagonal shortcut; its square pays for both legs you skipped."
+      },
+      {
+        "h": "Area of a Triangle and Heron's Formula",
+        "p": "The standard area is (1/2) * base * height. When all three sides a, b, c are known but no height, use Heron's formula: with s = (a+b+c)/2, area = sqrt(s*(s-a)*(s-b)*(s-c)). For two sides and the included angle, area = (1/2)*a*b*sin(C).",
+        "analogy": "Heron's formula is a tool for when you have the fence lengths but never measured the height."
+      },
+      {
+        "h": "Circle Properties and Polygon Angles",
+        "p": "An angle in a semicircle is a right angle, and a tangent is perpendicular to the radius at the point of contact. In a cyclic quadrilateral opposite angles sum to 180 degrees. For a polygon with n sides, interior angles sum to (n-2)*180 degrees while exterior angles always sum to 360 degrees.",
+        "analogy": "Walking once around any polygon you turn exactly one full circle, 360 degrees, no matter how many corners."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Key Geometry Formulas",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Start with the angle facts you reach for first.",
+            "tables": [
+              {
+                "name": "Formula Reference",
+                "columns": ["Topic", "Rule"],
+                "rows": [
+                  ["Triangle angles", "sum = 180 deg"],
+                  ["Exterior angle", "= sum of 2 opposite interior"],
+                  ["Polygon interior sum", "(n-2)*180 deg"],
+                  ["Pythagoras", "a^2 + b^2 = c^2"],
+                  ["Heron area", "sqrt(s*(s-a)*(s-b)*(s-c))"]
+                ],
+                "rowStates": {"0": "active", "1": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Polygon angle sum generalises the triangle rule to any number of sides.",
+            "tables": [
+              {
+                "name": "Formula Reference",
+                "columns": ["Topic", "Rule"],
+                "rows": [
+                  ["Triangle angles", "sum = 180 deg"],
+                  ["Exterior angle", "= sum of 2 opposite interior"],
+                  ["Polygon interior sum", "(n-2)*180 deg"],
+                  ["Pythagoras", "a^2 + b^2 = c^2"],
+                  ["Heron area", "sqrt(s*(s-a)*(s-b)*(s-c))"]
+                ],
+                "rowStates": {"2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "For right triangles and side-only area problems, these two close the gap.",
+            "tables": [
+              {
+                "name": "Formula Reference",
+                "columns": ["Topic", "Rule"],
+                "rows": [
+                  ["Triangle angles", "sum = 180 deg"],
+                  ["Exterior angle", "= sum of 2 opposite interior"],
+                  ["Polygon interior sum", "(n-2)*180 deg"],
+                  ["Pythagoras", "a^2 + b^2 = c^2"],
+                  ["Heron area", "sqrt(s*(s-a)*(s-b)*(s-c))"]
+                ],
+                "rowStates": {"3": "found", "4": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Exterior Angle and Angle Sum",
+        "problem": "In triangle ABC, angle A = 40 deg. The exterior angle at C measures 110 deg. Find angle B.",
+        "dryRun": [
+          {"step": "Exterior angle at C = A + B", "state": "110 = 40 + B"},
+          {"step": "Solve for B", "state": "B = 70 deg"},
+          {"step": "Check interior angle C", "state": "C = 180 - 110 = 70; sum = 40+70+70 = 180"}
+        ],
+        "explanation": "The exterior angle equals the sum of the two opposite interior angles, so B = 110 - 40 = 70 degrees, and the full interior sum checks out to 180."
+      },
+      {
+        "title": "Heron's Formula on a 13-14-15 Triangle",
+        "problem": "Find the area of a triangle with sides 13, 14 and 15.",
+        "dryRun": [
+          {"step": "Semi-perimeter s = (13+14+15)/2", "state": "s = 21"},
+          {"step": "Compute s-a, s-b, s-c", "state": "8, 7, 6"},
+          {"step": "Area = sqrt(21*8*7*6)", "state": "sqrt(7056) = 84"}
+        ],
+        "explanation": "Heron's formula gives area = sqrt(21*8*7*6) = sqrt(7056) = 84 square units."
+      }
+    ],
+    "takeaways": [
+      "Angle-chase using sum=180, exterior-angle, and parallel-line equalities before adding constructions.",
+      "Area ratio of similar figures is the square of the side ratio.",
+      "Recognise (3,4,5),(5,12,13),(8,15,17),(7,24,25) to skip Pythagoras arithmetic.",
+      "Use Heron when you know three sides but no height.",
+      "Polygon interior angles sum to (n-2)*180 while exterior angles always total 360."
+    ],
+    "pitfalls": [
+      "Confusing co-interior angles (sum 180) with alternate angles (equal).",
+      "Applying the exterior-angle rule to an adjacent instead of the two opposite interior angles."
+    ]
+  },
+  {
+    "id": "mensuration",
+    "section": "Geometry & Mensuration",
+    "emoji": "📦",
+    "title": "Mensuration",
+    "summary": "Formulas for the area of flat shapes and the surface area and volume of solids, including combined figures.",
+    "concepts": [
+      {
+        "h": "Areas of Quadrilaterals",
+        "p": "Square area = side^2; rectangle = length * breadth; parallelogram = base * height. A trapezium with parallel sides a and b separated by height h has area (1/2)*(a+b)*h. A rhombus equals (1/2)*d1*d2 using its diagonals, or base * height.",
+        "analogy": "A trapezium's area is just the average of its two parallel sides times how far apart they sit."
+      },
+      {
+        "h": "Triangle and Circle Areas",
+        "p": "Triangle area = (1/2)*base*height, with Heron's formula as the side-only alternative. A circle of radius r has area pi*r^2 and circumference 2*pi*r. A sector of angle theta degrees has area (theta/360)*pi*r^2 and arc length (theta/360)*2*pi*r.",
+        "analogy": "A sector is a pizza slice; it keeps the same fraction of area as its fraction of the full turn."
+      },
+      {
+        "h": "Cubes, Cuboids and Cylinders",
+        "p": "A cube of side a has volume a^3 and total surface area 6*a^2. A cuboid l*b*h has volume l*b*h and surface area 2*(l*b + b*h + h*l). A cylinder of radius r and height h has volume pi*r^2*h, curved surface 2*pi*r*h, and total surface 2*pi*r*(r+h).",
+        "analogy": "A cylinder's curved surface is a rolled-up rectangle of width 2*pi*r and height h."
+      },
+      {
+        "h": "Cones, Spheres and Hemispheres",
+        "p": "A cone with radius r, height h and slant l = sqrt(r^2+h^2) has volume (1/3)*pi*r^2*h and curved surface pi*r*l. A sphere has volume (4/3)*pi*r^3 and surface 4*pi*r^2. A solid hemisphere has volume (2/3)*pi*r^3, curved surface 2*pi*r^2, and total surface 3*pi*r^2.",
+        "analogy": "A cone holds exactly one-third of the cylinder that would box it in with the same base and height."
+      },
+      {
+        "h": "Combined and Carved Solids",
+        "p": "For composite solids add the volumes of the parts but add only the exposed surfaces, not the hidden joining faces. When one solid is melted and recast into another, volume is conserved, so equate the two volume expressions. When a shape is carved out, subtract its volume and adjust surfaces for the new hole.",
+        "analogy": "An ice-cream cone with a hemisphere scoop: you add both volumes but never count the circle where they meet."
+      },
+      {
+        "h": "Units and Scaling",
+        "p": "Keep every measurement in the same unit before substituting, since mixed units are a common trap. Area scales with the square of a linear factor and volume with the cube. Doubling every edge multiplies surface area by 4 and volume by 8.",
+        "analogy": "Scale a model up 2x and it needs 4x the paint but 8x the filling."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Solids: Volume and Surface Area",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Flat-faced solids first: straightforward products.",
+            "tables": [
+              {
+                "name": "Mensuration Reference",
+                "columns": ["Solid", "Volume", "Total Surface Area"],
+                "rows": [
+                  ["Cube (a)", "a^3", "6*a^2"],
+                  ["Cuboid (l,b,h)", "l*b*h", "2*(l*b+b*h+h*l)"],
+                  ["Cylinder (r,h)", "pi*r^2*h", "2*pi*r*(r+h)"],
+                  ["Cone (r,h,l)", "(1/3)*pi*r^2*h", "pi*r*(r+l)"],
+                  ["Sphere (r)", "(4/3)*pi*r^3", "4*pi*r^2"],
+                  ["Hemisphere (r)", "(2/3)*pi*r^3", "3*pi*r^2"]
+                ],
+                "rowStates": {"0": "active", "1": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Round solids share the pi*r terms; the curved pieces differ.",
+            "tables": [
+              {
+                "name": "Mensuration Reference",
+                "columns": ["Solid", "Volume", "Total Surface Area"],
+                "rows": [
+                  ["Cube (a)", "a^3", "6*a^2"],
+                  ["Cuboid (l,b,h)", "l*b*h", "2*(l*b+b*h+h*l)"],
+                  ["Cylinder (r,h)", "pi*r^2*h", "2*pi*r*(r+h)"],
+                  ["Cone (r,h,l)", "(1/3)*pi*r^2*h", "pi*r*(r+l)"],
+                  ["Sphere (r)", "(4/3)*pi*r^3", "4*pi*r^2"],
+                  ["Hemisphere (r)", "(2/3)*pi*r^3", "3*pi*r^2"]
+                ],
+                "rowStates": {"2": "current", "3": "current"}
+              }
+            ]
+          },
+          {
+            "note": "The sphere-hemisphere pair: hemisphere is half the volume but adds a flat base.",
+            "tables": [
+              {
+                "name": "Mensuration Reference",
+                "columns": ["Solid", "Volume", "Total Surface Area"],
+                "rows": [
+                  ["Cube (a)", "a^3", "6*a^2"],
+                  ["Cuboid (l,b,h)", "l*b*h", "2*(l*b+b*h+h*l)"],
+                  ["Cylinder (r,h)", "pi*r^2*h", "2*pi*r*(r+h)"],
+                  ["Cone (r,h,l)", "(1/3)*pi*r^2*h", "pi*r*(r+l)"],
+                  ["Sphere (r)", "(4/3)*pi*r^3", "4*pi*r^2"],
+                  ["Hemisphere (r)", "(2/3)*pi*r^3", "3*pi*r^2"]
+                ],
+                "rowStates": {"4": "found", "5": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Recasting a Sphere into Cones",
+        "problem": "A metal sphere of radius 6 is melted and recast into cones each of radius 3 and height 4. How many cones are formed?",
+        "dryRun": [
+          {"step": "Sphere volume = (4/3)*pi*6^3", "state": "(4/3)*pi*216 = 288*pi"},
+          {"step": "One cone volume = (1/3)*pi*3^2*4", "state": "(1/3)*pi*9*4 = 12*pi"},
+          {"step": "Count = 288*pi / 12*pi", "state": "24"}
+        ],
+        "explanation": "Volume is conserved on recasting, so number of cones = 288*pi / 12*pi = 24."
+      },
+      {
+        "title": "Surface Area of a Cone-Topped Cylinder",
+        "problem": "A solid has a cylinder of radius 7 and height 10 with a cone of radius 7 and height 24 on top. Find its total exposed surface area. Use pi = 22/7.",
+        "dryRun": [
+          {"step": "Cone slant l = sqrt(7^2 + 24^2)", "state": "sqrt(49+576) = sqrt(625) = 25"},
+          {"step": "Cone curved surface = pi*r*l", "state": "(22/7)*7*25 = 550"},
+          {"step": "Cylinder curved surface = 2*pi*r*h", "state": "2*(22/7)*7*10 = 440"},
+          {"step": "Bottom circle = pi*r^2", "state": "(22/7)*49 = 154"},
+          {"step": "Total exposed = 550 + 440 + 154", "state": "1144"}
+        ],
+        "explanation": "The joining circle where cone meets cylinder is hidden, so add cone curved (550) + cylinder curved (440) + base circle (154) = 1144 square units."
+      }
+    ],
+    "takeaways": [
+      "Convert all measurements to one unit before substituting into a formula.",
+      "A cone is one-third of the cylinder with the same base and height.",
+      "When melting and recasting, equate volumes since volume is conserved.",
+      "For combined solids add volumes but exclude hidden joining faces from surface area.",
+      "Area scales as the square and volume as the cube of a linear factor."
+    ],
+    "pitfalls": [
+      "Using height instead of slant height in a cone's curved surface area.",
+      "Counting the hidden interface as surface area in a combined solid."
+    ]
+  },
+  {
+    "id": "coordinate-geometry",
+    "section": "Geometry & Mensuration",
+    "emoji": "🧭",
+    "title": "Coordinate Geometry",
+    "summary": "Using coordinates to compute distances, slopes, line equations and areas on the Cartesian plane.",
+    "concepts": [
+      {
+        "h": "Distance and Midpoint",
+        "p": "The distance between points (x1,y1) and (x2,y2) is sqrt((x2-x1)^2 + (y2-y1)^2). The midpoint is ((x1+x2)/2, (y1+y2)/2). Distance underlies tests for collinearity, type of triangle, and whether points lie on a circle.",
+        "analogy": "Distance is the hypotenuse of the right triangle made by the horizontal and vertical gaps."
+      },
+      {
+        "h": "Section Formula",
+        "p": "A point dividing the segment from (x1,y1) to (x2,y2) internally in ratio m:n is ((m*x2 + n*x1)/(m+n), (m*y2 + n*y1)/(m+n)). The midpoint is the special case m:n = 1:1. The centroid of a triangle is the average of its three vertices.",
+        "analogy": "The section formula is a weighted average: the nearer endpoint gets the larger pull."
+      },
+      {
+        "h": "Slope",
+        "p": "The slope of a line through (x1,y1) and (x2,y2) is m = (y2-y1)/(x2-x1), the rise over the run. A horizontal line has slope 0 and a vertical line has undefined slope. Slope measures steepness and direction of a line.",
+        "analogy": "Slope is how many steps up you climb for each step you walk to the right."
+      },
+      {
+        "h": "Equations of a Line",
+        "p": "Slope-intercept form is y = m*x + c, where c is the y-intercept. The two-point form uses (y - y1) = m*(x - x1) with m from the two points. The general form is a*x + b*y + c = 0, whose slope is -a/b.",
+        "analogy": "y = m*x + c is a recipe: start at height c, then rise m for every unit you move right."
+      },
+      {
+        "h": "Parallel and Perpendicular",
+        "p": "Two non-vertical lines are parallel exactly when their slopes are equal, m1 = m2. They are perpendicular exactly when m1*m2 = -1, so each slope is the negative reciprocal of the other. A horizontal and a vertical line are also perpendicular.",
+        "analogy": "Perpendicular slopes flip the fraction and swap the sign, turning a climb into the matching descent sideways."
+      },
+      {
+        "h": "Area from Coordinates",
+        "p": "The area of a triangle with vertices (x1,y1), (x2,y2), (x3,y3) is (1/2)*|x1*(y2-y3) + x2*(y3-y1) + x3*(y1-y2)|. If this expression is zero the three points are collinear. The absolute value keeps the area positive regardless of vertex order.",
+        "analogy": "A zero area means the three points flattened onto one straight line."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Coordinate Geometry Toolkit",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "The two workhorses: distance and midpoint.",
+            "tables": [
+              {
+                "name": "Formula Reference",
+                "columns": ["Quantity", "Formula"],
+                "rows": [
+                  ["Distance", "sqrt((x2-x1)^2 + (y2-y1)^2)"],
+                  ["Midpoint", "((x1+x2)/2, (y1+y2)/2)"],
+                  ["Slope", "(y2-y1)/(x2-x1)"],
+                  ["Line", "y = m*x + c"],
+                  ["Triangle area", "(1/2)*|x1*(y2-y3)+x2*(y3-y1)+x3*(y1-y2)|"]
+                ],
+                "rowStates": {"0": "active", "1": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Slope feeds straight into the line equation.",
+            "tables": [
+              {
+                "name": "Formula Reference",
+                "columns": ["Quantity", "Formula"],
+                "rows": [
+                  ["Distance", "sqrt((x2-x1)^2 + (y2-y1)^2)"],
+                  ["Midpoint", "((x1+x2)/2, (y1+y2)/2)"],
+                  ["Slope", "(y2-y1)/(x2-x1)"],
+                  ["Line", "y = m*x + c"],
+                  ["Triangle area", "(1/2)*|x1*(y2-y3)+x2*(y3-y1)+x3*(y1-y2)|"]
+                ],
+                "rowStates": {"2": "current", "3": "current"}
+              }
+            ]
+          },
+          {
+            "note": "The area formula also tests collinearity: it returns 0 for points on a line.",
+            "tables": [
+              {
+                "name": "Formula Reference",
+                "columns": ["Quantity", "Formula"],
+                "rows": [
+                  ["Distance", "sqrt((x2-x1)^2 + (y2-y1)^2)"],
+                  ["Midpoint", "((x1+x2)/2, (y1+y2)/2)"],
+                  ["Slope", "(y2-y1)/(x2-x1)"],
+                  ["Line", "y = m*x + c"],
+                  ["Triangle area", "(1/2)*|x1*(y2-y3)+x2*(y3-y1)+x3*(y1-y2)|"]
+                ],
+                "rowStates": {"4": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Equation of a Perpendicular Line",
+        "problem": "Find the equation of the line through (2,3) perpendicular to the line joining (1,1) and (5,3).",
+        "dryRun": [
+          {"step": "Slope of given segment", "state": "(3-1)/(5-1) = 2/4 = 1/2"},
+          {"step": "Perpendicular slope = negative reciprocal", "state": "m = -2"},
+          {"step": "Use y - 3 = -2*(x - 2)", "state": "y = -2x + 4 + 3"},
+          {"step": "Simplify", "state": "y = -2x + 7"}
+        ],
+        "explanation": "The given segment has slope 1/2, so the perpendicular has slope -2; through (2,3) this gives y = -2x + 7."
+      },
+      {
+        "title": "Area and Collinearity Check",
+        "problem": "Find the area of the triangle with vertices A(1,2), B(4,6), C(7,10). Are they collinear?",
+        "dryRun": [
+          {"step": "Apply area formula", "state": "(1/2)*|1*(6-10)+4*(10-2)+7*(2-6)|"},
+          {"step": "Evaluate inner sum", "state": "1*(-4)+4*8+7*(-4) = -4+32-28 = 0"},
+          {"step": "Area", "state": "(1/2)*|0| = 0"}
+        ],
+        "explanation": "The area is 0, which means A, B and C are collinear; they all lie on the line of slope 4/3 through (1,2)."
+      }
+    ],
+    "takeaways": [
+      "Distance is just Pythagoras applied to coordinate gaps.",
+      "The section formula is a weighted average; midpoint is its 1:1 case.",
+      "Parallel means equal slopes; perpendicular means the product of slopes is -1.",
+      "Build a line from a point and a slope using y - y1 = m*(x - x1).",
+      "A triangle area of 0 from coordinates proves the points are collinear."
+    ],
+    "pitfalls": [
+      "Forgetting the absolute value and reporting a negative area.",
+      "Mixing up the coordinate order so the slope comes out with the wrong sign."
+    ]
+  }
+]

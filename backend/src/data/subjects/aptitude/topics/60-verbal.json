@@ -1,0 +1,472 @@
+[
+  {
+    "id": "reading-comprehension",
+    "section": "Verbal & RC",
+    "emoji": "📖",
+    "title": "Reading Comprehension",
+    "summary": "A method for reading dense CAT passages and matching each question type to the right evidence and elimination approach.",
+    "concepts": [
+      {
+        "h": "Read for structure, not for memory",
+        "p": "A CAT passage is an argument, not a bag of facts. On the first read, track the author's main claim, how each paragraph advances it, and where the tone shifts. Do not try to retain numbers or names; you can return for those.",
+        "analogy": "Read the skeleton first; fetch individual bones only when a question points at one."
+      },
+      {
+        "h": "Main idea vs detail vs inference",
+        "p": "A main-idea question wants the central point of the whole passage, so a locally true detail is a trap. A detail question is answered almost verbatim in the text. An inference must follow necessarily from the text without adding outside assumptions."
+      },
+      {
+        "h": "Tone and purpose questions",
+        "p": "Purpose asks why the author wrote a line or paragraph, which you answer from its function, such as to concede, to rebut, or to illustrate. Tone asks the author's attitude, which is usually measured rather than extreme; words like contempt or euphoric are rarely correct."
+      },
+      {
+        "h": "Handling abstract passages",
+        "p": "When a philosophy or art passage feels fuzzy, slow down and paraphrase each sentence in plain words before moving on. Abstraction hides a simple spine of claim and support; naming that spine makes the questions concrete."
+      },
+      {
+        "h": "Eliminate extreme and out-of-scope options",
+        "p": "Wrong options usually fail for a nameable reason: they are too strong (all, never, only), they go beyond what the passage covers, they distort a relationship, or they reverse the author's stance. Kill options by naming the fault, not by vague feel."
+      },
+      {
+        "h": "Time strategy",
+        "p": "Pick passages by how answerable their questions look, not by how interesting the topic is. Spend more time per question than per line, and do not reread the whole passage for each question once you know its map."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Question Type to Attack",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Each CAT question type has a home in the passage and a typical trap.",
+            "tables": [
+              {
+                "name": "RC Playbook",
+                "columns": ["Question type", "Where to look", "Typical trap"],
+                "rows": [
+                  ["Main idea", "Whole passage spine", "A true local detail"],
+                  ["Detail", "One named line", "Paraphrase that adds a claim"],
+                  ["Inference", "Logic between lines", "Needs outside assumption"],
+                  ["Tone or purpose", "Function of the line", "Too extreme a word"]
+                ],
+                "rowStates": {}
+              }
+            ]
+          },
+          {
+            "note": "For a main-idea question, reject the attractive but merely local detail.",
+            "tables": [
+              {
+                "name": "RC Playbook",
+                "columns": ["Question type", "Where to look", "Typical trap"],
+                "rows": [
+                  ["Main idea", "Whole passage spine", "A true local detail"],
+                  ["Detail", "One named line", "Paraphrase that adds a claim"],
+                  ["Inference", "Logic between lines", "Needs outside assumption"],
+                  ["Tone or purpose", "Function of the line", "Too extreme a word"]
+                ],
+                "rowStates": {"0": "current", "1": "dim"}
+              }
+            ]
+          },
+          {
+            "note": "For inference, keep only the option that must be true from the text alone.",
+            "tables": [
+              {
+                "name": "RC Playbook",
+                "columns": ["Question type", "Where to look", "Typical trap"],
+                "rows": [
+                  ["Main idea", "Whole passage spine", "A true local detail"],
+                  ["Detail", "One named line", "Paraphrase that adds a claim"],
+                  ["Inference", "Logic between lines", "Needs outside assumption"],
+                  ["Tone or purpose", "Function of the line", "Too extreme a word"]
+                ],
+                "rowStates": {"2": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Finding the main idea",
+        "problem": "A passage argues that early maps were less about accuracy than about projecting the power of the states that commissioned them, citing decorative borders and inflated capitals as evidence.",
+        "dryRun": [
+          {"step": "State the spine in one line", "state": "Old maps served power, not accuracy"},
+          {"step": "Scan options for scope", "state": "Reject one that only mentions decorative borders"},
+          {"step": "Reject the reversed stance", "state": "Reject one saying old maps prized accuracy"}
+        ],
+        "explanation": "The correct main-idea option says early maps primarily served political power rather than geographic precision. The decorative-borders option is a true detail but too narrow, and the accuracy option reverses the author."
+      }
+    ],
+    "takeaways": [
+      "Map the passage spine before answering any question.",
+      "Match the question type to its evidence location.",
+      "Kill options by naming a fault: extreme, out of scope, distorted, or reversed.",
+      "Prefer measured tone words over dramatic ones.",
+      "Choose passages by answerability, not by topic appeal."
+    ],
+    "pitfalls": [
+      "Picking an option because it is true in the real world rather than supported by the passage.",
+      "Rereading the whole passage for every question instead of using its map."
+    ]
+  },
+  {
+    "id": "critical-reasoning",
+    "section": "Verbal & RC",
+    "emoji": "🧩",
+    "title": "Critical Reasoning",
+    "summary": "How to separate premise from conclusion and handle assumption, inference, strengthen, weaken, and flaw questions on short arguments.",
+    "concepts": [
+      {
+        "h": "Premise vs conclusion",
+        "p": "The conclusion is the claim the author wants you to accept; the premises are the support offered for it. Find the conclusion by asking what point the rest exists to prove, and watch for signal words like therefore, thus, and hence.",
+        "analogy": "Premises are the legs; the conclusion is the tabletop they hold up."
+      },
+      {
+        "h": "Assumption and the negation test",
+        "p": "An assumption is an unstated premise the argument needs to work. Test a candidate by negating it: if the negation makes the conclusion collapse, it is a required assumption. If the argument survives the negation, it was not assumed."
+      },
+      {
+        "h": "Inference that must be true",
+        "p": "An inference question asks what the statements guarantee, not what they suggest. The safe answer is cautious and fully covered by the text; options that add a cause, a comparison, or a prediction usually overreach."
+      },
+      {
+        "h": "Strengthen vs weaken",
+        "p": "Strengthen adds support or rules out an alternative explanation; weaken attacks the link between premise and conclusion, often by offering another cause. Both target the gap in the argument, so locate that gap before reading the options."
+      },
+      {
+        "h": "Common logical flaws",
+        "p": "Frequent flaws include treating correlation as causation, confusing a part with the whole, attacking the person instead of the claim, and assuming what is true of a group is true of each member. Naming the flaw makes the credited answer obvious."
+      },
+      {
+        "h": "Scope discipline",
+        "p": "Correct CR answers stay inside the argument's terms. An option that shifts the subject, widens a claim from some to all, or imports a new comparison is almost always wrong even when it sounds reasonable."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Question Goal to Move",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Each CR task wants a different move on the premise to conclusion gap.",
+            "tables": [
+              {
+                "name": "CR Moves",
+                "columns": ["Task", "What to do", "Avoid"],
+                "rows": [
+                  ["Assumption", "Negate the gap filler", "Restating a premise"],
+                  ["Inference", "Pick what must follow", "Adding a cause"],
+                  ["Strengthen", "Close the gap", "New irrelevant fact"],
+                  ["Weaken", "Break the link", "Attacking a side detail"]
+                ],
+                "rowStates": {}
+              }
+            ]
+          },
+          {
+            "note": "On an assumption question, apply the negation test to the gap filler.",
+            "tables": [
+              {
+                "name": "CR Moves",
+                "columns": ["Task", "What to do", "Avoid"],
+                "rows": [
+                  ["Assumption", "Negate the gap filler", "Restating a premise"],
+                  ["Inference", "Pick what must follow", "Adding a cause"],
+                  ["Strengthen", "Close the gap", "New irrelevant fact"],
+                  ["Weaken", "Break the link", "Attacking a side detail"]
+                ],
+                "rowStates": {"0": "current"}
+              }
+            ]
+          },
+          {
+            "note": "On a weaken question, the winner breaks the premise to conclusion link.",
+            "tables": [
+              {
+                "name": "CR Moves",
+                "columns": ["Task", "What to do", "Avoid"],
+                "rows": [
+                  ["Assumption", "Negate the gap filler", "Restating a premise"],
+                  ["Inference", "Pick what must follow", "Adding a cause"],
+                  ["Strengthen", "Close the gap", "New irrelevant fact"],
+                  ["Weaken", "Break the link", "Attacking a side detail"]
+                ],
+                "rowStates": {"3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Negation test for an assumption",
+        "problem": "City traffic fell after a congestion charge was introduced, so the charge reduced traffic.",
+        "dryRun": [
+          {"step": "Name the gap", "state": "Assumes nothing else cut traffic at the same time"},
+          {"step": "Candidate assumption", "state": "No new rail line opened that month"},
+          {"step": "Negate it", "state": "A new rail line did open, so the drop may be the rail"},
+          {"step": "Check effect", "state": "Conclusion collapses, so it was assumed"}
+        ],
+        "explanation": "The argument needs the assumption that no other change caused the drop. Negating it supplies an alternative cause and breaks the conclusion, confirming it is a required assumption."
+      }
+    ],
+    "takeaways": [
+      "Find the conclusion first, then the support.",
+      "Use the negation test to confirm an assumption.",
+      "Inference answers must follow, not merely sound plausible.",
+      "Strengthen and weaken both target the central gap.",
+      "Name the flaw to find the credited answer."
+    ],
+    "pitfalls": [
+      "Choosing an option that is true but outside the argument's scope.",
+      "Treating a restated premise as an assumption."
+    ]
+  },
+  {
+    "id": "para-jumbles-odd-one",
+    "section": "Verbal & RC",
+    "emoji": "🔀",
+    "title": "Para-jumbles and Odd Sentence Out",
+    "summary": "Techniques for ordering scrambled sentences and spotting the sentence that does not belong to the paragraph.",
+    "concepts": [
+      {
+        "h": "Find the opening sentence",
+        "p": "The opener introduces a subject in full and does not depend on anything before it. Sentences that begin with pronouns, with this or these, or with connectors like however and therefore cannot open because they refer back.",
+        "analogy": "The opener is the only sentence that can stand alone at a party without needing an introduction."
+      },
+      {
+        "h": "Mandatory pairs",
+        "p": "Look for two sentences that must sit together, such as a claim and the example that illustrates it, or a noun and the later pronoun that names it. Locking a pair early shrinks the number of orders you must consider."
+      },
+      {
+        "h": "Transition words",
+        "p": "Connectors fix direction: but and however signal contrast with the previous sentence, while therefore and thus signal a consequence of it. Use them to decide which sentence a candidate must follow."
+      },
+      {
+        "h": "Pronoun and reference chains",
+        "p": "A pronoun must appear after the noun it replaces, and a definite reference like the policy must appear after that thing is first named. Following these chains often forces a single order."
+      },
+      {
+        "h": "Odd sentence out approach",
+        "p": "In TITA odd-one-out sets, four sentences build one coherent paragraph and one does not fit. Build the paragraph from the four that share a topic and flow; the leftover, often broader or on a slightly different point, is the odd one."
+      },
+      {
+        "h": "Verify the full flow",
+        "p": "After ordering, read the sequence end to end to confirm every connector, pronoun, and reference resolves smoothly. A correct jumble reads as one paragraph with no abrupt jump."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Ordering by Clues",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Four labelled sentences and the clue each one carries.",
+            "tables": [
+              {
+                "name": "Sentences",
+                "columns": ["Label", "Clue"],
+                "rows": [
+                  ["A", "Begins with However"],
+                  ["B", "Introduces the subject fully"],
+                  ["C", "Starts with This idea"],
+                  ["D", "Gives a concluding therefore"]
+                ],
+                "rowStates": {}
+              }
+            ]
+          },
+          {
+            "note": "B is the only self-contained sentence, so it opens.",
+            "tables": [
+              {
+                "name": "Sentences",
+                "columns": ["Label", "Clue"],
+                "rows": [
+                  ["A", "Begins with However"],
+                  ["B", "Introduces the subject fully"],
+                  ["C", "Starts with This idea"],
+                  ["D", "Gives a concluding therefore"]
+                ],
+                "rowStates": {"1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "This idea in C refers back to B, so C follows B; A contrasts next.",
+            "tables": [
+              {
+                "name": "Sentences",
+                "columns": ["Label", "Clue"],
+                "rows": [
+                  ["A", "Begins with However"],
+                  ["B", "Introduces the subject fully"],
+                  ["C", "Starts with This idea"],
+                  ["D", "Gives a concluding therefore"]
+                ],
+                "rowStates": {"1": "done", "2": "active"}
+              }
+            ]
+          },
+          {
+            "note": "D concludes, giving the order B, C, A, D.",
+            "tables": [
+              {
+                "name": "Sentences",
+                "columns": ["Label", "Clue"],
+                "rows": [
+                  ["A", "Begins with However"],
+                  ["B", "Introduces the subject fully"],
+                  ["C", "Starts with This idea"],
+                  ["D", "Gives a concluding therefore"]
+                ],
+                "rowStates": {"1": "done", "2": "done", "0": "done", "3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Ordering four sentences",
+        "problem": "A: However, critics soon questioned the method.\nB: In 1960 a biologist proposed a bold theory of animal navigation.\nC: This theory suggested that birds read the earth's magnetic field.\nD: Therefore, later studies focused on magnetic sensing in cells.",
+        "dryRun": [
+          {"step": "Pick the opener", "state": "B is self-contained, so it is first"},
+          {"step": "Resolve This theory", "state": "C refers to B, so B then C"},
+          {"step": "Place the contrast", "state": "A's However follows the claim, so next"},
+          {"step": "Place the conclusion", "state": "D's Therefore closes the chain"}
+        ],
+        "explanation": "The clue chain forces B, C, A, D: B introduces, C builds on it, A raises the objection, and D draws the consequence."
+      }
+    ],
+    "takeaways": [
+      "The opener is self-contained and has no backward reference.",
+      "Lock mandatory pairs before testing full orders.",
+      "Let connectors fix contrast and consequence direction.",
+      "Pronouns and definite references must trail their nouns.",
+      "For odd-one-out, build the four that cohere and drop the leftover."
+    ],
+    "pitfalls": [
+      "Letting a sentence that starts with a pronoun open the paragraph.",
+      "Choosing an order without reading the full sequence to verify flow."
+    ]
+  },
+  {
+    "id": "para-summary",
+    "section": "Verbal & RC",
+    "emoji": "📝",
+    "title": "Para-summary",
+    "summary": "How to select the summary that captures a paragraph's main point while avoiding too-narrow, too-broad, and distorted options.",
+    "concepts": [
+      {
+        "h": "Capture the main point",
+        "p": "A good summary states the author's central claim, not a side remark. First reduce the paragraph to a single sentence in your own words, then find the option closest to it.",
+        "analogy": "A summary is the headline, not one quote buried in the article."
+      },
+      {
+        "h": "Drop examples and details",
+        "p": "Illustrations, statistics, and named instances support the point but are not the point. An option that leans on a specific example is usually too narrow, because it reports evidence instead of the conclusion."
+      },
+      {
+        "h": "Avoid too narrow",
+        "p": "A too-narrow option is true but covers only one part of the paragraph. It fails because a summary must represent the whole argument, not a single clause of it."
+      },
+      {
+        "h": "Avoid too broad",
+        "p": "A too-broad option stretches beyond what the paragraph establishes, often by generalizing to all cases or to a larger topic. It says more than the author earned, so it misrepresents the scope."
+      },
+      {
+        "h": "Avoid distortion",
+        "p": "A distorted option changes a relationship, flips a qualifier, or swaps cause and effect. It can echo the paragraph's words while reversing its meaning, so check direction and emphasis, not just vocabulary."
+      },
+      {
+        "h": "Match tone and emphasis",
+        "p": "The summary should keep the author's balance; if the paragraph only tentatively suggests a link, the summary should not assert it flatly. Preserve hedges like may or often where the author used them."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Summary Trap Types",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Wrong summaries fail in a few predictable ways.",
+            "tables": [
+              {
+                "name": "Traps",
+                "columns": ["Trap", "Why it fails"],
+                "rows": [
+                  ["Too narrow", "Covers one detail only"],
+                  ["Too broad", "Claims more than the text"],
+                  ["Distorted", "Reverses a relationship"],
+                  ["Best summary", "Whole point, right scope"]
+                ],
+                "rowStates": {}
+              }
+            ]
+          },
+          {
+            "note": "Reject the option that only restates one supporting example.",
+            "tables": [
+              {
+                "name": "Traps",
+                "columns": ["Trap", "Why it fails"],
+                "rows": [
+                  ["Too narrow", "Covers one detail only"],
+                  ["Too broad", "Claims more than the text"],
+                  ["Distorted", "Reverses a relationship"],
+                  ["Best summary", "Whole point, right scope"]
+                ],
+                "rowStates": {"0": "dim"}
+              }
+            ]
+          },
+          {
+            "note": "Keep the option that states the whole point at the right scope.",
+            "tables": [
+              {
+                "name": "Traps",
+                "columns": ["Trap", "Why it fails"],
+                "rows": [
+                  ["Too narrow", "Covers one detail only"],
+                  ["Too broad", "Claims more than the text"],
+                  ["Distorted", "Reverses a relationship"],
+                  ["Best summary", "Whole point, right scope"]
+                ],
+                "rowStates": {"3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Choosing the best summary",
+        "problem": "Paragraph: Remote work can raise individual output, but studies suggest it weakens the informal exchanges that drive team innovation, so firms face a real trade-off rather than a clear gain.",
+        "dryRun": [
+          {"step": "Reduce to one line", "state": "Remote work trades team innovation for individual output"},
+          {"step": "Reject too narrow", "state": "Drop one that only says remote work raises output"},
+          {"step": "Reject distorted", "state": "Drop one saying remote work clearly improves innovation"}
+        ],
+        "explanation": "The best summary names the trade-off: remote work may lift individual output while weakening the exchanges behind team innovation. The output-only option is too narrow and the innovation-gain option reverses the author."
+      }
+    ],
+    "takeaways": [
+      "Paraphrase the paragraph in one sentence before reading options.",
+      "The summary is the main claim, not an example.",
+      "Reject options that are too narrow or too broad.",
+      "Watch for distortions that reverse a relationship.",
+      "Preserve the author's hedges and emphasis."
+    ],
+    "pitfalls": [
+      "Picking the option with the most matching words rather than the matching meaning.",
+      "Choosing a true but partial statement as the summary."
+    ]
+  }
+]

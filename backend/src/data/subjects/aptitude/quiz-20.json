@@ -1,0 +1,212 @@
+[
+  {
+    "topic": "Number System",
+    "q": "How many factors does 360 have?",
+    "options": ["24", "20", "12", "18"],
+    "answer": 0,
+    "explain": "360 = 2^3 * 3^2 * 5^1, so the number of factors is (3+1)(2+1)(1+1) = 4*3*2 = 24."
+  },
+  {
+    "topic": "Number System",
+    "q": "What is the units digit of 3^47?",
+    "options": ["1", "3", "7", "9"],
+    "answer": 2,
+    "explain": "The units digit of 3 cycles 3, 9, 7, 1 with period 4. Since 47 mod 4 = 3, we take the third term, which is 7."
+  },
+  {
+    "topic": "Number System",
+    "q": "How many trailing zeros does 50! have?",
+    "options": ["10", "8", "12", "14"],
+    "answer": 2,
+    "explain": "Count factors of 5: floor(50/5) + floor(50/25) = 10 + 2 = 12."
+  },
+  {
+    "topic": "Number System",
+    "q": "Two numbers have HCF 6 and LCM 60. If one number is 12, what is the other?",
+    "options": ["24", "18", "30", "36"],
+    "answer": 2,
+    "explain": "For two numbers HCF * LCM = product, so the other number = (6 * 60) / 12 = 360/12 = 30."
+  },
+  {
+    "topic": "Number System",
+    "q": "What is the remainder when 2^10 is divided by 7?",
+    "options": ["1", "2", "4", "6"],
+    "answer": 1,
+    "explain": "2^3 = 8 = 1 (mod 7), so 2^10 = (2^3)^3 * 2 = 1^3 * 2 = 2 (mod 7)."
+  },
+  {
+    "topic": "Number System",
+    "q": "What is the sum of all factors of 12?",
+    "options": ["24", "28", "16", "36"],
+    "answer": 1,
+    "explain": "12 = 2^2 * 3, so sum of factors = (2^3-1)/(2-1) * (3^2-1)/(3-1) = 7 * 4 = 28. Check: 1+2+3+4+6+12 = 28."
+  },
+  {
+    "topic": "Progressions",
+    "q": "What is the 10th term of the AP 2, 5, 8, 11, ...?",
+    "options": ["29", "27", "32", "30"],
+    "answer": 0,
+    "explain": "Here a = 2 and d = 3, so t10 = a + 9d = 2 + 27 = 29."
+  },
+  {
+    "topic": "Progressions",
+    "q": "What is the sum of the first 15 natural numbers?",
+    "options": ["105", "135", "120", "150"],
+    "answer": 2,
+    "explain": "Sum = n(n+1)/2 = 15 * 16 / 2 = 120."
+  },
+  {
+    "topic": "Progressions",
+    "q": "Find the sum of the infinite GP 9 + 3 + 1 + 1/3 + ...",
+    "options": ["12", "18", "13.5", "10.5"],
+    "answer": 2,
+    "explain": "Here a = 9 and r = 1/3, so the sum is a/(1 - r) = 9 / (2/3) = 13.5."
+  },
+  {
+    "topic": "Progressions",
+    "q": "What is the sum of the first 5 terms of the GP 2, 6, 18, ...?",
+    "options": ["240", "728", "242", "121"],
+    "answer": 2,
+    "explain": "With a = 2 and r = 3, sum = a(r^5 - 1)/(r - 1) = 2(243 - 1)/2 = 242."
+  },
+  {
+    "topic": "Progressions",
+    "q": "For two positive numbers, the AM is 10 and the GM is 8. What is their HM?",
+    "options": ["8", "5", "6.4", "9"],
+    "answer": 2,
+    "explain": "For two numbers GM^2 = AM * HM, so 64 = 10 * HM, giving HM = 6.4."
+  },
+  {
+    "topic": "Progressions",
+    "q": "Which term of the AP 5, 8, 11, ... equals 50?",
+    "options": ["15", "17", "16", "18"],
+    "answer": 2,
+    "explain": "With a = 5 and d = 3, set 5 + (n-1)3 = 50, so (n-1) = 15 and n = 16."
+  },
+  {
+    "topic": "Equations",
+    "q": "What is the sum of the roots of 3x^2 - 12x + 7 = 0?",
+    "options": ["4", "-4", "12", "2"],
+    "answer": 0,
+    "explain": "Sum of roots = -b/a = -(-12)/3 = 12/3 = 4."
+  },
+  {
+    "topic": "Equations",
+    "q": "What is the product of the roots of x^2 - 5x + 6 = 0?",
+    "options": ["-6", "5", "6", "1"],
+    "answer": 2,
+    "explain": "Product of roots = c/a = 6/1 = 6. The roots 2 and 3 confirm this."
+  },
+  {
+    "topic": "Equations",
+    "q": "What is the nature of the roots of x^2 + 4x + 5 = 0?",
+    "options": ["Real and equal", "Real and distinct", "Rational", "Complex"],
+    "answer": 3,
+    "explain": "Discriminant = 16 - 20 = -4 < 0, so the roots are complex conjugates."
+  },
+  {
+    "topic": "Equations",
+    "q": "What are the roots of x^2 - 7x + 12 = 0?",
+    "options": ["2, 6", "1, 12", "3, 4", "-3, -4"],
+    "answer": 2,
+    "explain": "Factor as (x - 3)(x - 4) = 0, giving roots 3 and 4 (sum 7, product 12)."
+  },
+  {
+    "topic": "Equations",
+    "q": "Which quadratic equation has roots 2 and -3?",
+    "options": ["x^2 - x - 6 = 0", "x^2 + x - 6 = 0", "x^2 + x + 6 = 0", "x^2 - x + 6 = 0"],
+    "answer": 1,
+    "explain": "Sum = -1, product = -6, so the equation is x^2 - (sum)x + product = x^2 + x - 6 = 0."
+  },
+  {
+    "topic": "Equations",
+    "q": "Two numbers add to 12 and multiply to 35. What is the larger number?",
+    "options": ["5", "6", "7", "8"],
+    "answer": 2,
+    "explain": "They solve x^2 - 12x + 35 = 0, i.e. (x - 5)(x - 7) = 0, so the numbers are 5 and 7; the larger is 7."
+  },
+  {
+    "topic": "Inequalities & Functions",
+    "q": "Solve |x - 2| < 3.",
+    "options": ["x < 5", "x > -1", "-5 < x < 1", "-1 < x < 5"],
+    "answer": 3,
+    "explain": "|x - 2| < 3 means -3 < x - 2 < 3, so adding 2 gives -1 < x < 5."
+  },
+  {
+    "topic": "Inequalities & Functions",
+    "q": "What is the minimum value of x^2 - 4x + 7?",
+    "options": ["7", "4", "3", "-3"],
+    "answer": 2,
+    "explain": "Complete the square: (x - 2)^2 + 3. The square is at least 0, so the minimum is 3 at x = 2."
+  },
+  {
+    "topic": "Inequalities & Functions",
+    "q": "What is the domain of f(x) = 1/(x - 3)?",
+    "options": ["x > 3", "x != 3", "x >= 3", "x != 0"],
+    "answer": 1,
+    "explain": "The denominator must not be zero, so x - 3 != 0, meaning all real x except x = 3."
+  },
+  {
+    "topic": "Inequalities & Functions",
+    "q": "Solve x^2 - 5x + 6 < 0.",
+    "options": ["x < 2 or x > 3", "2 < x < 3", "x > 3", "-3 < x < -2"],
+    "answer": 1,
+    "explain": "Roots are 2 and 3, and with a positive leading coefficient the expression is negative strictly between them: 2 < x < 3."
+  },
+  {
+    "topic": "Inequalities & Functions",
+    "q": "If f(x) = 2x + 1 and g(x) = x^2, what is f(g(2))?",
+    "options": ["17", "25", "9", "5"],
+    "answer": 2,
+    "explain": "g(2) = 4, then f(4) = 2*4 + 1 = 9."
+  },
+  {
+    "topic": "Inequalities & Functions",
+    "q": "What is the maximum value of 10 - |x - 4|?",
+    "options": ["4", "6", "10", "0"],
+    "answer": 2,
+    "explain": "|x - 4| is smallest (zero) at x = 4, so the maximum of the expression is 10 - 0 = 10."
+  },
+  {
+    "topic": "Logarithms, Indices & Surds",
+    "q": "What is the value of log base 2 of 32?",
+    "options": ["6", "4", "5", "16"],
+    "answer": 2,
+    "explain": "32 = 2^5, so log_2(32) = 5."
+  },
+  {
+    "topic": "Logarithms, Indices & Surds",
+    "q": "Given log10(2) = 0.301, what is log10(8)?",
+    "options": ["0.602", "0.301", "0.903", "1.204"],
+    "answer": 2,
+    "explain": "log10(8) = log10(2^3) = 3 * 0.301 = 0.903."
+  },
+  {
+    "topic": "Logarithms, Indices & Surds",
+    "q": "Simplify 2^5 * 2^3.",
+    "options": ["64", "128", "256", "512"],
+    "answer": 2,
+    "explain": "Add the exponents: 2^(5+3) = 2^8 = 256."
+  },
+  {
+    "topic": "Logarithms, Indices & Surds",
+    "q": "Rationalise the denominator of 1/(sqrt(5) + sqrt(3)).",
+    "options": ["(sqrt(5) + sqrt(3))/2", "sqrt(5) - sqrt(3)", "(sqrt(5) - sqrt(3))/2", "(sqrt(5) - sqrt(3))/8"],
+    "answer": 2,
+    "explain": "Multiply top and bottom by the conjugate sqrt(5) - sqrt(3): denominator becomes 5 - 3 = 2, giving (sqrt(5) - sqrt(3))/2."
+  },
+  {
+    "topic": "Logarithms, Indices & Surds",
+    "q": "What is the value of log base 8 of 16?",
+    "options": ["3/4", "4/3", "2", "1/2"],
+    "answer": 1,
+    "explain": "Using base 2, log_8(16) = log_2(16)/log_2(8) = 4/3."
+  },
+  {
+    "topic": "Logarithms, Indices & Surds",
+    "q": "What is the value of 27^(2/3)?",
+    "options": ["6", "18", "9", "3"],
+    "answer": 2,
+    "explain": "27^(2/3) = (3^3)^(2/3) = 3^2 = 9."
+  }
+]

@@ -1,0 +1,392 @@
+[
+  {
+    "id": "permutations-combinations",
+    "section": "Modern Math",
+    "emoji": "🔢",
+    "title": "Permutations And Combinations",
+    "summary": "Techniques for counting arrangements (order matters) and selections (order does not) without listing every case.",
+    "concepts": [
+      {
+        "h": "Fundamental Counting Principle",
+        "p": "If one task can be done in m ways and an independent next task in n ways, the two together can be done in m*n ways. This multiplication idea extends to any number of stages. Use addition instead of multiplication when choices are mutually exclusive alternatives (do this OR that), and multiplication when stages happen in sequence (do this AND then that).",
+        "analogy": "Picking an outfit: 3 shirts AND 2 trousers give 3*2 = 6 outfits, but 3 shirts OR 2 jackets to wear on top give 3+2 = 5 choices."
+      },
+      {
+        "h": "Factorials And Arrangements nPr",
+        "p": "n! = n*(n-1)*(n-2)*...*1 counts the ways to arrange all n distinct items in a row, with 0! defined as 1. The number of ways to arrange r items chosen from n distinct items in order is nPr = n!/(n-r)!. Here order matters, so AB and BA are counted as two different arrangements.",
+        "analogy": "Filling r numbered seats from n people: n choices for the first seat, n-1 for the next, and so on for r seats."
+      },
+      {
+        "h": "Selections nCr",
+        "p": "When order does not matter, the count of r items chosen from n distinct items is nCr = n!/(r!*(n-r)!). Since every selection of r items can be ordered in r! ways, nPr = nCr * r!. Two useful facts: nCr = nC(n-r), and nC0 = nCn = 1.",
+        "analogy": "Picking a committee of 3 from 10 people: the committee {A,B,C} is the same group no matter the order you named them."
+      },
+      {
+        "h": "Identical Items And Repetition",
+        "p": "Arrangements of n items where some are identical is n! divided by the factorials of each repeated group's count; for the letters of MISSISSIPPI it is 11!/(4!*4!*2!). If each of r positions can independently take any of n values (repetition allowed, like digits in a PIN), the count is n^r.",
+        "analogy": "A 4-digit PIN allows repeats, so each slot has 10 options giving 10^4 codes."
+      },
+      {
+        "h": "Circular Permutations",
+        "p": "Arranging n distinct items around a circle gives (n-1)! arrangements, because rotations of the same cycle are considered identical so one person's position is fixed as a reference. If clockwise and anticlockwise orders are treated as the same (as with a bracelet of beads that can be flipped), divide further by 2 to get (n-1)!/2.",
+        "analogy": "Seating people at a round table: only who sits next to whom matters, not the absolute seat, so fix one person and arrange the rest."
+      },
+      {
+        "h": "Grouping, Distribution And At-Least Counting",
+        "p": "To count selections of at least one item from distinct items, use 2^n - 1 (each item is in or out, minus the empty choice). For at-least or at-most conditions it is often fastest to count the complement and subtract from the total. Distributing distinct objects into distinct boxes with no restriction gives (boxes)^(objects).",
+        "analogy": "Choosing a non-empty set of toppings from n options: each topping is a yes/no switch, giving 2^n lists, drop the all-no case."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Permutation vs Combination",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Start with the master formulas and when each applies.",
+            "tables": [
+              {
+                "name": "Counting Formulas",
+                "columns": ["Situation", "Formula", "Order Matters?"],
+                "rows": [
+                  ["Arrange r of n distinct", "nPr = n!/(n-r)!", "Yes"],
+                  ["Select r of n distinct", "nCr = n!/(r!*(n-r)!)", "No"],
+                  ["Circular arrangement of n", "(n-1)!", "Yes"],
+                  ["r slots, repetition allowed", "n^r", "Yes"],
+                  ["At least one from n", "2^n - 1", "No"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Compare arranging vs selecting 2 from 4 items {A,B,C,D}.",
+            "tables": [
+              {
+                "name": "Counting Formulas",
+                "columns": ["Situation", "Formula", "Order Matters?"],
+                "rows": [
+                  ["Arrange r of n distinct", "nPr = n!/(n-r)!", "Yes"],
+                  ["Select r of n distinct", "nCr = n!/(r!*(n-r)!)", "No"],
+                  ["Circular arrangement of n", "(n-1)!", "Yes"],
+                  ["r slots, repetition allowed", "n^r", "Yes"],
+                  ["At least one from n", "2^n - 1", "No"]
+                ],
+                "rowStates": {"0": "current", "1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "4P2 = 4!/2! = 12 ordered pairs; 4C2 = 12/2! = 6 unordered pairs. Order triples the selection count by r! = 2.",
+            "tables": [
+              {
+                "name": "Counting Formulas",
+                "columns": ["Situation", "Formula", "Order Matters?"],
+                "rows": [
+                  ["Arrange r of n distinct", "nPr = n!/(n-r)!", "Yes"],
+                  ["Select r of n distinct", "nCr = n!/(r!*(n-r)!)", "No"],
+                  ["Circular arrangement of n", "(n-1)!", "Yes"],
+                  ["r slots, repetition allowed", "n^r", "Yes"],
+                  ["At least one from n", "2^n - 1", "No"]
+                ],
+                "rowStates": {"0": "done", "1": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Word With Identical Letters",
+        "problem": "How many distinct arrangements can be made from the letters of the word BALLOON?",
+        "dryRun": [
+          {"step": "Count letters: B,A,L,L,O,O,N = 7 letters total", "state": "n = 7"},
+          {"step": "Identify repeats: L appears 2 times, O appears 2 times", "state": "divide by 2! and 2!"},
+          {"step": "Apply n!/(repeats): 7!/(2!*2!)", "state": "5040/(2*2) = 5040/4"}
+        ],
+        "explanation": "7! = 5040, and dividing by 2!*2! = 4 gives 1260 distinct arrangements."
+      },
+      {
+        "title": "Committee With A Restriction",
+        "problem": "From 7 men and 5 women, how many ways can a committee of 5 be formed that contains at least 3 women?",
+        "dryRun": [
+          {"step": "Case 3 women, 2 men: 5C3 * 7C2", "state": "10 * 21 = 210"},
+          {"step": "Case 4 women, 1 man: 5C4 * 7C1", "state": "5 * 7 = 35"},
+          {"step": "Case 5 women, 0 men: 5C5 * 7C0", "state": "1 * 1 = 1"}
+        ],
+        "explanation": "At least 3 women means 3, 4, or 5 women, so add the mutually exclusive cases: 210 + 35 + 1 = 246 committees."
+      }
+    ],
+    "takeaways": [
+      "Order matters means permutation (nPr); order does not means combination (nCr); nPr = nCr * r!.",
+      "Arrange n items with repeats using n! divided by the factorial of each repeated group.",
+      "Circular arrangements of n distinct items give (n-1)!, halved again if reflections are identical.",
+      "With repetition allowed across r slots use n^r; for at least one selection use 2^n - 1.",
+      "For at-least or at-most problems, counting the complement and subtracting is often fastest."
+    ],
+    "pitfalls": [
+      "Confusing arrangement with selection and forgetting to divide by r! when order does not matter.",
+      "Using n! for circular arrangements instead of (n-1)!, which overcounts by rotations."
+    ]
+  },
+  {
+    "id": "probability",
+    "section": "Modern Math",
+    "emoji": "🎲",
+    "title": "Probability",
+    "summary": "Measuring how likely an event is as favourable outcomes divided by total equally likely outcomes, and combining events with addition and multiplication rules.",
+    "concepts": [
+      {
+        "h": "Basic Definition",
+        "p": "For a finite set of equally likely outcomes, the probability of an event A is P(A) = (number of favourable outcomes)/(total number of outcomes). Every probability lies between 0 and 1, where 0 is impossible and 1 is certain. The sum of probabilities of all distinct outcomes in the sample space equals 1.",
+        "analogy": "Rolling a fair die, P(getting a 4) = 1/6 because one face out of six equally likely faces is favourable."
+      },
+      {
+        "h": "Complement Rule",
+        "p": "The complement of A is the event that A does not happen, and P(not A) = 1 - P(A). This is extremely useful for at-least problems, where P(at least one) = 1 - P(none). Computing the none case is usually one clean product instead of many separate cases.",
+        "analogy": "Probability of at least one head in several coin tosses is 1 minus the probability of all tails."
+      },
+      {
+        "h": "Addition Rule",
+        "p": "For any two events, P(A or B) = P(A) + P(B) - P(A and B), subtracting the overlap counted twice. If A and B are mutually exclusive (cannot both happen), then P(A and B) = 0 and the rule simplifies to P(A) + P(B). Mutually exclusive is about events that share no outcome.",
+        "analogy": "Drawing one card, P(king or heart) = P(king) + P(heart) - P(king of hearts), since the king of hearts was counted in both."
+      },
+      {
+        "h": "Multiplication Rule And Independence",
+        "p": "For events happening together, P(A and B) = P(A) * P(B given A). Two events are independent when one does not affect the other, so P(B given A) = P(B) and the rule becomes P(A)*P(B). Drawing with replacement keeps draws independent, while drawing without replacement makes them dependent.",
+        "analogy": "Two separate fair coins: P(both heads) = (1/2)*(1/2) = 1/4 because the coins do not influence each other."
+      },
+      {
+        "h": "Conditional Probability",
+        "p": "The probability of A given that B has occurred is P(A given B) = P(A and B)/P(B), which restricts the sample space to outcomes where B is true. It answers questions of the form once we know B happened, how likely is A. Rearranging gives the multiplication rule P(A and B) = P(B)*P(A given B).",
+        "analogy": "Given a drawn card is a face card, the chance it is a king is 4/12 = 1/3, since we only consider the 12 face cards."
+      },
+      {
+        "h": "Classic Models: Dice, Cards, Balls",
+        "p": "A standard die has 6 faces, so two dice give 36 equally likely ordered outcomes. A standard deck has 52 cards: 4 suits of 13, with 12 face cards and 4 aces. Balls-in-an-urn problems use combinations, where picking r balls from n uses nCr for the denominator and suitable nCr products for the numerator.",
+        "analogy": "Picking 2 red from an urn of 5 red and 3 blue: favourable = 5C2, total = 8C2."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Two Dice Sum Counts",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "List how many of the 36 ordered outcomes give each sum when rolling two fair dice.",
+            "tables": [
+              {
+                "name": "Sum Distribution",
+                "columns": ["Sum", "Ways", "Probability"],
+                "rows": [
+                  ["5", "4", "4/36 = 1/9"],
+                  ["7", "6", "6/36 = 1/6"],
+                  ["8", "5", "5/36"],
+                  ["At least 11", "3", "3/36 = 1/12"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Sum 7 is the most likely single total: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) is 6 ways.",
+            "tables": [
+              {
+                "name": "Sum Distribution",
+                "columns": ["Sum", "Ways", "Probability"],
+                "rows": [
+                  ["5", "4", "4/36 = 1/9"],
+                  ["7", "6", "6/36 = 1/6"],
+                  ["8", "5", "5/36"],
+                  ["At least 11", "3", "3/36 = 1/12"]
+                ],
+                "rowStates": {"1": "found"}
+              }
+            ]
+          },
+          {
+            "note": "At least 11 means sum 11 or 12: (5,6),(6,5),(6,6) is 3 ways, probability 1/12.",
+            "tables": [
+              {
+                "name": "Sum Distribution",
+                "columns": ["Sum", "Ways", "Probability"],
+                "rows": [
+                  ["5", "4", "4/36 = 1/9"],
+                  ["7", "6", "6/36 = 1/6"],
+                  ["8", "5", "5/36"],
+                  ["At least 11", "3", "3/36 = 1/12"]
+                ],
+                "rowStates": {"1": "done", "3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "At Least One Six",
+        "problem": "A fair die is rolled 3 times. What is the probability of getting at least one six?",
+        "dryRun": [
+          {"step": "Use complement: P(at least one six) = 1 - P(no six in any roll)", "state": "complement setup"},
+          {"step": "P(no six on one roll) = 5/6, and rolls are independent", "state": "(5/6)^3"},
+          {"step": "(5/6)^3 = 125/216", "state": "P(none) = 125/216"}
+        ],
+        "explanation": "P(at least one six) = 1 - 125/216 = 91/216."
+      },
+      {
+        "title": "Drawing Without Replacement",
+        "problem": "An urn has 4 red and 6 green balls. Two balls are drawn one after another without replacement. What is the probability both are red?",
+        "dryRun": [
+          {"step": "P(first red) = 4/10", "state": "4/10 = 2/5"},
+          {"step": "After one red removed, 3 red of 9 remain, so P(second red given first red) = 3/9", "state": "3/9 = 1/3"},
+          {"step": "Multiply dependent probabilities: (4/10)*(3/9)", "state": "(2/5)*(1/3) = 2/15"}
+        ],
+        "explanation": "P(both red) = 2/15. Equivalently 4C2/10C2 = 6/45 = 2/15, confirming the answer."
+      }
+    ],
+    "takeaways": [
+      "P(A) = favourable/total for equally likely outcomes, always between 0 and 1.",
+      "Use P(at least one) = 1 - P(none) to turn hard at-least problems into one product.",
+      "Addition rule subtracts the overlap: P(A or B) = P(A) + P(B) - P(A and B).",
+      "Independent events multiply directly; dependent (without replacement) draws need conditional probability.",
+      "Know the standard counts: die 6 faces, two dice 36 outcomes, deck 52 cards with 12 face cards."
+    ],
+    "pitfalls": [
+      "Forgetting to subtract the overlap P(A and B) and treating overlapping events as mutually exclusive.",
+      "Keeping probabilities constant across draws without replacement instead of updating the counts."
+    ]
+  },
+  {
+    "id": "set-theory-venn",
+    "section": "Modern Math",
+    "emoji": "🔵",
+    "title": "Set Theory And Venn Diagrams",
+    "summary": "Counting elements across overlapping groups using union, intersection, and the inclusion-exclusion principle.",
+    "concepts": [
+      {
+        "h": "Union, Intersection, Difference",
+        "p": "The union A u B is the set of elements in A or B or both, while the intersection A n B is the set of elements in both. The difference A - B is elements in A but not in B. In counting problems n(X) denotes the number of elements in set X, and the universal set holds every element under consideration.",
+        "analogy": "If A is students who play cricket and B those who play football, A n B are the dual-sport players counted in both lists."
+      },
+      {
+        "h": "Two-Set Formula",
+        "p": "For two overlapping sets, n(A u B) = n(A) + n(B) - n(A n B). We subtract the intersection once because adding n(A) and n(B) counts the common elements twice. Rearranging lets you find any one quantity when the other three are known.",
+        "analogy": "Adding two overlapping guest lists double-counts the mutual friends, so subtract them once to get the true headcount."
+      },
+      {
+        "h": "Three-Set Inclusion-Exclusion",
+        "p": "For three sets, n(A u B u C) = n(A) + n(B) + n(C) - n(A n B) - n(B n C) - n(C n A) + n(A n B n C). Single sets are added, pairwise overlaps subtracted, and the triple overlap added back because it was removed too many times. This alternating add-subtract pattern is the core CAT tool.",
+        "analogy": "Three overlapping circles: add each circle, peel off the three lens-shaped overlaps, then restore the small central region shared by all three."
+      },
+      {
+        "h": "Venn Region Reasoning",
+        "p": "A clean method is to fill the innermost region (all three) first, then the pairwise-only regions, then the single-set-only regions, working outward. The exactly-two region equals the pairwise overlap minus the triple overlap. People in exactly one set, exactly two sets, and all three must sum consistently with the totals.",
+        "analogy": "Fill a nested set of bowls from the center outward so each ring is counted exactly once."
+      },
+      {
+        "h": "Exactly And At-Least Counts",
+        "p": "Number in at least two sets = (sum of pairwise overlaps) - 2*n(triple). Number in exactly two sets = (sum of pairwise overlaps) - 3*n(triple). These come from how many times each region is counted in the pairwise sum. Translating phrases like at least one, exactly two, and all three into regions is the key CAT skill.",
+        "analogy": "The central all-three region sits inside each of the three pairwise lenses, so it is counted three times in their sum."
+      },
+      {
+        "h": "Maximum And Minimum Of Overlaps",
+        "p": "To maximise an overlap, push as many elements as possible into the common region subject to set sizes and the universal total. To minimise an overlap n(A n B), spread elements apart; the minimum is n(A) + n(B) - n(universal) when that is positive, else 0. These extremes are a frequent CAT question type.",
+        "analogy": "Two crowds forced into a small hall must overlap at least by their combined size minus the hall's capacity."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Inclusion-Exclusion Build-Up",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "A survey of 100 people: 60 like tea, 50 like coffee, 30 like both. Set up the knowns.",
+            "tables": [
+              {
+                "name": "Two-Set Survey",
+                "columns": ["Quantity", "Value"],
+                "rows": [
+                  ["n(Tea)", "60"],
+                  ["n(Coffee)", "50"],
+                  ["n(Tea n Coffee)", "30"],
+                  ["n(Tea u Coffee)", "?"],
+                  ["Neither", "?"]
+                ],
+                "rowStates": {"0": "active", "1": "active", "2": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Apply n(A u B) = n(A) + n(B) - n(A n B) = 60 + 50 - 30 = 80.",
+            "tables": [
+              {
+                "name": "Two-Set Survey",
+                "columns": ["Quantity", "Value"],
+                "rows": [
+                  ["n(Tea)", "60"],
+                  ["n(Coffee)", "50"],
+                  ["n(Tea n Coffee)", "30"],
+                  ["n(Tea u Coffee)", "80"],
+                  ["Neither", "?"]
+                ],
+                "rowStates": {"3": "found"}
+              }
+            ]
+          },
+          {
+            "note": "Neither = total - union = 100 - 80 = 20. All 100 people are now accounted for.",
+            "tables": [
+              {
+                "name": "Two-Set Survey",
+                "columns": ["Quantity", "Value"],
+                "rows": [
+                  ["n(Tea)", "60"],
+                  ["n(Coffee)", "50"],
+                  ["n(Tea n Coffee)", "30"],
+                  ["n(Tea u Coffee)", "80"],
+                  ["Neither", "20"]
+                ],
+                "rowStates": {"3": "done", "4": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Three-Subject Survey",
+        "problem": "In a class of 100, 40 study Maths, 45 Physics, 42 Chemistry; 12 study Maths and Physics, 10 Physics and Chemistry, 14 Maths and Chemistry, and 5 all three. How many study at least one subject?",
+        "dryRun": [
+          {"step": "Add singles: 40 + 45 + 42", "state": "127"},
+          {"step": "Subtract pairwise overlaps: 127 - (12 + 10 + 14)", "state": "127 - 36 = 91"},
+          {"step": "Add back triple overlap: 91 + 5", "state": "96"}
+        ],
+        "explanation": "By inclusion-exclusion, n(at least one) = 96, so 100 - 96 = 4 students study none."
+      },
+      {
+        "title": "Minimum Overlap",
+        "problem": "In a group of 80 people, 60 can speak Hindi and 45 can speak English. What is the minimum number who can speak both?",
+        "dryRun": [
+          {"step": "Minimum overlap formula: n(A) + n(B) - n(universal)", "state": "60 + 45 - 80"},
+          {"step": "Compute: 105 - 80", "state": "25"},
+          {"step": "Since 25 > 0, this is achievable", "state": "minimum = 25"}
+        ],
+        "explanation": "The least number speaking both languages is 25, occurring when everyone speaks at least one language."
+      }
+    ],
+    "takeaways": [
+      "Two sets: n(A u B) = n(A) + n(B) - n(A n B); subtract the overlap exactly once.",
+      "Three sets: add singles, subtract the three pairwise overlaps, add back the triple overlap.",
+      "Exactly-two count = (sum of pairwise overlaps) - 3*n(triple); at-least-two = sum - 2*n(triple).",
+      "Neither = universal total - n(union); fill Venn regions from the center outward.",
+      "Minimum of n(A n B) is n(A) + n(B) - n(universal) when positive, otherwise 0."
+    ],
+    "pitfalls": [
+      "Forgetting to add back the triple intersection in the three-set formula.",
+      "Confusing exactly two with at least two, which differ by the triple-overlap count."
+    ]
+  }
+]

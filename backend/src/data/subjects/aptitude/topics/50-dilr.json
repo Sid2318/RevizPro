@@ -1,0 +1,430 @@
+[
+  {
+    "id": "data-interpretation",
+    "section": "Data Interpretation & LR",
+    "emoji": "📊",
+    "title": "Data Interpretation",
+    "summary": "Extract answers fast from tables, bar/line/pie charts and caselets by reasoning on ratios and approximate arithmetic instead of exact calculation.",
+    "concepts": [
+      {
+        "h": "Read the frame before the numbers",
+        "p": "Every DI set has a title, units, row and column labels, and a total. Read these first and note whether values are absolute, percentages, or indices. Most trap answers come from mixing up a percentage with an absolute value, or reading the wrong unit (thousands vs lakhs).",
+        "analogy": "Like checking the map legend before trusting the distances."
+      },
+      {
+        "h": "Percentage change and growth",
+        "p": "Change from old value O to new value N is (N - O) / O * 100. Growth is positive change; de-growth is negative. For multi-year data, a single 'overall' growth from year 1 to year n is (last - first) / first * 100, which is NOT the sum of yearly growths. Successive percentages must be chained, not added.",
+        "analogy": "Interest on interest: 10% then 10% gives 21%, not 20%."
+      },
+      {
+        "h": "Ratio comparison across categories",
+        "p": "To compare fractions like 320/450 and 290/380 without dividing fully, cross-multiply: 320*380 vs 290*450. The larger product marks the larger fraction. This beats long division when you only need the ranking, not the exact ratio.",
+        "analogy": "Comparing prices per kg without computing either price fully."
+      },
+      {
+        "h": "Approximation and smart calculation",
+        "p": "CAT DI rewards rounding. Replace 48.7% of 1960 with 50% of 2000 = 1000 to get a ballpark, then refine only if options are close. Convert common percentages to fractions: 1/8 = 12.5%, 1/6 = 16.67%, 1/3 = 33.33%, 1/7 approx 14.3%. Use these to divide mentally.",
+        "analogy": "Sketching the answer in pencil before inking the exact figure."
+      },
+      {
+        "h": "Caselets and hidden tables",
+        "p": "A caselet hides a table inside a paragraph. Your first job is to rebuild the table: list the categories as rows, the measured quantities as columns, and fill every cell the text lets you deduce. Once the grid is built, the questions become ordinary table reading.",
+        "analogy": "Transcribing a spoken recipe into a clean ingredient list."
+      },
+      {
+        "h": "Avoiding calculation traps",
+        "p": "Average of percentages is not the percentage of the total unless the bases are equal. A larger percentage can mean a smaller absolute number if the base is smaller. Always ask: percentage of what base? Check whether the question wants the value, the change, or the share of total.",
+        "analogy": "A 90% score on a 10-mark test beats 80% on a 100-mark test in rate but not in marks."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Revenue by region across two years",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Raw data: revenue in Rs crore for 2022 and 2023, four regions.",
+            "tables": [
+              {
+                "name": "Regional Revenue",
+                "columns": ["Region", "2022", "2023"],
+                "rows": [
+                  ["North", "400", "520"],
+                  ["South", "300", "345"],
+                  ["East", "250", "300"],
+                  ["West", "200", "260"]
+                ]
+              }
+            ]
+          },
+          {
+            "note": "To find the highest growth region, compute (2023 - 2022) / 2022 for each. North grows 120/400 = 30%.",
+            "tables": [
+              {
+                "name": "Regional Revenue",
+                "columns": ["Region", "2022", "2023"],
+                "rows": [
+                  ["North", "400", "520"],
+                  ["South", "300", "345"],
+                  ["East", "250", "300"],
+                  ["West", "200", "260"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "West grows 60/200 = 30% too, East grows 50/250 = 20%, South grows 45/300 = 15%. North and West tie at 30%.",
+            "tables": [
+              {
+                "name": "Regional Revenue",
+                "columns": ["Region", "2022", "2023"],
+                "rows": [
+                  ["North", "400", "520"],
+                  ["South", "300", "345"],
+                  ["East", "250", "300"],
+                  ["West", "200", "260"]
+                ],
+                "rowStates": {"0": "match", "3": "match"}
+              }
+            ]
+          },
+          {
+            "note": "Highest absolute increase is a different question: North adds 120, the largest rupee jump, so it wins on absolute growth.",
+            "tables": [
+              {
+                "name": "Regional Revenue",
+                "columns": ["Region", "2022", "2023"],
+                "rows": [
+                  ["North", "400", "520"],
+                  ["South", "300", "345"],
+                  ["East", "250", "300"],
+                  ["West", "200", "260"]
+                ],
+                "rowStates": {"0": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Share of total and percentage change",
+        "problem": "Using the table above, what was the West region's share of total 2023 revenue, and by how many percentage points did it change from 2022?",
+        "dryRun": [
+          {"step": "Total 2022 = 400 + 300 + 250 + 200 = 1150", "state": "West 2022 share = 200/1150 = 17.4%"},
+          {"step": "Total 2023 = 520 + 345 + 300 + 260 = 1425", "state": "West 2023 share = 260/1425 = 18.2%"},
+          {"step": "Change in share = 18.2% - 17.4%", "state": "about +0.8 percentage points"}
+        ],
+        "explanation": "West's share rose from 17.4% to 18.2%, a gain of roughly 0.8 percentage points. Note this is a percentage-POINT change in share, not a growth rate; West's revenue itself grew 30%."
+      },
+      {
+        "title": "Smart approximation under time pressure",
+        "problem": "A company's 2023 revenue was 1425 crore and profit was 11.9% of revenue. Estimate the profit.",
+        "dryRun": [
+          {"step": "Round: 11.9% is close to 12% = 3/25, and 1425 is close to 1400", "state": "estimate 12% of 1400 = 168"},
+          {"step": "Refine with exact: 11.9% of 1425 = 0.119 * 1425", "state": "= 169.6"}
+        ],
+        "explanation": "The quick estimate 168 is within 1% of the exact 169.6 crore, which is enough to pick the right option in nearly all CAT DI sets. Only compute the exact figure when two options sit within a couple of units of each other."
+      }
+    ],
+    "takeaways": [
+      "Read labels, units and totals before touching the numbers.",
+      "Percentage change is (new - old)/old; successive percentages chain, they do not add.",
+      "Compare fractions by cross-multiplication when you only need the ranking.",
+      "Round aggressively and memorize fraction-to-percentage equivalents for fast mental division.",
+      "Distinguish share (percentage of total), percentage change, and percentage-point change."
+    ],
+    "pitfalls": [
+      "Adding yearly growth rates to get overall growth instead of chaining them.",
+      "Assuming a bigger percentage means a bigger absolute number regardless of the base."
+    ]
+  },
+  {
+    "id": "logical-reasoning-arrangements",
+    "section": "Data Interpretation & LR",
+    "emoji": "🪑",
+    "title": "Logical Reasoning: Arrangements",
+    "summary": "Solve linear and circular seating, order and ranking, blood relations and direction-sense puzzles by drawing a grid, placing the most restrictive clues first, and eliminating cases.",
+    "concepts": [
+      {
+        "h": "Build the frame first",
+        "p": "Draw the physical layout before reading clues in detail: a row of numbered seats for linear, a circle of positions for circular, a vertical ladder for rankings. Mark facing direction for circular tables, because 'left of' flips depending on whether people face the center or outward.",
+        "analogy": "Setting the empty chessboard before placing any pieces."
+      },
+      {
+        "h": "Order clues by restrictiveness",
+        "p": "Apply the clue that fixes the most information first: an absolute position ('A sits at the head'), then blocks ('B and C are adjacent'), then relative clues ('D is left of E'). Each strong clue slashes the number of possibilities, so starting weak wastes effort on branches you will later kill.",
+        "analogy": "Filling in the corner and edge pieces of a jigsaw before the sky."
+      },
+      {
+        "h": "Linear versus circular left and right",
+        "p": "In a line, left and right are fixed. At a circular table with people facing the center, a person's left is the neighbor who is clockwise from them when YOU look from outside, so directions reverse versus facing outward. Always write on your diagram which way people face before reading adjacency clues.",
+        "analogy": "A mirror swaps left and right; so does turning the table around."
+      },
+      {
+        "h": "Blood relations: two tools",
+        "p": "For blood-relation chains, redraw as a family tree using + for male, - for female, a horizontal line for married couples, and a vertical line for parent-child. For coded relations ('A % B means A is father of B'), decode one symbol at a time and never assume gender that is not stated.",
+        "analogy": "Converting a riddle into a genealogy chart you can point at."
+      },
+      {
+        "h": "Direction sense",
+        "p": "Keep North at the top of your sketch and track position and facing separately. Each turn changes facing: a right turn when facing North makes you face East. Net displacement comes from the Pythagorean distance between start and end points, independent of the path taken.",
+        "analogy": "Plotting a treasure-map walk on graph paper, counting steps."
+      },
+      {
+        "h": "Eliminate cases systematically",
+        "p": "When a clue allows two or three sub-arrangements, label them Case 1, Case 2, and carry all of them forward. Test each remaining clue against every case and strike out any case that creates a contradiction. The surviving case is the answer; if more than one survives, the data is insufficient.",
+        "analogy": "Suspect lineup: keep everyone until an alibi rules them out."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Circular seating: five friends facing center",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Five seats around a round table, numbered clockwise, all facing the center. Start empty.",
+            "tables": [
+              {
+                "name": "Seats (clockwise, facing center)",
+                "columns": ["Seat", "Person"],
+                "rows": [
+                  ["1", "?"],
+                  ["2", "?"],
+                  ["3", "?"],
+                  ["4", "?"],
+                  ["5", "?"]
+                ]
+              }
+            ]
+          },
+          {
+            "note": "Clue 1 (most restrictive, absolute): P sits in seat 1. Place P.",
+            "tables": [
+              {
+                "name": "Seats (clockwise, facing center)",
+                "columns": ["Seat", "Person"],
+                "rows": [
+                  ["1", "P"],
+                  ["2", "?"],
+                  ["3", "?"],
+                  ["4", "?"],
+                  ["5", "?"]
+                ],
+                "rowStates": {"0": "found"}
+              }
+            ]
+          },
+          {
+            "note": "Clue 2: Q is to the immediate left of P. Facing center, P's left is the clockwise-next seat 2. Place Q.",
+            "tables": [
+              {
+                "name": "Seats (clockwise, facing center)",
+                "columns": ["Seat", "Person"],
+                "rows": [
+                  ["1", "P"],
+                  ["2", "Q"],
+                  ["3", "?"],
+                  ["4", "?"],
+                  ["5", "?"]
+                ],
+                "rowStates": {"0": "found", "1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Clue 3: R and S are adjacent, and neither sits next to P. Only seats 3 and 4 are non-adjacent to P, so R and S take 3 and 4; T takes seat 5.",
+            "tables": [
+              {
+                "name": "Seats (clockwise, facing center)",
+                "columns": ["Seat", "Person"],
+                "rows": [
+                  ["1", "P"],
+                  ["2", "Q"],
+                  ["3", "R or S"],
+                  ["4", "R or S"],
+                  ["5", "T"]
+                ],
+                "rowStates": {"0": "found", "1": "found", "2": "active", "3": "active", "4": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Direction sense net displacement",
+        "problem": "A man walks 3 km North, then 4 km East, then 3 km South. How far is he from his start, and in which direction?",
+        "dryRun": [
+          {"step": "North 3 then South 3 cancel on the vertical axis", "state": "net vertical displacement = 0"},
+          {"step": "Only the 4 km East remains", "state": "he is 4 km due East of start"}
+        ],
+        "explanation": "The man is 4 km from the start, due East. The two opposite 3 km legs cancel, so path length (10 km) is irrelevant; only net displacement matters."
+      },
+      {
+        "title": "Eliminating cases in a ranking",
+        "problem": "Among five students by height: A is taller than B. C is shorter than B but taller than D. E is the tallest. Who is the shortest?",
+        "dryRun": [
+          {"step": "E is tallest, fix E at top", "state": "E > ...; chain A > B > C > D"},
+          {"step": "Combine: E is above A, and A > B > C > D", "state": "order E > A > B > C > D"}
+        ],
+        "explanation": "The full order is E > A > B > C > D, so D is the shortest. Placing the absolute clue (E tallest) first and then stitching the relative chain leaves a single consistent case."
+      }
+    ],
+    "takeaways": [
+      "Draw the layout first, then place absolute clues before relative ones.",
+      "At a round table, note facing direction because left and right flip.",
+      "Turn blood-relation chains into a tree and never assume unstated gender.",
+      "In direction sense, opposite legs cancel; answer with net displacement.",
+      "Carry multiple cases forward and eliminate by contradiction."
+    ],
+    "pitfalls": [
+      "Reading 'left' at a circular table as if people faced outward.",
+      "Confusing path length with straight-line distance in direction problems."
+    ]
+  },
+  {
+    "id": "logical-reasoning-games",
+    "section": "Data Interpretation & LR",
+    "emoji": "🎲",
+    "title": "Logical Reasoning: Games and Puzzles",
+    "summary": "Crack tournaments, binary truth-teller puzzles, scheduling and selection problems by modeling the scoring or constraint rules precisely and testing each possibility against them.",
+    "concepts": [
+      {
+        "h": "Round-robin scoring",
+        "p": "In a round-robin with n teams, every team plays every other once, giving n*(n-1)/2 total matches. Build a results grid with teams on both axes; a win for the row team and the matching loss for the column team are two views of one match. Track wins, points and tie-break rules exactly as stated.",
+        "analogy": "A multiplication table where each cell is one head-to-head result."
+      },
+      {
+        "h": "Knockout structure",
+        "p": "In a single-elimination knockout, each match eliminates exactly one player, so a tournament with n players needs n-1 matches to produce one champion. Seeding tells you who meets whom; count rounds as log base 2 of n when n is a power of two.",
+        "analogy": "A single-elimination bracket is a tree collapsing to one root."
+      },
+      {
+        "h": "Binary logic: truth-tellers and liars",
+        "p": "When each person is either a truth-teller (always true) or a liar (always false), test hypotheses: assume a person is a truth-teller, follow the consequences, and reject the assumption the moment it forces a contradiction. A statement and its speaker's type must be consistent throughout.",
+        "analogy": "Trying a key in a lock: if it jams anywhere, it is the wrong key."
+      },
+      {
+        "h": "Sequencing and scheduling",
+        "p": "For ordering events across slots or days, draw a timeline of empty slots and place rigid constraints ('X is exactly two days before Y') first. Convert 'before/after' into relative positions and 'not on' into forbidden cells. Count the gaps a constraint forces to pin down absolute positions.",
+        "analogy": "Booking a calendar: block the fixed meetings before filling free time."
+      },
+      {
+        "h": "Selection, grouping and distribution",
+        "p": "For choosing a committee or splitting items into groups, list the must-include, must-exclude and conditional ('if A then B') rules. Translate 'at least/at most' into counting bounds. Often the cleanest path is to count what is forbidden and subtract, or to test the smallest valid group.",
+        "analogy": "Packing a bag under rules about which items cannot travel together."
+      },
+      {
+        "h": "Test, propagate, backtrack",
+        "p": "Across all these puzzles the engine is the same: make the most-forced assignment, propagate its consequences through every rule, and backtrack the instant a contradiction appears. Favor the variable with the fewest remaining options, because fixing it branches the least.",
+        "analogy": "Solving Sudoku by filling the cell with only one candidate first."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Round-robin standings for four teams",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Four teams, round-robin, 2 points per win and 0 per loss (no draws). Total matches = 4*3/2 = 6. Start with wins recorded.",
+            "tables": [
+              {
+                "name": "Standings",
+                "columns": ["Team", "Wins", "Points"],
+                "rows": [
+                  ["W", "3", "6"],
+                  ["X", "2", "4"],
+                  ["Y", "1", "2"],
+                  ["Z", "0", "0"]
+                ]
+              }
+            ]
+          },
+          {
+            "note": "Check consistency: wins must sum to the number of matches, 6. Here 3 + 2 + 1 + 0 = 6, so the record is valid.",
+            "tables": [
+              {
+                "name": "Standings",
+                "columns": ["Team", "Wins", "Points"],
+                "rows": [
+                  ["W", "3", "6"],
+                  ["X", "2", "4"],
+                  ["Y", "1", "2"],
+                  ["Z", "0", "0"]
+                ],
+                "rowStates": {"0": "active", "1": "active", "2": "active", "3": "active"}
+              }
+            ]
+          },
+          {
+            "note": "W won all 3, so W beat X, Y and Z. Z lost all 3. X has 2 wins but lost to W, so X beat Y and Z.",
+            "tables": [
+              {
+                "name": "Standings",
+                "columns": ["Team", "Wins", "Points"],
+                "rows": [
+                  ["W", "3", "6"],
+                  ["X", "2", "4"],
+                  ["Y", "1", "2"],
+                  ["Z", "0", "0"]
+                ],
+                "rowStates": {"0": "found", "1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Y's single win cannot be over W or X (already accounted), so Y beat Z. All six results are now fixed and W is champion.",
+            "tables": [
+              {
+                "name": "Standings",
+                "columns": ["Team", "Wins", "Points"],
+                "rows": [
+                  ["W", "3", "6"],
+                  ["X", "2", "4"],
+                  ["Y", "1", "2"],
+                  ["Z", "0", "0"]
+                ],
+                "rowStates": {"0": "found", "2": "match", "3": "done"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Truth-teller and liar",
+        "problem": "A says 'B is a liar.' B says 'A and I are of the same type.' Each is either a truth-teller (always true) or a liar (always false). What are A and B?",
+        "dryRun": [
+          {"step": "Assume A is a truth-teller, so 'B is a liar' is true, B is a liar", "state": "then B's claim 'we are the same type' must be false; A truth, B liar means they differ, so B's claim is indeed false: consistent"},
+          {"step": "Check the alternative: assume A is a liar, so 'B is a liar' is false, B is a truth-teller", "state": "then B's true claim says they are the same type, but A liar and B truth differ: contradiction"}
+        ],
+        "explanation": "Only the first case survives: A is a truth-teller and B is a liar. The second assumption forces B to tell the truth about them being alike while they are actually different, a contradiction."
+      },
+      {
+        "title": "Counting knockout matches",
+        "problem": "A single-elimination badminton tournament has 32 players. How many matches are played to decide the champion?",
+        "dryRun": [
+          {"step": "Each match eliminates exactly one player", "state": "to crown one champion, 31 players must be eliminated"},
+          {"step": "So the number of matches equals players eliminated", "state": "31 matches"}
+        ],
+        "explanation": "31 matches. The elimination argument (one loser per match, n-1 losers needed) is faster and less error-prone than summing 16 + 8 + 4 + 2 + 1 round by round, though that also gives 31."
+      }
+    ],
+    "takeaways": [
+      "Round-robin has n*(n-1)/2 matches; knockout needs n-1 matches for one champion.",
+      "For binary logic, assume a type, propagate, and reject on contradiction.",
+      "Place rigid 'exactly k apart' constraints first when sequencing.",
+      "Translate selection rules into must-include, must-exclude and counting bounds.",
+      "The universal method is assign-the-most-forced, propagate, backtrack."
+    ],
+    "pitfalls": [
+      "Double-counting a single match as two separate results in a round-robin grid.",
+      "Forgetting that a liar's statement is false in its entirety, not just partly."
+    ]
+  }
+]

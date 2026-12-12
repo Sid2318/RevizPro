@@ -1,0 +1,694 @@
+[
+  {
+    "id": "number-system",
+    "section": "Numbers & Algebra",
+    "emoji": "🔢",
+    "title": "Number System",
+    "summary": "Core tools for integers: prime factorisation, factors, HCF/LCM, remainders, cyclicity and trailing zeros that drive most CAT number questions.",
+    "concepts": [
+      {
+        "h": "Prime Factorisation",
+        "p": "Every integer greater than 1 can be written uniquely as a product of prime powers, for example 72 = 2^3 * 3^2. This canonical form is the key that unlocks factor counts, HCF, LCM and divisibility. Always factorise first before attacking a number problem.",
+        "analogy": "Primes are the atoms; every number is just a molecule built from them."
+      },
+      {
+        "h": "Number and Sum of Factors",
+        "p": "If N = p^a * q^b * r^c, the number of factors is (a+1)(b+1)(c+1). The sum of factors multiplies the geometric series for each prime, like (p^(a+1)-1)/(p-1). The product of all factors equals N^(d/2) where d is the number of factors."
+      },
+      {
+        "h": "HCF, LCM and the Product Identity",
+        "p": "HCF takes the lowest power of each common prime; LCM takes the highest power of every prime present. For exactly two numbers, HCF * LCM = product of the two numbers. This identity lets you find a missing number quickly.",
+        "analogy": "HCF is the biggest shared building block; LCM is the smallest common assembly."
+      },
+      {
+        "h": "Remainders and Modular Arithmetic",
+        "p": "Remainders behave well under addition and multiplication, so you can reduce each part modulo n before combining. Fermat and the cyclic pattern of powers help: find a power of the base that is 1 (mod n) and ride that cycle. This turns huge exponents into small ones."
+      },
+      {
+        "h": "Cyclicity of the Units Digit",
+        "p": "The last digit of a^n repeats in a cycle of length at most 4. For example 7 cycles 7, 9, 3, 1. Take the exponent modulo the cycle length to find which position you land on, treating a remainder of 0 as the last term of the cycle."
+      },
+      {
+        "h": "Trailing Zeros via Legendre",
+        "p": "Trailing zeros in n! come from factors of 10 = 2 * 5, and 5s are scarcer than 2s, so count the 5s. Legendre's formula sums floor(n/5) + floor(n/25) + floor(n/125) + ... until the terms vanish. The result is the number of trailing zeros."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Factor Analysis of 72",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Write N as a product of prime powers first.",
+            "tables": [
+              {
+                "name": "N = 72",
+                "columns": ["Step", "Result"],
+                "rows": [
+                  ["Prime factorise", "2^3 * 3^2"],
+                  ["Number of factors (3+1)(2+1)", "12"],
+                  ["Sum of factors (2^4-1)/(2-1) * (3^3-1)/(3-1)", "15 * 13 = 195"],
+                  ["Product of all factors 72^(12/2)", "72^6"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Add 1 to each exponent and multiply to count factors.",
+            "tables": [
+              {
+                "name": "N = 72",
+                "columns": ["Step", "Result"],
+                "rows": [
+                  ["Prime factorise", "2^3 * 3^2"],
+                  ["Number of factors (3+1)(2+1)", "12"],
+                  ["Sum of factors (2^4-1)/(2-1) * (3^3-1)/(3-1)", "15 * 13 = 195"],
+                  ["Product of all factors 72^(12/2)", "72^6"]
+                ],
+                "rowStates": {"0": "done", "1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Sum of factors uses the geometric series per prime.",
+            "tables": [
+              {
+                "name": "N = 72",
+                "columns": ["Step", "Result"],
+                "rows": [
+                  ["Prime factorise", "2^3 * 3^2"],
+                  ["Number of factors (3+1)(2+1)", "12"],
+                  ["Sum of factors (2^4-1)/(2-1) * (3^3-1)/(3-1)", "15 * 13 = 195"],
+                  ["Product of all factors 72^(12/2)", "72^6"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Product of all factors is N^(d/2) where d is the factor count.",
+            "tables": [
+              {
+                "name": "N = 72",
+                "columns": ["Step", "Result"],
+                "rows": [
+                  ["Prime factorise", "2^3 * 3^2"],
+                  ["Number of factors (3+1)(2+1)", "12"],
+                  ["Sum of factors (2^4-1)/(2-1) * (3^3-1)/(3-1)", "15 * 13 = 195"],
+                  ["Product of all factors 72^(12/2)", "72^6"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "done", "3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Trailing zeros in 100!",
+        "problem": "How many zeros does 100! end with?",
+        "dryRun": [
+          {"step": "Count multiples of 5: floor(100/5)", "state": "20"},
+          {"step": "Count multiples of 25: floor(100/25)", "state": "4"},
+          {"step": "Count multiples of 125: floor(100/125)", "state": "0"},
+          {"step": "Add the counts", "state": "20 + 4 + 0 = 24"}
+        ],
+        "explanation": "Each trailing zero needs a factor of 10 = 2 * 5, and 5s are the limiting prime. Legendre's formula gives 24, so 100! ends with 24 zeros."
+      },
+      {
+        "title": "Units digit of 7^84",
+        "problem": "Find the units digit of 7^84.",
+        "dryRun": [
+          {"step": "Cycle of 7", "state": "7, 9, 3, 1 (length 4)"},
+          {"step": "Reduce exponent mod 4: 84 mod 4", "state": "0"},
+          {"step": "Remainder 0 maps to the last term of the cycle", "state": "1"}
+        ],
+        "explanation": "Since 84 is a multiple of 4, 7^84 lands on the end of the cycle, so the units digit is 1."
+      }
+    ],
+    "takeaways": [
+      "Always prime factorise before counting factors, HCF or LCM.",
+      "Number of factors = product of (exponent + 1) for each prime.",
+      "For two numbers, HCF * LCM equals their product.",
+      "Units digits repeat with period at most 4; reduce the exponent mod 4.",
+      "Trailing zeros in n! = sum of floor(n/5^k) for k = 1, 2, 3, ..."
+    ],
+    "pitfalls": [
+      "When a units-digit exponent leaves remainder 0, use the last term of the cycle, not the first.",
+      "Counting only floor(n/5) for trailing zeros misses higher powers like 25 and 125."
+    ]
+  },
+  {
+    "id": "progressions",
+    "section": "Numbers & Algebra",
+    "emoji": "📈",
+    "title": "Progressions",
+    "summary": "Arithmetic, geometric and harmonic progressions plus the AM >= GM >= HM inequality, the sequence toolkit for CAT.",
+    "concepts": [
+      {
+        "h": "Arithmetic Progression",
+        "p": "An AP adds a fixed common difference d each step. The nth term is a + (n-1)d and the sum of n terms is n/2 * (2a + (n-1)d), which also equals n/2 * (first + last). Spotting a constant difference is the signal to use these formulas.",
+        "analogy": "Climbing stairs of equal height: each step rises by the same amount."
+      },
+      {
+        "h": "Geometric Progression",
+        "p": "A GP multiplies by a fixed ratio r each step, so the nth term is a * r^(n-1). The sum of n terms is a * (r^n - 1)/(r - 1) for r != 1. GPs grow or shrink much faster than APs."
+      },
+      {
+        "h": "Infinite Geometric Sum",
+        "p": "When the ratio satisfies |r| < 1 the terms shrink toward zero and the infinite sum converges to a/(1 - r). If |r| >= 1 the series diverges and has no finite sum. This is a frequent CAT shortcut.",
+        "analogy": "A bouncing ball losing a fixed fraction of height each bounce travels a finite total distance."
+      },
+      {
+        "h": "Harmonic Progression",
+        "p": "A sequence is in HP when the reciprocals of its terms form an AP. To work with an HP, flip each term, solve the AP, then flip back. The nth term of an HP is the reciprocal of the nth term of the related AP."
+      },
+      {
+        "h": "AM, GM and HM Inequality",
+        "p": "For positive numbers, the arithmetic mean is at least the geometric mean which is at least the harmonic mean: AM >= GM >= HM, with equality only when all terms are equal. For two numbers GM^2 = AM * HM. These bounds solve many maximum and minimum problems."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "AP vs GP Formulas",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Both start at first term a; the step rule differs.",
+            "tables": [
+              {
+                "name": "AP vs GP",
+                "columns": ["Feature", "AP", "GP"],
+                "rows": [
+                  ["Step rule", "add d", "multiply by r"],
+                  ["nth term", "a + (n-1)d", "a * r^(n-1)"],
+                  ["Sum of n terms", "n/2 * (2a + (n-1)d)", "a * (r^n - 1)/(r - 1)"],
+                  ["Infinite sum", "diverges", "a/(1 - r) if |r| < 1"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Use the nth-term formula to reach any position directly.",
+            "tables": [
+              {
+                "name": "AP vs GP",
+                "columns": ["Feature", "AP", "GP"],
+                "rows": [
+                  ["Step rule", "add d", "multiply by r"],
+                  ["nth term", "a + (n-1)d", "a * r^(n-1)"],
+                  ["Sum of n terms", "n/2 * (2a + (n-1)d)", "a * (r^n - 1)/(r - 1)"],
+                  ["Infinite sum", "diverges", "a/(1 - r) if |r| < 1"]
+                ],
+                "rowStates": {"0": "done", "1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Sum formulas differ; GP uses a geometric ratio.",
+            "tables": [
+              {
+                "name": "AP vs GP",
+                "columns": ["Feature", "AP", "GP"],
+                "rows": [
+                  ["Step rule", "add d", "multiply by r"],
+                  ["nth term", "a + (n-1)d", "a * r^(n-1)"],
+                  ["Sum of n terms", "n/2 * (2a + (n-1)d)", "a * (r^n - 1)/(r - 1)"],
+                  ["Infinite sum", "diverges", "a/(1 - r) if |r| < 1"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Only a GP with |r| < 1 has a finite infinite sum.",
+            "tables": [
+              {
+                "name": "AP vs GP",
+                "columns": ["Feature", "AP", "GP"],
+                "rows": [
+                  ["Step rule", "add d", "multiply by r"],
+                  ["nth term", "a + (n-1)d", "a * r^(n-1)"],
+                  ["Sum of n terms", "n/2 * (2a + (n-1)d)", "a * (r^n - 1)/(r - 1)"],
+                  ["Infinite sum", "diverges", "a/(1 - r) if |r| < 1"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "done", "3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Sum of an AP",
+        "problem": "Find the sum of the first 20 terms of the AP with a = 3 and d = 5.",
+        "dryRun": [
+          {"step": "Apply S = n/2 * (2a + (n-1)d)", "state": "20/2 * (6 + 19*5)"},
+          {"step": "Simplify inside the bracket", "state": "10 * (6 + 95) = 10 * 101"},
+          {"step": "Multiply", "state": "1010"}
+        ],
+        "explanation": "Plugging into the AP sum formula gives 10 * 101 = 1010."
+      },
+      {
+        "title": "Infinite GP",
+        "problem": "Evaluate 16 + 8 + 4 + 2 + ... to infinity.",
+        "dryRun": [
+          {"step": "Identify a and r", "state": "a = 16, r = 1/2"},
+          {"step": "Check |r| < 1", "state": "yes, converges"},
+          {"step": "Apply a/(1 - r)", "state": "16 / (1/2) = 32"}
+        ],
+        "explanation": "Since r = 1/2 is less than 1 in magnitude, the infinite sum is 16/(1 - 1/2) = 32."
+      }
+    ],
+    "takeaways": [
+      "AP: nth term a + (n-1)d, sum n/2 * (first + last).",
+      "GP: nth term a * r^(n-1), sum a * (r^n - 1)/(r - 1).",
+      "Infinite GP sums to a/(1 - r) only when |r| < 1.",
+      "For an HP, take reciprocals to get an AP, solve, then flip back.",
+      "AM >= GM >= HM for positive numbers, equal only when all terms are equal."
+    ],
+    "pitfalls": [
+      "Using the infinite GP formula when |r| >= 1, where the series actually diverges.",
+      "Confusing the AP and GP nth-term formulas under time pressure."
+    ]
+  },
+  {
+    "id": "equations",
+    "section": "Numbers & Algebra",
+    "emoji": "⚖️",
+    "title": "Equations",
+    "summary": "Linear systems and quadratics: solving, root relationships, discriminant analysis and translating word problems into equations.",
+    "concepts": [
+      {
+        "h": "Linear Equations and Systems",
+        "p": "A linear equation graphs as a straight line; a system of two is solved by substitution or elimination. The system has a unique solution when the lines have different slopes, no solution when parallel, and infinitely many when identical. Compare coefficient ratios a1/a2, b1/b2, c1/c2 to classify quickly.",
+        "analogy": "Two straight roads either cross once, run parallel forever, or lie on top of each other."
+      },
+      {
+        "h": "Quadratic Formula",
+        "p": "Any quadratic ax^2 + bx + c = 0 is solved by x = (-b +/- sqrt(b^2 - 4ac)) / (2a). This always works even when factoring is awkward. Compute the discriminant first to anticipate the kind of roots."
+      },
+      {
+        "h": "Sum and Product of Roots",
+        "p": "For ax^2 + bx + c = 0 the sum of roots is -b/a and the product is c/a. You can rebuild a quadratic from its roots as x^2 - (sum)x + (product) = 0. These relations often avoid solving the equation at all.",
+        "analogy": "The roots leave fingerprints in the coefficients, so you can read them off directly."
+      },
+      {
+        "h": "Nature of Roots via Discriminant",
+        "p": "The discriminant D = b^2 - 4ac decides the roots. D > 0 gives two real distinct roots, D = 0 gives a repeated real root, and D < 0 gives a complex conjugate pair. A perfect-square D with rational coefficients signals rational roots."
+      },
+      {
+        "h": "Word Problems",
+        "p": "Translate the English into variables, write one equation per independent condition, and match the number of equations to unknowns. Age, work, mixture and number-relationship problems all reduce to linear or quadratic equations. Define the variable clearly before writing anything."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Discriminant Decides the Roots",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Compute D = b^2 - 4ac, then read the nature below.",
+            "tables": [
+              {
+                "name": "D = b^2 - 4ac",
+                "columns": ["Condition", "Nature of Roots"],
+                "rows": [
+                  ["D > 0", "Real and distinct"],
+                  ["D = 0", "Real and equal"],
+                  ["D < 0", "Complex conjugates"],
+                  ["D is a perfect square", "Rational and distinct"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "A zero discriminant means the two roots coincide.",
+            "tables": [
+              {
+                "name": "D = b^2 - 4ac",
+                "columns": ["Condition", "Nature of Roots"],
+                "rows": [
+                  ["D > 0", "Real and distinct"],
+                  ["D = 0", "Real and equal"],
+                  ["D < 0", "Complex conjugates"],
+                  ["D is a perfect square", "Rational and distinct"]
+                ],
+                "rowStates": {"0": "done", "1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "A negative discriminant gives no real roots.",
+            "tables": [
+              {
+                "name": "D = b^2 - 4ac",
+                "columns": ["Condition", "Nature of Roots"],
+                "rows": [
+                  ["D > 0", "Real and distinct"],
+                  ["D = 0", "Real and equal"],
+                  ["D < 0", "Complex conjugates"],
+                  ["D is a perfect square", "Rational and distinct"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "A perfect-square D with integer coefficients means the quadratic factors over the rationals.",
+            "tables": [
+              {
+                "name": "D = b^2 - 4ac",
+                "columns": ["Condition", "Nature of Roots"],
+                "rows": [
+                  ["D > 0", "Real and distinct"],
+                  ["D = 0", "Real and equal"],
+                  ["D < 0", "Complex conjugates"],
+                  ["D is a perfect square", "Rational and distinct"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "done", "3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Roots and their relations",
+        "problem": "Solve 2x^2 - 7x + 3 = 0 and verify the sum and product of roots.",
+        "dryRun": [
+          {"step": "Discriminant b^2 - 4ac", "state": "49 - 24 = 25"},
+          {"step": "Apply the formula (7 +/- sqrt(25)) / 4", "state": "(7 +/- 5)/4"},
+          {"step": "Two roots", "state": "3 and 1/2"},
+          {"step": "Check sum -b/a and product c/a", "state": "sum 7/2, product 3/2"}
+        ],
+        "explanation": "The roots are 3 and 1/2. Their sum 3 + 1/2 = 7/2 matches -b/a and their product 3 * 1/2 = 3/2 matches c/a, confirming the answer."
+      },
+      {
+        "title": "Number word problem",
+        "problem": "Two numbers add to 12 and multiply to 35. Find them.",
+        "dryRun": [
+          {"step": "Form the quadratic x^2 - (sum)x + product", "state": "x^2 - 12x + 35 = 0"},
+          {"step": "Factor", "state": "(x - 5)(x - 7) = 0"},
+          {"step": "Read roots", "state": "5 and 7"}
+        ],
+        "explanation": "The numbers are 5 and 7, since 5 + 7 = 12 and 5 * 7 = 35."
+      }
+    ],
+    "takeaways": [
+      "Quadratic formula x = (-b +/- sqrt(b^2 - 4ac)) / (2a) always works.",
+      "Sum of roots = -b/a and product of roots = c/a.",
+      "Rebuild a quadratic as x^2 - (sum)x + (product) = 0.",
+      "Discriminant sign tells you the nature of the roots before solving.",
+      "In word problems, define variables and write one equation per condition."
+    ],
+    "pitfalls": [
+      "Forgetting the division by a in -b/a and c/a when a is not 1.",
+      "Dropping the +/- in the quadratic formula and losing one root."
+    ]
+  },
+  {
+    "id": "inequalities-functions",
+    "section": "Numbers & Algebra",
+    "emoji": "📐",
+    "title": "Inequalities & Functions",
+    "summary": "Solving linear, quadratic and modulus inequalities, plus function domain, range, composition and finding maxima or minima.",
+    "concepts": [
+      {
+        "h": "Linear and Quadratic Inequalities",
+        "p": "Linear inequalities solve like equations, but the direction flips when you multiply or divide by a negative. For a quadratic with positive leading coefficient, the expression is negative between its roots and positive outside them. Mark the roots on a number line and test sign in each region.",
+        "analogy": "A valve: multiplying by a negative reverses the flow of the inequality."
+      },
+      {
+        "h": "Modulus Equations and Inequalities",
+        "p": "|x| is the distance from zero, so |x| = a means x = a or x = -a. The statement |x| < a means -a < x < a, while |x| > a means x < -a or x > a. For |x - b|, shift the centre to b."
+      },
+      {
+        "h": "Functions, Domain and Range",
+        "p": "A function assigns exactly one output to each allowed input. The domain is the set of valid inputs, excluding values that cause division by zero or a square root of a negative. The range is the set of outputs the function actually produces.",
+        "analogy": "A function is a machine; the domain is what you may feed it, the range is what can come out."
+      },
+      {
+        "h": "Composite Functions",
+        "p": "The composite f(g(x)) feeds the output of g into f, so you work from the inside out. Order matters: f(g(x)) is usually not the same as g(f(x)). The domain of the composite must respect both functions."
+      },
+      {
+        "h": "Maxima and Minima of Expressions",
+        "p": "Complete the square to find the extreme value of a quadratic: a(x - h)^2 + k has minimum k when a > 0 and maximum k when a < 0, at x = h. For products with a fixed sum, AM >= GM shows the product is largest when the parts are equal."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Solving Modulus Statements",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "An equality splits into two cases.",
+            "tables": [
+              {
+                "name": "Modulus Rules",
+                "columns": ["Form", "Solution"],
+                "rows": [
+                  ["|x| = a (a >= 0)", "x = a or x = -a"],
+                  ["|x| < a (a > 0)", "-a < x < a"],
+                  ["|x| > a (a > 0)", "x < -a or x > a"],
+                  ["|x - b| < a (a > 0)", "b - a < x < b + a"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "A less-than modulus becomes a bounded interval.",
+            "tables": [
+              {
+                "name": "Modulus Rules",
+                "columns": ["Form", "Solution"],
+                "rows": [
+                  ["|x| = a (a >= 0)", "x = a or x = -a"],
+                  ["|x| < a (a > 0)", "-a < x < a"],
+                  ["|x| > a (a > 0)", "x < -a or x > a"],
+                  ["|x - b| < a (a > 0)", "b - a < x < b + a"]
+                ],
+                "rowStates": {"0": "done", "1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "A greater-than modulus splits into two rays.",
+            "tables": [
+              {
+                "name": "Modulus Rules",
+                "columns": ["Form", "Solution"],
+                "rows": [
+                  ["|x| = a (a >= 0)", "x = a or x = -a"],
+                  ["|x| < a (a > 0)", "-a < x < a"],
+                  ["|x| > a (a > 0)", "x < -a or x > a"],
+                  ["|x - b| < a (a > 0)", "b - a < x < b + a"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Shifting the centre to b just recenters the interval.",
+            "tables": [
+              {
+                "name": "Modulus Rules",
+                "columns": ["Form", "Solution"],
+                "rows": [
+                  ["|x| = a (a >= 0)", "x = a or x = -a"],
+                  ["|x| < a (a > 0)", "-a < x < a"],
+                  ["|x| > a (a > 0)", "x < -a or x > a"],
+                  ["|x - b| < a (a > 0)", "b - a < x < b + a"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "done", "3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Minimum of a quadratic",
+        "problem": "Find the minimum value of x^2 - 6x + 11.",
+        "dryRun": [
+          {"step": "Complete the square", "state": "(x - 3)^2 - 9 + 11"},
+          {"step": "Simplify", "state": "(x - 3)^2 + 2"},
+          {"step": "Smallest when (x - 3)^2 = 0", "state": "at x = 3"}
+        ],
+        "explanation": "Because a square is at least zero, the minimum value is 2, achieved at x = 3."
+      },
+      {
+        "title": "Modulus inequality and composition",
+        "problem": "Solve |x - 3| < 5, and with f(x) = 2x + 1 and g(x) = x^2 find f(g(2)).",
+        "dryRun": [
+          {"step": "Rewrite the modulus", "state": "-5 < x - 3 < 5"},
+          {"step": "Add 3 throughout", "state": "-2 < x < 8"},
+          {"step": "Compute g(2)", "state": "4"},
+          {"step": "Compute f(4)", "state": "2*4 + 1 = 9"}
+        ],
+        "explanation": "The inequality gives -2 < x < 8, and the composite f(g(2)) = f(4) = 9."
+      }
+    ],
+    "takeaways": [
+      "Flip the inequality sign when multiplying or dividing by a negative.",
+      "A positive-leading quadratic is negative strictly between its roots.",
+      "|x| < a means -a < x < a; |x| > a means x < -a or x > a.",
+      "Complete the square to find a quadratic's maximum or minimum.",
+      "f(g(x)) works inside out and is generally not equal to g(f(x))."
+    ],
+    "pitfalls": [
+      "Forgetting to reverse the inequality after multiplying by a negative number.",
+      "Including domain values that make a denominator zero or a square root negative."
+    ]
+  },
+  {
+    "id": "logarithms-indices-surds",
+    "section": "Numbers & Algebra",
+    "emoji": "🧮",
+    "title": "Logarithms, Indices & Surds",
+    "summary": "Index laws, logarithm rules, change of base, characteristic and mantissa intuition, and rationalising surd denominators.",
+    "concepts": [
+      {
+        "h": "Laws of Indices",
+        "p": "Powers combine by simple rules: x^m * x^n = x^(m+n), x^m / x^n = x^(m-n), and (x^m)^n = x^(mn). A negative exponent means reciprocal and a fractional exponent means a root, so x^(1/2) = sqrt(x). These rules turn messy expressions into single powers.",
+        "analogy": "Exponents are a shorthand accountant: multiplying bases just adds their exponents."
+      },
+      {
+        "h": "Logarithm Rules",
+        "p": "A logarithm is the inverse of exponentiation: log_b(a) = c means b^c = a. The product rule gives log(ab) = log a + log b, the quotient rule gives log(a/b) = log a - log b, and the power rule gives log(a^n) = n * log a. These convert multiplication into addition."
+      },
+      {
+        "h": "Change of Base",
+        "p": "To switch bases use log_b(a) = log(a) / log(b) in any common base. This lets you evaluate an awkward log using base-10 or natural logs. It also proves the handy identity log_b(a) = 1 / log_a(b).",
+        "analogy": "Changing base is like currency conversion: divide by the rate of the new base."
+      },
+      {
+        "h": "Characteristic and Mantissa",
+        "p": "For a base-10 log, the integer part is the characteristic and the decimal part is the mantissa. The characteristic tells you the number of digits: a number with characteristic k has k + 1 digits before the decimal point. The mantissa depends only on the digit sequence, not the position of the decimal."
+      },
+      {
+        "h": "Surds and Rationalising",
+        "p": "A surd is an irrational root like sqrt(3). To rationalise a denominator, multiply top and bottom by the conjugate, so 1/(sqrt(a) + sqrt(b)) becomes (sqrt(a) - sqrt(b))/(a - b). This clears roots from the denominator for easier computation.",
+        "analogy": "The conjugate is the difference-of-squares key that unlocks the root from the bottom."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Key Index and Log Rules",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Products of same-base powers add exponents.",
+            "tables": [
+              {
+                "name": "Rules",
+                "columns": ["Rule", "Expression"],
+                "rows": [
+                  ["Index product", "x^m * x^n = x^(m+n)"],
+                  ["Log product", "log(ab) = log a + log b"],
+                  ["Log quotient", "log(a/b) = log a - log b"],
+                  ["Log power", "log(a^n) = n * log a"],
+                  ["Change of base", "log_b(a) = log a / log b"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Logs turn a product into a sum.",
+            "tables": [
+              {
+                "name": "Rules",
+                "columns": ["Rule", "Expression"],
+                "rows": [
+                  ["Index product", "x^m * x^n = x^(m+n)"],
+                  ["Log product", "log(ab) = log a + log b"],
+                  ["Log quotient", "log(a/b) = log a - log b"],
+                  ["Log power", "log(a^n) = n * log a"],
+                  ["Change of base", "log_b(a) = log a / log b"]
+                ],
+                "rowStates": {"0": "done", "1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Logs turn a quotient into a difference and a power into a multiplier.",
+            "tables": [
+              {
+                "name": "Rules",
+                "columns": ["Rule", "Expression"],
+                "rows": [
+                  ["Index product", "x^m * x^n = x^(m+n)"],
+                  ["Log product", "log(ab) = log a + log b"],
+                  ["Log quotient", "log(a/b) = log a - log b"],
+                  ["Log power", "log(a^n) = n * log a"],
+                  ["Change of base", "log_b(a) = log a / log b"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "current", "3": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Change of base rewrites any log using a common base.",
+            "tables": [
+              {
+                "name": "Rules",
+                "columns": ["Rule", "Expression"],
+                "rows": [
+                  ["Index product", "x^m * x^n = x^(m+n)"],
+                  ["Log product", "log(ab) = log a + log b"],
+                  ["Log quotient", "log(a/b) = log a - log b"],
+                  ["Log power", "log(a^n) = n * log a"],
+                  ["Change of base", "log_b(a) = log a / log b"]
+                ],
+                "rowStates": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Change of base evaluation",
+        "problem": "Evaluate log_8(16).",
+        "dryRun": [
+          {"step": "Write both as powers of 2", "state": "8 = 2^3, 16 = 2^4"},
+          {"step": "Apply change of base to base 2", "state": "log_2(16) / log_2(8)"},
+          {"step": "Simplify", "state": "4 / 3"}
+        ],
+        "explanation": "Using base 2, log_8(16) = 4/3."
+      },
+      {
+        "title": "Rationalising a surd",
+        "problem": "Rationalise the denominator of 1/(sqrt(3) - 1).",
+        "dryRun": [
+          {"step": "Multiply by the conjugate (sqrt(3) + 1)", "state": "(sqrt(3) + 1) / ((sqrt(3) - 1)(sqrt(3) + 1))"},
+          {"step": "Denominator is a difference of squares", "state": "3 - 1 = 2"},
+          {"step": "Final form", "state": "(sqrt(3) + 1) / 2"}
+        ],
+        "explanation": "Multiplying by the conjugate clears the surd, giving (sqrt(3) + 1)/2."
+      }
+    ],
+    "takeaways": [
+      "x^m * x^n = x^(m+n); fractional exponents are roots and negatives are reciprocals.",
+      "log(ab) = log a + log b and log(a^n) = n * log a.",
+      "Change of base: log_b(a) = log a / log b, so log_b(a) = 1 / log_a(b).",
+      "The characteristic of a base-10 log gives the digit count before the decimal.",
+      "Rationalise surds by multiplying numerator and denominator by the conjugate."
+    ],
+    "pitfalls": [
+      "Writing log(a + b) as log a + log b, which is false; only log(ab) splits into a sum.",
+      "Forgetting that the log is defined only for positive arguments."
+    ]
+  }
+]

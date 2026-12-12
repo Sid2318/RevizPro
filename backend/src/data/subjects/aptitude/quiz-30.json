@@ -1,0 +1,128 @@
+[
+  {
+    "topic": "Geometry",
+    "q": "In triangle ABC, angle A = 50 deg and the exterior angle at B is 120 deg. What is angle C?",
+    "options": ["50 deg", "60 deg", "70 deg", "80 deg"],
+    "answer": 2,
+    "explain": "The interior angle B = 180 - 120 = 60 deg. By the angle sum, C = 180 - 50 - 60 = 70 deg. (Equivalently, the exterior angle 120 = A + C, so C = 120 - 50 = 70.)"
+  },
+  {
+    "topic": "Geometry",
+    "q": "Two parallel lines are cut by a transversal. One co-interior (same-side interior) angle is 65 deg. What is the other co-interior angle?",
+    "options": ["65 deg", "115 deg", "125 deg", "130 deg"],
+    "answer": 1,
+    "explain": "Co-interior angles between parallel lines are supplementary, so the other = 180 - 65 = 115 deg."
+  },
+  {
+    "topic": "Geometry",
+    "q": "A right triangle has legs 9 and 12. What is the length of the hypotenuse?",
+    "options": ["13", "15", "18", "21"],
+    "answer": 1,
+    "explain": "9 and 12 are 3 times (3,4), so the hypotenuse is 3 times 5 = 15. Check: 9^2 + 12^2 = 81 + 144 = 225 = 15^2."
+  },
+  {
+    "topic": "Geometry",
+    "q": "The interior angles of a regular polygon each measure 150 deg. How many sides does it have?",
+    "options": ["10", "12", "15", "18"],
+    "answer": 1,
+    "explain": "Each exterior angle = 180 - 150 = 30 deg. Number of sides = 360 / 30 = 12."
+  },
+  {
+    "topic": "Geometry",
+    "q": "A triangle has sides 7, 24 and 25. What is its area?",
+    "options": ["84", "80", "96", "168"],
+    "answer": 0,
+    "explain": "7^2 + 24^2 = 49 + 576 = 625 = 25^2, so it is right-angled with legs 7 and 24. Area = (1/2)*7*24 = 84."
+  },
+  {
+    "topic": "Geometry",
+    "q": "In a cyclic quadrilateral ABCD, angle A = 95 deg and angle B = 70 deg. What is angle D?",
+    "options": ["85 deg", "95 deg", "110 deg", "70 deg"],
+    "answer": 2,
+    "explain": "In a cyclic quadrilateral opposite angles sum to 180. D is opposite B, so D = 180 - 70 = 110 deg."
+  },
+  {
+    "topic": "Mensuration",
+    "q": "A cylinder has radius 7 and height 10. Using pi = 22/7, what is its curved surface area?",
+    "options": ["220", "440", "308", "660"],
+    "answer": 1,
+    "explain": "Curved surface = 2*pi*r*h = 2*(22/7)*7*10 = 2*22*10 = 440 square units."
+  },
+  {
+    "topic": "Mensuration",
+    "q": "A cone and a cylinder have the same base radius and the same height. What is the ratio of the cone's volume to the cylinder's volume?",
+    "options": ["1:2", "1:3", "2:3", "3:1"],
+    "answer": 1,
+    "explain": "Cone volume = (1/3)*pi*r^2*h and cylinder volume = pi*r^2*h, so the ratio is 1:3."
+  },
+  {
+    "topic": "Mensuration",
+    "q": "A sphere of radius 3 is melted and recast into a cylinder of radius 3. What is the height of the cylinder?",
+    "options": ["2", "3", "4", "6"],
+    "answer": 2,
+    "explain": "Sphere volume = (4/3)*pi*3^3 = 36*pi. Cylinder volume = pi*3^2*h = 9*pi*h. Setting 9*pi*h = 36*pi gives h = 4."
+  },
+  {
+    "topic": "Mensuration",
+    "q": "A trapezium has parallel sides 8 and 12 and a height of 5. What is its area?",
+    "options": ["40", "50", "60", "100"],
+    "answer": 1,
+    "explain": "Area = (1/2)*(a+b)*h = (1/2)*(8+12)*5 = (1/2)*20*5 = 50 square units."
+  },
+  {
+    "topic": "Mensuration",
+    "q": "If every edge of a cube is doubled, by what factor does its total surface area increase?",
+    "options": ["2", "4", "6", "8"],
+    "answer": 1,
+    "explain": "Surface area scales as the square of the linear factor, so doubling edges multiplies surface area by 2^2 = 4."
+  },
+  {
+    "topic": "Mensuration",
+    "q": "A rhombus has diagonals of length 10 and 24. What is its area?",
+    "options": ["120", "240", "60", "100"],
+    "answer": 0,
+    "explain": "Area of a rhombus = (1/2)*d1*d2 = (1/2)*10*24 = 120 square units."
+  },
+  {
+    "topic": "Coordinate Geometry",
+    "q": "What is the distance between the points (2, 3) and (10, 9)?",
+    "options": ["8", "10", "12", "14"],
+    "answer": 1,
+    "explain": "Distance = sqrt((10-2)^2 + (9-3)^2) = sqrt(64 + 36) = sqrt(100) = 10."
+  },
+  {
+    "topic": "Coordinate Geometry",
+    "q": "A line has slope 3. What is the slope of any line perpendicular to it?",
+    "options": ["3", "-3", "1/3", "-1/3"],
+    "answer": 3,
+    "explain": "Perpendicular slopes multiply to -1, so the perpendicular slope is -1/3."
+  },
+  {
+    "topic": "Coordinate Geometry",
+    "q": "The point P divides the segment from (1, 2) to (7, 8) in the ratio 1:2. What are the coordinates of P?",
+    "options": ["(3, 4)", "(4, 5)", "(5, 6)", "(2, 3)"],
+    "answer": 0,
+    "explain": "P = ((1*7 + 2*1)/3, (1*8 + 2*2)/3) = (9/3, 12/3) = (3, 4)."
+  },
+  {
+    "topic": "Coordinate Geometry",
+    "q": "What is the area of the triangle with vertices (0, 0), (4, 0) and (0, 6)?",
+    "options": ["10", "12", "24", "6"],
+    "answer": 1,
+    "explain": "With legs along the axes, area = (1/2)*base*height = (1/2)*4*6 = 12 square units."
+  },
+  {
+    "topic": "Coordinate Geometry",
+    "q": "The line y = 2x + 5 is parallel to which of the following lines?",
+    "options": ["y = -2x + 1", "y = (1/2)x + 5", "y = 2x - 3", "y = -(1/2)x + 5"],
+    "answer": 2,
+    "explain": "Parallel lines have equal slopes. The given line has slope 2, and y = 2x - 3 also has slope 2."
+  },
+  {
+    "topic": "Coordinate Geometry",
+    "q": "What is the equation of the line passing through (0, -4) with slope 3?",
+    "options": ["y = 3x - 4", "y = 3x + 4", "y = -3x - 4", "y = 4x - 3"],
+    "answer": 0,
+    "explain": "With y-intercept c = -4 and slope m = 3, the slope-intercept form is y = 3x - 4."
+  }
+]

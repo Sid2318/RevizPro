@@ -1,0 +1,278 @@
+[
+  {
+    "topic": "Reading Comprehension",
+    "q": "Passage:\nThe myth of the lone inventor persists because it flatters our taste for heroes, yet the historical record rarely cooperates. Nearly every celebrated breakthrough, from the telephone to the airplane, had rival claimants working from the same shared pool of ideas. What we remember as a single flash of genius was usually the last visible step in a long collaborative accumulation.\n\nWhich option best captures the main idea of the passage?",
+    "options": [
+      "The telephone and the airplane were invented at nearly the same time.",
+      "Breakthroughs attributed to lone geniuses were usually the end of a shared, cumulative process.",
+      "People prefer heroes because heroes are easier to remember than groups.",
+      "Rival claimants often sued one another over who invented a device first."
+    ],
+    "answer": 1,
+    "explain": "The spine of the passage is that lone-genius breakthroughs were really the visible last step of collaborative accumulation. The telephone or airplane line is a supporting example, the heroes line is a side remark, and the lawsuits option is outside the passage."
+  },
+  {
+    "topic": "Reading Comprehension",
+    "q": "Passage:\nEarly economists treated trust as a vague moral quality outside their models. More recent work, however, measures trust by how much people are willing to risk on strangers, and finds that regions with higher measured trust also sustain more complex trade. The authors stop short of claiming trust causes prosperity, noting that prosperity may equally build trust.\n\nWhich of the following can be inferred from the passage?",
+    "options": [
+      "Trust is the single most important cause of economic prosperity.",
+      "Early economists had already measured trust precisely but ignored the results.",
+      "The authors regard the direction of the trust and prosperity link as unsettled.",
+      "Regions with complex trade always have the highest measured trust."
+    ],
+    "answer": 2,
+    "explain": "The passage says the authors stop short of a causal claim and note the link could run either way, so treating the direction as unsettled must be true. The causal, the already-measured, and the always options overreach or contradict the text."
+  },
+  {
+    "topic": "Reading Comprehension",
+    "q": "Passage:\nThe curator concedes that restoring the faded fresco risks imposing a modern eye on a medieval hand. Still, she argues, to leave it decaying is not neutral but a slow choice to let it vanish. Preservation, she insists, is never a matter of doing nothing.\n\nThe primary purpose of the final sentence is to:",
+    "options": [
+      "Introduce a new disagreement among curators about medieval art.",
+      "Reinforce the author's point that inaction is itself a consequential choice.",
+      "Concede that modern restoration inevitably damages old frescoes.",
+      "Provide statistical evidence about the rate of fresco decay."
+    ],
+    "answer": 1,
+    "explain": "The last sentence restates and drives home the claim that doing nothing is still a choice, reinforcing the argument. It is not a new disagreement, not a concession, and offers no statistics."
+  },
+  {
+    "topic": "Reading Comprehension",
+    "q": "Passage:\nPopular accounts praise octopuses as alien intelligences, but the author cautions against reading human cleverness into every behavior. A tool-using octopus, she notes, may simply be following a rigid instinct that happens to look inventive. She does not deny octopus intelligence; she questions how we interpret it.\n\nWhich word best describes the author's attitude toward the popular accounts?",
+    "options": [
+      "Scornful and dismissive of any octopus intelligence.",
+      "Skeptical of their interpretation while remaining measured.",
+      "Enthusiastically in full agreement with them.",
+      "Indifferent to the question of animal intelligence."
+    ],
+    "answer": 1,
+    "explain": "The author questions the interpretation but explicitly does not deny octopus intelligence, which is a measured skepticism. Scornful and enthusiastic are too extreme, and indifferent contradicts her engagement."
+  },
+  {
+    "topic": "Reading Comprehension",
+    "q": "Passage:\nFor decades, planners assumed that widening roads would ease congestion. Instead, new lanes tend to fill with drivers who previously avoided the route, a pattern economists call induced demand. The lesson is not that roads never help, but that capacity alone cannot outrun the demand it creates.\n\nWhich option is an unsupported extreme reading of the passage?",
+    "options": [
+      "Added road capacity often attracts drivers who had avoided the route.",
+      "Widening roads can fail to reduce congestion because of induced demand.",
+      "Building any new road lanes is always pointless and should be banned.",
+      "Capacity by itself cannot permanently outpace the demand it generates."
+    ],
+    "answer": 2,
+    "explain": "The passage explicitly says the lesson is not that roads never help, so the always pointless and banned option is an unsupported extreme. The other three restate claims the passage actually makes."
+  },
+  {
+    "topic": "Reading Comprehension",
+    "q": "Passage:\nThe essayist argues that nostalgia is less a memory of the past than a complaint about the present. We gild old decades, he writes, precisely when the current one disappoints us; the golden age is always the one we have lost. Nostalgia, on this view, tells us more about now than about then.\n\nWhich statement, if true, would most weaken the essayist's argument?",
+    "options": [
+      "Many people feel nostalgia for decades they personally found difficult at the time.",
+      "Studies show people report equal nostalgia regardless of how satisfied they are with the present.",
+      "Nostalgic films are more commercially successful than films about the future.",
+      "The word nostalgia originally described a medical condition among soldiers."
+    ],
+    "answer": 1,
+    "explain": "His claim ties nostalgia to present dissatisfaction, so evidence that nostalgia is equal regardless of present satisfaction directly undercuts that link. The difficult-decades point is compatible with his view, and the other two are irrelevant to the mechanism."
+  },
+  {
+    "topic": "Critical Reasoning",
+    "q": "Argument:\nA company found that employees who use its new wellness app take fewer sick days than those who do not. It concluded that the app improves employee health.\n\nWhich of the following is an assumption on which the conclusion depends?",
+    "options": [
+      "The wellness app is cheaper than hiring more staff to cover sick days.",
+      "Employees who choose to use the app are not simply healthier to begin with.",
+      "Every employee at the company has been offered access to the app.",
+      "Sick days are the only cost that the company wishes to reduce."
+    ],
+    "answer": 1,
+    "explain": "The conclusion assumes the app caused the difference rather than healthier people self-selecting into it; negating this assumption destroys the conclusion. Cost, universal access, and other costs are irrelevant to whether the app improves health."
+  },
+  {
+    "topic": "Critical Reasoning",
+    "q": "Argument:\nSince the city installed brighter streetlights, reported nighttime thefts have risen. A council member argues that the brighter lights are therefore causing more crime.\n\nWhich option, if true, most weakens the council member's argument?",
+    "options": [
+      "The brighter lights consume more electricity than the old ones.",
+      "Better lighting made residents far more likely to notice and report thefts that previously went unrecorded.",
+      "Nighttime thefts also rose slightly in a neighboring city that changed nothing.",
+      "The council member voted against installing the brighter lights."
+    ],
+    "answer": 1,
+    "explain": "If better lighting increased reporting of thefts that already occurred, the rise reflects detection, not more crime, breaking the causal link. Electricity use and the council member's vote are irrelevant, and a slight rise elsewhere is weaker and less direct."
+  },
+  {
+    "topic": "Critical Reasoning",
+    "q": "Statements:\nEvery member of the debate team is also in the drama club. Some members of the drama club are in their final year. No final-year student is on the debate team.\n\nWhich conclusion must be true?",
+    "options": [
+      "No member of the debate team is in their final year.",
+      "All final-year students are in the drama club.",
+      "Some debate team members are in their final year.",
+      "Most drama club members are on the debate team."
+    ],
+    "answer": 0,
+    "explain": "Debate team members are all in drama club, but no final-year student is on the debate team, so no debate team member can be final-year. The other options add or reverse relationships the statements do not guarantee."
+  },
+  {
+    "topic": "Critical Reasoning",
+    "q": "Argument:\nOur rival's phone outsells ours, and our rival spends more on advertising than we do. Clearly, if we simply spend as much on advertising as our rival, our phone will outsell theirs.\n\nWhich flaw best describes the reasoning?",
+    "options": [
+      "It attacks the rival company instead of addressing its product.",
+      "It assumes advertising spend is the only factor behind the sales difference.",
+      "It relies on a sample of customers that is too small.",
+      "It confuses a necessary condition with a sufficient one about budgets."
+    ],
+    "answer": 1,
+    "explain": "The argument leaps from a correlation to the claim that matching ad spend alone will reverse sales, ignoring other possible causes like product quality or price. There is no personal attack, no sample cited, and the core error is the single-cause assumption."
+  },
+  {
+    "topic": "Critical Reasoning",
+    "q": "Argument:\nA nutritionist claims that because a single serving of the new cereal contains a full day's fiber, a person who eats it daily cannot be fiber-deficient.\n\nWhich option, if true, would most strengthen the nutritionist's claim?",
+    "options": [
+      "The cereal is also fortified with several vitamins and minerals.",
+      "The fiber in the cereal is fully absorbed and usable by the body rather than passing through unprocessed.",
+      "The cereal is sold in most supermarkets at a reasonable price.",
+      "Many people enjoy the taste of the cereal and eat it regularly."
+    ],
+    "answer": 1,
+    "explain": "The claim assumes the labeled fiber actually meets the body's needs; confirming the fiber is absorbed and usable closes that gap. Vitamins, price, and taste do not bear on whether the fiber prevents deficiency."
+  },
+  {
+    "topic": "Critical Reasoning",
+    "q": "Argument:\nThe editor insists the magazine's archive is reliable because it has never printed a correction. Therefore, she says, its past articles contain no errors.\n\nWhich option best identifies the gap in this reasoning?",
+    "options": [
+      "It assumes the absence of corrections proves the absence of errors.",
+      "It assumes readers care about the accuracy of old articles.",
+      "It assumes the magazine will continue publishing in the future.",
+      "It assumes corrections are expensive to print."
+    ],
+    "answer": 0,
+    "explain": "The argument treats never printing a correction as proof of no errors, ignoring that errors can go uncorrected. Reader interest, future publication, and printing cost are not part of the inference from no corrections to no errors."
+  },
+  {
+    "topic": "Para-jumbles and Odd Sentence Out",
+    "q": "Arrange the sentences into a coherent paragraph:\nA. However, these gains came at the cost of soil exhaustion within a few seasons.\nB. In the nineteenth century, farmers began applying imported guano as fertilizer.\nC. The practice spread quickly because it raised yields dramatically.\nD. Scientists therefore searched for synthetic alternatives that would not deplete the land.\n\nWhich is the correct order?",
+    "options": [
+      "B, C, A, D",
+      "C, B, A, D",
+      "B, A, C, D",
+      "A, B, C, D"
+    ],
+    "answer": 0,
+    "explain": "B introduces guano and opens; C says the practice spread by raising yields; A's However notes the soil cost; D's therefore draws the consequence. The chain B, C, A, D is the only order where every connector and reference resolves."
+  },
+  {
+    "topic": "Para-jumbles and Odd Sentence Out",
+    "q": "Arrange the sentences into a coherent paragraph:\nA. This shift let composers write for instruments they would never hear played.\nB. For centuries, music existed only as live performance.\nC. The invention of standardized notation changed that completely.\nD. It also allowed a single work to survive long after its composer had died.\n\nWhich is the correct order?",
+    "options": [
+      "B, C, A, D",
+      "C, A, B, D",
+      "B, A, C, D",
+      "A, C, B, D"
+    ],
+    "answer": 0,
+    "explain": "B sets the baseline that music was only live; C's that refers to that baseline; A and D both begin with references to the shift notation created, with This shift in A naturally preceding the additional It also in D. B, C, A, D flows without any dangling reference."
+  },
+  {
+    "topic": "Para-jumbles and Odd Sentence Out",
+    "q": "Arrange the sentences into a coherent paragraph:\nA. Yet its leaves close within seconds when touched, as if it could feel.\nB. The plant has no brain and no nervous system of any kind.\nC. Researchers now trace this response to rapid electrical signals in its cells.\nD. The puzzle of how it reacts so fast long fascinated botanists.\n\nWhich is the correct order?",
+    "options": [
+      "B, A, D, C",
+      "A, B, C, D",
+      "B, D, A, C",
+      "D, A, B, C"
+    ],
+    "answer": 0,
+    "explain": "B states the plant has no nervous system and opens; A's Yet contrasts with that by noting it reacts as if it feels; D calls this a puzzle that fascinated botanists; C resolves the puzzle with electrical signals. B, A, D, C keeps the contrast and resolution in order."
+  },
+  {
+    "topic": "Para-jumbles and Odd Sentence Out",
+    "q": "Four of the following five sentences form a coherent paragraph. Pick the ODD one out.\nA. Coral reefs support roughly a quarter of all marine species.\nB. Rising ocean temperatures cause corals to expel the algae they depend on.\nC. Without that algae, the corals lose their color and slowly starve.\nD. This bleaching can devastate the ecosystems built around a reef.\nE. Many tourists travel long distances to photograph tropical fish.",
+    "options": [
+      "A",
+      "C",
+      "D",
+      "E"
+    ],
+    "answer": 3,
+    "explain": "A, B, C, D form a tight chain about warming, bleaching, and ecosystem damage, with A establishing the reef's importance. E shifts to tourist behavior and does not fit the causal sequence, so it is the odd sentence out."
+  },
+  {
+    "topic": "Para-jumbles and Odd Sentence Out",
+    "q": "Four of the following five sentences form a coherent paragraph. Pick the ODD one out.\nA. Medieval guilds controlled who could practice a given craft in a town.\nB. They set strict standards for the quality of finished goods.\nC. Apprentices trained for years before they could call themselves masters.\nD. Modern smartphones can translate dozens of languages instantly.\nE. Through these rules, guilds shaped the economic life of entire cities.",
+    "options": [
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "answer": 2,
+    "explain": "A, B, C, E describe how medieval guilds regulated crafts and shaped city economies, forming one paragraph. D jumps to modern smartphones and shares no topic or reference with the others, making it the odd one out."
+  },
+  {
+    "topic": "Para-jumbles and Odd Sentence Out",
+    "q": "Arrange the sentences into a coherent paragraph:\nA. But critics warned that such speed could spread rumors just as fast.\nB. The telegraph compressed days of travel into minutes of transmission.\nC. Supporters hailed it as the dawn of instant global understanding.\nD. That tension between connection and misinformation still defines new media today.\n\nWhich is the correct order?",
+    "options": [
+      "B, C, A, D",
+      "C, B, A, D",
+      "B, A, C, D",
+      "B, C, D, A"
+    ],
+    "answer": 0,
+    "explain": "B introduces the telegraph; C gives the supporters' view; A's But offers the critics' counter; D names the resulting tension and generalizes to today. B, C, A, D preserves the claim, counter, and synthesis structure."
+  },
+  {
+    "topic": "Para-summary",
+    "q": "Paragraph:\nConservationists once assumed that fencing off wilderness from all human contact was the surest way to protect it. But many ecosystems were in fact shaped by centuries of careful human management, and removing that stewardship allowed invasive species and uncontrolled fires to take hold. Protection, it turns out, sometimes means continued involvement rather than withdrawal.\n\nWhich option best summarizes the paragraph?",
+    "options": [
+      "Invasive species and wildfires are the two greatest threats to protected wilderness areas.",
+      "Protecting some ecosystems may require ongoing human management rather than total withdrawal.",
+      "Conservationists have always disagreed about how to manage wilderness areas.",
+      "Fencing off wilderness is the most reliable method of conservation ever devised."
+    ],
+    "answer": 1,
+    "explain": "The paragraph's point is that protection can require continued human involvement, overturning the hands-off assumption. The invasive-species option is a supporting detail, the disagreement option is unsupported, and the fencing option reverses the author."
+  },
+  {
+    "topic": "Para-summary",
+    "q": "Paragraph:\nWe tend to picture memory as a recording that plays back the past faithfully. In reality, each act of remembering subtly rewrites the memory, blending it with present beliefs and later information. A vivid recollection, therefore, is no guarantee of accuracy.\n\nWhich option best captures the main point?",
+    "options": [
+      "Vivid memories are always more accurate than faint ones.",
+      "Memory reconstructs rather than replays the past, so vividness does not ensure accuracy.",
+      "People should write down important events to avoid forgetting them.",
+      "Present beliefs have no effect on how we recall the past."
+    ],
+    "answer": 1,
+    "explain": "The paragraph argues that remembering rewrites memory, so vividness is not proof of accuracy, which the second option states. The first and fourth options contradict the text, and the advice to write things down is not in the paragraph."
+  },
+  {
+    "topic": "Para-summary",
+    "q": "Paragraph:\nA new language does not simply let people say old things in new words; it can make certain thoughts easier or harder to hold. Speakers of languages with precise terms for subtle colors, for instance, notice those shades faster. Yet the effect is a gentle nudge, not an iron cage: people can still think beyond their vocabulary.\n\nWhich option best summarizes the paragraph?",
+    "options": [
+      "Language completely determines and limits what its speakers are able to think.",
+      "Speakers of color-rich languages can distinguish shades more quickly than others.",
+      "Language mildly shapes how easily we hold certain thoughts without strictly limiting them.",
+      "Learning a new language is the best way to expand one's range of thinking."
+    ],
+    "answer": 2,
+    "explain": "The paragraph says language is a gentle nudge rather than an iron cage, which the third option captures. The first option is too strong and distorts the text, the color example is just a detail, and the learning-a-language advice is not claimed."
+  },
+  {
+    "topic": "Para-summary",
+    "q": "Paragraph:\nStartups often treat rapid growth as proof of success, but growth financed by selling a product below its true cost can mask a failing business. Each new customer then deepens the loss, and the impressive user numbers hide a model that cannot sustain itself.\n\nWhich option best summarizes the paragraph?",
+    "options": [
+      "Startups should never offer discounts to attract their first customers.",
+      "Fast growth can disguise an unsustainable business when a product is sold below cost.",
+      "User numbers are the clearest measure of a startup's long-term value.",
+      "Most startups eventually fail because they expand too slowly."
+    ],
+    "answer": 1,
+    "explain": "The main point is that below-cost growth can hide an unsustainable business, which the second option states. The never-discount option is too broad, the user-numbers option contradicts the paragraph, and the too-slowly option reverses its argument."
+  },
+  {
+    "topic": "Para-summary",
+    "q": "Paragraph:\nOpen-plan offices were sold as engines of collaboration, promising that tearing down walls would spark constant exchange. Studies since suggest the opposite often happens: exposed to noise and interruption, workers retreat into headphones and messaging apps, talking face to face less than before.\n\nWhich option best summarizes the paragraph?",
+    "options": [
+      "Open-plan offices increased the use of headphones and messaging apps among workers.",
+      "Open-plan offices, meant to boost collaboration, often reduced face-to-face interaction instead.",
+      "Companies should return all workers to private walled offices immediately.",
+      "Noise is the single biggest problem facing modern office workers."
+    ],
+    "answer": 1,
+    "explain": "The paragraph's point is the irony that open offices meant to boost collaboration often cut face-to-face contact, captured by the second option. The headphones line is a supporting detail, and the other two options overreach beyond the text."
+  }
+]

@@ -1,0 +1,747 @@
+[
+  {
+    "id": "percentages-ratio-proportion",
+    "section": "Arithmetic",
+    "emoji": "📊",
+    "title": "Percentages, Ratio and Proportion",
+    "summary": "How to treat percentage changes as multiplying factors and how ratios, proportion and variation link quantities.",
+    "concepts": [
+      {
+        "h": "Percent as a factor",
+        "p": "A percent is just a fraction out of 100. Increasing a value by r% multiplies it by (1 + r/100); decreasing by r% multiplies by (1 - r/100). Thinking of changes as factors makes chained changes a single multiplication.",
+        "analogy": "Each percentage change is a dial you multiply by, not a number you add and subtract."
+      },
+      {
+        "h": "Successive percentage changes",
+        "p": "To apply several changes in a row, multiply the factors. A 20% rise followed by a 20% fall gives 1.2 * 0.8 = 0.96, a net 4% drop, not zero. The order of multiplication does not matter, but adding the percents does give the wrong answer."
+      },
+      {
+        "h": "Fraction and percent conversions",
+        "p": "Common fractions have fixed percent values worth memorising: 1/2 = 50%, 1/4 = 25%, 1/5 = 20%, 1/8 = 12.5%, 1/3 = 33.33%. Spotting that 37.5% equals 3/8 turns an ugly percentage problem into clean fraction arithmetic."
+      },
+      {
+        "h": "Ratio and proportion",
+        "p": "A ratio a:b compares two quantities; a proportion states two ratios are equal, a:b = c:d, which cross-multiplies to a*d = b*c. To combine a:b and b:c into a single a:b:c, scale each ratio so the shared term b matches."
+      },
+      {
+        "h": "Direct and inverse variation",
+        "p": "In direct variation y = k*x, so y/x stays constant and both move together. In inverse variation x*y = k, so one rises as the other falls. If price rises 25%, consumption must fall by 25/125 = 20% to keep spending fixed, an inverse-variation result.",
+        "analogy": "Direct variation is two people climbing the same staircase; inverse variation is a seesaw."
+      },
+      {
+        "h": "Componendo-dividendo intuition",
+        "p": "If a/b = c/d then (a+b)/(a-b) = (c+d)/(c-d). The trick lets you jump from a ratio of parts to a ratio of sum and difference without solving for each variable. It is handy when a problem gives you a:b and asks about (a+b):(a-b)."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Fraction to percent map",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Start with the halves and quarters family that most percentages build on.",
+            "tables": [
+              {
+                "name": "Equivalents",
+                "columns": ["Fraction", "Percent"],
+                "rows": [
+                  ["1/2", "50%"],
+                  ["1/4", "25%"],
+                  ["1/5", "20%"],
+                  ["1/8", "12.5%"],
+                  ["3/8", "37.5%"]
+                ],
+                "rowStates": {"0": "active", "1": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Fifths and eighths are the next set to recognise instantly in mixture and discount sums.",
+            "tables": [
+              {
+                "name": "Equivalents",
+                "columns": ["Fraction", "Percent"],
+                "rows": [
+                  ["1/2", "50%"],
+                  ["1/4", "25%"],
+                  ["1/5", "20%"],
+                  ["1/8", "12.5%"],
+                  ["3/8", "37.5%"]
+                ],
+                "rowStates": {"2": "active", "3": "active"}
+              }
+            ]
+          },
+          {
+            "note": "3/8 = 37.5% shows how combining known fractions yields less obvious percents.",
+            "tables": [
+              {
+                "name": "Equivalents",
+                "columns": ["Fraction", "Percent"],
+                "rows": [
+                  ["1/2", "50%"],
+                  ["1/4", "25%"],
+                  ["1/5", "20%"],
+                  ["1/8", "12.5%"],
+                  ["3/8", "37.5%"]
+                ],
+                "rowStates": {"4": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Net of two successive changes",
+        "problem": "A quantity is first increased by 20% and then decreased by 20%. Find the net percentage change.",
+        "dryRun": [
+          {"step": "Write each change as a factor", "state": "rise: 1.20, fall: 0.80"},
+          {"step": "Multiply the factors", "state": "1.20 * 0.80 = 0.96"},
+          {"step": "Compare 0.96 with 1", "state": "0.96 = 1 - 0.04, a 4% decrease"}
+        ],
+        "explanation": "The combined factor 0.96 is below 1, so the net result is a 4% decrease, not no change. Adding +20% and -20% to get 0% is the classic trap."
+      },
+      {
+        "title": "Combining two ratios",
+        "problem": "If a:b = 3:4 and b:c = 6:5, find a:b:c.",
+        "dryRun": [
+          {"step": "Make b match: it is 4 and 6, LCM 12", "state": "scale factors 3 and 2"},
+          {"step": "Scale a:b = 3:4 by 3", "state": "9:12"},
+          {"step": "Scale b:c = 6:5 by 2", "state": "12:10"}
+        ],
+        "explanation": "With b aligned at 12, the combined ratio is a:b:c = 9:12:10."
+      }
+    ],
+    "takeaways": [
+      "Turn every percentage change into a multiplying factor and chain them by multiplication.",
+      "A rise of r% then fall of r% always nets to an r^2/100 percent loss, never zero.",
+      "Memorise fraction-percent pairs so messy percents become clean fractions.",
+      "Price up by r% means consumption must drop by r/(100+r) to hold spending constant."
+    ],
+    "pitfalls": [
+      "Adding successive percentages instead of multiplying their factors.",
+      "Using the wrong base: x% more than y is not the same as y being x% less than x."
+    ]
+  },
+  {
+    "id": "profit-loss-partnership",
+    "section": "Arithmetic",
+    "emoji": "💰",
+    "title": "Profit, Loss and Partnership",
+    "summary": "How cost, marked and selling prices drive profit and discount, and how partners split profit by capital times time.",
+    "concepts": [
+      {
+        "h": "The three prices",
+        "p": "Cost price (CP) is what the seller pays, marked price (MP) is the tag, and selling price (SP) is what the buyer actually pays after discount. Profit or loss is always SP minus CP. Keeping these three distinct is the key to every sum."
+      },
+      {
+        "h": "Profit percent on cost",
+        "p": "Profit% is computed on CP unless stated otherwise: Profit% = (SP - CP)/CP * 100. So SP = CP * (1 + Profit%/100). Beware problems that quote a margin on selling price instead; always confirm the base."
+      },
+      {
+        "h": "Markup and discount",
+        "p": "Markup raises CP to MP, and discount is a reduction on MP, not on CP: SP = MP * (1 - Discount%/100). A shopkeeper can mark up high, offer a big discount, and still profit. Discount percent and profit percent use different bases."
+      },
+      {
+        "h": "Successive discounts",
+        "p": "Two discounts in a row multiply their factors, like successive percentages. Discounts of 10% and 20% give 0.9 * 0.8 = 0.72, a single equivalent discount of 28%, not 30%. The customer saves less than the simple sum suggests."
+      },
+      {
+        "h": "False weights",
+        "p": "A dishonest trader who sells at cost price but gives less than the stated weight still gains. If 800 g is passed off as 1000 g, Gain% = (1000 - 800)/800 * 100 = 25%. The gain is figured on the actual quantity delivered.",
+        "analogy": "The missing 200 g is pure profit riding inside an honest-looking price."
+      },
+      {
+        "h": "Partnership sharing",
+        "p": "Partners share profit in the ratio of capital multiplied by the time it stayed invested. If A puts in more money but for less time, compute capital*time for each. Equal capital for unequal time, or equal time for unequal capital, both bend the ratio."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Price chain from CP to SP",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Begin with cost price, the anchor for every profit calculation.",
+            "tables": [
+              {
+                "name": "Price steps",
+                "columns": ["Stage", "Value (Rs)"],
+                "rows": [
+                  ["CP", "800"],
+                  ["MP after 25% markup", "1000"],
+                  ["SP after 20% discount", "800"],
+                  ["Profit", "0"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Mark up CP by 25% to set the tag price.",
+            "tables": [
+              {
+                "name": "Price steps",
+                "columns": ["Stage", "Value (Rs)"],
+                "rows": [
+                  ["CP", "800"],
+                  ["MP after 25% markup", "1000"],
+                  ["SP after 20% discount", "800"],
+                  ["Profit", "0"]
+                ],
+                "rowStates": {"1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Apply a 20% discount on MP to reach SP.",
+            "tables": [
+              {
+                "name": "Price steps",
+                "columns": ["Stage", "Value (Rs)"],
+                "rows": [
+                  ["CP", "800"],
+                  ["MP after 25% markup", "1000"],
+                  ["SP after 20% discount", "800"],
+                  ["Profit", "0"]
+                ],
+                "rowStates": {"2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "SP equals CP here, so a 25% markup fully eaten by a 20% discount yields no profit.",
+            "tables": [
+              {
+                "name": "Price steps",
+                "columns": ["Stage", "Value (Rs)"],
+                "rows": [
+                  ["CP", "800"],
+                  ["MP after 25% markup", "1000"],
+                  ["SP after 20% discount", "800"],
+                  ["Profit", "0"]
+                ],
+                "rowStates": {"3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Single equivalent of two discounts",
+        "problem": "An item marked Rs 1000 is sold after successive discounts of 10% and 20%. Find the selling price and the single equivalent discount.",
+        "dryRun": [
+          {"step": "Apply 10% discount", "state": "1000 * 0.9 = 900"},
+          {"step": "Apply 20% discount on 900", "state": "900 * 0.8 = 720"},
+          {"step": "Compare SP with MP", "state": "720 is 72% of 1000"}
+        ],
+        "explanation": "SP = Rs 720. The single equivalent discount is 100 - 72 = 28%, not 30%."
+      },
+      {
+        "title": "Partnership profit split",
+        "problem": "A invests Rs 6000 for 6 months and B invests Rs 4000 for 12 months. In what ratio is the profit shared?",
+        "dryRun": [
+          {"step": "Capital*time for A", "state": "6000 * 6 = 36000"},
+          {"step": "Capital*time for B", "state": "4000 * 12 = 48000"},
+          {"step": "Reduce the ratio 36000:48000", "state": "divide by 12000 to get 3:4"}
+        ],
+        "explanation": "Profit is shared in the ratio 3:4, so B, despite less capital, earns more because the money stayed in longer."
+      }
+    ],
+    "takeaways": [
+      "Profit = SP - CP, and profit% is on CP unless the problem says otherwise.",
+      "Discount is taken on marked price; markup is taken on cost price.",
+      "Successive discounts multiply as factors, giving less total saving than their sum.",
+      "False-weight gain% uses the quantity actually delivered as the base.",
+      "Partners split profit by capital multiplied by time invested."
+    ],
+    "pitfalls": [
+      "Computing profit% on selling price when it should be on cost price.",
+      "Adding two discounts instead of multiplying their factors."
+    ]
+  },
+  {
+    "id": "averages-mixtures-alligation",
+    "section": "Arithmetic",
+    "emoji": "⚗️",
+    "title": "Averages, Mixtures and Alligation",
+    "summary": "Simple and weighted averages, the alligation cross rule for mixing, and the repeated replacement formula.",
+    "concepts": [
+      {
+        "h": "Simple average",
+        "p": "The average is the total divided by the count: Average = Sum / Number of items. If one item changes, the sum changes by the same amount and the average shifts by that change divided by the count. The average always lies between the smallest and largest value."
+      },
+      {
+        "h": "Weighted average",
+        "p": "When groups have different sizes, weight each average by its group size: Weighted avg = (n1*a1 + n2*a2)/(n1 + n2). A class of 40 boys averaging 60 and 60 girls averaging 70 does not average 65; the larger girls group pulls it to 66."
+      },
+      {
+        "h": "Alligation rule",
+        "p": "Alligation finds the ratio in which two ingredients at different prices combine to hit a target mean price. The cross rule gives cheaper:dearer = (dearer - mean):(mean - cheaper). It is just weighted average read backwards to find the weights.",
+        "analogy": "The mean price is a fulcrum, and the distances to each price are the arms of a balance."
+      },
+      {
+        "h": "Mean price of a mixture",
+        "p": "The mean price equals total cost divided by total quantity. Alligation is quickest when exactly two components mix; for three or more, pair them or use direct weighted averaging. Always keep units consistent before mixing."
+      },
+      {
+        "h": "Repeated replacement",
+        "p": "If a vessel of volume V has pure liquid and you remove x and refill with water, repeating n times, the remaining pure liquid fraction is (1 - x/V)^n. Each operation scales what is left by the same factor, so the pattern is a power."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Alligation cross for a mix",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Set the two prices and the target mean we want to reach.",
+            "tables": [
+              {
+                "name": "Alligation",
+                "columns": ["Quantity", "Value"],
+                "rows": [
+                  ["Cheaper price", "20"],
+                  ["Dearer price", "30"],
+                  ["Mean price", "24"],
+                  ["Ratio cheaper:dearer", "3:2"]
+                ],
+                "rowStates": {"0": "active", "1": "active", "2": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Cross differences: dearer minus mean = 6, mean minus cheaper = 4.",
+            "tables": [
+              {
+                "name": "Alligation",
+                "columns": ["Quantity", "Value"],
+                "rows": [
+                  ["Cheaper price", "20"],
+                  ["Dearer price", "30"],
+                  ["Mean price", "24"],
+                  ["Ratio cheaper:dearer", "3:2"]
+                ],
+                "rowStates": {"2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Reduce 6:4 to get the mixing ratio 3:2.",
+            "tables": [
+              {
+                "name": "Alligation",
+                "columns": ["Quantity", "Value"],
+                "rows": [
+                  ["Cheaper price", "20"],
+                  ["Dearer price", "30"],
+                  ["Mean price", "24"],
+                  ["Ratio cheaper:dearer", "3:2"]
+                ],
+                "rowStates": {"3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Mixing to a target price",
+        "problem": "Rice at Rs 20/kg is mixed with rice at Rs 30/kg to make a blend worth Rs 24/kg. Find the ratio.",
+        "dryRun": [
+          {"step": "Distance of mean from dearer", "state": "30 - 24 = 6"},
+          {"step": "Distance of mean from cheaper", "state": "24 - 20 = 4"},
+          {"step": "Cheaper:dearer = 6:4", "state": "reduce to 3:2"}
+        ],
+        "explanation": "The cheaper and dearer rice must be mixed 3:2 to average Rs 24/kg."
+      },
+      {
+        "title": "Repeated replacement of milk",
+        "problem": "A 40 L vessel is full of milk. 8 L is drawn out and replaced with water, and this is done twice in all. How much milk remains?",
+        "dryRun": [
+          {"step": "Fraction left per step", "state": "1 - 8/40 = 0.8"},
+          {"step": "Apply twice", "state": "0.8^2 = 0.64"},
+          {"step": "Milk remaining", "state": "0.64 * 40 = 25.6 L"}
+        ],
+        "explanation": "After two replacements, 0.64 of the milk survives, so 25.6 L of milk remains."
+      }
+    ],
+    "takeaways": [
+      "Average lies strictly between the extremes and equals sum over count.",
+      "Weighted average leans toward the larger group, never the plain midpoint.",
+      "Alligation gives mixing ratio = (dearer - mean):(mean - cheaper).",
+      "Repeated replacement leaves a fraction (1 - x/V)^n of the original liquid.",
+      "Alligation is weighted average solved for the weights instead of the mean."
+    ],
+    "pitfalls": [
+      "Taking a plain average of two group averages when the groups differ in size.",
+      "Forgetting to raise the retention fraction to the power equal to the number of replacements."
+    ]
+  },
+  {
+    "id": "interest-si-ci",
+    "section": "Arithmetic",
+    "emoji": "🏦",
+    "title": "Interest: Simple and Compound",
+    "summary": "Simple versus compound interest, compounding frequency, the CI-SI gap, effective rate, and growth or decay.",
+    "concepts": [
+      {
+        "h": "Simple interest",
+        "p": "Simple interest is earned only on the original principal: SI = P*R*T/100. The interest each year is the same flat amount, so the total grows linearly with time. The amount is A = P + SI."
+      },
+      {
+        "h": "Compound interest",
+        "p": "Compound interest is earned on principal plus accumulated interest: A = P*(1 + R/100)^T, and CI = A - P. Because interest itself earns interest, the balance grows faster than simple interest and the gap widens each year.",
+        "analogy": "SI is a fixed salary; CI is a salary that gets a raise on last year's raise."
+      },
+      {
+        "h": "Compounding frequency",
+        "p": "If compounded k times a year, use rate R/k per period over T*k periods: A = P*(1 + R/(100k))^(T*k). More frequent compounding gives a slightly higher amount for the same nominal rate. Half-yearly at 10% means 5% per period."
+      },
+      {
+        "h": "CI minus SI difference",
+        "p": "For 2 years, CI - SI = P*(R/100)^2, a clean formula worth memorising. For 3 years, CI - SI = P*(R/100)^2 * (3 + R/100). These let you back out the principal or rate quickly from the gap."
+      },
+      {
+        "h": "Effective rate",
+        "p": "The effective annual rate is the single rate that gives the same yearly growth as the actual compounding. For two-year stretches, the effective two-year growth of r% per year is 2r + r^2/100 percent, which is why 10% for two years is a 21% rise."
+      },
+      {
+        "h": "Growth and depreciation",
+        "p": "Population growth and asset depreciation use the same compound form. Growth multiplies by (1 + R/100) per period; depreciation multiplies by (1 - R/100). A machine depreciating 10% a year is worth 0.9 of its value each year."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "SI vs CI year by year",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Principal Rs 1000 at 10%. Year 1 interest is the same for both methods.",
+            "tables": [
+              {
+                "name": "Growth",
+                "columns": ["Year", "SI amount", "CI amount"],
+                "rows": [
+                  ["0", "1000", "1000"],
+                  ["1", "1100", "1100"],
+                  ["2", "1200", "1210"],
+                  ["3", "1300", "1331"]
+                ],
+                "rowStates": {"1": "active"}
+              }
+            ]
+          },
+          {
+            "note": "By year 2 the CI amount pulls ahead by exactly P*(R/100)^2 = 10.",
+            "tables": [
+              {
+                "name": "Growth",
+                "columns": ["Year", "SI amount", "CI amount"],
+                "rows": [
+                  ["0", "1000", "1000"],
+                  ["1", "1100", "1100"],
+                  ["2", "1200", "1210"],
+                  ["3", "1300", "1331"]
+                ],
+                "rowStates": {"2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "By year 3 the gap grows to 31, matching P*(R/100)^2*(3 + R/100).",
+            "tables": [
+              {
+                "name": "Growth",
+                "columns": ["Year", "SI amount", "CI amount"],
+                "rows": [
+                  ["0", "1000", "1000"],
+                  ["1", "1100", "1100"],
+                  ["2", "1200", "1210"],
+                  ["3", "1300", "1331"]
+                ],
+                "rowStates": {"3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "CI for two years",
+        "problem": "Find the compound interest on Rs 1000 at 10% per annum for 2 years, compounded annually.",
+        "dryRun": [
+          {"step": "Apply the amount formula", "state": "A = 1000*(1.1)^2"},
+          {"step": "Compute", "state": "1000 * 1.21 = 1210"},
+          {"step": "Subtract principal", "state": "CI = 1210 - 1000 = 210"}
+        ],
+        "explanation": "The compound interest is Rs 210, which is Rs 10 more than the simple interest of Rs 200 for the same period."
+      },
+      {
+        "title": "Back out principal from the gap",
+        "problem": "The difference between CI and SI on a sum for 2 years at 10% per annum is Rs 50. Find the sum.",
+        "dryRun": [
+          {"step": "Use CI - SI = P*(R/100)^2", "state": "50 = P*(10/100)^2"},
+          {"step": "Simplify the square", "state": "50 = P * 0.01"},
+          {"step": "Solve for P", "state": "P = 50 / 0.01 = 5000"}
+        ],
+        "explanation": "The principal is Rs 5000. The two-year gap formula turns a messy problem into one division."
+      }
+    ],
+    "takeaways": [
+      "SI = P*R*T/100 grows linearly; CI compounds as P*(1 + R/100)^T.",
+      "For k-times compounding, use rate R/k over T*k periods.",
+      "CI - SI for 2 years is P*(R/100)^2; for 3 years add the (3 + R/100) factor.",
+      "Depreciation is compound decay: multiply by (1 - R/100) each period."
+    ],
+    "pitfalls": [
+      "Forgetting to divide the rate and multiply the time when compounding more than once a year.",
+      "Using the annual rate directly in a half-yearly compounding problem."
+    ]
+  },
+  {
+    "id": "time-speed-distance",
+    "section": "Arithmetic",
+    "emoji": "🚆",
+    "title": "Time, Speed and Distance",
+    "summary": "Relative speed, trains crossing objects, boats in streams, circular tracks, and average speed by harmonic mean.",
+    "concepts": [
+      {
+        "h": "Core relation and units",
+        "p": "Distance = Speed * Time ties the three together; fix any two and the third follows. Convert km/h to m/s by multiplying by 5/18, and m/s to km/h by 18/5. Keeping units consistent prevents most errors in train problems."
+      },
+      {
+        "h": "Relative speed",
+        "p": "When two bodies move in opposite directions, add their speeds; when they move in the same direction, subtract. The time to meet or overtake uses this relative speed over the gap between them.",
+        "analogy": "Facing each other you close the gap fast; chasing, you only gain the speed difference."
+      },
+      {
+        "h": "Trains crossing objects",
+        "p": "To cross a pole, a train covers just its own length; to cross a platform, it covers its length plus the platform length. Two trains crossing each other cover the sum of both lengths at their relative speed."
+      },
+      {
+        "h": "Boats and streams",
+        "p": "Downstream speed = boat speed + stream speed; upstream speed = boat speed - stream speed. So boat speed is the average of the two and stream speed is half their difference. Still-water speed never changes; the current just helps or hinders."
+      },
+      {
+        "h": "Circular tracks",
+        "p": "On a circular track, two runners starting together and moving oppositely meet after covering one full lap between them at their combined speed. Moving the same way, they meet when the faster gains a full lap on the slower at the speed difference."
+      },
+      {
+        "h": "Average speed",
+        "p": "For equal distances at two speeds, average speed is the harmonic mean 2*u*v/(u + v), not the arithmetic mean. For equal times, it is the ordinary average. Covering equal halves at 40 and 60 gives 48, below the naive 50."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "What a train must cross",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Crossing a pole means covering only the train's own length.",
+            "tables": [
+              {
+                "name": "Crossing distance",
+                "columns": ["Object", "Distance covered"],
+                "rows": [
+                  ["Pole", "train length"],
+                  ["Platform", "train + platform"],
+                  ["Another train", "sum of both lengths"]
+                ],
+                "rowStates": {"0": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Crossing a platform adds the platform length to the train length.",
+            "tables": [
+              {
+                "name": "Crossing distance",
+                "columns": ["Object", "Distance covered"],
+                "rows": [
+                  ["Pole", "train length"],
+                  ["Platform", "train + platform"],
+                  ["Another train", "sum of both lengths"]
+                ],
+                "rowStates": {"1": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Two trains crossing cover the sum of both lengths at relative speed.",
+            "tables": [
+              {
+                "name": "Crossing distance",
+                "columns": ["Object", "Distance covered"],
+                "rows": [
+                  ["Pole", "train length"],
+                  ["Platform", "train + platform"],
+                  ["Another train", "sum of both lengths"]
+                ],
+                "rowStates": {"2": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Train crossing a platform",
+        "problem": "A 200 m long train moving at 25 m/s crosses a 300 m platform. How long does it take?",
+        "dryRun": [
+          {"step": "Distance to cover", "state": "200 + 300 = 500 m"},
+          {"step": "Divide by speed", "state": "500 / 25"},
+          {"step": "Compute time", "state": "20 s"}
+        ],
+        "explanation": "The train covers its own length plus the platform, 500 m, in 20 seconds."
+      },
+      {
+        "title": "Average speed over equal halves",
+        "problem": "A car covers the first half of a trip at 40 km/h and the second half at 60 km/h. Find the average speed.",
+        "dryRun": [
+          {"step": "Use harmonic mean for equal distances", "state": "2*40*60/(40+60)"},
+          {"step": "Numerator and denominator", "state": "4800 / 100"},
+          {"step": "Compute", "state": "48 km/h"}
+        ],
+        "explanation": "The average speed is 48 km/h, less than the naive 50 because more time is spent at the slower speed."
+      }
+    ],
+    "takeaways": [
+      "Distance = Speed * Time; convert km/h to m/s with the 5/18 factor.",
+      "Opposite directions add speeds; same direction subtracts them.",
+      "A platform adds its length to the train's length for the crossing distance.",
+      "Downstream = boat + stream, upstream = boat - stream.",
+      "For equal distances, average speed is the harmonic mean 2uv/(u+v)."
+    ],
+    "pitfalls": [
+      "Averaging the two speeds arithmetically when distances, not times, are equal.",
+      "Forgetting the train's own length when it crosses a platform or another train."
+    ]
+  },
+  {
+    "id": "time-work-pipes",
+    "section": "Arithmetic",
+    "emoji": "🛠️",
+    "title": "Time, Work and Pipes",
+    "summary": "Work as reciprocal of time, combining rates, efficiency ratios, the man-days formula, and pipes with inlets and outlets.",
+    "concepts": [
+      {
+        "h": "Work as a rate",
+        "p": "If a worker finishes a job in t days, their rate is 1/t of the job per day. Treating the whole job as 1 unit lets you add and subtract rates directly. Time taken is the reciprocal of the combined rate.",
+        "analogy": "Rates add like taps filling the same bucket; the bucket is the one whole job."
+      },
+      {
+        "h": "Combined rates",
+        "p": "When several people work together, add their individual rates: if A does 1/10 and B does 1/15 per day, together they do 1/10 + 1/15 = 1/6, finishing in 6 days. Always take the reciprocal at the end to get time."
+      },
+      {
+        "h": "Efficiency ratios",
+        "p": "Efficiency is inversely proportional to time: if A is twice as efficient as B, A takes half the time. Given a time ratio you can flip it to get the work-share ratio, and vice versa. Faster workers do a bigger share of the job."
+      },
+      {
+        "h": "Man-days formula",
+        "p": "The product of workers and days needed for a fixed job is constant: M1*D1/W1 = M2*D2/W2. Add hours per day as another factor when shifts vary. It scales workers, days and work in one equation."
+      },
+      {
+        "h": "Pipes and cisterns",
+        "p": "An inlet pipe has a positive fill rate; an outlet or leak has a negative rate. The net rate is the sum, and the tank fills or empties by its reciprocal. An inlet of 1/6 and outlet of 1/8 give a net 1/24, filling in 24 hours."
+      }
+    ],
+    "visuals": [
+      {
+        "title": "Adding work rates",
+        "kind": "table",
+        "frames": [
+          {
+            "note": "Write each worker's rate as one over their solo time.",
+            "tables": [
+              {
+                "name": "Rates",
+                "columns": ["Worker", "Rate per day"],
+                "rows": [
+                  ["A (10 days)", "1/10"],
+                  ["B (15 days)", "1/15"],
+                  ["Combined", "1/6"],
+                  ["Time together", "6 days"]
+                ],
+                "rowStates": {"0": "active", "1": "active"}
+              }
+            ]
+          },
+          {
+            "note": "Add the rates over a common denominator 30: 3/30 + 2/30 = 5/30 = 1/6.",
+            "tables": [
+              {
+                "name": "Rates",
+                "columns": ["Worker", "Rate per day"],
+                "rows": [
+                  ["A (10 days)", "1/10"],
+                  ["B (15 days)", "1/15"],
+                  ["Combined", "1/6"],
+                  ["Time together", "6 days"]
+                ],
+                "rowStates": {"2": "current"}
+              }
+            ]
+          },
+          {
+            "note": "Take the reciprocal of the combined rate for the time together.",
+            "tables": [
+              {
+                "name": "Rates",
+                "columns": ["Worker", "Rate per day"],
+                "rows": [
+                  ["A (10 days)", "1/10"],
+                  ["B (15 days)", "1/15"],
+                  ["Combined", "1/6"],
+                  ["Time together", "6 days"]
+                ],
+                "rowStates": {"3": "found"}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Two workers together",
+        "problem": "A can do a job in 10 days and B in 15 days. How long do they take working together?",
+        "dryRun": [
+          {"step": "Rates", "state": "A = 1/10, B = 1/15"},
+          {"step": "Add over 30", "state": "3/30 + 2/30 = 5/30 = 1/6"},
+          {"step": "Reciprocal", "state": "6 days"}
+        ],
+        "explanation": "Together their rate is 1/6 of the job per day, so they finish in 6 days."
+      },
+      {
+        "title": "Inlet and outlet pipes",
+        "problem": "An inlet pipe fills a tank in 6 hours and an outlet empties it in 8 hours. If both are open, how long to fill the tank?",
+        "dryRun": [
+          {"step": "Net rate", "state": "1/6 - 1/8"},
+          {"step": "Common denominator 24", "state": "4/24 - 3/24 = 1/24"},
+          {"step": "Reciprocal", "state": "24 hours"}
+        ],
+        "explanation": "The net fill rate is 1/24 of the tank per hour, so the tank fills in 24 hours."
+      }
+    ],
+    "takeaways": [
+      "A job done in t days means a rate of 1/t per day; add rates to combine work.",
+      "Efficiency is inversely proportional to time taken.",
+      "Man-days: M1*D1/W1 = M2*D2/W2, with hours as an extra factor if needed.",
+      "Outlets count as negative rates; net rate drives the fill or empty time.",
+      "Always convert the final combined rate back to time by reciprocal."
+    ],
+    "pitfalls": [
+      "Adding times instead of adding rates when workers combine.",
+      "Treating an outlet pipe as positive and overstating the fill speed."
+    ]
+  }
+]

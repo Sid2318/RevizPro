@@ -1,0 +1,128 @@
+[
+  {
+    "topic": "Data Interpretation",
+    "q": "A shop's monthly sales (Rs thousand) were:\nJan 200, Feb 250, Mar 300, Apr 270.\nWhat was the percentage growth in sales from January to March?",
+    "options": ["25%", "33.33%", "50%", "100%"],
+    "answer": 2,
+    "explain": "Growth = (300 - 200)/200 * 100 = 100/200 * 100 = 50%."
+  },
+  {
+    "topic": "Data Interpretation",
+    "q": "A pie chart of a household's monthly budget shows:\nRent 40%, Food 25%, Travel 15%, Savings 20%.\nThe total budget is Rs 60,000. How much more is spent on Rent than on Travel?",
+    "options": ["Rs 9,000", "Rs 12,000", "Rs 15,000", "Rs 24,000"],
+    "answer": 2,
+    "explain": "Rent = 40% of 60000 = 24000; Travel = 15% of 60000 = 9000; difference = 24000 - 9000 = 15000."
+  },
+  {
+    "topic": "Data Interpretation",
+    "q": "Revenue (Rs crore) of two firms:\nFirm A: 2021 = 500, 2022 = 600.\nFirm B: 2021 = 300, 2022 = 390.\nWhich firm had the higher percentage growth from 2021 to 2022?",
+    "options": ["Firm A", "Firm B", "Both equal", "Cannot be determined"],
+    "answer": 1,
+    "explain": "A grew 100/500 = 20%; B grew 90/300 = 30%. Firm B had higher percentage growth despite a smaller absolute increase."
+  },
+  {
+    "topic": "Data Interpretation",
+    "q": "A product's price rose 20% in year 1 and then rose another 10% in year 2 over the year-1 price. What is the overall percentage increase from the original price?",
+    "options": ["30%", "31%", "32%", "33%"],
+    "answer": 2,
+    "explain": "Successive percentages chain: 1.20 * 1.10 = 1.32, an overall increase of 32%, not 30%."
+  },
+  {
+    "topic": "Data Interpretation",
+    "q": "Students enrolled in three courses:\nCourse P 450, Course Q 320, Course R 230.\nWhat is Course P's share of total enrollment (nearest whole percent)?",
+    "options": ["41%", "45%", "48%", "52%"],
+    "answer": 1,
+    "explain": "Total = 450 + 320 + 230 = 1000. P's share = 450/1000 = 45%."
+  },
+  {
+    "topic": "Data Interpretation",
+    "q": "A caselet states: A factory made 1200 units. 30% were defective. Of the non-defective units, 25% were exported. How many non-defective units were sold domestically?",
+    "options": ["630", "840", "210", "900"],
+    "answer": 0,
+    "explain": "Non-defective = 70% of 1200 = 840. Exported = 25% of 840 = 210. Domestic = 840 - 210 = 630."
+  },
+  {
+    "topic": "Logical Reasoning: Arrangements",
+    "q": "Five people A, B, C, D, E sit in a row of five seats facing north.\nClues:\n- A is at one end.\n- C is exactly in the middle (seat 3).\n- B is immediately to the right of A.\n- D is to the right of E.\nIf A is in seat 1, who sits in seat 5?",
+    "options": ["B", "C", "D", "E"],
+    "answer": 2,
+    "explain": "A=1, B=2, C=3. Seats 4 and 5 hold D and E with D right of E, so E=4, D=5. Seat 5 is D."
+  },
+  {
+    "topic": "Logical Reasoning: Arrangements",
+    "q": "Pointing to a photo, a man says: 'She is the daughter of my grandfather's only son.' How is the woman in the photo related to the man?",
+    "options": ["Daughter", "Sister", "Mother", "Aunt"],
+    "answer": 1,
+    "explain": "Grandfather's only son is the man's father. The father's daughter is the man's sister."
+  },
+  {
+    "topic": "Logical Reasoning: Arrangements",
+    "q": "A person walks 5 km East, turns left and walks 5 km North, then turns left and walks 5 km West. In which direction is he from the starting point, and how far?",
+    "options": ["5 km North", "5 km East", "5 km South", "10 km North"],
+    "answer": 0,
+    "explain": "East 5 and West 5 cancel on the horizontal axis; only North 5 remains. He is 5 km due North of start."
+  },
+  {
+    "topic": "Logical Reasoning: Arrangements",
+    "q": "Four friends P, Q, R, S sit around a circular table facing the center.\nClues:\n- Q is to the immediate left of P.\n- R is opposite P.\nWho is to the immediate right of P?",
+    "options": ["Q", "R", "S", "Cannot be determined"],
+    "answer": 2,
+    "explain": "Facing center, Q is on P's left. R is directly opposite P. The only remaining neighbor, on P's right, is S."
+  },
+  {
+    "topic": "Logical Reasoning: Arrangements",
+    "q": "Rank by marks (highest first): Among T, U, V, W, X:\n- U scored more than T.\n- V scored less than T but more than W.\n- X scored the highest.\nWho scored the lowest?",
+    "options": ["T", "V", "W", "U"],
+    "answer": 2,
+    "explain": "X highest; U > T > V > W. Full order X > U > T > V > W, so W is lowest."
+  },
+  {
+    "topic": "Logical Reasoning: Arrangements",
+    "q": "In a code, 'A # B' means A is the mother of B, and 'A & B' means A is the brother of B. If 'P # Q & R', how is P related to R?",
+    "options": ["Mother", "Sister", "Aunt", "Grandmother"],
+    "answer": 0,
+    "explain": "P is mother of Q, and Q is brother of R, so Q and R share the same mother P. Hence P is the mother of R."
+  },
+  {
+    "topic": "Logical Reasoning: Games and Puzzles",
+    "q": "In a round-robin tournament every team plays every other team exactly once. If there are 6 teams, how many matches are played in total?",
+    "options": ["12", "15", "18", "30"],
+    "answer": 1,
+    "explain": "Total matches = n*(n-1)/2 = 6*5/2 = 15."
+  },
+  {
+    "topic": "Logical Reasoning: Games and Puzzles",
+    "q": "A single-elimination knockout tournament has 64 players. How many matches must be played to decide the champion?",
+    "options": ["32", "63", "64", "127"],
+    "answer": 1,
+    "explain": "Each match eliminates one player; to leave one champion, 63 players must be eliminated, so 63 matches."
+  },
+  {
+    "topic": "Logical Reasoning: Games and Puzzles",
+    "q": "Two people make statements. Each is either a truth-teller (always true) or a liar (always false).\nA says: 'B is a truth-teller.'\nB says: 'A and I are of different types.'\nWhat are A and B?",
+    "options": ["Both truth-tellers", "Both liars", "A truth-teller, B liar", "A liar, B truth-teller"],
+    "answer": 1,
+    "explain": "If A is a truth-teller, B is a truth-teller, but then B's claim 'we differ' would be true while they are the same, a contradiction. If A is a liar, 'B is a truth-teller' is false so B is a liar; B's claim 'we differ' is then false, but A and B are both liars (same type), so a false claim of differing is consistent. Both are liars."
+  },
+  {
+    "topic": "Logical Reasoning: Games and Puzzles",
+    "q": "Four teams W, X, Y, Z play a round-robin (each pair once), 1 point per win, 0 per loss, no draws. Final wins: W=3, X=2, Z=0.\nHow many wins did Y have?",
+    "options": ["0", "1", "2", "3"],
+    "answer": 1,
+    "explain": "Total matches = 4*3/2 = 6, so total wins = 6. Y = 6 - (3 + 2 + 0) = 1 win."
+  },
+  {
+    "topic": "Logical Reasoning: Games and Puzzles",
+    "q": "Five lectures A, B, C, D, E are scheduled Monday to Friday, one per day.\nClues:\n- A is on Monday.\n- C is exactly two days after A.\n- E is on Friday.\nWhich day can B NOT be on?",
+    "options": ["Tuesday", "Wednesday", "Thursday", "Friday"],
+    "answer": 3,
+    "explain": "A=Monday, C=Wednesday (two days after), E=Friday. B and D fill Tuesday and Thursday. So B cannot be on Friday (taken by E); among the options, Friday is impossible."
+  },
+  {
+    "topic": "Logical Reasoning: Games and Puzzles",
+    "q": "A committee of 3 is chosen from 5 people: A, B, C, D, E.\nRules:\n- If A is selected, B must also be selected.\n- C and D cannot both be selected.\nHow many valid 3-member committees include A?",
+    "options": ["1", "2", "3", "4"],
+    "answer": 2,
+    "explain": "If A is in, B must be in too, filling two seats. The third member is one of C, D, E (a single pick, so the C-and-D rule is never violated), giving 3 committees: {A,B,C}, {A,B,D}, {A,B,E}."
+  }
+]

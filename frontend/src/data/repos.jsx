@@ -5,6 +5,15 @@
 // hints by file (never the fix). Reuse the shared meta/rules from aicoding.js.
 
 import { AI_META, RULES, HOW_TO } from './aicoding.js';
+import returnsDesk from './repos/returns-desk.js';
+import leaveDesk from './repos/leave-desk.js';
+import stockCountDesk from './repos/stock-count-desk.js';
+import helpDesk from './repos/help-desk.js';
+import equipmentLoanDesk from './repos/equipment-loan-desk.js';
+import shiftRosterDesk from './repos/shift-roster-desk.js';
+import eventSignupDesk from './repos/event-signup-desk.js';
+import workOrderDesk from './repos/work-order-desk.js';
+import roomBookingDesk from './repos/room-booking-desk.js';
 
 export { AI_META };
 
@@ -2757,5 +2766,9 @@ export const INTRO =
   'Full-repo debugging, Amazon AI-assisted OA style. You get an unfamiliar multi-file project with a failing test suite and several planted bugs spread across the source. Read the README contract, run the suite, and fix every bug in the editor — it all runs in the browser. The AI assistant points you to the right file; it never writes the fix.';
 
 export { RULES, HOW_TO };
-export const REPOS = [fullstackMovie, movieSearch, loanFunding, carRental, returnEligibility];
+export const REPOS = [
+  fullstackMovie, movieSearch, loanFunding, carRental, returnEligibility,
+  returnsDesk, leaveDesk, stockCountDesk, helpDesk, equipmentLoanDesk,
+  shiftRosterDesk, eventSignupDesk, workOrderDesk, roomBookingDesk,
+].map((r, i) => ({ ...r, n: i + 1 }));
 export const byId = (id) => REPOS.find((p) => p.id === id);

@@ -20,7 +20,3 @@ export const getSubjectCheat = (sid) => fetch(`/api/subjects/${sid}/cheatsheet`)
 export const getSubjectQuiz = (sid) => fetch(`/api/subjects/${sid}/quiz`).then(j);
 export const checkSubjectAnswer = (sid, id, choice) =>
   fetch(`/api/subjects/${sid}/quiz/check`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, choice }) }).then(j);
-
-// OA practice
-export const getOA = () => fetch('/api/oa').then(j);
-export const getOAItem = (id) => fetch('/api/oa/' + id).then(j);

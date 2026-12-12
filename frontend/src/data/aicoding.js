@@ -19,7 +19,7 @@ export const AI_META = {
   id: 'ai',
   emoji: '🧑‍💻',
   name: 'Ai Coding',
-  tagline: '9 in-browser JavaScript debugging challenges with an AI assistant',
+  tagline: '14 in-browser full-stack bug-fix repos with an AI assistant',
   color: '#14b8a6',
 };
 

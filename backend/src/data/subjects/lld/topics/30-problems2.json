@@ -1,0 +1,163 @@
+[
+ {
+  "id": "lru-cache",
+  "section": "Design Problems",
+  "emoji": "🗃️",
+  "title": "Design an LRU Cache",
+  "summary": "A top-asked design: get and put in O(1) while evicting the least-recently-used item when full.",
+  "concepts": [
+   { "h": "1. Requirements", "p": "Fixed capacity. get(key) returns the value and marks it most-recently-used. put(key,value) inserts/updates; if over capacity, evict the least-recently-used entry. Both must be O(1)." },
+   { "h": "2. Why a HashMap alone fails", "p": "A HashMap gives O(1) lookup but no notion of order, so you can't find the least-recently-used item cheaply. You need ordering too." },
+   { "h": "3. HashMap + Doubly Linked List", "p": "Keep a doubly linked list ordered most-recent (head) to least-recent (tail), and a HashMap from key to its list node. Lookup is O(1) via the map; reordering is O(1) via pointer splicing.", "analogy": "A stack of recently used files: touch one and move it to the top; the bottom one gets recycled." },
+   { "h": "4. Operations", "p": "get: map lookup, move node to head, return value. put: if present update and move to head; else add at head, and if size > capacity remove the tail node and its map entry." },
+   { "h": "5. Shortcuts & concurrency", "p": "Java's LinkedHashMap(accessOrder=true) gives an LRU in a few lines. For multithreaded use, guard operations with a lock or shard the cache to reduce contention." }
+  ],
+  "visuals": [
+   {
+    "title": "LRU cache of capacity 2 in action",
+    "kind": "table",
+    "frames": [
+     { "note": "Capacity 2. Cache shown most-recent -> least-recent.", "tables": [{ "name": "Operations", "columns": ["Operation", "Cache (MRU..LRU)", "Note"], "rows": [["put(1,A)", "1", "insert"], ["put(2,B)", "2, 1", "insert"], ["get(1) -> A", "1, 2", "1 moves to front"], ["put(3,C)", "3, 1", "evict 2 (LRU)"], ["get(2)", "3, 1", "miss (was evicted)"]], "rowStates": { "0": "current" } }] },
+     { "note": "put(2,B): 2 becomes most-recent, 1 slides toward LRU.", "tables": [{ "name": "Operations", "columns": ["Operation", "Cache (MRU..LRU)", "Note"], "rows": [["put(1,A)", "1", "insert"], ["put(2,B)", "2, 1", "insert"], ["get(1) -> A", "1, 2", "1 moves to front"], ["put(3,C)", "3, 1", "evict 2 (LRU)"], ["get(2)", "3, 1", "miss (was evicted)"]], "rowStates": { "1": "active" } }] },
+     { "note": "get(1) returns A and promotes 1 to most-recent, so 2 is now the LRU.", "tables": [{ "name": "Operations", "columns": ["Operation", "Cache (MRU..LRU)", "Note"], "rows": [["put(1,A)", "1", "insert"], ["put(2,B)", "2, 1", "insert"], ["get(1) -> A", "1, 2", "1 moves to front"], ["put(3,C)", "3, 1", "evict 2 (LRU)"], ["get(2)", "3, 1", "miss (was evicted)"]], "rowStates": { "2": "active" } }] },
+     { "note": "put(3,C) overflows capacity, so the LRU item (2) is evicted.", "tables": [{ "name": "Operations", "columns": ["Operation", "Cache (MRU..LRU)", "Note"], "rows": [["put(1,A)", "1", "insert"], ["put(2,B)", "2, 1", "insert"], ["get(1) -> A", "1, 2", "1 moves to front"], ["put(3,C)", "3, 1", "evict 2 (LRU)"], ["get(2)", "3, 1", "miss (was evicted)"]], "rowStates": { "3": "found" } }] },
+     { "note": "get(2) now misses - it was the evicted one. Every step was O(1).", "tables": [{ "name": "Operations", "columns": ["Operation", "Cache (MRU..LRU)", "Note"], "rows": [["put(1,A)", "1", "insert"], ["put(2,B)", "2, 1", "insert"], ["get(1) -> A", "1, 2", "1 moves to front"], ["put(3,C)", "3, 1", "evict 2 (LRU)"], ["get(2)", "3, 1", "miss (was evicted)"]], "rowStates": { "4": "error" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "O(1) LRU with map + doubly linked list",
+    "problem": "Implement get/put in O(1) with LRU eviction.",
+    "codes": {
+     "java": "class LRUCache {\n  private final int cap;\n  private final LinkedHashMap<Integer,Integer> map;\n  LRUCache(int cap) {\n    this.cap = cap;\n    // accessOrder=true reorders on get; removeEldestEntry evicts LRU\n    map = new LinkedHashMap<>(16, 0.75f, true) {\n      protected boolean removeEldestEntry(Map.Entry<Integer,Integer> e) {\n        return size() > LRUCache.this.cap;\n      }\n    };\n  }\n  int get(int k) { return map.getOrDefault(k, -1); }\n  void put(int k, int v) { map.put(k, v); }\n}",
+     "python": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.cap = capacity\n        self.d = OrderedDict()\n    def get(self, key):\n        if key not in self.d: return -1\n        self.d.move_to_end(key)      # mark most-recent\n        return self.d[key]\n    def put(self, key, value):\n        if key in self.d: self.d.move_to_end(key)\n        self.d[key] = value\n        if len(self.d) > self.cap:\n            self.d.popitem(last=False)  # evict least-recent"
+    },
+    "explanation": "The library types (LinkedHashMap / OrderedDict) are the ordered-map + hashmap combo under the hood. In an interview, be ready to hand-roll the doubly linked list + HashMap version too."
+   }
+  ],
+  "takeaways": [
+   "O(1) get/put needs a HashMap for lookup plus a doubly linked list for order.",
+   "Move a node to the head on access; evict from the tail when over capacity.",
+   "LinkedHashMap(accessOrder=true) / OrderedDict give a quick LRU.",
+   "Be ready to hand-roll the DLL+map version and to discuss thread safety.",
+   "Mention variants: LFU, TTL expiry, write-through vs write-back."
+  ],
+  "pitfalls": [
+   "Using only a HashMap - you then can't find the LRU item in O(1).",
+   "Forgetting to update the map when you evict the tail node."
+  ]
+ },
+ {
+  "id": "rate-limiter",
+  "section": "Design Problems",
+  "emoji": "🚦",
+  "title": "Design a Rate Limiter",
+  "summary": "Cap how many requests a client may make per time window - the token-bucket and sliding-window designs interviewers expect.",
+  "concepts": [
+   { "h": "1. Requirements", "p": "Allow at most N requests per client per time window; reject or delay the rest (HTTP 429). Low latency, works across many servers, and fails gracefully if the store is down." },
+   { "h": "2. Token bucket", "p": "A bucket holds up to N tokens and refills at a steady rate. Each request takes one token; empty bucket means reject. It allows short bursts up to the bucket size.", "analogy": "A jar of coins that refills slowly; you can spend a burst, then must wait for it to top up." },
+   { "h": "3. Leaky bucket", "p": "Requests queue and drain at a fixed rate, smoothing bursts into a steady output. Good when the downstream needs a constant rate rather than bursts." },
+   { "h": "4. Fixed vs sliding window", "p": "Fixed window counts per calendar minute but allows a 2x burst at the boundary. Sliding window (log or weighted counter) smooths that edge at a little more cost." },
+   { "h": "5. Distributed & placement", "p": "Put the limiter at the API gateway. Store counters/tokens in a shared fast store (Redis) with atomic ops so all servers agree. Decide fail-open (allow on store outage) vs fail-closed (block)." }
+  ],
+  "visuals": [
+   {
+    "title": "Token bucket: capacity 3, refill 1 token/sec",
+    "kind": "table",
+    "frames": [
+     { "note": "Bucket starts full with 3 tokens; it refills 1 per second up to 3.", "tables": [{ "name": "Requests over time", "columns": ["Time", "Tokens in", "Request", "Allowed?", "Tokens out"], "rows": [["0s", "3", "req", "yes", "2"], ["0s", "2", "req", "yes", "1"], ["0s", "1", "req", "yes", "0"], ["0s", "0", "req", "no (429)", "0"], ["1s", "1", "req", "yes", "0"]], "rowStates": { "0": "current" } }] },
+     { "note": "Three quick requests spend the three tokens - a burst is allowed.", "tables": [{ "name": "Requests over time", "columns": ["Time", "Tokens in", "Request", "Allowed?", "Tokens out"], "rows": [["0s", "3", "req", "yes", "2"], ["0s", "2", "req", "yes", "1"], ["0s", "1", "req", "yes", "0"], ["0s", "0", "req", "no (429)", "0"], ["1s", "1", "req", "yes", "0"]], "rowStates": { "0": "found", "1": "found", "2": "found" } }] },
+     { "note": "The 4th request in the same second finds an empty bucket -> rejected with 429.", "tables": [{ "name": "Requests over time", "columns": ["Time", "Tokens in", "Request", "Allowed?", "Tokens out"], "rows": [["0s", "3", "req", "yes", "2"], ["0s", "2", "req", "yes", "1"], ["0s", "1", "req", "yes", "0"], ["0s", "0", "req", "no (429)", "0"], ["1s", "1", "req", "yes", "0"]], "rowStates": { "3": "error" } }] },
+     { "note": "After 1 second the bucket has refilled 1 token, so the next request is allowed again.", "tables": [{ "name": "Requests over time", "columns": ["Time", "Tokens in", "Request", "Allowed?", "Tokens out"], "rows": [["0s", "3", "req", "yes", "2"], ["0s", "2", "req", "yes", "1"], ["0s", "1", "req", "yes", "0"], ["0s", "0", "req", "no (429)", "0"], ["1s", "1", "req", "yes", "0"]], "rowStates": { "4": "found" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Token bucket implementation",
+    "problem": "Allow bursts up to a capacity, refilling at a fixed rate.",
+    "codes": {
+     "java": "class TokenBucket {\n  private final double capacity, refillPerSec;\n  private double tokens;\n  private long last;\n  TokenBucket(double capacity, double refillPerSec) {\n    this.capacity = capacity; this.refillPerSec = refillPerSec;\n    this.tokens = capacity; this.last = System.nanoTime();\n  }\n  synchronized boolean allow() {\n    long now = System.nanoTime();\n    double add = (now - last) / 1e9 * refillPerSec;\n    tokens = Math.min(capacity, tokens + add);   // lazy refill\n    last = now;\n    if (tokens >= 1) { tokens -= 1; return true; }\n    return false;                                  // 429\n  }\n}",
+     "python": "import time, threading\n\nclass TokenBucket:\n    def __init__(self, capacity, refill_per_sec):\n        self.capacity = capacity\n        self.refill = refill_per_sec\n        self.tokens = capacity\n        self.last = time.monotonic()\n        self.lock = threading.Lock()\n    def allow(self):\n        with self.lock:\n            now = time.monotonic()\n            self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.refill)\n            self.last = now\n            if self.tokens >= 1:\n                self.tokens -= 1\n                return True\n            return False"
+    },
+    "explanation": "Lazy refill (compute tokens from elapsed time on each call) avoids a background timer. For many servers, run this logic atomically in Redis so all nodes share one bucket per client."
+   }
+  ],
+  "takeaways": [
+   "Token bucket allows bursts; leaky bucket smooths to a steady rate.",
+   "Sliding window fixes the double-burst problem of fixed windows.",
+   "Place the limiter at the gateway; share state in Redis with atomic ops.",
+   "Return 429 with a Retry-After header; decide fail-open vs fail-closed.",
+   "Key the limit by API key or user, not just IP, where possible."
+  ],
+  "pitfalls": [
+   "Fixed windows allowing ~2N requests across a window boundary.",
+   "Non-atomic read-modify-write on the counter in a distributed setup."
+  ]
+ },
+ {
+  "id": "logging-framework",
+  "section": "Design Problems",
+  "emoji": "📜",
+  "title": "Design a Logging Framework",
+  "summary": "A clean use of levels, pluggable sinks and the Chain-of-Responsibility / Strategy patterns.",
+  "concepts": [
+   { "h": "1. Requirements", "p": "Log messages at levels (DEBUG < INFO < WARN < ERROR). Filter by a minimum level, format each line, and send it to one or more destinations (console, file, network). Be fast and thread-safe." },
+   { "h": "2. Core classes", "p": "Logger exposes debug/info/warn/error. An Appender (sink) interface writes a record to a destination; a Formatter turns a record into text. A LogLevel enum orders severity." },
+   { "h": "3. Level filtering", "p": "Each logger/appender has a threshold; a record is emitted only if its level >= threshold. This is cheap and the single most common feature." },
+   { "h": "4. Patterns used", "p": "Appenders are Strategy objects (swap console for file). Multiple appenders form a fan-out. Some designs chain handlers (Chain of Responsibility) so each decides whether to handle or pass on.", "analogy": "A newsroom: one story, copied to print, web and TV desks, each formatting it their way." },
+   { "h": "5. Performance", "p": "Guard expensive message building behind the level check. For high throughput, push records to a queue and let a background thread write (async logging) so callers aren't blocked on I/O." }
+  ],
+  "visuals": [
+   {
+    "title": "A record flows through filter to appenders",
+    "kind": "diagram",
+    "diagram": {
+     "viewBox": [640, 300],
+     "nodes": [
+      { "id": "Log", "x": 90, "y": 150, "label": "Logger", "shape": "box", "w": 120, "h": 42, "sub": ["info(msg)"] },
+      { "id": "Filter", "x": 290, "y": 150, "label": "Level filter", "shape": "box", "w": 140, "h": 42, "sub": [">= threshold?"] },
+      { "id": "Console", "x": 520, "y": 70, "label": "ConsoleAppender", "shape": "box", "w": 170, "h": 38 },
+      { "id": "File", "x": 520, "y": 160, "label": "FileAppender", "shape": "box", "w": 170, "h": 38 },
+      { "id": "Net", "x": 520, "y": 250, "label": "NetworkAppender", "shape": "box", "w": 180, "h": 38 }
+     ],
+     "edges": [
+      { "from": "Log", "to": "Filter", "directed": true },
+      { "from": "Filter", "to": "Console", "directed": true },
+      { "from": "Filter", "to": "File", "directed": true },
+      { "from": "Filter", "to": "Net", "directed": true }
+     ]
+    },
+    "frames": [
+     { "note": "A call like logger.info(msg) creates a log record.", "states": { "Log": "current" } },
+     { "note": "The level filter drops it unless its level >= the configured threshold.", "states": { "Filter": "active" }, "edgeStates": { "Log-Filter": "active" } },
+     { "note": "Surviving records fan out to every attached appender (Strategy objects).", "states": { "Console": "found", "File": "found", "Net": "found" }, "edgeStates": { "Filter-Console": "active", "Filter-File": "active", "Filter-Net": "active" } },
+     { "note": "Adding a new destination is a new Appender class - the Logger never changes (Open/Closed).", "states": { "Net": "new" } }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Logger with pluggable appenders",
+    "problem": "Filter by level and fan out to multiple sinks.",
+    "codes": {
+     "java": "enum Level { DEBUG, INFO, WARN, ERROR }\n\ninterface Appender { void append(Level lvl, String msg); }\n\nclass ConsoleAppender implements Appender {\n  public void append(Level lvl, String msg) { System.out.println(lvl + \" \" + msg); }\n}\n\nclass Logger {\n  private final Level threshold;\n  private final List<Appender> appenders;\n  Logger(Level threshold, List<Appender> appenders) {\n    this.threshold = threshold; this.appenders = appenders;\n  }\n  void log(Level lvl, String msg) {\n    if (lvl.ordinal() < threshold.ordinal()) return;   // filter\n    for (Appender a : appenders) a.append(lvl, msg);     // fan out\n  }\n  void info(String m) { log(Level.INFO, m); }\n  void error(String m) { log(Level.ERROR, m); }\n}",
+     "python": "from enum import IntEnum\nfrom abc import ABC, abstractmethod\n\nclass Level(IntEnum):\n    DEBUG = 0; INFO = 1; WARN = 2; ERROR = 3\n\nclass Appender(ABC):\n    @abstractmethod\n    def append(self, level, msg): ...\n\nclass ConsoleAppender(Appender):\n    def append(self, level, msg): print(level.name, msg)\n\nclass Logger:\n    def __init__(self, threshold, appenders):\n        self.threshold = threshold\n        self.appenders = appenders\n    def log(self, level, msg):\n        if level < self.threshold: return      # filter\n        for a in self.appenders: a.append(level, msg)  # fan out\n    def info(self, m): self.log(Level.INFO, m)\n    def error(self, m): self.log(Level.ERROR, m)"
+    },
+    "explanation": "Appenders are Strategy objects, so adding a FileAppender or NetworkAppender never touches Logger. Level filtering happens before fan-out to keep it cheap."
+   }
+  ],
+  "takeaways": [
+   "Order severity in a LogLevel enum and filter by a threshold first.",
+   "Make sinks an Appender interface (Strategy) and fan out to many.",
+   "Keep a Formatter separate from the Appender (SRP).",
+   "Guard expensive message building behind the level check.",
+   "For throughput, log asynchronously via a background queue."
+  ],
+  "pitfalls": [
+   "Building the full log string before checking the level.",
+   "Hard-coding destinations inside Logger instead of injecting appenders."
+  ]
+ }
+]

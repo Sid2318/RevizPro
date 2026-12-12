@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { getSubjectTopic } from '../api.js';
 import Player from '../engine/Player.jsx';
 import { highlight } from '../engine/CodePanel.jsx';
+import { renderInline } from '../inline.jsx';
 
 function CodeBlock({ codes }) {
   const langs = Object.keys(codes);
@@ -63,8 +64,8 @@ export default function SubjectTopic({ sid, tid, subject }) {
         {t.concepts.map((c) => (
           <div className="card" key={c.h}>
             <h3>{c.h}</h3>
-            <p>{c.p}</p>
-            {c.analogy && <p className="analogy">💡 {c.analogy}</p>}
+            <p>{renderInline(c.p)}</p>
+            {c.analogy && <p className="analogy">💡 {renderInline(c.analogy)}</p>}
           </div>
         ))}
       </div>
@@ -94,7 +95,7 @@ export default function SubjectTopic({ sid, tid, subject }) {
       ))}
 
       <h2>Key takeaways</h2>
-      <ul className="takeaways">{t.takeaways.map((k) => <li key={k}>✅ {k}</li>)}</ul>
+      <ul className="takeaways">{t.takeaways.map((k) => <li key={k}>✅ {renderInline(k)}</li>)}</ul>
       {t.pitfalls && t.pitfalls.length > 0 && (
         <>
           <h2>Common pitfalls</h2>

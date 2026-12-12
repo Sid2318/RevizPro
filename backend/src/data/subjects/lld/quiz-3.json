@@ -1,0 +1,119 @@
+[
+ {
+  "topic": "Concurrency",
+  "q": "Why is 'count++' not thread-safe?",
+  "options": [
+   "It is too slow",
+   "It is really read-modify-write, which can interleave and lose updates",
+   "It uses too much memory",
+   "It only works on integers"
+  ],
+  "answer": 1,
+  "explain": "count++ is three steps; two threads can both read the old value and write the same result, losing one increment."
+ },
+ {
+  "topic": "Concurrency",
+  "q": "Which is the lightest-weight way to make a single shared counter thread-safe?",
+  "options": [
+   "A global lock around all code",
+   "An atomic integer using compare-and-set",
+   "Sleeping between increments",
+   "Copying the counter per thread"
+  ],
+  "answer": 1,
+  "explain": "An atomic (CAS) handles a single variable lock-free and faster than a lock; use locks for multi-field updates."
+ },
+ {
+  "topic": "Concurrency",
+  "q": "A reliable way to avoid deadlock when a thread needs two locks is to:",
+  "options": [
+   "Acquire locks in a consistent global order",
+   "Acquire them in random order",
+   "Never release locks",
+   "Use more threads"
+  ],
+  "answer": 0,
+  "explain": "Consistent lock ordering prevents the circular wait that causes deadlock."
+ },
+ {
+  "topic": "LRU Cache",
+  "q": "Which data structures give O(1) get and put for an LRU cache?",
+  "options": [
+   "A single HashMap",
+   "A HashMap plus a doubly linked list",
+   "A sorted array",
+   "A min-heap"
+  ],
+  "answer": 1,
+  "explain": "The HashMap gives O(1) lookup; the doubly linked list gives O(1) reordering and eviction of the least-recently-used node."
+ },
+ {
+  "topic": "LRU Cache",
+  "q": "On a cache hit (get), what must an LRU cache do besides return the value?",
+  "options": [
+   "Evict the item",
+   "Move the item to most-recently-used",
+   "Clear the cache",
+   "Nothing"
+  ],
+  "answer": 1,
+  "explain": "Accessing an item makes it most-recently-used, so it moves to the front; the LRU end is what gets evicted later."
+ },
+ {
+  "topic": "LRU Cache",
+  "q": "Capacity 2. Operations: put(1,A), put(2,B), get(1), put(3,C). Which key is evicted?",
+  "options": ["1", "2", "3", "none"],
+  "answer": 1,
+  "explain": "get(1) makes 1 most-recent, so 2 is least-recently-used and is evicted when 3 is inserted."
+ },
+ {
+  "topic": "Rate Limiter",
+  "q": "Which rate-limiting algorithm naturally allows short bursts up to a capacity?",
+  "options": ["Leaky bucket", "Token bucket", "Fixed window with size 1", "None"],
+  "answer": 1,
+  "explain": "Token bucket lets accumulated tokens be spent in a burst, then refills at a steady rate."
+ },
+ {
+  "topic": "Rate Limiter",
+  "q": "What is the main weakness of a fixed-window counter?",
+  "options": [
+   "It cannot count requests",
+   "It can allow nearly 2x the limit across a window boundary",
+   "It needs a database",
+   "It blocks all requests"
+  ],
+  "answer": 1,
+  "explain": "Requests bunched at the end of one window and start of the next can total almost twice the limit; sliding windows fix this."
+ },
+ {
+  "topic": "Rate Limiter",
+  "q": "In a distributed rate limiter across many servers, the counter should be:",
+  "options": [
+   "Local to each server",
+   "In a shared store updated atomically (e.g. Redis)",
+   "Recomputed hourly",
+   "Stored in the client"
+  ],
+  "answer": 1,
+  "explain": "A shared atomic counter keeps all servers consistent; per-server counters would let clients exceed the global limit."
+ },
+ {
+  "topic": "Logging Framework",
+  "q": "Making 'Appender' an interface so you can add console/file/network sinks is an example of:",
+  "options": ["Singleton", "Strategy / Open-Closed", "Observer only", "Factory only"],
+  "answer": 1,
+  "explain": "Pluggable sinks behind an interface let you add destinations without editing the Logger - Strategy plus Open/Closed."
+ },
+ {
+  "topic": "Logging Framework",
+  "q": "For high-throughput logging, the best way to avoid blocking callers on I/O is to:",
+  "options": [
+   "Log synchronously to disk",
+   "Push records to a queue and write on a background thread",
+   "Disable logging",
+   "Use a bigger log file"
+  ],
+  "answer": 1,
+  "explain": "Async logging hands records to a queue so the calling thread returns immediately while a worker performs the slow write."
+ }
+]

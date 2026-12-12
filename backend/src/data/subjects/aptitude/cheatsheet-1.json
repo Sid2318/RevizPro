@@ -3,87 +3,87 @@
   {
    "title": "Percentages, profit & interest",
    "items": [
-    ["% change", "(new - old) / old * 100"],
-    ["Successive %", "net factor = product, e.g. +20% then -20% = 0.96"],
-    ["Profit%", "(SP - CP) / CP * 100 (base = cost)"],
-    ["Discount%", "on marked price; SP = MP * (1 - d)"],
-    ["Simple Interest", "SI = P * R * T / 100"],
-    ["Compound Interest", "A = P * (1 + R/100)^T"],
-    ["CI - SI (2 yrs)", "P * (R/100)^2"],
-    ["Fractions to %", "1/8=12.5%, 1/6=16.67%, 1/7=14.28%, 1/3=33.3%"]
+    ["% change", "`(new - old) / old * 100`"],
+    ["Successive %", "net factor = product, e.g. +20% then -20% = `0.96`"],
+    ["Profit%", "`(SP - CP) / CP * 100` (base = cost)"],
+    ["Discount%", "on marked price; `SP = MP * (1 - d)`"],
+    ["Simple Interest", "`SI = P * R * T / 100`"],
+    ["Compound Interest", "`A = P * (1 + R/100)^T`"],
+    ["CI - SI (2 yrs)", "`P * (R/100)^2`"],
+    ["Fractions to %", "`1/8=12.5%`, `1/6=16.67%`, `1/7=14.28%`, `1/3=33.3%`"]
    ]
   },
   {
    "title": "Ratio, average, mixture",
    "items": [
-    ["Average", "sum / count"],
-    ["Weighted average", "(w1 a1 + w2 a2) / (w1 + w2)"],
-    ["Alligation", "cheaper:dearer = (d - mean):(mean - c)"],
-    ["Replacement", "left = P * (1 - x/V)^n after n removals"],
-    ["Direct variation", "a/b constant"],
-    ["Inverse variation", "a * b constant"]
+    ["Average", "`sum / count`"],
+    ["Weighted average", "`(w1*a1 + w2*a2) / (w1 + w2)`"],
+    ["Alligation", "`cheaper:dearer = (d - mean):(mean - c)`"],
+    ["Replacement", "left = `P * (1 - x/V)^n` after n removals"],
+    ["Direct variation", "`a/b` constant"],
+    ["Inverse variation", "`a*b` constant"]
    ]
   },
   {
    "title": "Speed, time & work",
    "items": [
-    ["Core", "distance = speed * time"],
-    ["km/h -> m/s", "* 5/18"],
-    ["Avg speed (equal dist)", "2ab / (a + b) (harmonic)"],
+    ["Core", "`distance = speed * time`"],
+    ["km/h -> m/s", "multiply by `5/18`"],
+    ["Avg speed (equal dist)", "`2ab / (a + b)` (harmonic)"],
     ["Relative speed", "add if opposite, subtract if same direction"],
-    ["Boats", "downstream = b + s; upstream = b - s"],
-    ["Work", "rate = 1/time; add rates; time = 1/sum"],
-    ["Man-days", "M1*D1/W1 = M2*D2/W2"]
+    ["Boats", "down = `b + s`; up = `b - s`"],
+    ["Work", "rate = `1/time`; add rates; `time = 1/sum`"],
+    ["Man-days", "`M1*D1/W1 = M2*D2/W2`"]
    ]
   },
   {
    "title": "Number system",
    "items": [
-    ["# factors of N", "product of (power+1) of each prime"],
-    ["HCF * LCM", "= product of the two numbers"],
-    ["Units digit cyclicity", "powers cycle with period 1,2 or 4"],
-    ["Zeros in n!", "floor(n/5)+floor(n/25)+floor(n/125)+..."],
-    ["Divisibility 3/9", "digit sum divisible by 3 / 9"],
-    ["Divisibility 11", "alternating digit sum divisible by 11"]
+    ["# factors of N", "product of `(power + 1)` of each prime"],
+    ["HCF * LCM", "`HCF * LCM = product of the two numbers`"],
+    ["Units digit", "powers cycle with period 1, 2 or 4"],
+    ["Zeros in n!", "`floor(n/5) + floor(n/25) + floor(n/125) + ...`"],
+    ["Div by 3 / 9", "digit sum divisible by 3 / 9"],
+    ["Div by 11", "alternating digit sum divisible by 11"]
    ]
   },
   {
    "title": "Algebra",
    "items": [
-    ["AP sum", "n/2 * (2a + (n-1)d) = n/2 * (first + last)"],
-    ["GP sum", "a(r^n - 1)/(r - 1); infinite = a/(1 - r), |r|<1"],
+    ["AP sum", "`n/2 * (2a + (n-1)d)` = `n/2 * (first + last)`"],
+    ["GP sum", "`a(r^n - 1)/(r - 1)`; infinite = `a/(1 - r)`, |r|<1"],
     ["AM >= GM >= HM", "equality when all terms equal"],
-    ["Quadratic roots", "x = (-b +/- sqrt(b^2 - 4ac)) / 2a"],
-    ["Sum, product of roots", "-b/a and c/a"],
-    ["Discriminant", "D>0 real distinct, D=0 equal, D<0 complex"],
-    ["Log rule", "log(ab)=log a+log b; log(a^n)=n log a"],
-    ["Change of base", "log_b x = log x / log b"]
+    ["Quadratic roots", "`x = (-b +/- sqrt(b^2 - 4ac)) / 2a`"],
+    ["Sum, product of roots", "`-b/a` and `c/a`"],
+    ["Discriminant", "`D>0` real distinct, `D=0` equal, `D<0` complex"],
+    ["Log rules", "`log(ab)=log a+log b`; `log(a^n)=n log a`"],
+    ["Change of base", "`log_b x = log x / log b`"]
    ]
   },
   {
    "title": "Geometry & mensuration",
    "items": [
-    ["Triangle area", "1/2 * base * height; Heron: sqrt(s(s-a)(s-b)(s-c))"],
-    ["Pythagoras triples", "3-4-5, 5-12-13, 8-15-17, 7-24-25"],
-    ["Circle", "area = pi r^2; circumference = 2 pi r"],
-    ["Polygon interior sum", "(n - 2) * 180"],
-    ["Cylinder", "V = pi r^2 h; CSA = 2 pi r h"],
-    ["Cone", "V = 1/3 pi r^2 h; CSA = pi r l"],
-    ["Sphere", "V = 4/3 pi r^3; SA = 4 pi r^2"],
-    ["Distance / slope", "sqrt((x2-x1)^2+(y2-y1)^2); m=(y2-y1)/(x2-x1)"]
+    ["Triangle area", "`1/2 * base * height`; Heron `sqrt(s(s-a)(s-b)(s-c))`"],
+    ["Pythagoras triples", "`3-4-5`, `5-12-13`, `8-15-17`, `7-24-25`"],
+    ["Circle", "area = `pi*r^2`; circumference = `2*pi*r`"],
+    ["Polygon angle sum", "`(n - 2) * 180`"],
+    ["Cylinder", "V = `pi*r^2*h`; CSA = `2*pi*r*h`"],
+    ["Cone", "V = `1/3*pi*r^2*h`; CSA = `pi*r*l`"],
+    ["Sphere", "V = `4/3*pi*r^3`; SA = `4*pi*r^2`"],
+    ["Distance / slope", "`sqrt((x2-x1)^2+(y2-y1)^2)`; `m=(y2-y1)/(x2-x1)`"]
    ]
   },
   {
    "title": "Modern math",
    "items": [
-    ["nPr", "n! / (n - r)!  (order matters)"],
-    ["nCr", "n! / (r!(n - r)!)  (order ignored)"],
-    ["Circular arrangements", "(n - 1)!"],
-    ["Identical items", "n! / (p! q! ...)"],
-    ["Probability", "favourable / total; 0 <= P <= 1"],
-    ["At least one", "1 - P(none)"],
-    ["2-set union", "n(AuB) = n(A) + n(B) - n(AnB)"],
-    ["3-set union", "sum singles - sum pairs + triple"]
+    ["nPr", "`n! / (n - r)!` (order matters)"],
+    ["nCr", "`n! / (r!(n - r)!)` (order ignored)"],
+    ["Circular arrangements", "`(n - 1)!`"],
+    ["Identical items", "`n! / (p! q! ...)`"],
+    ["Probability", "`favourable / total`; `0 <= P <= 1`"],
+    ["At least one", "`1 - P(none)`"],
+    ["2-set union", "`n(AuB) = n(A) + n(B) - n(AnB)`"],
+    ["3-set union", "singles - pairs + triple (inclusion-exclusion)"]
    ]
   }
  ],
@@ -112,10 +112,10 @@
   {
    "title": "Speed shortcuts",
    "rows": [
-    ["Percent-fraction", "learn 1/n as % up to 1/12 for instant conversion"],
-    ["Squares", "memorise 1-30; (a5)^2 = a(a+1) then 25"],
-    ["Successive change", "a% then b% = a + b + ab/100"],
-    ["Componendo", "if a/b = c/d then (a+b)/(a-b) = (c+d)/(c-d)"]
+    ["Percent-fraction", "learn `1/n` as % up to `1/12` for instant conversion"],
+    ["Squares", "`(a5)^2 = a(a+1)` then append 25"],
+    ["Successive change", "`a% then b% = a + b + ab/100`"],
+    ["Componendo", "if `a/b = c/d` then `(a+b)/(a-b) = (c+d)/(c-d)`"]
    ]
   }
  ]

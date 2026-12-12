@@ -137,6 +137,9 @@ h3 { margin: 0 0 .4rem; }
 
 /* cheat sheet */
 .row-between { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem; }
+/* inline formula chip (backtick-wrapped text) */
+.f { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9em; background:var(--hover); border:1px solid var(--line); border-left:3px solid var(--accent); padding:.08rem .45rem; border-radius:6px; color:var(--ink); overflow-wrap:anywhere; }
+.cheat-grid td .f { display:inline-block; margin:.05rem 0; }
 table { width:100%; border-collapse:collapse; font-size:.88rem; }
 th { text-align:left; vertical-align:top; padding:.3rem .5rem .3rem 0; white-space:nowrap; color:var(--th-ink); }
 td { padding:.3rem 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }

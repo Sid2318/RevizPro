@@ -1,0 +1,98 @@
+[
+ {
+  "topic": "Interview Formats",
+  "q": "What is the main purpose of the initial recruiter / phone screen?",
+  "options": [
+   "A deep coding test",
+   "Fit, motivation, logistics and salary range",
+   "A system design deep-dive",
+   "To make the final hiring decision"
+  ],
+  "answer": 1,
+  "explain": "The recruiter screen checks basic fit, your motivation, timeline and expected range, and advances you to technical rounds."
+ },
+ {
+  "topic": "Interview Formats",
+  "q": "In an onsite loop with several rounds, how are you usually evaluated?",
+  "options": [
+   "Only the last round counts",
+   "Each interviewer scores independently, then they meet to decide",
+   "The first round decides everything",
+   "An automated script grades you"
+  ],
+  "answer": 1,
+  "explain": "Interviewers score independently and compare notes at the end, so a single weak round isn't necessarily fatal."
+ },
+ {
+  "topic": "Interview Formats",
+  "q": "Best way to handle a take-home assignment?",
+  "options": [
+   "Submit the quickest thing that runs",
+   "Treat it like production code: readable, tested, with a trade-offs README",
+   "Skip the tests to save time",
+   "Add as many features as possible"
+  ],
+  "answer": 1,
+  "explain": "Take-homes are judged on code quality and judgement; clean, tested code with explained trade-offs stands out."
+ },
+ {
+  "topic": "Company Values",
+  "q": "Why use a company's exact value vocabulary in behavioral answers?",
+  "options": [
+   "It is required by law",
+   "Interviewers score answers against named values; their language makes the fit obvious",
+   "It makes answers longer",
+   "It avoids follow-up questions"
+  ],
+  "answer": 1,
+  "explain": "Many firms tick which principles your story shows; speaking their language signals fit and makes scoring easy."
+ },
+ {
+  "topic": "Company Values",
+  "q": "What's the smartest way to prepare stories for a values-based interview?",
+  "options": [
+   "Memorise one story word-for-word",
+   "Build a grid of stories mapped to each value so you can match any prompt",
+   "Invent stories for values you lack",
+   "Avoid talking about yourself"
+  ],
+  "answer": 1,
+  "explain": "A stories x values grid lets you instantly pick a genuine story that fits the principle being tested."
+ },
+ {
+  "topic": "Salary Negotiation",
+  "q": "When comparing two offers, you should primarily compare:",
+  "options": [
+   "Base salary only",
+   "Total compensation: base + bonus + equity + sign-on",
+   "Job title only",
+   "Office location only"
+  ],
+  "answer": 1,
+  "explain": "A lower base can win once bonus, equity and sign-on are included; always compute the full package."
+ },
+ {
+  "topic": "Salary Negotiation",
+  "q": "If asked your salary expectation very early, a strong move is to:",
+  "options": [
+   "Give the lowest number you'd accept",
+   "Offer a researched range or defer until you know the role better",
+   "Refuse to discuss anything",
+   "Demand double the market rate"
+  ],
+  "answer": 1,
+  "explain": "The first specific number often becomes the ceiling; a researched range or a polite deferral protects your position."
+ },
+ {
+  "topic": "Salary Negotiation",
+  "q": "Which levers are often MORE flexible than base salary?",
+  "options": [
+   "Nothing is ever flexible",
+   "Sign-on bonus, equity, level and start date",
+   "The company name",
+   "Your job description only"
+  ],
+  "answer": 1,
+  "explain": "Base is often constrained by bands, while sign-on, equity, level and start date frequently have more room."
+ }
+]

@@ -1,0 +1,51 @@
+[
+ {
+  "id": "concurrency-thread-safety",
+  "section": "Foundations",
+  "emoji": "🧵",
+  "title": "Concurrency & Thread Safety",
+  "summary": "The race conditions and locking ideas that interviewers probe the moment your design has shared mutable state.",
+  "concepts": [
+   { "h": "The core problem", "p": "When two threads read-modify-write the same data, updates can be lost. `count++` is really read, add, write - three steps that can interleave so two increments produce +1.", "analogy": "Two people editing the same bank balance from stale copies - one deposit vanishes." },
+   { "h": "Critical section & locks", "p": "A critical section is code that must run atomically. A lock (synchronized / mutex) lets only one thread in at a time. Keep critical sections small to avoid killing throughput." },
+   { "h": "Atomics & CAS", "p": "For single variables, atomic types (AtomicInteger) use compare-and-set in hardware - faster than locks. CAS loops: read value, compute new, swap only if unchanged, else retry." },
+   { "h": "Immutability", "p": "Immutable objects are automatically thread-safe - nothing can change them. Prefer immutable value objects (a Money, a Point) so you only guard the few things that truly mutate." },
+   { "h": "Deadlock", "p": "Two threads each holding a lock the other needs will wait forever. Avoid it by always acquiring locks in a consistent global order, or using tryLock with timeouts." },
+   { "h": "Thread-safe collections", "p": "Use ConcurrentHashMap, BlockingQueue etc. instead of wrapping plain collections in one big lock - they allow concurrent reads and fine-grained locking." }
+  ],
+  "visuals": [
+   {
+    "title": "Lost update without a lock",
+    "kind": "table",
+    "frames": [
+     { "note": "Both threads want to increment a shared counter starting at 10.", "tables": [{ "name": "count++ interleaving", "columns": ["Step", "Thread A", "Thread B", "count"], "rows": [["1", "read 10", "-", "10"], ["2", "-", "read 10", "10"], ["3", "write 11", "-", "11"], ["4", "-", "write 11", "11"]], "rowStates": { "0": "current" } }] },
+     { "note": "A reads 10, then B also reads the stale 10 before A writes back.", "tables": [{ "name": "count++ interleaving", "columns": ["Step", "Thread A", "Thread B", "count"], "rows": [["1", "read 10", "-", "10"], ["2", "-", "read 10", "10"], ["3", "write 11", "-", "11"], ["4", "-", "write 11", "11"]], "rowStates": { "0": "active", "1": "active" } }] },
+     { "note": "Both write 11. Two increments happened but count only rose by 1 - a lost update.", "tables": [{ "name": "count++ interleaving", "columns": ["Step", "Thread A", "Thread B", "count"], "rows": [["1", "read 10", "-", "10"], ["2", "-", "read 10", "10"], ["3", "write 11", "-", "11"], ["4", "-", "write 11", "11"]], "rowStates": { "2": "error", "3": "error" } }] },
+     { "note": "A lock (or an atomic increment) makes read-modify-write one indivisible step, so the result is 12.", "tables": [{ "name": "count++ interleaving", "columns": ["Step", "Thread A", "Thread B", "count"], "rows": [["1", "read 10", "-", "10"], ["2", "-", "read 10", "10"], ["3", "write 11", "-", "11"], ["4", "-", "write 11", "11"]], "rowStates": { "0": "done", "1": "done", "2": "found", "3": "found" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Three ways to make a counter safe",
+    "problem": "Increment a shared counter from many threads without losing updates.",
+    "codes": {
+     "java": "// 1) synchronized - a lock around the critical section\nclass Counter {\n  private int c = 0;\n  synchronized void inc() { c++; }\n  synchronized int get() { return c; }\n}\n\n// 2) atomic - lock-free compare-and-set\nclass AtomicCounter {\n  private final AtomicInteger c = new AtomicInteger();\n  void inc() { c.incrementAndGet(); }\n  int get() { return c.get(); }\n}\n\n// 3) immutability - nothing to guard\nfinal class Money {            // thread-safe because it never changes\n  final long cents;\n  Money(long cents) { this.cents = cents; }\n  Money plus(Money o) { return new Money(cents + o.cents); }\n}",
+     "python": "import threading\n\n# lock around the critical section\nclass Counter:\n    def __init__(self):\n        self._c = 0\n        self._lock = threading.Lock()\n    def inc(self):\n        with self._lock:      # only one thread at a time\n            self._c += 1\n    @property\n    def value(self):\n        with self._lock:\n            return self._c"
+    },
+    "explanation": "Prefer the lightest tool that works: immutability where possible, atomics for single counters, locks for multi-field critical sections. Keep the locked region tiny."
+   }
+  ],
+  "takeaways": [
+   "Any shared mutable state across threads needs protection - name it in your design.",
+   "Use immutability first, atomics for single values, locks for multi-step updates.",
+   "Keep critical sections small to preserve throughput.",
+   "Acquire multiple locks in a consistent order to avoid deadlock.",
+   "Reach for concurrent collections instead of one coarse lock."
+  ],
+  "pitfalls": [
+   "Treating `x++` or check-then-act as atomic - it is not.",
+   "Holding a lock while doing slow I/O, serialising every thread."
+  ]
+ }
+]

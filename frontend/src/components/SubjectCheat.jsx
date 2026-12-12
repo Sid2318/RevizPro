@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getSubjectCheat } from '../api.js';
+import { renderInline } from '../inline.jsx';
 
 export default function SubjectCheat({ sid, subject }) {
   const [d, setD] = useState(null);
@@ -18,13 +19,13 @@ export default function SubjectCheat({ sid, subject }) {
         {d.sections.map((s) => (
           <div className="card" key={s.title}>
             <h3>{s.title}</h3>
-            <table><tbody>{s.items.map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+            <table><tbody>{s.items.map(([k, v]) => <tr key={k}><th>{renderInline(k)}</th><td>{renderInline(v)}</td></tr>)}</tbody></table>
           </div>
         ))}
         {d.extra.map((s) => (
           <div className="card" key={s.title}>
             <h3>{s.title}</h3>
-            <table><tbody>{s.rows.map((r, i) => <tr key={i}>{r.map((c, k) => (k === 0 ? <th key={k}>{c}</th> : <td key={k}>{c}</td>))}</tr>)}</tbody></table>
+            <table><tbody>{s.rows.map((r, i) => <tr key={i}>{r.map((c, k) => (k === 0 ? <th key={k}>{renderInline(c)}</th> : <td key={k}>{renderInline(c)}</td>))}</tr>)}</tbody></table>
           </div>
         ))}
       </div>

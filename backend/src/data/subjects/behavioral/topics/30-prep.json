@@ -1,0 +1,136 @@
+[
+ {
+  "id": "interview-formats",
+  "section": "Prep & Offer",
+  "emoji": "🗓️",
+  "title": "Interview Formats & Logistics",
+  "summary": "Know what each stage of a hiring loop tests so you prepare for the right thing at the right time.",
+  "concepts": [
+   { "h": "Recruiter / phone screen", "p": "A 20-30 min fit and logistics chat: your background, motivation, role expectations, salary range and timeline. Be warm, concise, and have your 'tell me about yourself' ready." },
+   { "h": "Technical phone screen", "p": "Usually one coding or design problem over a shared editor (45-60 min). Think out loud, clarify before coding, and test your solution. It gates the onsite." },
+   { "h": "Onsite / virtual loop", "p": "3-5 back-to-back rounds: coding, system/LLD design, and one or two behavioral. Each interviewer scores independently, then they meet to decide. Pace your energy across the day." },
+   { "h": "Behavioral round", "p": "Dedicated STAR round, often with a hiring manager or 'bar raiser'. Expect follow-ups that dig into your specific actions. Have 5-6 stories ready mapped to common themes." },
+   { "h": "Take-home / pairing", "p": "Some companies use a take-home project or a pair-programming session. Treat it like production code: readable, tested, with a short README explaining trade-offs." },
+   { "h": "Virtual logistics", "p": "Test camera, mic and the coding tool beforehand; quiet, well-lit space; a backup internet plan (phone hotspot). Keep water and your resume handy." }
+  ],
+  "visuals": [
+   {
+    "title": "A typical hiring loop, stage by stage",
+    "kind": "table",
+    "frames": [
+     { "note": "Each stage tests something different - prepare accordingly.", "tables": [{ "name": "Stages", "columns": ["Stage", "Tests", "How to prep"], "rows": [["Recruiter screen", "fit, motivation, range", "polish 'about yourself', know your range"], ["Technical phone", "coding/design basics", "practice talking while solving"], ["Onsite loop", "depth across skills", "coding + design + behavioral drills"], ["Behavioral round", "STAR, ownership, values", "5-6 stories, map to values"], ["Offer / negotiation", "comp alignment", "research bands, total comp"]], "rowStates": { "0": "current" } }] },
+     { "note": "The technical phone screen is the gate to the onsite - practice narrating your thinking.", "tables": [{ "name": "Stages", "columns": ["Stage", "Tests", "How to prep"], "rows": [["Recruiter screen", "fit, motivation, range", "polish 'about yourself', know your range"], ["Technical phone", "coding/design basics", "practice talking while solving"], ["Onsite loop", "depth across skills", "coding + design + behavioral drills"], ["Behavioral round", "STAR, ownership, values", "5-6 stories, map to values"], ["Offer / negotiation", "comp alignment", "research bands, total comp"]], "rowStates": { "1": "active" } }] },
+     { "note": "The onsite loop is several independent rounds; each interviewer scores you separately.", "tables": [{ "name": "Stages", "columns": ["Stage", "Tests", "How to prep"], "rows": [["Recruiter screen", "fit, motivation, range", "polish 'about yourself', know your range"], ["Technical phone", "coding/design basics", "practice talking while solving"], ["Onsite loop", "depth across skills", "coding + design + behavioral drills"], ["Behavioral round", "STAR, ownership, values", "5-6 stories, map to values"], ["Offer / negotiation", "comp alignment", "research bands, total comp"]], "rowStates": { "2": "active", "3": "active" } }] },
+     { "note": "An offer is the start of a negotiation, not the end - prepare for it too.", "tables": [{ "name": "Stages", "columns": ["Stage", "Tests", "How to prep"], "rows": [["Recruiter screen", "fit, motivation, range", "polish 'about yourself', know your range"], ["Technical phone", "coding/design basics", "practice talking while solving"], ["Onsite loop", "depth across skills", "coding + design + behavioral drills"], ["Behavioral round", "STAR, ownership, values", "5-6 stories, map to values"], ["Offer / negotiation", "comp alignment", "research bands, total comp"]], "rowStates": { "4": "found" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Pacing an onsite loop",
+    "problem": "Four back-to-back rounds in one (virtual) day.",
+    "explanation": "Treat each round as a fresh start - a weak round is not the whole loop, and interviewers compare notes only at the end. Between rounds, take water and a breath to reset. Repeat your clarifying-questions habit every round so nerves don't make you skip it. Save one strong, flexible story for whichever interviewer asks 'tell me about a challenge'."
+   }
+  ],
+  "takeaways": [
+   "Each stage tests a different thing - prep the right skill for each.",
+   "The technical phone screen gates the onsite; narrate your thinking.",
+   "Onsite rounds are scored independently - reset after a weak one.",
+   "Test your camera, mic and coding tool before a virtual loop.",
+   "Treat take-homes like production code with a trade-offs README."
+  ],
+  "pitfalls": [
+   "Letting one shaky round convince you the whole loop is lost.",
+   "Winging the recruiter screen - it sets your salary anchor and advances you."
+  ]
+ },
+ {
+  "id": "values-and-principles",
+  "section": "Prep & Offer",
+  "emoji": "🧭",
+  "title": "Mapping Stories to Company Values",
+  "summary": "Behavioral rounds score you against named leadership values - prepare stories that speak their language.",
+  "concepts": [
+   { "h": "Why values matter", "p": "Many companies evaluate behavioral answers against explicit principles (e.g. Amazon's Leadership Principles: Ownership, Customer Obsession, Bias for Action, Dive Deep). Interviewers literally tick which ones your story shows." },
+   { "h": "Research first", "p": "Find the company's stated values on their careers page or culture doc. Use their vocabulary in your answers - it signals fit and makes scoring easy for the interviewer." },
+   { "h": "One story, many values", "p": "A single strong project usually demonstrates several values. Prepare a grid of stories x values so you can instantly pick a story that fits the asked principle.", "analogy": "Like keywords on a resume - match the story to the 'job description' of the value being tested." },
+   { "h": "Make the value explicit", "p": "Name the behaviour in your result: 'I owned it end to end' (Ownership), 'I shipped a rough fix same day' (Bias for Action), 'I dug into the logs myself' (Dive Deep)." },
+   { "h": "Be genuine", "p": "Don't invent values you don't hold - good interviewers probe. Pick real stories and simply frame the true behaviour in their terms." }
+  ],
+  "visuals": [
+   {
+    "title": "Map each value to a story cue",
+    "kind": "table",
+    "frames": [
+     { "note": "Prepare a story for each common value so you are never caught flat.", "tables": [{ "name": "Value -> story cue", "columns": ["Value", "Story that shows it"], "rows": [["Ownership", "took a problem no one owned end to end"], ["Customer Obsession", "pushed back to protect the user experience"], ["Bias for Action", "shipped a safe fix fast under ambiguity"], ["Dive Deep", "found the root cause others missed in the data"], ["Deliver Results", "hit a hard deadline by cutting scope smartly"]], "rowStates": { "0": "current" } }] },
+     { "note": "Ownership: a time you took responsibility beyond your lane.", "tables": [{ "name": "Value -> story cue", "columns": ["Value", "Story that shows it"], "rows": [["Ownership", "took a problem no one owned end to end"], ["Customer Obsession", "pushed back to protect the user experience"], ["Bias for Action", "shipped a safe fix fast under ambiguity"], ["Dive Deep", "found the root cause others missed in the data"], ["Deliver Results", "hit a hard deadline by cutting scope smartly"]], "rowStates": { "0": "found" } }] },
+     { "note": "Bias for Action: moving fast under ambiguity with a reversible decision.", "tables": [{ "name": "Value -> story cue", "columns": ["Value", "Story that shows it"], "rows": [["Ownership", "took a problem no one owned end to end"], ["Customer Obsession", "pushed back to protect the user experience"], ["Bias for Action", "shipped a safe fix fast under ambiguity"], ["Dive Deep", "found the root cause others missed in the data"], ["Deliver Results", "hit a hard deadline by cutting scope smartly"]], "rowStates": { "2": "found" } }] },
+     { "note": "Dive Deep: going into the detail/data yourself to find the real cause.", "tables": [{ "name": "Value -> story cue", "columns": ["Value", "Story that shows it"], "rows": [["Ownership", "took a problem no one owned end to end"], ["Customer Obsession", "pushed back to protect the user experience"], ["Bias for Action", "shipped a safe fix fast under ambiguity"], ["Dive Deep", "found the root cause others missed in the data"], ["Deliver Results", "hit a hard deadline by cutting scope smartly"]], "rowStates": { "3": "found" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Framing one story for 'Customer Obsession'",
+    "problem": "Prompt maps to the Customer Obsession value.",
+    "explanation": "'Our team wanted to ship a feature that technically met the spec but added a confusing extra step for users. I pulled the funnel data, showed a likely 8% drop-off, and proposed a one-screen flow instead. I prototyped it, we user-tested with five people, and shipped the simpler version - support tickets for that flow fell by a third.' The same project could be framed for Ownership or Dive Deep; here it is told through the customer lens."
+   }
+  ],
+  "takeaways": [
+   "Find the company's stated values and use their exact vocabulary.",
+   "Build a stories x values grid so you can match any prompt instantly.",
+   "Name the behaviour explicitly in your result statement.",
+   "One strong project can be reframed for several values.",
+   "Keep it genuine - interviewers probe invented stories."
+  ],
+  "pitfalls": [
+   "Generic answers that ignore the company's specific principles.",
+   "Claiming a value your story doesn't actually demonstrate."
+  ]
+ },
+ {
+  "id": "salary-negotiation",
+  "section": "Prep & Offer",
+  "emoji": "💰",
+  "title": "Negotiating the Offer",
+  "summary": "An offer is the start of a conversation - a little preparation here often beats months of raises.",
+  "concepts": [
+   { "h": "Know total compensation", "p": "Comp is base + bonus + equity + sign-on, plus benefits. A lower base with strong equity/sign-on can beat a higher base. Evaluate the whole package and the first-year number." },
+   { "h": "Research the band", "p": "Use market data (levels.fyi, Glassdoor, peers) for the role, level and location. Walking in with a researched range anchors the discussion in facts, not feelings." },
+   { "h": "Don't anchor yourself low", "p": "If asked your expectation early, give a researched range or deflect to learning more about the role and scope. The first specific number often becomes the ceiling." },
+   { "h": "Use leverage politely", "p": "A competing offer or a strong loop is leverage. Be collaborative, not combative: 'I'm excited to join; is there flexibility on base or sign-on to get closer to X?'" },
+   { "h": "Negotiate the right levers", "p": "Base is often least flexible; sign-on bonus, equity, start date and level are frequently more movable. Ask what has flexibility." },
+   { "h": "Get it in writing", "p": "Once you agree, ask for the full written offer before resigning anywhere. Verbal promises are not binding." }
+  ],
+  "visuals": [
+   {
+    "title": "Evaluate the whole package, not just base",
+    "kind": "table",
+    "frames": [
+     { "note": "Two offers - compare total comp, not just the base salary.", "tables": [{ "name": "Offer comparison (year 1)", "columns": ["Component", "Offer A", "Offer B"], "rows": [["Base", "120", "110"], ["Bonus (target)", "12", "16"], ["Equity / yr", "15", "30"], ["Sign-on (yr 1)", "0", "20"], ["Year-1 total", "147", "176"]], "rowStates": { "0": "current" } }] },
+     { "note": "Offer A has the higher base, which can be tempting at first glance.", "tables": [{ "name": "Offer comparison (year 1)", "columns": ["Component", "Offer A", "Offer B"], "rows": [["Base", "120", "110"], ["Bonus (target)", "12", "16"], ["Equity / yr", "15", "30"], ["Sign-on (yr 1)", "0", "20"], ["Year-1 total", "147", "176"]], "rowStates": { "0": "active" } }] },
+     { "note": "But Offer B's equity and sign-on more than make up the difference.", "tables": [{ "name": "Offer comparison (year 1)", "columns": ["Component", "Offer A", "Offer B"], "rows": [["Base", "120", "110"], ["Bonus (target)", "12", "16"], ["Equity / yr", "15", "30"], ["Sign-on (yr 1)", "0", "20"], ["Year-1 total", "147", "176"]], "rowStates": { "2": "active", "3": "active" } }] },
+     { "note": "Year-1 total: B (176) beats A (147). Always compute the full package.", "tables": [{ "name": "Offer comparison (year 1)", "columns": ["Component", "Offer A", "Offer B"], "rows": [["Base", "120", "110"], ["Bonus (target)", "12", "16"], ["Equity / yr", "15", "30"], ["Sign-on (yr 1)", "0", "20"], ["Year-1 total", "147", "176"]], "rowStates": { "4": "found" } }] }
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "A respectful counter",
+    "problem": "You receive an offer below your researched range.",
+    "explanation": "'Thank you - I'm really excited about the team and the work. Based on my research for this level and my competing conversations, I was targeting a base around X with a sign-on to bridge the gap. Is there flexibility to get closer to that?' It is warm, specific, backed by data, and names concrete levers (base, sign-on) rather than just 'more money'."
+   }
+  ],
+  "takeaways": [
+   "Compare total comp (base + bonus + equity + sign-on), not just base.",
+   "Walk in with a researched range for your role, level and location.",
+   "Avoid naming the first specific number if you can; it anchors the ceiling.",
+   "Sign-on, equity, level and start date are often more flexible than base.",
+   "Get the final offer in writing before resigning anywhere."
+  ],
+  "pitfalls": [
+   "Accepting on the spot out of excitement without evaluating the package.",
+   "Negotiating aggressively or dishonestly - it can sour the relationship or rescind the offer."
+  ]
+ }
+]

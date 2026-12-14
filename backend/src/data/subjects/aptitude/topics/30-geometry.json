@@ -116,6 +116,37 @@
           {"step": "Area = sqrt(21*8*7*6)", "state": "sqrt(7056) = 84"}
         ],
         "explanation": "Heron's formula gives area = sqrt(21*8*7*6) = sqrt(7056) = 84 square units."
+      },
+      {
+        "title": "Area Ratio from a Parallel Cut",
+        "problem": "In triangle ABC, D lies on AB and E on AC with DE parallel to BC and AD:DB = 2:3. Find the ratio of the area of triangle ADE to the area of trapezium DBCE.",
+        "dryRun": [
+          {"step": "DE parallel to BC gives triangle ADE similar to ABC", "state": "AA similarity"},
+          {"step": "Side ratio AD:AB = 2:(2+3)", "state": "AD:AB = 2:5"},
+          {"step": "Area ratio ADE:ABC = (2/5)^2", "state": "4:25"},
+          {"step": "Trapezium = ABC - ADE = 25 - 4 parts", "state": "ADE:trapezium = 4:21"}
+        ],
+        "explanation": "The area of similar triangles scales as the square of the side ratio, so ADE is 4/25 of ABC and the remaining trapezium is 21/25, giving 4:21. The trap is squaring 2:5 rather than comparing to the whole."
+      },
+      {
+        "title": "Direct Common Tangent of Two Circles",
+        "problem": "Two circles of radii 8 and 3 have their centres 13 apart. Find the length of their direct (external) common tangent.",
+        "dryRun": [
+          {"step": "Direct tangent length = sqrt(d^2 - (r1-r2)^2)", "state": "d = 13, r1-r2 = 5"},
+          {"step": "Compute inside the root", "state": "13^2 - 5^2 = 169 - 25 = 144"},
+          {"step": "Take the square root", "state": "sqrt(144) = 12"}
+        ],
+        "explanation": "For a direct common tangent use the difference of radii, giving sqrt(169 - 25) = 12; using the sum of radii (which belongs to the transverse tangent) is the common slip."
+      },
+      {
+        "title": "Sides of a Regular Polygon",
+        "problem": "Each interior angle of a regular polygon measures 160 degrees. How many sides does it have?",
+        "dryRun": [
+          {"step": "Each exterior angle = 180 - interior", "state": "180 - 160 = 20 deg"},
+          {"step": "Exterior angles of any polygon sum to 360", "state": "n = 360 / 20"},
+          {"step": "Solve for n", "state": "n = 18"}
+        ],
+        "explanation": "Working with the exterior angle (20 deg) and the fixed 360-degree total gives n = 18 at once, far faster than solving (n-2)*180 = 160n."
       }
     ],
     "takeaways": [
@@ -252,6 +283,37 @@
           {"step": "Total exposed = 550 + 440 + 154", "state": "1144"}
         ],
         "explanation": "The joining circle where cone meets cylinder is hidden, so add cone curved (550) + cylinder curved (440) + base circle (154) = 1144 square units."
+      },
+      {
+        "title": "Sphere Inscribed in a Cube",
+        "problem": "A sphere is inscribed in a cube of side 12 so that it touches all six faces. Find the ratio of the volume of the sphere to the volume of the cube.",
+        "dryRun": [
+          {"step": "Inscribed sphere diameter = cube side", "state": "diameter 12, so r = 6"},
+          {"step": "Sphere volume = (4/3)*pi*6^3", "state": "(4/3)*pi*216 = 288*pi"},
+          {"step": "Cube volume = 12^3", "state": "1728"},
+          {"step": "Form the ratio 288*pi / 1728", "state": "pi/6"}
+        ],
+        "explanation": "The sphere fills exactly pi/6 (about 0.524) of the cube; the key is that the inscribed sphere's diameter equals the cube's edge, so r = 6, not 12."
+      },
+      {
+        "title": "Area and Arc Length of a Sector",
+        "problem": "A sector of a circle of radius 21 subtends an angle of 120 degrees at the centre. Find its area and arc length. Use pi = 22/7.",
+        "dryRun": [
+          {"step": "Sector is 120/360 = 1/3 of the circle", "state": "fraction = 1/3"},
+          {"step": "Area = (1/3)*pi*r^2", "state": "(1/3)*(22/7)*441 = (1/3)*1386 = 462"},
+          {"step": "Arc length = (1/3)*2*pi*r", "state": "(1/3)*2*(22/7)*21 = (1/3)*132 = 44"}
+        ],
+        "explanation": "A 120-degree sector is one-third of the whole circle, so area = 462 and arc = 44 square/linear units; the fraction theta/360 scales both area and perimeter alike."
+      },
+      {
+        "title": "Longest Rod in a Room",
+        "problem": "Find the length of the longest straight rod that can be placed in a rectangular room measuring 12 by 9 by 8 metres.",
+        "dryRun": [
+          {"step": "Longest rod = space diagonal = sqrt(l^2+b^2+h^2)", "state": "sqrt(12^2+9^2+8^2)"},
+          {"step": "Square and add", "state": "144 + 81 + 64 = 289"},
+          {"step": "Take the square root", "state": "sqrt(289) = 17"}
+        ],
+        "explanation": "The longest rod is the cuboid's space diagonal, sqrt(289) = 17 metres; the trap is using a face diagonal instead of the full three-dimensional diagonal."
       }
     ],
     "takeaways": [
@@ -384,6 +446,37 @@
           {"step": "Area", "state": "(1/2)*|0| = 0"}
         ],
         "explanation": "The area is 0, which means A, B and C are collinear; they all lie on the line of slope 4/3 through (1,2)."
+      },
+      {
+        "title": "Ratio in Which the X-Axis Divides a Segment",
+        "problem": "In what ratio does the x-axis divide the segment joining A(2,-3) and B(5,6)? Also find the point of division.",
+        "dryRun": [
+          {"step": "On the x-axis the y-coordinate is 0; let ratio be k:1", "state": "(k*6 + 1*(-3))/(k+1) = 0"},
+          {"step": "Solve 6k - 3 = 0", "state": "k = 1/2, so ratio 1:2"},
+          {"step": "x-coordinate = (1*5 + 2*2)/(1+2)", "state": "(5+4)/3 = 3"}
+        ],
+        "explanation": "Setting the divided y-coordinate to 0 gives the ratio 1:2, and the x-axis crossing is (3,0); the sign of the y-values (-3 and 6) is what forces an internal division."
+      },
+      {
+        "title": "Point on the X-Axis Equidistant from Two Points",
+        "problem": "Find the point on the x-axis that is equidistant from A(5,4) and B(-2,3).",
+        "dryRun": [
+          {"step": "Let the point be (x,0) and equate squared distances", "state": "(x-5)^2 + 16 = (x+2)^2 + 9"},
+          {"step": "Expand both sides", "state": "x^2 -10x +41 = x^2 +4x +13"},
+          {"step": "Cancel x^2 and solve", "state": "28 = 14x, so x = 2"},
+          {"step": "Verify both distances", "state": "sqrt(9+16) = 5 = sqrt(16+9)"}
+        ],
+        "explanation": "Equating squared distances kills the square roots and the x^2 terms, giving (2,0); both points sit a distance 5 away, confirming the result."
+      },
+      {
+        "title": "Distance from the Origin to a Line",
+        "problem": "A line makes an x-intercept of 4 and a y-intercept of 3. Find the perpendicular distance from the origin to this line.",
+        "dryRun": [
+          {"step": "Intercept form x/4 + y/3 = 1 to general form", "state": "3x + 4y - 12 = 0"},
+          {"step": "Distance = |a*0 + b*0 + c| / sqrt(a^2+b^2)", "state": "|-12| / sqrt(9+16)"},
+          {"step": "Simplify", "state": "12 / 5 = 2.4"}
+        ],
+        "explanation": "Converting to 3x+4y-12=0 and applying the point-to-line formula gives 12/5 = 2.4 units; forgetting to normalise by sqrt(a^2+b^2) is the usual error."
       }
     ],
     "takeaways": [

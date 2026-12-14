@@ -126,6 +126,37 @@
           {"step": "Remainder 0 maps to the last term of the cycle", "state": "1"}
         ],
         "explanation": "Since 84 is a multiple of 4, 7^84 lands on the end of the cycle, so the units digit is 1."
+      },
+      {
+        "title": "Missing number from HCF and LCM",
+        "problem": "The HCF of two numbers is 12 and their LCM is 72. If one number is 24, find the other.",
+        "dryRun": [
+          {"step": "Use HCF * LCM = product of the two numbers", "state": "12 * 72 = 864"},
+          {"step": "Divide by the known number", "state": "864 / 24 = 36"},
+          {"step": "Verify HCF and LCM of 24 and 36", "state": "HCF = 12, LCM = 72"}
+        ],
+        "explanation": "The product identity gives the other number as 864/24 = 36, which indeed has HCF 12 and LCM 72 with 24. The trap is that this identity holds only for exactly two numbers."
+      },
+      {
+        "title": "Remainder of a large power",
+        "problem": "Find the remainder when 2^100 is divided by 7.",
+        "dryRun": [
+          {"step": "Find a small power of 2 that is 1 mod 7", "state": "2^3 = 8 = 1 (mod 7)"},
+          {"step": "Reduce the exponent mod 3: 100 mod 3", "state": "1"},
+          {"step": "So 2^100 = (2^3)^33 * 2^1 = 2 (mod 7)", "state": "remainder 2"}
+        ],
+        "explanation": "Riding the cycle 2^3 = 1 (mod 7) collapses 2^100 to 2^1, so the remainder is 2. Reduce the exponent modulo the cycle length, not the modulus."
+      },
+      {
+        "title": "Even factors of a number",
+        "problem": "How many factors of 360 are even?",
+        "dryRun": [
+          {"step": "Prime factorise", "state": "360 = 2^3 * 3^2 * 5"},
+          {"step": "Total factors (3+1)(2+1)(1+1)", "state": "24"},
+          {"step": "Odd factors ignore the 2s: (2+1)(1+1)", "state": "6"},
+          {"step": "Even factors = total - odd", "state": "24 - 6 = 18"}
+        ],
+        "explanation": "Odd factors come only from 3^2 * 5, giving 6, so the even factors number 24 - 6 = 18. Every even factor needs at least one 2."
       }
     ],
     "takeaways": [
@@ -262,6 +293,38 @@
           {"step": "Apply a/(1 - r)", "state": "16 / (1/2) = 32"}
         ],
         "explanation": "Since r = 1/2 is less than 1 in magnitude, the infinite sum is 16/(1 - 1/2) = 32."
+      },
+      {
+        "title": "Maximum product with fixed sum",
+        "problem": "If x and y are positive and x + y = 10, find the maximum value of xy.",
+        "dryRun": [
+          {"step": "Apply AM >= GM to x and y", "state": "(x + y)/2 >= sqrt(xy)"},
+          {"step": "Substitute the sum", "state": "5 >= sqrt(xy)"},
+          {"step": "Square both sides", "state": "xy <= 25"},
+          {"step": "Equality when x = y", "state": "x = y = 5"}
+        ],
+        "explanation": "AM >= GM bounds the product by 25, reached when x = y = 5. A product with a fixed sum is largest when the parts are equal."
+      },
+      {
+        "title": "First term of a GP",
+        "problem": "The 3rd term of a GP is 12 and the 6th term is 96. Find the first term.",
+        "dryRun": [
+          {"step": "Divide the terms: (a*r^5)/(a*r^2)", "state": "r^3 = 96/12 = 8"},
+          {"step": "Take the cube root", "state": "r = 2"},
+          {"step": "Use a*r^2 = 12", "state": "a * 4 = 12, so a = 3"}
+        ],
+        "explanation": "Dividing distant terms isolates r = 2, and back-substitution gives a = 3. Dividing two terms cancels a and exposes the ratio directly."
+      },
+      {
+        "title": "Tenth term of an HP",
+        "problem": "The 2nd term of an HP is 1/5 and the 5th term is 1/11. Find the 10th term.",
+        "dryRun": [
+          {"step": "Take reciprocals to get an AP", "state": "2nd term 5, 5th term 11"},
+          {"step": "Common difference d = (11 - 5)/3", "state": "d = 2"},
+          {"step": "First AP term a = 5 - d", "state": "a = 3"},
+          {"step": "10th AP term a + 9d", "state": "3 + 18 = 21"}
+        ],
+        "explanation": "The reciprocal AP is 3, 5, 7, ..., whose 10th term is 21, so the HP's 10th term is 1/21. Always flip an HP to an AP before computing."
       }
     ],
     "takeaways": [
@@ -399,6 +462,37 @@
           {"step": "Read roots", "state": "5 and 7"}
         ],
         "explanation": "The numbers are 5 and 7, since 5 + 7 = 12 and 5 * 7 = 35."
+      },
+      {
+        "title": "Age word problem",
+        "problem": "A father is three times as old as his son. In 12 years he will be only twice as old. Find their present ages.",
+        "dryRun": [
+          {"step": "Let the son be s, so the father is 3s", "state": "son s, father 3s"},
+          {"step": "In 12 years: father = twice the son", "state": "3s + 12 = 2(s + 12)"},
+          {"step": "Expand and solve", "state": "3s + 12 = 2s + 24, so s = 12"},
+          {"step": "Find the father's age", "state": "3 * 12 = 36"}
+        ],
+        "explanation": "The son is 12 and the father 36; in 12 years they are 24 and 48, and 48 = 2 * 24. Translate each sentence into one equation before solving."
+      },
+      {
+        "title": "Equal roots condition",
+        "problem": "For what value of k does x^2 - 6x + k = 0 have two equal roots?",
+        "dryRun": [
+          {"step": "Equal roots need discriminant zero", "state": "b^2 - 4ac = 0"},
+          {"step": "Substitute a = 1, b = -6, c = k", "state": "36 - 4k = 0"},
+          {"step": "Solve for k", "state": "k = 9"}
+        ],
+        "explanation": "Equal roots occur exactly when D = 0, giving k = 9 (the quadratic becomes (x-3)^2). Equal roots means D = 0, not D > 0."
+      },
+      {
+        "title": "Sum of squares of roots",
+        "problem": "If a and b are the roots of x^2 - 5x + 6 = 0, find a^2 + b^2 without solving.",
+        "dryRun": [
+          {"step": "Read Vieta's relations", "state": "a + b = 5, ab = 6"},
+          {"step": "Use the identity a^2 + b^2 = (a+b)^2 - 2ab", "state": "25 - 12"},
+          {"step": "Compute", "state": "13"}
+        ],
+        "explanation": "The identity (a+b)^2 - 2ab gives 25 - 12 = 13 straight from the coefficients, so solving is unnecessary. Vieta's relations beat finding the roots."
       }
     ],
     "takeaways": [
@@ -536,6 +630,37 @@
           {"step": "Compute f(4)", "state": "2*4 + 1 = 9"}
         ],
         "explanation": "The inequality gives -2 < x < 8, and the composite f(g(2)) = f(4) = 9."
+      },
+      {
+        "title": "Quadratic inequality",
+        "problem": "Solve x^2 - 5x + 6 < 0.",
+        "dryRun": [
+          {"step": "Factor the quadratic", "state": "(x - 2)(x - 3) < 0"},
+          {"step": "Mark the roots on a number line", "state": "roots at 2 and 3"},
+          {"step": "Positive leading term is negative between roots", "state": "2 < x < 3"}
+        ],
+        "explanation": "A positive-leading quadratic is negative strictly between its roots, so the solution is 2 < x < 3. The endpoints are excluded because the inequality is strict."
+      },
+      {
+        "title": "Minimum by AM-GM",
+        "problem": "Find the minimum value of x + 4/x for x > 0.",
+        "dryRun": [
+          {"step": "Apply AM >= GM to x and 4/x", "state": "(x + 4/x)/2 >= sqrt(x * 4/x)"},
+          {"step": "Simplify the right side", "state": "sqrt(4) = 2"},
+          {"step": "So x + 4/x >= 4", "state": "minimum 4"},
+          {"step": "Equality when x = 4/x", "state": "x = 2"}
+        ],
+        "explanation": "AM >= GM gives a minimum of 4 at x = 2. The bound requires x > 0, since the inequality only holds for positive terms."
+      },
+      {
+        "title": "Domain of a function",
+        "problem": "Find the domain of f(x) = sqrt(x - 2)/(x - 5).",
+        "dryRun": [
+          {"step": "Square root needs a non-negative argument", "state": "x - 2 >= 0, so x >= 2"},
+          {"step": "Denominator cannot be zero", "state": "x != 5"},
+          {"step": "Combine the two conditions", "state": "[2, 5) union (5, infinity)"}
+        ],
+        "explanation": "The domain is x >= 2 excluding 5, i.e. [2, 5) union (5, infinity). Both the root and the denominator impose constraints, so neither can be ignored."
       }
     ],
     "takeaways": [
@@ -677,6 +802,39 @@
           {"step": "Final form", "state": "(sqrt(3) + 1) / 2"}
         ],
         "explanation": "Multiplying by the conjugate clears the surd, giving (sqrt(3) + 1)/2."
+      },
+      {
+        "title": "Solving a log equation",
+        "problem": "Solve log_2(x) + log_2(x - 2) = 3.",
+        "dryRun": [
+          {"step": "Combine using the product rule", "state": "log_2(x(x - 2)) = 3"},
+          {"step": "Rewrite in exponential form", "state": "x(x - 2) = 2^3 = 8"},
+          {"step": "Solve the quadratic", "state": "x^2 - 2x - 8 = 0, (x - 4)(x + 2) = 0"},
+          {"step": "Keep only valid roots", "state": "x = 4 (reject x = -2)"}
+        ],
+        "explanation": "Combining logs gives x = 4; x = -2 is rejected because logs need positive arguments. Always check candidate roots against the domain."
+      },
+      {
+        "title": "Number of digits via logs",
+        "problem": "How many digits does 2^50 have? Take log_10(2) = 0.3010.",
+        "dryRun": [
+          {"step": "Take base-10 log", "state": "log_10(2^50) = 50 * 0.3010"},
+          {"step": "Compute", "state": "15.05"},
+          {"step": "Characteristic is 15", "state": "digits = characteristic + 1"},
+          {"step": "Add one", "state": "16"}
+        ],
+        "explanation": "The characteristic 15 means 2^50 has 15 + 1 = 16 digits. Use the integer part of the log, not the whole value, for the digit count."
+      },
+      {
+        "title": "Exponential equation",
+        "problem": "Solve 3^(x+1) + 3^x = 108.",
+        "dryRun": [
+          {"step": "Factor out 3^x", "state": "3^x(3 + 1) = 108"},
+          {"step": "Simplify", "state": "3^x * 4 = 108, so 3^x = 27"},
+          {"step": "Write 27 as a power of 3", "state": "3^x = 3^3"},
+          {"step": "Equate exponents", "state": "x = 3"}
+        ],
+        "explanation": "Factoring the common 3^x reduces it to 3^x = 27, giving x = 3. Pull out the smallest power rather than expanding each term."
       }
     ],
     "takeaways": [

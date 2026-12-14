@@ -116,6 +116,36 @@
           {"step": "Case 5 women, 0 men: 5C5 * 7C0", "state": "1 * 1 = 1"}
         ],
         "explanation": "At least 3 women means 3, 4, or 5 women, so add the mutually exclusive cases: 210 + 35 + 1 = 246 committees."
+      },
+      {
+        "title": "Two People Together At A Round Table",
+        "problem": "In how many ways can 8 people be seated around a round table if two specific people must sit next to each other?",
+        "dryRun": [
+          {"step": "Tie the 2 special people into one block, so treat 7 units around the circle", "state": "units = 7"},
+          {"step": "Circular arrangement of 7 units: (7-1)!", "state": "6! = 720"},
+          {"step": "The 2 people inside the block can swap: multiply by 2!", "state": "720 * 2 = 1440"}
+        ],
+        "explanation": "Answer is 1440. The trap is using 7! for the circle; circular arrangements of k units give (k-1)!, then account for the internal order of the block."
+      },
+      {
+        "title": "Even Numbers Without Repetition",
+        "problem": "How many 4-digit even numbers can be formed using the digits 1 to 7 without repeating any digit?",
+        "dryRun": [
+          {"step": "For an even number the units digit must be 2, 4, or 6", "state": "units: 3 choices"},
+          {"step": "Fill the remaining 3 places from the other 6 digits in order: P(6,3)", "state": "6*5*4 = 120"},
+          {"step": "Multiply by the units choices", "state": "3 * 120 = 360"}
+        ],
+        "explanation": "There are 360 such numbers. Fixing the restricted (units) position first avoids overcounting; no digit is 0 here so there is no leading-zero issue."
+      },
+      {
+        "title": "Identical Items With A Minimum",
+        "problem": "In how many ways can 10 identical chocolates be distributed among 3 distinct children so that each child gets at least one?",
+        "dryRun": [
+          {"step": "Give 1 chocolate to each child first to meet the minimum", "state": "10 - 3 = 7 left"},
+          {"step": "Distribute 7 identical chocolates freely among 3 children: stars and bars C(7+3-1, 3-1)", "state": "C(9,2)"},
+          {"step": "Evaluate C(9,2) = 9*8/2", "state": "36"}
+        ],
+        "explanation": "There are 36 ways. For identical items into distinct groups use stars and bars C(n+r-1, r-1), and handle the at-least-one condition by pre-allocating one to each."
       }
     ],
     "takeaways": [
@@ -244,6 +274,36 @@
           {"step": "Multiply dependent probabilities: (4/10)*(3/9)", "state": "(2/5)*(1/3) = 2/15"}
         ],
         "explanation": "P(both red) = 2/15. Equivalently 4C2/10C2 = 6/45 = 2/15, confirming the answer."
+      },
+      {
+        "title": "King Or Heart (Addition Rule)",
+        "problem": "One card is drawn at random from a standard 52-card deck. What is the probability it is a king or a heart?",
+        "dryRun": [
+          {"step": "P(king) = 4/52, P(heart) = 13/52", "state": "4/52 and 13/52"},
+          {"step": "Overlap is the king of hearts: P(king and heart) = 1/52", "state": "subtract 1/52"},
+          {"step": "Addition rule: 4/52 + 13/52 - 1/52", "state": "16/52"}
+        ],
+        "explanation": "P(king or heart) = 16/52 = 4/13. The trap is forgetting to subtract the king of hearts, which is counted in both groups."
+      },
+      {
+        "title": "Conditional Probability On Two Dice",
+        "problem": "Two fair dice are rolled. Given that the sum is 8, what is the probability that at least one die shows a 5?",
+        "dryRun": [
+          {"step": "List outcomes with sum 8: (2,6),(3,5),(4,4),(5,3),(6,2)", "state": "5 outcomes"},
+          {"step": "Among these, those with a 5: (3,5),(5,3)", "state": "2 favourable"},
+          {"step": "Conditional probability = favourable in reduced space / size of reduced space", "state": "2/5"}
+        ],
+        "explanation": "The probability is 2/5. Conditioning on sum = 8 shrinks the sample space from 36 to just the 5 outcomes summing to 8."
+      },
+      {
+        "title": "Three Balls, All Different Colours",
+        "problem": "A bag contains 5 red, 4 blue, and 3 green balls. Three balls are drawn together at random. What is the probability all three are of different colours?",
+        "dryRun": [
+          {"step": "Total ways to choose 3 from 12: C(12,3)", "state": "220"},
+          {"step": "One of each colour: 5C1 * 4C1 * 3C1", "state": "5*4*3 = 60"},
+          {"step": "Probability = favourable / total", "state": "60/220"}
+        ],
+        "explanation": "P(all different) = 60/220 = 3/11. Drawing a set of 3 uses combinations, and 'one of each' multiplies the per-colour choices."
       }
     ],
     "takeaways": [
@@ -375,6 +435,36 @@
           {"step": "Since 25 > 0, this is achievable", "state": "minimum = 25"}
         ],
         "explanation": "The least number speaking both languages is 25, occurring when everyone speaks at least one language."
+      },
+      {
+        "title": "Two Sets From Failures",
+        "problem": "In a class of 50 students, 30 passed Maths, 25 passed Science, and 8 failed both subjects. How many passed both subjects?",
+        "dryRun": [
+          {"step": "Passed at least one = total - failed both", "state": "50 - 8 = 42"},
+          {"step": "Two-set rule: n(M u S) = n(M) + n(S) - n(M n S), so 42 = 30 + 25 - n(both)", "state": "42 = 55 - n(both)"},
+          {"step": "Solve for the intersection", "state": "n(both) = 55 - 42 = 13"}
+        ],
+        "explanation": "13 students passed both. The key step is converting 'failed both' into the union (those who passed at least one) first."
+      },
+      {
+        "title": "Exactly Two Of Three",
+        "problem": "In a survey of 120 people, 65 read A, 45 read B, 42 read C; 20 read both A and B, 25 read both B and C, 15 read both A and C, and 8 read all three. How many read exactly two of the three?",
+        "dryRun": [
+          {"step": "Note each pairwise count includes the all-three group", "state": "triple = 8"},
+          {"step": "Exactly two = (sum of pairwise overlaps) - 3*n(triple)", "state": "(20+25+15) - 3*8"},
+          {"step": "Compute: 60 - 24", "state": "36"}
+        ],
+        "explanation": "36 people read exactly two publications. Each pairwise overlap contains the triple region once, and the triple is in all three pairwise counts, so subtract 3 times it."
+      },
+      {
+        "title": "Maximum Overlap",
+        "problem": "In a colony, 70% of households own a car and 80% own a two-wheeler. What is the maximum possible percentage of households that own both?",
+        "dryRun": [
+          {"step": "An overlap cannot exceed either individual set", "state": "n(both) <= min(70, 80)"},
+          {"step": "The smaller set is the car owners at 70%", "state": "cap = 70%"},
+          {"step": "This is achievable if every car owner also owns a two-wheeler", "state": "feasible since 70 <= 80"}
+        ],
+        "explanation": "The maximum is 70%. An intersection can be at most the size of the smaller set, so the limit is min of the two percentages."
       }
     ],
     "takeaways": [

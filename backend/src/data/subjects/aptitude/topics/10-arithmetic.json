@@ -112,6 +112,38 @@
           {"step": "Scale b:c = 6:5 by 2", "state": "12:10"}
         ],
         "explanation": "With b aligned at 12, the combined ratio is a:b:c = 9:12:10."
+      },
+      {
+        "title": "Price up, consumption down",
+        "problem": "The price of sugar rises by 25%. By what percent must a family cut its consumption so that the money spent on sugar stays the same?",
+        "dryRun": [
+          {"step": "New price factor", "state": "1 + 25/100 = 1.25"},
+          {"step": "Consumption factor to keep spend fixed", "state": "1/1.25 = 0.8"},
+          {"step": "Convert to a drop", "state": "1 - 0.8 = 0.2"}
+        ],
+        "explanation": "Consumption must fall by 20%, which is 25/(100+25), not the 25% many expect; spending is price times quantity, an inverse variation."
+      },
+      {
+        "title": "Winning margin in an election",
+        "problem": "In a two-candidate election all votes are valid. The winner secures 60% of the votes and wins by 1800 votes. Find the total number of votes polled.",
+        "dryRun": [
+          {"step": "Loser's share", "state": "100% - 60% = 40%"},
+          {"step": "Margin as a percent", "state": "60% - 40% = 20%"},
+          {"step": "Set 20% equal to 1800", "state": "1% = 90"},
+          {"step": "Scale to 100%", "state": "100 * 90 = 9000"}
+        ],
+        "explanation": "The total poll is 9000 votes; the trap is dividing 1800 by 60% instead of by the 20% margin."
+      },
+      {
+        "title": "Ratio shifted by equal addition",
+        "problem": "Two numbers are in the ratio 5:3. When 10 is added to each, the ratio becomes 7:5. Find the larger number.",
+        "dryRun": [
+          {"step": "Let the numbers be 5x and 3x", "state": "(5x+10)/(3x+10) = 7/5"},
+          {"step": "Cross-multiply", "state": "25x + 50 = 21x + 70"},
+          {"step": "Solve", "state": "4x = 20, x = 5"},
+          {"step": "Larger number 5x", "state": "5 * 5 = 25"}
+        ],
+        "explanation": "The numbers are 25 and 15; adding a constant to both terms changes the ratio because it is not a common multiplier."
       }
     ],
     "takeaways": [
@@ -250,6 +282,38 @@
           {"step": "Reduce the ratio 36000:48000", "state": "divide by 12000 to get 3:4"}
         ],
         "explanation": "Profit is shared in the ratio 3:4, so B, despite less capital, earns more because the money stayed in longer."
+      },
+      {
+        "title": "Markup then discount",
+        "problem": "A shopkeeper marks his goods 40% above cost and then allows a discount of 10% on the marked price. Find his profit percent.",
+        "dryRun": [
+          {"step": "Take CP as 100", "state": "MP = 100 * 1.4 = 140"},
+          {"step": "Apply 10% discount on MP", "state": "SP = 140 * 0.9 = 126"},
+          {"step": "Profit over CP", "state": "126 - 100 = 26"}
+        ],
+        "explanation": "The profit is 26%; because markup is on CP and discount on the higher MP, the net is not simply 40 - 10 = 30%."
+      },
+      {
+        "title": "Two articles, same selling price",
+        "problem": "A man sells two articles at Rs 1000 each. On one he gains 25% and on the other he loses 25%. Find his overall profit or loss percent.",
+        "dryRun": [
+          {"step": "CP of the gain article", "state": "1000/1.25 = 800"},
+          {"step": "CP of the loss article", "state": "1000/0.75 = 1333.33"},
+          {"step": "Totals", "state": "CP = 2133.33, SP = 2000"},
+          {"step": "Loss percent", "state": "133.33/2133.33 * 100 = 6.25"}
+        ],
+        "explanation": "There is an overall loss of 6.25%; equal gain% and loss% at the same SP always give a loss of (common%)^2/100."
+      },
+      {
+        "title": "Partner joining later",
+        "problem": "A starts a business with Rs 20000. After 4 months B joins with Rs 30000. At the end of the year the profit is Rs 23000. Find B's share.",
+        "dryRun": [
+          {"step": "A's capital-months", "state": "20000 * 12 = 240000"},
+          {"step": "B's capital-months", "state": "30000 * 8 = 240000"},
+          {"step": "Profit ratio A:B", "state": "240000:240000 = 1:1"},
+          {"step": "B's half of 23000", "state": "23000/2 = 11500"}
+        ],
+        "explanation": "B receives Rs 11500; the shorter investment period exactly offsets the larger capital, making the shares equal."
       }
     ],
     "takeaways": [
@@ -369,6 +433,39 @@
           {"step": "Milk remaining", "state": "0.64 * 40 = 25.6 L"}
         ],
         "explanation": "After two replacements, 0.64 of the milk survives, so 25.6 L of milk remains."
+      },
+      {
+        "title": "New member lifts the average",
+        "problem": "The average age of a team of 11 players is 30 years. When the coach is included, the average goes up by 1 year. Find the coach's age.",
+        "dryRun": [
+          {"step": "Old total age", "state": "11 * 30 = 330"},
+          {"step": "New average and count", "state": "12 players at 31 years"},
+          {"step": "New total age", "state": "12 * 31 = 372"},
+          {"step": "Coach's age", "state": "372 - 330 = 42"}
+        ],
+        "explanation": "The coach is 42; adding him lifts 12 people by 1 year each, so he must carry the whole group's extra 12 years plus the new average."
+      },
+      {
+        "title": "Mixing water with milk",
+        "problem": "In what ratio must water, which is free, be mixed with milk costing Rs 24 per litre so that the mixture costs Rs 18 per litre?",
+        "dryRun": [
+          {"step": "Set prices", "state": "water = 0, milk = 24, mean = 18"},
+          {"step": "Alligation differences", "state": "water:milk = (24-18):(18-0)"},
+          {"step": "Form the ratio", "state": "6:18"},
+          {"step": "Reduce", "state": "1:3"}
+        ],
+        "explanation": "Water and milk must be mixed 1:3; the cheap component (free water) sits far from the mean, so it takes only a small share."
+      },
+      {
+        "title": "How much drawn each time",
+        "problem": "A vessel holds 50 litres of pure acid. A certain quantity is drawn out and replaced with water, and this is repeated once more. Now the acid left is 32 litres. How much was drawn each time?",
+        "dryRun": [
+          {"step": "Retention equation", "state": "(1 - x/50)^2 = 32/50 = 0.64"},
+          {"step": "Take the square root", "state": "1 - x/50 = 0.8"},
+          {"step": "Solve for x/50", "state": "x/50 = 0.2"},
+          {"step": "Find x", "state": "x = 10"}
+        ],
+        "explanation": "10 litres was drawn each time; the square root step works because each identical operation scales the acid by the same factor."
       }
     ],
     "takeaways": [
@@ -492,6 +589,39 @@
           {"step": "Solve for P", "state": "P = 50 / 0.01 = 5000"}
         ],
         "explanation": "The principal is Rs 5000. The two-year gap formula turns a messy problem into one division."
+      },
+      {
+        "title": "Half-yearly compounding",
+        "problem": "Find the amount on Rs 8000 at 10% per annum for 1 year, compounded half-yearly.",
+        "dryRun": [
+          {"step": "Rate and periods per year", "state": "5% per half, 2 periods"},
+          {"step": "Apply the amount formula", "state": "A = 8000 * (1.05)^2"},
+          {"step": "Square the factor", "state": "(1.05)^2 = 1.1025"},
+          {"step": "Compute", "state": "8000 * 1.1025 = 8820"}
+        ],
+        "explanation": "The amount is Rs 8820; halving the rate and doubling the periods beats 10% annual (Rs 8800) by Rs 20."
+      },
+      {
+        "title": "A sum that keeps multiplying",
+        "problem": "A sum of money doubles itself in 8 years under simple interest. In how many years will it become five times itself at the same rate?",
+        "dryRun": [
+          {"step": "Doubling means interest equals principal", "state": "SI = P in 8 years"},
+          {"step": "So interest per year is P/8", "state": "rate = 100/8 = 12.5%"},
+          {"step": "Five times needs interest of 4P", "state": "4P at P/8 per year"},
+          {"step": "Time for 4P", "state": "4 * 8 = 32 years"}
+        ],
+        "explanation": "It becomes five times in 32 years; under simple interest the interest is linear, so n-times means (n-1) doubling-spans of interest."
+      },
+      {
+        "title": "Rate from the CI-SI gap",
+        "problem": "The difference between compound and simple interest on Rs 10000 for 2 years is Rs 144. Find the annual rate of interest.",
+        "dryRun": [
+          {"step": "Use CI - SI = P*(R/100)^2", "state": "144 = 10000*(R/100)^2"},
+          {"step": "Isolate the square", "state": "(R/100)^2 = 0.0144"},
+          {"step": "Take the root", "state": "R/100 = 0.12"},
+          {"step": "Find R", "state": "R = 12%"}
+        ],
+        "explanation": "The rate is 12%; the two-year gap depends only on P and R, so one square root recovers the rate."
       }
     ],
     "takeaways": [
@@ -611,6 +741,38 @@
           {"step": "Compute", "state": "48 km/h"}
         ],
         "explanation": "The average speed is 48 km/h, less than the naive 50 because more time is spent at the slower speed."
+      },
+      {
+        "title": "Two trains crossing each other",
+        "problem": "Two trains 120 m and 180 m long travel in opposite directions at 42 km/h and 30 km/h. How long do they take to cross each other completely?",
+        "dryRun": [
+          {"step": "Opposite directions add speeds", "state": "42 + 30 = 72 km/h"},
+          {"step": "Convert to m/s", "state": "72 * 5/18 = 20 m/s"},
+          {"step": "Distance is sum of lengths", "state": "120 + 180 = 300 m"},
+          {"step": "Time = distance / speed", "state": "300 / 20 = 15 s"}
+        ],
+        "explanation": "They cross in 15 seconds; the key is adding both speeds and both lengths for an opposite-direction crossing."
+      },
+      {
+        "title": "Boat speed from two trips",
+        "problem": "A boat covers 30 km downstream in 2 hours and returns the same 30 km upstream in 3 hours. Find the speed of the boat in still water and the speed of the stream.",
+        "dryRun": [
+          {"step": "Downstream speed", "state": "30/2 = 15 km/h"},
+          {"step": "Upstream speed", "state": "30/3 = 10 km/h"},
+          {"step": "Boat speed is their average", "state": "(15 + 10)/2 = 12.5 km/h"},
+          {"step": "Stream is half the difference", "state": "(15 - 10)/2 = 2.5 km/h"}
+        ],
+        "explanation": "The boat does 12.5 km/h and the stream 2.5 km/h; still-water speed is the mean of the two trip speeds, the current half their difference."
+      },
+      {
+        "title": "First meeting on a circular track",
+        "problem": "Two runners start together from the same point on a 400 m circular track and run in opposite directions at 5 m/s and 3 m/s. After how long do they first meet?",
+        "dryRun": [
+          {"step": "Opposite directions add speeds", "state": "5 + 3 = 8 m/s"},
+          {"step": "First meeting covers one full lap between them", "state": "distance = 400 m"},
+          {"step": "Time = lap / combined speed", "state": "400 / 8 = 50 s"}
+        ],
+        "explanation": "They first meet after 50 seconds; moving oppositely, they together close one full lap at their combined speed."
       }
     ],
     "takeaways": [
@@ -730,6 +892,38 @@
           {"step": "Reciprocal", "state": "24 hours"}
         ],
         "explanation": "The net fill rate is 1/24 of the tank per hour, so the tank fills in 24 hours."
+      },
+      {
+        "title": "One worker leaves partway",
+        "problem": "A can finish a job in 12 days and B in 18 days. They begin together, but A leaves after 3 days. In how many more days does B finish the job alone?",
+        "dryRun": [
+          {"step": "Combined rate", "state": "1/12 + 1/18 = 5/36"},
+          {"step": "Work done in 3 days", "state": "3 * 5/36 = 5/12"},
+          {"step": "Work remaining", "state": "1 - 5/12 = 7/12"},
+          {"step": "B alone at 1/18 per day", "state": "(7/12) / (1/18) = 10.5 days"}
+        ],
+        "explanation": "B needs 10.5 more days; finish the shared portion first, then divide the leftover by the lone worker's rate."
+      },
+      {
+        "title": "Scaling workers to a deadline",
+        "problem": "15 workers can build a wall in 48 days. How many workers are needed to build the same wall in 30 days?",
+        "dryRun": [
+          {"step": "Total work in man-days", "state": "15 * 48 = 720"},
+          {"step": "Set M workers over 30 days", "state": "M * 30 = 720"},
+          {"step": "Solve for M", "state": "M = 720/30 = 24"}
+        ],
+        "explanation": "24 workers are needed; the man-days product stays fixed, so fewer days demands proportionally more workers."
+      },
+      {
+        "title": "Pipe shut off early",
+        "problem": "Pipe A fills a tank in 20 minutes and pipe B in 30 minutes. Both are opened together, but A is closed after 5 minutes. How long does B take to fill the rest?",
+        "dryRun": [
+          {"step": "Combined rate", "state": "1/20 + 1/30 = 1/12"},
+          {"step": "Filled in first 5 minutes", "state": "5 * 1/12 = 5/12"},
+          {"step": "Remaining to fill", "state": "1 - 5/12 = 7/12"},
+          {"step": "B alone at 1/30 per minute", "state": "(7/12) * 30 = 17.5 min"}
+        ],
+        "explanation": "B takes 17.5 more minutes; combine rates while both run, then let the slower pipe handle the leftover fraction."
       }
     ],
     "takeaways": [

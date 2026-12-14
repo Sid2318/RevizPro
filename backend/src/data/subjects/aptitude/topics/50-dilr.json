@@ -127,6 +127,38 @@
           {"step": "Refine with exact: 11.9% of 1425 = 0.119 * 1425", "state": "= 169.6"}
         ],
         "explanation": "The quick estimate 168 is within 1% of the exact 169.6 crore, which is enough to pick the right option in nearly all CAT DI sets. Only compute the exact figure when two options sit within a couple of units of each other."
+      },
+      {
+        "title": "Caselet: subtract the overlap",
+        "problem": "A survey of 500 households recorded their primary cooking fuel: 60% use LPG, 25% use electricity, 15% use other fuels. Of the LPG households, 30% also keep electricity as a backup. How many households use LPG as their primary fuel but have no electricity backup?",
+        "dryRun": [
+          {"step": "LPG primary = 60% of 500", "state": "= 300 households"},
+          {"step": "Of these, 30% keep an electricity backup = 0.30 * 300", "state": "= 90 households have backup"},
+          {"step": "LPG without backup = 300 - 90", "state": "= 210 households"}
+        ],
+        "explanation": "210 households use LPG with no electricity backup. The 25% electricity and 15% other figures are distractors; only the LPG base and its 30% overlap matter."
+      },
+      {
+        "title": "Price per unit from revenue and volume",
+        "problem": "A stationery store's monthly revenue is Pens Rs 12000, Books Rs 30000, Bags Rs 18000, earned from unit sales of Pens 600, Books 500, Bags 90. Which item earns the highest revenue per unit sold, and what is that figure?",
+        "dryRun": [
+          {"step": "Pens: 12000 / 600", "state": "Rs 20 per unit"},
+          {"step": "Books: 30000 / 500", "state": "Rs 60 per unit"},
+          {"step": "Bags: 18000 / 90", "state": "Rs 200 per unit"},
+          {"step": "Compare 20, 60 and 200", "state": "Bags is highest"}
+        ],
+        "explanation": "Bags earn the most per unit at Rs 200, despite having the lowest total revenue, because the volume is small. Highest total revenue (Books) and highest per-unit price are different questions."
+      },
+      {
+        "title": "Pie share after one segment grows",
+        "problem": "A university of 7200 students splits by faculty as Engineering 30%, Arts 25%, Science 20%, Commerce 15%, Law 10%. Next year Science enrollment grows by 15% while every other faculty stays the same. What will Science's share of the new total be, to the nearest 0.1 percentage point?",
+        "dryRun": [
+          {"step": "Science now = 20% of 7200", "state": "= 1440 students"},
+          {"step": "Science next year = 1440 * 1.15", "state": "= 1656 students"},
+          {"step": "New total = 7200 - 1440 + 1656", "state": "= 7416 students"},
+          {"step": "New Science share = 1656 / 7416", "state": "= 22.3%"}
+        ],
+        "explanation": "Science's share rises to about 22.3%. The share grows by less than the 15% headcount increase because the denominator (the total number of students) also goes up."
       }
     ],
     "takeaways": [
@@ -272,6 +304,37 @@
           {"step": "Combine: E is above A, and A > B > C > D", "state": "order E > A > B > C > D"}
         ],
         "explanation": "The full order is E > A > B > C > D, so D is the shortest. Placing the absolute clue (E tallest) first and then stitching the relative chain leaves a single consistent case."
+      },
+      {
+        "title": "Linear seating with an end anchor",
+        "problem": "Six people A, B, C, D, E, F sit in a row of six seats numbered 1 to 6 from left to right. A sits at one of the two ends. B sits immediately to the right of A. C sits in seat 4. D and E sit next to each other. F is not in seat 6. Which seat does F occupy?",
+        "dryRun": [
+          {"step": "A is at an end but needs a seat to its right for B, so A cannot be seat 6", "state": "A = seat 1, B = seat 2"},
+          {"step": "C is fixed in seat 4, so seats 3, 5 and 6 remain for D, E and F", "state": "D, E, F fill seats 3, 5, 6"},
+          {"step": "D and E must be adjacent; among 3, 5 and 6 the only adjacent pair is 5 and 6", "state": "D and E take seats 5 and 6, leaving seat 3 for F"},
+          {"step": "Check the rule that F is not in seat 6", "state": "F = seat 3, condition satisfied"}
+        ],
+        "explanation": "F sits in seat 3. Fixing A at seat 1 (the only end that leaves room for B on its right) forces D and E into the sole adjacent pair 5-6, leaving seat 3 for F."
+      },
+      {
+        "title": "Circular table: find the neighbours",
+        "problem": "Five people A, B, C, D, E sit around a circular table facing the centre. A and B sit next to each other. C is not adjacent to A. D sits next to both C and E. Between which two people does D sit?",
+        "dryRun": [
+          {"step": "Seat A, then B beside A; label the five seats 1-5 clockwise with A at 1 and B at 2", "state": "seats 3, 4, 5 remain for C, D, E"},
+          {"step": "C is not adjacent to A, whose neighbours are seats 2 and 5, so C cannot be seat 5", "state": "C is in seat 3 or 4"},
+          {"step": "D sits next to both C and E, so D is between them; among seats 3, 4, 5 the middle one is seat 4", "state": "D = seat 4, with C and E on seats 3 and 5"},
+          {"step": "C cannot be seat 5, so C = seat 3 and E = seat 5", "state": "clockwise order is A, B, C, D, E"}
+        ],
+        "explanation": "D sits between C and E. Because D needs both C and E as neighbours, D must take the middle of the three free seats, and the 'C not next to A' rule fixes the remaining places."
+      },
+      {
+        "title": "Blood relation decoding",
+        "problem": "A man points to a woman and says, 'Her mother is the only daughter of my mother.' How is the man related to the woman?",
+        "dryRun": [
+          {"step": "'The only daughter of my mother' is a female child of the man's mother; since the speaker is male, this person is the man's sister", "state": "the woman's mother = the man's sister"},
+          {"step": "So the woman is the daughter of the man's sister", "state": "the woman is the man's niece"}
+        ],
+        "explanation": "The man is the woman's maternal uncle, so the woman is his niece. The key step is reading 'only daughter of my mother' as the man's sister."
       }
     ],
     "takeaways": [
@@ -413,6 +476,38 @@
           {"step": "So the number of matches equals players eliminated", "state": "31 matches"}
         ],
         "explanation": "31 matches. The elimination argument (one loser per match, n-1 losers needed) is faster and less error-prone than summing 16 + 8 + 4 + 2 + 1 round by round, though that also gives 31."
+      },
+      {
+        "title": "Minimum wins from a points total",
+        "problem": "In a round-robin tournament of 5 teams, each team plays every other team once. A win earns 3 points, a draw 1 point and a loss 0. Team P finishes with exactly 10 points. What is the smallest number of matches P could have won?",
+        "dryRun": [
+          {"step": "P plays 4 matches; with w wins and d draws and no losses, points = 3w + d where w + d is at most 4", "state": "to reach 10 with fewest wins, maximise draws"},
+          {"step": "Try w = 2: best is 2 wins and 2 draws = 6 + 2", "state": "= 8 points, short of 10"},
+          {"step": "Try w = 3: 3 wins and 1 draw = 9 + 1", "state": "= 10 points, using all 4 matches"}
+        ],
+        "explanation": "P must have won at least 3 matches (3 wins and 1 draw give exactly 10). Two wins cap the total at 8, so fewer than three wins cannot reach 10."
+      },
+      {
+        "title": "Scheduling lectures across a week",
+        "problem": "Five lectures A, B, C, D, E are held on five consecutive days, Monday to Friday, one lecture per day. B is on Wednesday and D is on Friday. E is held on the day immediately after A. A is held before C. On which day is C held?",
+        "dryRun": [
+          {"step": "Fix B = Wednesday and D = Friday, so A, C and E fill Monday, Tuesday and Thursday", "state": "A and E must land on consecutive days"},
+          {"step": "Thursday's neighbours (Wednesday, Friday) are taken, so the A-E pair cannot use Thursday; the only consecutive free pair is Monday-Tuesday", "state": "A = Monday, E = Tuesday"},
+          {"step": "That leaves Thursday for C", "state": "C = Thursday"},
+          {"step": "Check that A is before C", "state": "Monday is before Thursday, valid"}
+        ],
+        "explanation": "C is held on Thursday. The 'E immediately after A' rule forces A and E into Monday-Tuesday, leaving Thursday as the only remaining slot for C."
+      },
+      {
+        "title": "Counting valid team selections",
+        "problem": "A 3-member team is picked from six players: batsmen B1, B2; bowlers W1, W2; all-rounders A1, A2. Rules: the team must include at least one bowler; B1 and W1 cannot both be chosen; if A1 is chosen then B2 must also be chosen. How many valid teams include A1?",
+        "dryRun": [
+          {"step": "A1 is in, so by the conditional B2 must also be in", "state": "team = {A1, B2, X}, one more player X needed"},
+          {"step": "Neither A1 nor B2 is a bowler, so X must be a bowler to satisfy 'at least one bowler'", "state": "X is W1 or W2"},
+          {"step": "X = W1 gives {A1, B2, W1}; B1 is absent so the B1-W1 rule is not violated", "state": "valid"},
+          {"step": "X = W2 gives {A1, B2, W2}; choosing B1 or A2 instead would leave no bowler", "state": "valid"}
+        ],
+        "explanation": "Exactly 2 valid teams include A1: {A1, B2, W1} and {A1, B2, W2}. Forcing B2 in and then requiring a bowler leaves only the two bowler choices for the third slot."
       }
     ],
     "takeaways": [

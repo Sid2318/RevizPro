@@ -98,6 +98,39 @@
           {"step": "Reject the reversed stance", "state": "Reject one saying old maps prized accuracy"}
         ],
         "explanation": "The correct main-idea option says early maps primarily served political power rather than geographic precision. The decorative-borders option is a true detail but too narrow, and the accuracy option reverses the author."
+      },
+      {
+        "title": "Inference that must be true",
+        "problem": "Passage: The curator noted that every forgery in the exhibit had been detected only after a new pigment-dating method became available; none had been caught by connoisseurs relying on style alone. Which must be true? (A) Connoisseurs can never detect forgeries. (B) Before the new method, these particular forgeries went undetected by style-based experts. (C) Pigment dating is now the only reliable test. (D) All future forgeries will be caught by pigment dating.",
+        "dryRun": [
+          {"step": "Fix what the text guarantees", "state": "These forgeries were caught only once the method existed"},
+          {"step": "Test A for overreach", "state": "'Never' is too strong; text speaks only of these cases"},
+          {"step": "Test C and D", "state": "'Only reliable' and 'all future' add predictions the text does not make"},
+          {"step": "Check B against the text", "state": "Style-based experts missed these before the method, stated directly"}
+        ],
+        "explanation": "B must be true because it only restates what the passage says about these forgeries. A, C, and D overreach by generalizing to all cases, all tests, or the future, none of which the passage supports."
+      },
+      {
+        "title": "Purpose of a line",
+        "problem": "Passage: Defenders of the gig economy cite flexibility as its chief virtue. Yet when a courier can be deactivated by an algorithm with no appeal, that flexibility, the author remarks, belongs to the platform, not the worker. Why does the author mention deactivation without appeal? (A) To propose a new labor law. (B) To concede that platforms are efficient. (C) To undercut the claim that flexibility benefits workers. (D) To praise algorithmic management.",
+        "dryRun": [
+          {"step": "Identify the function word 'Yet'", "state": "Signals the author is rebutting the defenders' claim"},
+          {"step": "Ask what the example serves", "state": "Deactivation shows control sits with the platform"},
+          {"step": "Reject A and D", "state": "No law is proposed; management is criticized, not praised"},
+          {"step": "Reject B", "state": "Efficiency is never conceded; the point is about who holds flexibility"}
+        ],
+        "explanation": "C is correct: the example functions to rebut the idea that flexibility serves workers. B and D mistake the author's critical tone, and A invents a proposal the passage never makes."
+      },
+      {
+        "title": "Tone of the author",
+        "problem": "Passage: The memoir is lovingly detailed, yet its author smooths every conflict into a gentle anecdote, so that a turbulent decade arrives on the page as a sequence of fond afternoons. The author's attitude toward the memoir is best described as: (A) contemptuous (B) gently skeptical (C) wholly admiring (D) indifferent.",
+        "dryRun": [
+          {"step": "Note the praise", "state": "'Lovingly detailed' shows some approval"},
+          {"step": "Note the reservation", "state": "'Smooths every conflict' flags a limitation"},
+          {"step": "Reject the extremes", "state": "Contemptuous is too harsh; wholly admiring ignores the critique"},
+          {"step": "Reject indifferent", "state": "The detailed reaction shows engagement, not indifference"}
+        ],
+        "explanation": "B is correct: the author both appreciates and quietly questions the memoir, a measured mixed tone. Extreme words (contemptuous, wholly admiring) and indifferent all ignore half the evidence."
       }
     ],
     "takeaways": [
@@ -212,6 +245,39 @@
           {"step": "Check effect", "state": "Conclusion collapses, so it was assumed"}
         ],
         "explanation": "The argument needs the assumption that no other change caused the drop. Negating it supplies an alternative cause and breaks the conclusion, confirming it is a required assumption."
+      },
+      {
+        "title": "Weaken a causal claim",
+        "problem": "Argument: Employees who use the new standing desks report fewer back complaints, so the desks improve back health. Which most weakens this? (A) The desks are more expensive than seated desks. (B) Employees who chose standing desks were already more active and injury-free. (C) Some employees prefer seated desks. (D) Standing desks are popular in other firms.",
+        "dryRun": [
+          {"step": "Name the structure", "state": "Correlation-to-causation: desks cause better backs"},
+          {"step": "Locate the gap", "state": "Maybe the desk users differ for another reason"},
+          {"step": "Test B", "state": "Self-selection: healthier people picked desks, reversing the explanation"},
+          {"step": "Test A, C, D", "state": "Cost, preference, and popularity say nothing about the health link"}
+        ],
+        "explanation": "B is correct: it offers an alternative cause (a healthier group self-selected the desks), breaking the premise-to-conclusion link. A, C, and D are irrelevant to whether the desks themselves improve back health."
+      },
+      {
+        "title": "Strengthen by ruling out alternatives",
+        "problem": "Argument: A town fluoridated its water, and a decade later childhood cavities had dropped sharply; officials credit the fluoride. Which most strengthens this? (A) Neighboring towns without fluoridation saw no change in cavity rates over the same decade. (B) Fluoride also reduces enamel staining. (C) The town's population grew during the decade. (D) Dentists in the town earn less than before.",
+        "dryRun": [
+          {"step": "Name the structure", "state": "Causal: fluoride caused the cavity drop"},
+          {"step": "Find the vulnerability", "state": "Some region-wide trend could explain the drop"},
+          {"step": "Test A", "state": "Similar towns without fluoride held steady, ruling out a general trend"},
+          {"step": "Test B, C, D", "state": "Staining, population, and dentist income do not bear on the cavity cause"}
+        ],
+        "explanation": "A is correct: a control group with no change isolates fluoride as the likely cause, closing the gap. B, C, and D are off-scope and leave the causal claim untouched."
+      },
+      {
+        "title": "Flaw in the reasoning",
+        "problem": "Argument: Each part of this engine is light, so the assembled engine must be light. The reasoning is flawed because it: (A) attacks the engineer rather than the design. (B) assumes what is true of each part is true of the whole. (C) relies on an unrepresentative sample. (D) confuses a cause with its effect.",
+        "dryRun": [
+          {"step": "Separate premise and conclusion", "state": "Premise: parts are light. Conclusion: whole is light"},
+          {"step": "Spot the leap", "state": "Many light parts can sum to a heavy whole"},
+          {"step": "Match the flaw name", "state": "This is the fallacy of composition (part to whole)"},
+          {"step": "Reject the others", "state": "No personal attack, no sampling, no cause-effect swap present"}
+        ],
+        "explanation": "B names the composition flaw: a property of each part need not transfer to the assembled whole. The other options describe flaws (ad hominem, biased sample, causal reversal) that this argument does not commit."
       }
     ],
     "takeaways": [
@@ -342,6 +408,39 @@
           {"step": "Place the conclusion", "state": "D's Therefore closes the chain"}
         ],
         "explanation": "The clue chain forces B, C, A, D: B introduces, C builds on it, A raises the objection, and D draws the consequence."
+      },
+      {
+        "title": "Odd sentence out",
+        "problem": "Four of these five sentences form a paragraph; pick the one that does not belong.\n1: Coral reefs host a quarter of all marine species despite covering a tiny fraction of the ocean floor.\n2: This density makes reefs vital nurseries for fish that later populate open waters.\n3: Yet warming seas are bleaching reefs faster than they can recover.\n4: Conservationists now race to breed heat-tolerant coral strains.\n5: Mangrove forests, by contrast, trap carbon in their waterlogged soils.",
+        "dryRun": [
+          {"step": "Find the shared topic", "state": "1-4 are all about coral reefs and their decline"},
+          {"step": "Trace the flow", "state": "1 states importance, 2 extends it, 3 adds the threat, 4 the response"},
+          {"step": "Test sentence 5", "state": "It switches subject to mangroves and carbon, a new topic"},
+          {"step": "Confirm coherence without 5", "state": "1-2-3-4 reads as one unbroken paragraph"}
+        ],
+        "explanation": "Sentence 5 is the odd one: it shifts to mangroves and carbon storage, outside the reef thread that 1-4 build. Sentence 4 belongs because it responds to the threat raised in 3."
+      },
+      {
+        "title": "Ordering with a mandatory pair",
+        "problem": "Order these four sentences.\nA: The result was a currency that few merchants would accept.\nB: In the 1920s the government printed money to cover its debts.\nC: Prices doubled within days, then within hours.\nD: Each new note therefore bought less than the one before it.",
+        "dryRun": [
+          {"step": "Pick the opener", "state": "B gives the full cause and starts the story"},
+          {"step": "Resolve 'therefore' in D", "state": "D is the direct consequence of printing money, so B then D"},
+          {"step": "Place C", "state": "C escalates the falling value with concrete speed, following D"},
+          {"step": "Place A", "state": "A, the final outcome, closes the chain"}
+        ],
+        "explanation": "The order is B, D, C, A: cause, immediate effect, escalation, final result. B and D form a mandatory cause-effect pair that fixes the start."
+      },
+      {
+        "title": "Opener versus pronoun trap",
+        "problem": "Which sentence must open the paragraph?\nA: They were dismissed at first as mere decoration.\nB: Medieval marginal drawings often depicted knights fighting snails.\nC: Such images, scholars now argue, satirized cowardice in battle.\nD: But their very strangeness has drawn renewed study.",
+        "dryRun": [
+          {"step": "Scan for backward references", "state": "A has 'They', C has 'Such images', D has 'But their'"},
+          {"step": "Eliminate dependent sentences", "state": "A, C, D all point to something named earlier"},
+          {"step": "Check B", "state": "B names the subject fully with no backward link"},
+          {"step": "Confirm B opens", "state": "Only B can stand first; the pronouns in A, C, D need it"}
+        ],
+        "explanation": "B must open because it is the only self-contained sentence. A, C, and D begin with references (They, Such images, their) that require B's subject to already be on the table."
       }
     ],
     "takeaways": [
@@ -455,6 +554,39 @@
           {"step": "Reject distorted", "state": "Drop one saying remote work clearly improves innovation"}
         ],
         "explanation": "The best summary names the trade-off: remote work may lift individual output while weakening the exchanges behind team innovation. The output-only option is too narrow and the innovation-gain option reverses the author."
+      },
+      {
+        "title": "Rejecting the too-broad option",
+        "problem": "Paragraph: In this one coastal district, replanting mangroves cut storm-surge damage to homes by nearly half over five years, a result local officials call encouraging. Best summary? (A) Nature-based defenses always outperform concrete seawalls. (B) Mangrove replanting sharply reduced storm-surge damage in this district. (C) Coastal officials dislike concrete barriers. (D) Mangroves grow quickly in coastal soils.",
+        "dryRun": [
+          {"step": "Reduce to one line", "state": "Here, mangroves cut surge damage and officials are encouraged"},
+          {"step": "Test A for scope", "state": "'Always' and 'all defenses' far exceed one district"},
+          {"step": "Test C and D", "state": "Dislike of concrete and growth speed are not stated"},
+          {"step": "Check B", "state": "B keeps the single-district scope and the main result"}
+        ],
+        "explanation": "B is the best summary: it captures the main claim at the paragraph's actual scope. A is too broad, generalizing one district to a universal rule, while C and D add points the paragraph never makes."
+      },
+      {
+        "title": "Spotting the distortion",
+        "problem": "Paragraph: Critics claim social media shortens attention spans, but the author notes the evidence is correlational and may simply reflect that distractible people gravitate to these apps. Best summary? (A) Social media clearly shortens attention spans. (B) The link between social media and short attention may run the other way, so causation is unproven. (C) Distractible people should avoid social media. (D) Critics of social media are usually mistaken.",
+        "dryRun": [
+          {"step": "Reduce to one line", "state": "The causal claim is unproven; the direction may reverse"},
+          {"step": "Test A", "state": "Flips the author's doubt into a firm claim: distortion"},
+          {"step": "Test C and D", "state": "Advice and a sweeping dismissal are not the author's point"},
+          {"step": "Check B", "state": "B preserves the hedge and the reverse-causation idea"}
+        ],
+        "explanation": "B is correct: it keeps the author's caution that causation is unproven and may reverse. A distorts this into a confident assertion the author explicitly questions, and C and D stray from the paragraph's claim."
+      },
+      {
+        "title": "Narrow detail versus whole point",
+        "problem": "Paragraph: Although the festival drew record crowds and praise for its lineup, vendors lost money because poor signage left food stalls nearly empty, exposing a planning failure behind the apparent success. Best summary? (A) The festival attracted record crowds. (B) Behind the festival's apparent success lay a planning failure that cost vendors money. (C) Food stalls sold little food. (D) The lineup earned wide praise.",
+        "dryRun": [
+          {"step": "Reduce to one line", "state": "Visible success hid a planning failure that hurt vendors"},
+          {"step": "Test A and D", "state": "True but only the 'success' half; they drop the failure"},
+          {"step": "Test C", "state": "A single supporting detail, not the overall point"},
+          {"step": "Check B", "state": "B joins the apparent success and the underlying failure"}
+        ],
+        "explanation": "B is the best summary because it captures both halves of the author's point: surface success and the planning failure beneath it. A, C, and D are each true but too narrow, reporting one part of the paragraph."
       }
     ],
     "takeaways": [

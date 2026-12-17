@@ -131,6 +131,27 @@ h3 { margin: 0 0 .4rem; }
 .modal-head .muted { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin:.25rem 0 0; }
 .modal-body { margin-top:.4rem; }
 .modal-body h4 { margin:1rem 0 .35rem; font-size:.92rem; color:var(--th-ink); }
+
+/* Tools & Scale — responsive */
+@media (max-width: 680px) {
+  .band-tabs { gap:.4rem; }
+  .band-tab { min-width:0; flex:1 1 29%; padding:.5rem .35rem; }
+  .band-emoji { font-size:1.2rem; } .band-range { font-size:.72rem; }
+  .band-panel { padding:.9rem 1rem; }
+  .band-head { flex-wrap:wrap; gap:.6rem; }
+  .band-head .big-emoji { font-size:1.8rem; }
+  .tool-head .big-emoji { font-size:1.6rem; }
+  .tool-kind { font-size:.64rem; padding:.12rem .4rem; }
+  .tool-more { align-self:stretch; text-align:center; min-height:40px; }
+  /* full-screen sheet on phones */
+  .modal-overlay { padding:0; align-items:stretch; }
+  .modal { width:100%; min-height:100%; border-radius:0; padding:1.1rem 1rem 1.6rem; box-shadow:none; }
+  .modal-head .big-emoji { font-size:2rem; }
+  .modal-close { top:.6rem; right:.6rem; }
+}
+@media (max-width: 400px) {
+  .band-tab { flex:1 1 45%; }
+}
 .tool-internals { margin:.2rem 0; color:var(--ink-2); background:var(--panel); border-radius:10px; padding:.6rem .8rem; font-size:.9rem; }
 .procon { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin:.3rem 0; }
 .procon-col { border:1px solid var(--line); border-radius:10px; padding:.5rem .7rem; }

@@ -135,7 +135,7 @@ export default function App() {
     <div className="app" style={{ '--accent': accent }}>
       <header className="topbar">
         {side && <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu">☰</button>}
-        <a className="brand" href="#/"><Logo size={26} /> RevizPro</a>
+        <a className="brand" href="#/"><Logo size={26} /> RvizPro</a>
         <nav className="tabs">
           {all.map((s) => <a key={s.id} href={href(s)} className={'tab' + (area === s.id ? ' on' : '')} style={area === s.id ? { borderColor: s.color, color: s.color } : undefined}>{s.emoji} <span>{s.id === 'sd' ? 'System Design' : s.id === 'ai' ? 'Ai Coding' : s.id === 'cheat' ? 'Cheatsheets' : s.id.toUpperCase()}</span></a>)}
         </nav>
@@ -154,7 +154,7 @@ function Home({ all, err }) {
   return (
     <div>
       <div className="hero">
-        <h1><Logo size={40} /> RevizPro</h1>
+        <h1><Logo size={40} /> RvizPro</h1>
         <p className="lead">Learn core computer science visually: animated dry runs, interactive demos, code and worked examples, then test yourself with quizzes and cheat sheets.</p>
       </div>
       {err && <p className="error">API error: {err}. Is the server running on port 4000?</p>}

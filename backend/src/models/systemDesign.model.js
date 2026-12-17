@@ -15,6 +15,18 @@ export const topics = [...topicsJs, ...readJson(join(D, 'concepts.json'))];
 // concept sources stay untouched). Keyed by topic id.
 const sdTypes = readJson(join(D, 'sd-types.json'));
 for (const t of topics) if (sdTypes[t.id]) t.types = sdTypes[t.id];
+
+// Attach "problems & solutions", real-world "market" usage, and a "comparison"
+// (table + diagrams) per topic. Kept in its own JSON so the concept sources stay
+// untouched. Keyed by topic id.
+const sdExtra = readJson(join(D, 'sd-extra.json'));
+for (const t of topics) {
+  const e = sdExtra[t.id];
+  if (!e) continue;
+  if (e.problems) t.problems = e.problems;
+  if (e.market) t.market = e.market;
+  if (e.comparison) t.comparison = e.comparison;
+}
 export const cases = readJson(join(D, 'cases.json'));
 export const exercises = readJson(join(D, 'exercises.json'));
 

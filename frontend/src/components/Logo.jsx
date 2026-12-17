@@ -11,7 +11,7 @@ export default function Logo({ size = 28, className = 'logo' }) {
       height={size}
       viewBox="0 0 48 48"
       role="img"
-      aria-label="RevizPro logo"
+      aria-label="RvizPro logo"
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>

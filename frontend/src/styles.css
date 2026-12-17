@@ -52,6 +52,33 @@ h3 { margin: 0 0 .4rem; }
 .takeaways { list-style:none; padding:0; } .takeaways li { padding:.3rem 0; font-weight:500; }
 .pager { display:flex; justify-content:space-between; margin:2.5rem 0 1rem; font-weight:600; }
 
+/* problems & solutions */
+.ps-list { display:flex; flex-direction:column; gap:.9rem; }
+.ps-item { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
+.ps-problem, .ps-solution { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.8rem 1rem; }
+.ps-problem { border-left:4px solid var(--bad); }
+.ps-solution { border-left:4px solid var(--ok); }
+.ps-item p { margin:.4rem 0 0; }
+.ps-tag { display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:.12rem .5rem; border-radius:999px; }
+.ps-tag-bad { background:var(--callout-bad, #3d1d22); color:var(--bad); }
+.ps-tag-ok { background:var(--callout-ok, #12351f); color:var(--ok); }
+@media (max-width:640px) { .ps-item { grid-template-columns:1fr; } }
+
+/* market usage cards */
+.market-card .market-what { color:var(--ink-2); font-weight:500; margin:0 0 .4rem; }
+
+/* comparison table + diagrams */
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; margin:.6rem 0 1rem; }
+.cmp-table { width:100%; border-collapse:collapse; font-size:.9rem; }
+.cmp-table th, .cmp-table td { padding:.6rem .8rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); white-space:normal; }
+.cmp-table thead th { background:var(--panel); color:var(--th-ink); font-weight:700; position:sticky; top:0; }
+.cmp-table tbody th[scope="row"] { color:var(--th-ink); font-weight:600; white-space:nowrap; }
+.cmp-table tbody tr:last-child th, .cmp-table tbody tr:last-child td { border-bottom:none; }
+.cmp-table tbody tr:nth-child(even) td, .cmp-table tbody tr:nth-child(even) th { background:color-mix(in srgb, var(--panel) 45%, transparent); }
+.cmp-diagrams { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:1rem; margin:.6rem 0 1rem; }
+.cmp-diagram { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.8rem 1rem; }
+.cmp-diagram h4 { margin:0 0 .3rem; font-size:.9rem; color:var(--th-ink); }
+
 /* flow diagram */
 .flow { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:.8rem 0; }
 .flow-node { background:var(--brand); color:#fff; padding:.5rem .9rem; border-radius:10px; font-size:.88rem; font-weight:600; animation: pop .4s both; }

@@ -42,12 +42,20 @@ export default function Topic({ id, topics }) {
   const idx = topics.findIndex((x) => x.id === id);
   const prev = topics[idx - 1], next = topics[idx + 1];
 
-  // section numbering: Concepts is 1; the rest shift if a Types section is present
+  // section numbering: a running counter so optional sections slot in cleanly
   const hasTypes = Array.isArray(t.types) && t.types.length > 0;
-  const nTypes = 2;
-  const nBA = 2 + (hasTypes ? 1 : 0);
-  const nViz = nBA + (ba ? 1 : 0);
-  const nEx = nViz + (Viz ? 1 : 0);
+  const hasProblems = Array.isArray(t.problems) && t.problems.length > 0;
+  const hasMarket = Array.isArray(t.market) && t.market.length > 0;
+  const cmp = t.comparison && Array.isArray(t.comparison.rows) && t.comparison.rows.length > 0 ? t.comparison : null;
+  let s = 1;
+  const nConcepts = s++;
+  const nTypes = hasTypes ? s++ : null;
+  const nBA = ba ? s++ : null;
+  const nViz = Viz ? s++ : null;
+  const nEx = s++;
+  const nProblems = hasProblems ? s++ : null;
+  const nMarket = hasMarket ? s++ : null;
+  const nCmp = cmp ? s++ : null;
 
   return (
     <article>
@@ -58,7 +66,7 @@ export default function Topic({ id, topics }) {
 
       <div className="callout"><b>Why it matters:</b> {t.why}</div>
 
-      <h2>1 · Concepts</h2>
+      <h2>{nConcepts} · Concepts</h2>
       <div className="grid">
         {t.concepts.map((c) => (
           <div className="card" key={c.h}>
@@ -107,6 +115,59 @@ export default function Topic({ id, topics }) {
           <ol>{e.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
         </section>
       ))}
+
+      {hasProblems && (<>
+        <h2>{nProblems} · Problems &amp; solutions</h2>
+        <div className="ps-list">
+          {t.problems.map((p, i) => (
+            <div className="ps-item" key={i}>
+              <div className="ps-problem"><span className="ps-tag ps-tag-bad">Problem</span><p>{p.problem}</p></div>
+              <div className="ps-solution"><span className="ps-tag ps-tag-ok">Solution</span><p>{p.solution}</p></div>
+            </div>
+          ))}
+        </div>
+      </>)}
+
+      {hasMarket && (<>
+        <h2>{nMarket} · Used in the market</h2>
+        <p className="muted">Real tools and companies, and how they use this in production.</p>
+        <div className="grid">
+          {t.market.map((m, i) => (
+            <div className="card market-card" key={i}>
+              <h3>{m.name}</h3>
+              {m.what && <p className="market-what">{m.what}</p>}
+              <p><b>How it's used:</b> {m.how}</p>
+            </div>
+          ))}
+        </div>
+      </>)}
+
+      {cmp && (<>
+        <h2>{nCmp} · Compare the options</h2>
+        {cmp.caption && <p className="muted">{cmp.caption}</p>}
+        <div className="table-wrap">
+          <table className="cmp-table">
+            <thead><tr>{cmp.headers.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+            <tbody>
+              {cmp.rows.map((row, ri) => (
+                <tr key={ri}>{row.map((cell, ci) => ci === 0
+                  ? <th scope="row" key={ci}>{cell}</th>
+                  : <td key={ci}>{cell}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {Array.isArray(cmp.diagrams) && cmp.diagrams.length > 0 && (
+          <div className="cmp-diagrams">
+            {cmp.diagrams.map((d, di) => (
+              <div className="cmp-diagram" key={di}>
+                {d.label && <h4>{d.label}</h4>}
+                <Flow nodes={d.flow} />
+              </div>
+            ))}
+          </div>
+        )}
+      </>)}
 
       <h2>Key takeaways</h2>
       <ul className="takeaways">{t.takeaways.map((k) => <li key={k}>✅ {k}</li>)}</ul>

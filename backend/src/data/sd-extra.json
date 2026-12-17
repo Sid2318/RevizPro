@@ -1,0 +1,538 @@
+{
+  "scaling": {
+    "problems": [
+      { "problem": "Vertical scaling hits a ceiling — you cannot buy a machine bigger than the biggest one for sale, and that one box is a single point of failure.", "solution": "Scale out horizontally: add many cheaper, stateless machines behind a load balancer so there is no hard ceiling and no single point of failure." },
+      { "problem": "After adding servers, users randomly get logged out because sessions live in one server's memory.", "solution": "Make servers stateless — push session data into a shared store (Redis/Memcached) or a signed token (JWT) so any server can serve any request." },
+      { "problem": "Teams over-provision for an imagined peak and pay for idle servers 90% of the day.", "solution": "Use autoscaling driven by real metrics (CPU, QPS, queue depth) so capacity tracks demand; combine with back-of-envelope estimation to set sane min/max bounds." },
+      { "problem": "A traffic spike melts the system because nobody estimated the load up front.", "solution": "Do back-of-envelope math first (DAU → QPS → storage → bandwidth), then design for ~2× peak and add a buffer." }
+    ],
+    "market": [
+      { "name": "AWS Auto Scaling + ELB", "what": "Managed horizontal scaling on EC2/ECS.", "how": "Target-tracking policies add/remove instances to hold a metric (e.g. 60% CPU); the load balancer only routes to healthy instances." },
+      { "name": "Kubernetes HPA / Cluster Autoscaler", "what": "Container-level autoscaling.", "how": "HPA scales pod replicas on CPU/memory/custom metrics; the cluster autoscaler then adds nodes when pods cannot be scheduled." },
+      { "name": "Netflix", "what": "Runs thousands of stateless microservices on AWS.", "how": "Pushes all state to caches/datastores so instances are disposable, then scales regions out during peak streaming hours." },
+      { "name": "Vercel / serverless (AWS Lambda)", "what": "Scale-to-zero compute.", "how": "Each request spins up an isolated stateless function; concurrency scales automatically with no servers to manage." }
+    ],
+    "comparison": {
+      "caption": "Vertical (scale up) vs Horizontal (scale out)",
+      "headers": ["Aspect", "Vertical (scale up)", "Horizontal (scale out)"],
+      "rows": [
+        ["How", "Bigger CPU/RAM/disk on one box", "More machines behind a load balancer"],
+        ["Ceiling", "Hardware limit — hard cap", "Near-unlimited"],
+        ["Fault tolerance", "Single point of failure", "Survives node loss"],
+        ["Code changes", "None", "Needs stateless servers + LB"],
+        ["Cost curve", "Super-linear (big boxes cost a lot)", "Roughly linear (commodity boxes)"],
+        ["Good for", "Quick fix, small apps, databases", "Web tier, large-scale traffic"]
+      ],
+      "diagrams": [
+        { "label": "Vertical: one box grows", "flow": ["Small server", "Bigger server", "Huge server (cap)"] },
+        { "label": "Horizontal: add boxes", "flow": ["Load Balancer", "Server A", "Server B", "Server C …"] }
+      ]
+    }
+  },
+
+  "load-balancing": {
+    "problems": [
+      { "problem": "Round-robin sends equal traffic to unequal servers, so a slow or weak node gets overwhelmed.", "solution": "Use least-connections or weighted algorithms so busier/weaker servers receive less traffic." },
+      { "problem": "The load balancer itself becomes a single point of failure.", "solution": "Run active-standby (or active-active) LB pairs sharing a floating/virtual IP with a heartbeat for failover." },
+      { "problem": "Sessions break when a user is routed to a different server each request.", "solution": "Prefer stateless servers; if you must keep affinity, use sticky sessions (IP hash / cookie) — but treat it as a last resort." },
+      { "problem": "Dead servers keep receiving traffic and users see errors.", "solution": "Configure active health checks so the LB stops routing to failing nodes within seconds and drains in-flight requests." }
+    ],
+    "market": [
+      { "name": "NGINX / HAProxy", "what": "Software L4/L7 load balancers.", "how": "Sit in front of app servers, do TLS termination, path/header routing, and health checks; the open-source backbone of many stacks." },
+      { "name": "AWS ELB (ALB / NLB)", "what": "Managed cloud LBs.", "how": "ALB does L7 (routing by path/host), NLB does L4 (ultra-low-latency TCP); both auto-scale and integrate with auto scaling groups." },
+      { "name": "Google Maglev / Cloud Load Balancing", "what": "Global software LB.", "how": "Uses consistent hashing to spread connections evenly across backends while keeping flows pinned to the same server." },
+      { "name": "Envoy", "what": "Modern L7 proxy, the data plane for service meshes (Istio).", "how": "Provides per-service load balancing, retries, and observability inside microservice clusters." }
+    ],
+    "comparison": {
+      "caption": "Layer 4 vs Layer 7 load balancing",
+      "headers": ["Aspect", "L4 (transport)", "L7 (application)"],
+      "rows": [
+        ["Routes by", "IP + port", "URL path, header, cookie, host"],
+        ["Awareness", "Blind to HTTP", "Understands HTTP/gRPC"],
+        ["Speed", "Fastest, lowest overhead", "Slightly slower (parses request)"],
+        ["Features", "Simple forwarding", "TLS termination, path routing, WAF"],
+        ["Example", "AWS NLB, IPVS", "AWS ALB, NGINX, Envoy"]
+      ],
+      "diagrams": [
+        { "label": "L4: by IP/port", "flow": ["Client", "L4 LB (envelope only)", "Any server"] },
+        { "label": "L7: by content", "flow": ["Client", "L7 LB (reads /path)", "/api → API pool", "/img → Media pool"] }
+      ]
+    }
+  },
+
+  "caching": {
+    "problems": [
+      { "problem": "Stale data — the cache keeps serving an old value after the database changed.", "solution": "Set a TTL to bound staleness and invalidate (delete) the key on writes; for strong freshness use write-through." },
+      { "problem": "Cache stampede — a hot key expires and thousands of requests hit the DB at once.", "solution": "Use a mutex/single-flight lock so only one request rebuilds the value, add jittered TTLs, or refresh ahead of expiry." },
+      { "problem": "Cold cache after a restart causes a latency spike and DB overload.", "solution": "Warm the cache on startup and ramp traffic gradually; keep a replica so you never lose the whole cache at once." },
+      { "problem": "Cache penetration — requests for keys that do not exist bypass the cache every time.", "solution": "Cache the negative result (a short-TTL 'not found') or front the cache with a Bloom filter." }
+    ],
+    "market": [
+      { "name": "Redis", "what": "In-memory data store, the de-facto cache.", "how": "Cache-aside in front of a DB; also powers rate limiters, leaderboards, sessions, and pub/sub." },
+      { "name": "Memcached", "what": "Simple, multi-threaded memory cache.", "how": "Pure key-value caching for read-heavy pages; used by Facebook at massive scale." },
+      { "name": "CDN edge caches (Cloudflare, Akamai, CloudFront)", "what": "Caching close to users.", "how": "Store static assets and cacheable API responses at edge POPs so most requests never reach the origin." },
+      { "name": "Application caches (Caffeine, Guava)", "what": "In-process caches.", "how": "Keep ultra-hot data inside the app (L1), backed by Redis (L2), for the lowest possible latency." }
+    ],
+    "comparison": {
+      "caption": "Write strategies compared",
+      "headers": ["Strategy", "How it works", "Consistency", "Best for"],
+      "rows": [
+        ["Cache-aside", "App loads DB on miss, fills cache", "Can go stale (TTL)", "Read-heavy (default)"],
+        ["Read-through", "Cache loads DB itself on miss", "Same as cache-aside", "Library-managed caches"],
+        ["Write-through", "Write cache + DB together", "Always fresh in cache", "Read-heavy, must be fresh"],
+        ["Write-back", "Write cache now, DB later", "Risk of loss on crash", "Write-heavy, loss-tolerant"],
+        ["Write-around", "Write DB, skip cache", "Cache fills on read", "Write-once, rarely re-read"]
+      ],
+      "diagrams": [
+        { "label": "Cache-aside (read)", "flow": ["App", "Cache (miss)", "Database", "Write to Cache", "Return"] },
+        { "label": "Write-through (write)", "flow": ["App", "Cache", "Database (sync)"] }
+      ]
+    }
+  },
+
+  "databases": {
+    "problems": [
+      { "problem": "A single DB cannot handle read traffic as the app grows.", "solution": "Add read replicas and send reads there, keeping writes on the primary (read/write split)." },
+      { "problem": "Replication lag means a user writes data then reads a stale value from a replica.", "solution": "Route read-your-writes to the primary for a short window, or use session/causal consistency so users see their own writes." },
+      { "problem": "One table grows too big for a single machine's disk and RAM.", "solution": "Shard (horizontally partition) by a key so each shard holds a slice of the data." },
+      { "problem": "A bad shard key creates hotspots — one shard gets most of the traffic.", "solution": "Choose a high-cardinality, evenly-distributed key (hash the id); avoid sequential keys like auto-increment or timestamp." },
+      { "problem": "The primary fails and writes stop.", "solution": "Automatic failover promotes a replica to primary (e.g. via Raft/Paxos or managed failover) with minimal downtime." }
+    ],
+    "market": [
+      { "name": "PostgreSQL / MySQL", "what": "Relational DBs with streaming replication.", "how": "One primary for writes, several read replicas; teams add sharding (Vitess for MySQL, Citus for Postgres) at scale." },
+      { "name": "Vitess (YouTube/PlanetScale)", "what": "Sharding layer over MySQL.", "how": "Transparently routes queries across shards and handles resharding — runs YouTube's metadata." },
+      { "name": "MongoDB", "what": "Document DB with built-in sharding.", "how": "Replica sets give HA; sharded clusters split collections by a shard key across many nodes." },
+      { "name": "Amazon Aurora / Spanner", "what": "Cloud-native distributed SQL.", "how": "Aurora separates storage from compute for fast replicas; Spanner shards globally with synchronized clocks (TrueTime)." }
+    ],
+    "comparison": {
+      "caption": "Replication vs Sharding",
+      "headers": ["Aspect", "Replication", "Sharding"],
+      "rows": [
+        ["Goal", "Copies of the same data", "Split data across machines"],
+        ["Solves", "Read scaling + availability", "Write + storage scaling"],
+        ["Data per node", "Full dataset", "A slice (shard)"],
+        ["Main risk", "Replication lag", "Hotspots / cross-shard queries"],
+        ["Writes", "Single primary", "Spread across shards"]
+      ],
+      "diagrams": [
+        { "label": "Replication (read scaling)", "flow": ["Writes → Primary", "Replica 1 (reads)", "Replica 2 (reads)"] },
+        { "label": "Sharding (write scaling)", "flow": ["Router", "Shard A (users A–M)", "Shard B (users N–Z)"] }
+      ]
+    }
+  },
+
+  "consistent-hashing": {
+    "problems": [
+      { "problem": "Plain hash(key) % N remaps almost every key when you add or remove one node, causing a massive cache/DB reshuffle.", "solution": "Use consistent hashing: keys and nodes sit on a ring, so adding/removing a node moves only ~1/N of the keys." },
+      { "problem": "With few nodes the ring is uneven — some nodes own huge arcs and become hotspots.", "solution": "Add virtual nodes (each physical node gets many points on the ring) to smooth the distribution." },
+      { "problem": "A single node failure drops all of its keys.", "solution": "Replicate each key to the next R nodes clockwise on the ring so data survives node loss." },
+      { "problem": "Heterogeneous machines — a big server should hold more than a small one.", "solution": "Assign more virtual nodes to more powerful machines to weight their share of the ring." }
+    ],
+    "market": [
+      { "name": "Amazon DynamoDB / Cassandra", "what": "Partition data with consistent hashing.", "how": "Keys map to a token ring; adding capacity rebalances only a fraction of partitions, and replicas sit on the next nodes clockwise." },
+      { "name": "Discord / memcached clusters", "what": "Cache sharding.", "how": "Clients hash keys onto a ring so adding a cache node doesn't invalidate the whole cache." },
+      { "name": "Google Maglev", "what": "Load balancer hashing.", "how": "Uses consistent-hashing-style tables to keep connections pinned to backends as the backend set changes." },
+      { "name": "Akamai CDN", "what": "The original large-scale user.", "how": "Consistent hashing maps content to edge servers so content stays put as the server fleet changes." }
+    ],
+    "comparison": {
+      "caption": "Modulo hashing vs Consistent hashing",
+      "headers": ["Aspect", "hash % N", "Consistent hashing"],
+      "rows": [
+        ["Add/remove a node", "~all keys remap", "~1/N keys move"],
+        ["Rebalance cost", "Huge (cache wipe)", "Minimal"],
+        ["Balance control", "None", "Virtual nodes tune it"],
+        ["Replication", "Manual", "Next R nodes on ring"],
+        ["Used in", "Simple fixed clusters", "Caches, DBs, LBs at scale"]
+      ],
+      "diagrams": [
+        { "label": "hash % N: N changes → chaos", "flow": ["Key", "hash % N", "Node moves for almost every key"] },
+        { "label": "Ring: only neighbors shift", "flow": ["Key → ring position", "Walk clockwise", "First node owns it", "Add node → only its arc moves"] }
+      ]
+    }
+  },
+
+  "cap": {
+    "problems": [
+      { "problem": "A network partition splits the cluster and you must choose: answer with possibly-stale data, or reject the request.", "solution": "Decide per use case — CP (reject to stay consistent, e.g. payments) vs AP (answer and reconcile later, e.g. social feed)." },
+      { "problem": "Chasing strong consistency everywhere kills availability and latency.", "solution": "Use the right consistency per feature: strong for money/inventory, eventual for likes/feeds/analytics." },
+      { "problem": "Eventual consistency surprises users (I posted but can't see it).", "solution": "Add read-your-writes / causal consistency so a user always sees their own recent actions." },
+      { "problem": "Concurrent writes conflict in an AP system.", "solution": "Resolve with vector clocks, last-write-wins, or CRDTs depending on how much data loss you can tolerate." }
+    ],
+    "market": [
+      { "name": "Cassandra / DynamoDB (AP)", "what": "Availability-first stores.", "how": "Tunable consistency (quorum reads/writes); stay up during partitions and reconcile, used for high-write workloads." },
+      { "name": "MongoDB / HBase (CP)", "what": "Consistency-first stores.", "how": "Favor a consistent view; during a partition the minority side rejects writes." },
+      { "name": "Google Spanner", "what": "Globally-distributed SQL that feels CA.", "how": "TrueTime atomic clocks give external consistency; sacrifices a little availability during partitions (still a CP system)." },
+      { "name": "ZooKeeper / etcd (CP)", "what": "Coordination stores.", "how": "Use Raft/ZAB consensus for a strongly-consistent config and leader-election service." }
+    ],
+    "comparison": {
+      "caption": "CP vs AP (when a partition happens)",
+      "headers": ["Aspect", "CP (Consistency)", "AP (Availability)"],
+      "rows": [
+        ["During partition", "Reject some requests", "Always answer"],
+        ["Data seen", "Always correct/latest", "May be stale"],
+        ["Risk", "Downtime for minority side", "Conflicts to reconcile"],
+        ["Fits", "Payments, inventory, locks", "Feeds, carts, metrics"],
+        ["Examples", "Spanner, etcd, HBase", "Cassandra, DynamoDB"]
+      ],
+      "diagrams": [
+        { "label": "CP: refuse to be wrong", "flow": ["Partition!", "Minority side", "Reject writes", "Stay consistent"] },
+        { "label": "AP: refuse to be down", "flow": ["Partition!", "Both sides answer", "May diverge", "Reconcile later"] }
+      ]
+    }
+  },
+
+  "queues": {
+    "problems": [
+      { "problem": "A slow downstream service (email, image processing) blocks the user request.", "solution": "Put the work on a queue and return immediately; a worker processes it asynchronously." },
+      { "problem": "A traffic spike overwhelms the backend.", "solution": "The queue acts as a buffer, smoothing bursts so workers drain at a steady rate (load leveling)." },
+      { "problem": "A message is processed twice because the consumer crashed after doing work but before acknowledging.", "solution": "Design idempotent consumers (dedupe by message id) — most queues guarantee at-least-once, not exactly-once." },
+      { "problem": "A poison message fails forever and blocks the queue.", "solution": "Use retries with backoff and route repeat failures to a dead-letter queue (DLQ) for inspection." },
+      { "problem": "Consumers can't keep up and the queue grows without bound.", "solution": "Autoscale consumers on queue depth/lag and alert on backlog before it becomes hours deep." }
+    ],
+    "market": [
+      { "name": "Apache Kafka", "what": "Distributed log / streaming platform.", "how": "Partitioned, replayable topics for event streaming, log aggregation, and pipelines; keeps ordering per partition." },
+      { "name": "RabbitMQ", "what": "Traditional message broker.", "how": "Flexible routing (exchanges/queues) with acks and DLQs for task queues and RPC-style messaging." },
+      { "name": "AWS SQS / SNS", "what": "Managed queue + pub/sub.", "how": "SQS for decoupled task queues (with a DLQ), SNS for fan-out to many subscribers — zero ops." },
+      { "name": "Celery / Sidekiq", "what": "App-level task queues.", "how": "Run background jobs (emails, reports) backed by Redis or RabbitMQ with retries and scheduling." }
+    ],
+    "comparison": {
+      "caption": "Message Queue vs Event Log (Kafka-style)",
+      "headers": ["Aspect", "Queue (RabbitMQ/SQS)", "Log (Kafka)"],
+      "rows": [
+        ["Model", "Consume + delete", "Append-only, replayable"],
+        ["Consumers", "One takes each message", "Many read independently"],
+        ["Ordering", "Best-effort", "Strict per partition"],
+        ["Retention", "Until acked", "Time/size based (replay)"],
+        ["Best for", "Task queues, RPC", "Streaming, pipelines, analytics"]
+      ],
+      "diagrams": [
+        { "label": "Async with a queue", "flow": ["API (returns fast)", "Queue", "Worker", "Email/DB"] },
+        { "label": "Fan-out (pub/sub)", "flow": ["Producer", "Topic", "Billing consumer", "Search consumer", "Analytics consumer"] }
+      ]
+    }
+  },
+
+  "rate-limiting": {
+    "problems": [
+      { "problem": "A single client floods your API and degrades service for everyone.", "solution": "Rate limit per key (user/IP/API key) and return 429 with a Retry-After header once the limit is hit." },
+      { "problem": "Fixed-window counters allow a 2× burst at the window boundary.", "solution": "Use a sliding window or token bucket so bursts are smoothed instead of doubling at edges." },
+      { "problem": "In a multi-server deployment each server counts separately, so the real limit is N× too high.", "solution": "Keep counters in a shared store (Redis with atomic INCR/Lua) so the limit is global." },
+      { "problem": "Legitimate bursty traffic (e.g. a batch job) gets blocked.", "solution": "Token bucket allows short bursts up to the bucket size while enforcing a steady average rate." }
+    ],
+    "market": [
+      { "name": "Cloudflare / AWS WAF", "what": "Edge rate limiting.", "how": "Block abusive IPs and enforce request rules before traffic reaches your origin." },
+      { "name": "Kong / NGINX / Envoy", "what": "Gateway-level limiting.", "how": "Apply per-consumer token-bucket limits at the API gateway, often backed by Redis." },
+      { "name": "Stripe / GitHub APIs", "what": "Public API quotas.", "how": "Return X-RateLimit-* headers and 429s so clients can back off; protects shared infrastructure." },
+      { "name": "Redis", "what": "The counter store.", "how": "Atomic INCR + EXPIRE or a Lua token-bucket script gives accurate distributed counting with low latency." }
+    ],
+    "comparison": {
+      "caption": "Rate-limiting algorithms",
+      "headers": ["Algorithm", "How", "Bursts", "Memory"],
+      "rows": [
+        ["Fixed window", "Count per fixed interval", "Allows 2× at edges", "Tiny"],
+        ["Sliding window", "Weighted/rolling count", "Smooth", "Small"],
+        ["Token bucket", "Refill tokens over time", "Allows controlled bursts", "Tiny"],
+        ["Leaky bucket", "Process at constant rate", "Smooths to steady rate", "Queue size"]
+      ],
+      "diagrams": [
+        { "label": "Token bucket", "flow": ["Tokens refill steadily", "Request takes a token", "Token left? allow", "Empty? → 429"] },
+        { "label": "Distributed limiter", "flow": ["Server A / B / C", "Redis INCR (shared count)", "Over limit? 429"] }
+      ]
+    }
+  },
+
+  "cdn": {
+    "problems": [
+      { "problem": "Users far from your origin see slow page loads due to round-trip latency.", "solution": "Serve static assets from CDN edge POPs physically near users, cutting latency to tens of milliseconds." },
+      { "problem": "After deploying new JS/CSS, users still get the old cached files.", "solution": "Use content hashing in filenames (app.9f2a.js) so new versions are new URLs; keep index.html uncacheable." },
+      { "problem": "The origin gets hammered when many edges miss at once (thundering herd).", "solution": "Use origin shielding (a mid-tier cache) and request coalescing so only one request reaches the origin per object." },
+      { "problem": "Private/personalized content gets cached and leaks between users.", "solution": "Set Cache-Control: private/no-store for user-specific responses and only cache truly shared assets." }
+    ],
+    "market": [
+      { "name": "Cloudflare", "what": "Global CDN + security edge.", "how": "Caches assets, runs edge compute (Workers), and absorbs DDoS across hundreds of POPs." },
+      { "name": "Akamai", "what": "The largest/oldest CDN.", "how": "Massive edge network for media delivery and dynamic acceleration for enterprises." },
+      { "name": "AWS CloudFront", "what": "AWS-integrated CDN.", "how": "Fronts S3/ALB origins, terminates TLS at the edge, and runs Lambda@Edge for request logic." },
+      { "name": "Netflix Open Connect", "what": "Purpose-built video CDN.", "how": "Places cache appliances inside ISP networks so popular titles stream from within the ISP." }
+    ],
+    "comparison": {
+      "caption": "Without CDN vs With CDN",
+      "headers": ["Aspect", "No CDN", "With CDN"],
+      "rows": [
+        ["Latency", "One long trip to origin", "Short trip to nearest edge"],
+        ["Origin load", "Every request", "Only on cache miss"],
+        ["Bandwidth cost", "All from origin", "Offloaded to edge"],
+        ["Resilience", "Origin outage = down", "Edge can serve stale"],
+        ["Best for", "Dynamic, user-specific", "Static assets, media, APIs"]
+      ],
+      "diagrams": [
+        { "label": "No CDN", "flow": ["User (Tokyo)", "…long trip…", "Origin (US)"] },
+        { "label": "With CDN", "flow": ["User (Tokyo)", "Edge (Tokyo)", "(miss) Origin (US)"] }
+      ]
+    }
+  },
+
+  "dns": {
+    "problems": [
+      { "problem": "A single DNS answer sends all users to one region, far from many of them.", "solution": "Use geo/latency-based routing so DNS returns the closest healthy endpoint per user." },
+      { "problem": "DNS changes take hours to propagate because of long TTLs.", "solution": "Lower TTLs before a planned change; use a provider with health-check-driven failover for fast reroutes." },
+      { "problem": "DNS is a target for DDoS and spoofing.", "solution": "Use anycast DNS with multiple providers and enable DNSSEC to prevent response tampering." },
+      { "problem": "An origin region goes down but DNS keeps pointing at it.", "solution": "Health-checked failover records automatically swing traffic to a healthy region." }
+    ],
+    "market": [
+      { "name": "AWS Route 53", "what": "Managed authoritative DNS.", "how": "Latency/geo/weighted routing with health checks and failover to multi-region endpoints." },
+      { "name": "Cloudflare DNS", "what": "Fast anycast DNS.", "how": "Globally distributed resolvers (1.1.1.1) plus DNSSEC and DDoS protection." },
+      { "name": "Google Public DNS / Cloud DNS", "what": "Recursive + authoritative DNS.", "how": "Anycast resolvers for low-latency lookups and scalable zone hosting." },
+      { "name": "Anycast + GeoDNS", "what": "Routing technique.", "how": "Many servers share one IP; BGP routes users to the nearest, so the same name resolves region-locally." }
+    ],
+    "comparison": {
+      "caption": "Unicast vs Anycast DNS",
+      "headers": ["Aspect", "Unicast", "Anycast"],
+      "rows": [
+        ["IP → servers", "One IP, one location", "One IP, many locations"],
+        ["Latency", "Fixed, may be far", "Nearest node answers"],
+        ["DDoS resilience", "Single target", "Absorbed across sites"],
+        ["Failover", "Manual/record change", "BGP reroutes automatically"],
+        ["Used by", "Small/simple setups", "Route 53, Cloudflare, 1.1.1.1"]
+      ],
+      "diagrams": [
+        { "label": "Resolving a name", "flow": ["Browser cache", "Recursive resolver", "Root → .com → authoritative", "IP returned"] },
+        { "label": "Anycast routing", "flow": ["User", "One IP (anycast)", "Nearest POP answers"] }
+      ]
+    }
+  },
+
+  "api-design": {
+    "problems": [
+      { "problem": "Over-fetching/under-fetching — REST endpoints return too much or force many round-trips.", "solution": "Add field selection/expansion, or use GraphQL so clients request exactly the fields they need." },
+      { "problem": "Returning a huge list in one response is slow and memory-heavy.", "solution": "Paginate — cursor-based for large/changing datasets, offset for small stable ones." },
+      { "problem": "A breaking change crashes existing clients.", "solution": "Version the API (/v1, /v2) and deprecate gradually; prefer additive, backward-compatible changes." },
+      { "problem": "A retried POST creates a duplicate order/charge.", "solution": "Accept an Idempotency-Key so repeated requests return the same result instead of acting twice." },
+      { "problem": "Clients can't tell real errors from success.", "solution": "Use correct HTTP status codes and a consistent error envelope (code, message, details)." }
+    ],
+    "market": [
+      { "name": "Stripe API", "what": "Gold-standard REST API.", "how": "Idempotency keys, cursor pagination, clear versioning, and rich error objects — widely copied." },
+      { "name": "GitHub / Shopify (GraphQL)", "what": "GraphQL at scale.", "how": "One endpoint lets clients fetch exactly the nested data they need, reducing round-trips." },
+      { "name": "Google / gRPC", "what": "High-performance RPC.", "how": "Protobuf contracts over HTTP/2 for fast, typed internal service-to-service calls." },
+      { "name": "OpenAPI / Swagger", "what": "API specification.", "how": "Describe REST APIs in a schema to auto-generate docs, clients, and validation." }
+    ],
+    "comparison": {
+      "caption": "REST vs GraphQL vs gRPC",
+      "headers": ["Aspect", "REST", "GraphQL", "gRPC"],
+      "rows": [
+        ["Shape", "Resources + verbs", "Single flexible query", "RPC methods (protobuf)"],
+        ["Fetching", "Fixed per endpoint", "Exactly requested fields", "Fixed per method"],
+        ["Transport", "HTTP/JSON", "HTTP/JSON", "HTTP/2 binary"],
+        ["Best for", "Public web APIs", "Rich clients, many views", "Internal microservices"],
+        ["Downsides", "Over/under-fetch", "Caching & complexity", "Not browser-native"]
+      ],
+      "diagrams": [
+        { "label": "REST (many trips)", "flow": ["GET /user", "GET /user/orders", "GET /order/items"] },
+        { "label": "GraphQL (one trip)", "flow": ["POST /graphql { user{ orders{ items } } }", "One response"] }
+      ]
+    }
+  },
+
+  "sql-nosql": {
+    "problems": [
+      { "problem": "Rigid relational schema slows teams that iterate fast on evolving data.", "solution": "Use a document store (flexible schema) for rapidly changing, denormalized data; keep SQL where relations matter." },
+      { "problem": "Complex multi-table JOINs become slow at scale.", "solution": "Denormalize for read-heavy paths, or pick a data model (document/wide-column) that avoids cross-entity JOINs." },
+      { "problem": "A query does a full table scan and times out.", "solution": "Add an index on the filtered/sorted columns; use composite indexes matching query patterns." },
+      { "problem": "Too many indexes slow down writes and bloat storage.", "solution": "Index only what queries use; drop unused indexes — each one costs on every write." },
+      { "problem": "Money/inventory operations need all-or-nothing guarantees.", "solution": "Use ACID transactions in a relational DB (or a NewSQL store); don't rely on eventual consistency for correctness-critical data." }
+    ],
+    "market": [
+      { "name": "PostgreSQL", "what": "Powerful relational DB.", "how": "ACID transactions, rich SQL, JSONB for semi-structured data — a safe default for most apps." },
+      { "name": "MongoDB", "what": "Document store.", "how": "Flexible JSON-like documents with secondary indexes; good for content, catalogs, fast iteration." },
+      { "name": "Cassandra / ScyllaDB", "what": "Wide-column store.", "how": "Huge write throughput, partitioned by key; model tables around your queries." },
+      { "name": "Redis / DynamoDB", "what": "Key-value stores.", "how": "Single-digit-ms lookups by key for sessions, carts, and high-scale simple access patterns." }
+    ],
+    "comparison": {
+      "caption": "SQL vs NoSQL",
+      "headers": ["Aspect", "SQL (relational)", "NoSQL (various)"],
+      "rows": [
+        ["Schema", "Fixed, enforced", "Flexible / schema-less"],
+        ["Scaling", "Mostly vertical + replicas", "Horizontal by design"],
+        ["Transactions", "Strong ACID", "Often eventual (varies)"],
+        ["Queries", "Rich JOINs, ad-hoc", "By key / access pattern"],
+        ["Best for", "Relations, money, reporting", "Scale, flexible/denormalized data"]
+      ],
+      "diagrams": [
+        { "label": "SQL: normalized + JOIN", "flow": ["users", "JOIN orders", "JOIN items"] },
+        { "label": "NoSQL: denormalized doc", "flow": ["one document", "{ user, orders[], items[] }"] }
+      ]
+    }
+  },
+
+  "realtime": {
+    "problems": [
+      { "problem": "Short polling wastes requests and still feels laggy.", "solution": "Use long polling, SSE, or WebSockets so the server pushes updates instead of the client asking repeatedly." },
+      { "problem": "You only need server→client updates (feeds, notifications) but reach for heavy WebSockets.", "solution": "Use Server-Sent Events (SSE) — simpler, auto-reconnect, works over plain HTTP for one-way streams." },
+      { "problem": "WebSocket connections are stateful and hard to load balance.", "solution": "Use sticky routing or a pub/sub backplane (Redis) so any server can deliver to any connection; scale with a connection tier." },
+      { "problem": "Dropped connections lose messages.", "solution": "Track last-seen message id and replay on reconnect; SSE's Last-Event-ID does this automatically." }
+    ],
+    "market": [
+      { "name": "Slack / Discord", "what": "Chat over WebSockets.", "how": "Persistent bidirectional connections push messages instantly, backed by a pub/sub fan-out tier." },
+      { "name": "Socket.IO / Phoenix Channels", "what": "WebSocket frameworks.", "how": "Handle reconnection, rooms, and fallbacks so apps get real-time features quickly." },
+      { "name": "Server-Sent Events (SSE)", "what": "One-way server push.", "how": "Used for live scores, stock tickers, and notification streams where clients only receive." },
+      { "name": "Pusher / Ably / Firebase", "what": "Managed real-time.", "how": "Hosted pub/sub + presence so you don't run your own socket fleet." }
+    ],
+    "comparison": {
+      "caption": "Polling vs SSE vs WebSockets",
+      "headers": ["Aspect", "Polling", "SSE", "WebSocket"],
+      "rows": [
+        ["Direction", "Client pulls", "Server → client", "Both ways"],
+        ["Connection", "Repeated requests", "One long HTTP stream", "Persistent TCP"],
+        ["Overhead", "High (many requests)", "Low", "Low"],
+        ["Reconnect", "N/A", "Built-in", "Manual/library"],
+        ["Best for", "Simple, infrequent", "Feeds, tickers, notifs", "Chat, games, collab"]
+      ],
+      "diagrams": [
+        { "label": "Polling", "flow": ["Client asks", "…wait…", "Client asks again", "…"] },
+        { "label": "WebSocket", "flow": ["Handshake", "Open channel", "Server ⇄ Client push anytime"] }
+      ]
+    }
+  },
+
+  "resilience": {
+    "problems": [
+      { "problem": "A failing dependency makes callers hang, exhausting threads and cascading the outage.", "solution": "Add timeouts on every network call and a circuit breaker that trips to fail-fast when a dependency is unhealthy." },
+      { "problem": "Naive retries stampede a struggling service and make it worse.", "solution": "Retry with exponential backoff + jitter, cap attempts, and only retry idempotent operations." },
+      { "problem": "One slow feature takes down the whole app.", "solution": "Use bulkheads (isolate resource pools) and graceful degradation (serve a fallback/cached result)." },
+      { "problem": "You don't know if the system survives failures until it breaks in production.", "solution": "Run chaos experiments and load tests to find weak points before real incidents do." }
+    ],
+    "market": [
+      { "name": "Netflix Hystrix / resilience4j", "what": "Circuit breaker libraries.", "how": "Wrap remote calls with timeouts, breakers, bulkheads, and fallbacks." },
+      { "name": "Istio / Envoy", "what": "Service mesh resilience.", "how": "Apply retries, timeouts, and outlier detection (ejecting bad hosts) at the proxy, no app code." },
+      { "name": "Netflix Chaos Monkey", "what": "Chaos engineering.", "how": "Randomly kills instances in production to prove the system self-heals." },
+      { "name": "AWS Multi-AZ / health checks", "what": "Infra-level resilience.", "how": "Spread across availability zones with automatic failover and load-balancer health checks." }
+    ],
+    "comparison": {
+      "caption": "Circuit breaker states",
+      "headers": ["State", "Behavior", "Transition"],
+      "rows": [
+        ["Closed", "Calls pass through normally", "Too many failures → Open"],
+        ["Open", "Fail fast, skip the call", "After cooldown → Half-open"],
+        ["Half-open", "Allow a few trial calls", "Success → Closed, fail → Open"]
+      ],
+      "diagrams": [
+        { "label": "Circuit breaker", "flow": ["Closed (normal)", "Failures spike", "Open (fail fast)", "Cooldown", "Half-open (test)", "Closed"] },
+        { "label": "Retry with backoff", "flow": ["Try", "Fail → wait 1s", "Fail → wait 2s+jitter", "Fail → give up / fallback"] }
+      ]
+    }
+  },
+
+  "microservices": {
+    "problems": [
+      { "problem": "Clients must know and call many services directly.", "solution": "Put an API gateway in front — one entry point that handles routing, auth, rate limiting, and aggregation." },
+      { "problem": "Distributed transactions across services are hard and brittle.", "solution": "Use the Saga pattern — a sequence of local transactions with compensating actions on failure." },
+      { "problem": "Services call each other directly and break when instances move.", "solution": "Use service discovery (Consul/Eureka/DNS) and a service mesh for resilient, observable comms." },
+      { "problem": "Splitting a monolith too early adds huge operational overhead.", "solution": "Start with a modular monolith; extract services only when teams, scaling, or deploy cadence demand it." },
+      { "problem": "A shared database couples services and defeats the point.", "solution": "Database-per-service so each owns its data; share via APIs/events, not tables." }
+    ],
+    "market": [
+      { "name": "Kong / AWS API Gateway", "what": "API gateways.", "how": "Terminate TLS, authenticate, rate-limit, and route external traffic to internal services." },
+      { "name": "Istio / Linkerd", "what": "Service meshes.", "how": "Sidecar proxies handle mTLS, retries, traffic splitting, and tracing between services." },
+      { "name": "Kubernetes", "what": "Container orchestration.", "how": "Runs, scales, and self-heals microservices with built-in service discovery and rolling deploys." },
+      { "name": "Netflix / Uber / Amazon", "what": "Microservices at scale.", "how": "Hundreds-to-thousands of services owned by small teams, each deployable independently." }
+    ],
+    "comparison": {
+      "caption": "Monolith vs Microservices",
+      "headers": ["Aspect", "Monolith", "Microservices"],
+      "rows": [
+        ["Deploy", "One unit", "Independent per service"],
+        ["Scaling", "Whole app together", "Per service (targeted)"],
+        ["Team autonomy", "Shared codebase", "Own service + data"],
+        ["Complexity", "Low ops, can get tangled", "High ops (network, tracing)"],
+        ["Best for", "Small/new products", "Large orgs, scale needs"]
+      ],
+      "diagrams": [
+        { "label": "Monolith", "flow": ["Client", "One big app", "One database"] },
+        { "label": "Microservices + gateway", "flow": ["Client", "API Gateway", "Users svc / Orders svc / Pay svc", "DB per service"] }
+      ]
+    }
+  },
+
+  "probabilistic": {
+    "problems": [
+      { "problem": "Checking 'have we seen this item?' against billions of entries needs too much memory.", "solution": "Use a Bloom filter — a tiny bit-array that answers 'definitely not' or 'maybe', backing it with the real store only on 'maybe'." },
+      { "problem": "Counting unique visitors exactly needs storing every id.", "solution": "Use HyperLogLog to estimate cardinality in a few KB with ~2% error." },
+      { "problem": "Tracking the top-K / most frequent items in a stream is too costly to do exactly.", "solution": "Use a Count-Min Sketch for approximate frequency counts in fixed memory." },
+      { "problem": "Bloom filters can't delete and fill up, raising false positives.", "solution": "Size for your expected count and target error rate; use a Counting/Cuckoo filter if deletes are required." }
+    ],
+    "market": [
+      { "name": "Cassandra / HBase / Bigtable", "what": "Bloom filters on reads.", "how": "Skip SSTables that definitely don't contain a key, avoiding wasted disk reads." },
+      { "name": "Redis", "what": "Built-in probabilistic types.", "how": "HyperLogLog (PFCOUNT) for unique counts and Bloom/Cuckoo filters via RedisBloom." },
+      { "name": "Chrome / CDNs", "what": "Bloom filters for lookups.", "how": "Quickly test URLs against a huge blocklist before a full check." },
+      { "name": "Google / big-data pipelines", "what": "HyperLogLog + Count-Min.", "how": "Estimate unique users and frequencies over massive streams cheaply." }
+    ],
+    "comparison": {
+      "caption": "Exact vs Probabilistic structures",
+      "headers": ["Need", "Exact", "Probabilistic", "Trade-off"],
+      "rows": [
+        ["Membership", "Hash set", "Bloom filter", "No false negatives, tiny memory"],
+        ["Unique count", "Store all ids", "HyperLogLog", "~2% error, KBs not GBs"],
+        ["Frequency / top-K", "Full counters", "Count-Min Sketch", "Overcounts a little"]
+      ],
+      "diagrams": [
+        { "label": "Bloom filter lookup", "flow": ["Key", "Hash to bits", "Any bit 0? → definitely NOT", "All 1? → maybe → check store"] }
+      ]
+    }
+  },
+
+  "object-storage": {
+    "problems": [
+      { "problem": "Storing large files (images, video, backups) in a database is expensive and slow.", "solution": "Use object storage (S3) for blobs; keep only metadata and the object URL in the DB." },
+      { "problem": "Uploading large files through your app server ties up memory and bandwidth.", "solution": "Use pre-signed URLs so clients upload/download directly to/from object storage, bypassing your servers." },
+      { "problem": "A disk or whole datacenter fails and data is lost.", "solution": "Rely on replication/erasure coding across zones (S3 gives 11 nines of durability) plus versioning for recovery." },
+      { "problem": "Picking the wrong storage type for the workload.", "solution": "Block for low-latency random I/O (DBs, VMs), file for shared POSIX access, object for scalable immutable blobs." }
+    ],
+    "market": [
+      { "name": "Amazon S3", "what": "Object storage standard.", "how": "Stores blobs by key with 11-nines durability, lifecycle tiers (Glacier), and pre-signed URLs." },
+      { "name": "EBS / Google Persistent Disk", "what": "Block storage.", "how": "Low-latency volumes attached to VMs for databases and filesystems." },
+      { "name": "NFS / EFS / Azure Files", "what": "File storage.", "how": "Shared POSIX filesystem mounted by many machines for legacy apps and shared workloads." },
+      { "name": "MinIO / Cloudflare R2 / GCS", "what": "S3-compatible object stores.", "how": "Drop-in S3 API, self-hosted or egress-free, for blobs, backups, and data lakes." }
+    ],
+    "comparison": {
+      "caption": "Block vs File vs Object storage",
+      "headers": ["Aspect", "Block", "File", "Object"],
+      "rows": [
+        ["Unit", "Fixed-size blocks", "Files in folders", "Objects + metadata (key)"],
+        ["Access", "Attached to one host", "Shared mount (POSIX)", "HTTP API (REST)"],
+        ["Latency", "Lowest", "Medium", "Higher"],
+        ["Scale", "Limited (volume)", "Medium", "Virtually unlimited"],
+        ["Best for", "Databases, VMs", "Shared drives, legacy", "Media, backups, data lakes"]
+      ],
+      "diagrams": [
+        { "label": "Direct upload via pre-signed URL", "flow": ["Client asks app for URL", "App returns pre-signed URL", "Client → uploads straight to S3", "App stores only the key"] }
+      ]
+    }
+  },
+
+  "observability": {
+    "problems": [
+      { "problem": "An incident happens and you have no idea what broke or where.", "solution": "Instrument the three pillars — metrics (what), logs (details), traces (where) — so you can see and correlate." },
+      { "problem": "A request crosses ten services and you can't follow it.", "solution": "Use distributed tracing with a propagated trace/correlation id so one request is a single timeline." },
+      { "problem": "Alerts are noisy and the real one gets missed.", "solution": "Alert on symptoms/SLOs (error rate, latency) not every metric; use error budgets to decide urgency." },
+      { "problem": "Secrets and tokens leak or sit in code.", "solution": "Store them in a secrets manager/vault, rotate regularly, and enforce least-privilege access." },
+      { "problem": "Log volume is huge and expensive.", "solution": "Sample traces/logs, use structured logging, and set retention tiers instead of keeping everything hot." }
+    ],
+    "market": [
+      { "name": "Prometheus + Grafana", "what": "Metrics + dashboards.", "how": "Scrape time-series metrics, alert via Alertmanager, visualize in Grafana — the open-source standard." },
+      { "name": "ELK / OpenSearch, Loki", "what": "Log aggregation.", "how": "Centralize structured logs for search and correlation during incidents." },
+      { "name": "Jaeger / OpenTelemetry / Datadog", "what": "Distributed tracing + APM.", "how": "OpenTelemetry standardizes instrumentation; traces show per-service latency across a request." },
+      { "name": "HashiCorp Vault / AWS Secrets Manager", "what": "Secrets management.", "how": "Central encrypted store with rotation and audited, least-privilege access." }
+    ],
+    "comparison": {
+      "caption": "The three pillars of observability",
+      "headers": ["Pillar", "Answers", "Form", "Example tool"],
+      "rows": [
+        ["Metrics", "What is wrong? (trends)", "Numeric time series", "Prometheus"],
+        ["Logs", "What exactly happened?", "Event records", "ELK / Loki"],
+        ["Traces", "Where is the slowness?", "Request spans", "Jaeger / OTel"]
+      ],
+      "diagrams": [
+        { "label": "Trace across services", "flow": ["Request (trace-id)", "Gateway span", "Orders span", "Payment span", "DB span"] }
+      ]
+    }
+  }
+}

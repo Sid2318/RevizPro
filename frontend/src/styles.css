@@ -79,6 +79,48 @@ h3 { margin: 0 0 .4rem; }
 .cmp-diagram { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.8rem 1rem; }
 .cmp-diagram h4 { margin:0 0 .3rem; font-size:.9rem; color:var(--th-ink); }
 
+/* ── Tools & Scale page ───────────────────────────── */
+/* traffic band tabs */
+.band-tabs { display:flex; flex-wrap:wrap; gap:.5rem; margin:.8rem 0 1.2rem; }
+.band-tab { display:flex; flex-direction:column; align-items:center; gap:.15rem; min-width:92px; padding:.55rem .7rem; background:var(--card); border:1px solid var(--line); border-radius:12px; color:var(--ink); cursor:pointer; transition:transform .12s, border-color .12s; }
+.band-tab:hover { transform:translateY(-2px); }
+.band-tab.on { border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.band-emoji { font-size:1.4rem; }
+.band-range { font-size:.78rem; font-weight:700; white-space:nowrap; }
+.band-panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1.1rem 1.3rem; animation:fadeUp .35s both; }
+.band-head { display:flex; gap:.9rem; align-items:flex-start; }
+.band-head .big-emoji { font-size:2.2rem; line-height:1; }
+.band-panel h4 { margin:1.1rem 0 .4rem; font-size:.92rem; color:var(--th-ink); }
+.row-on td, .row-on th { background:color-mix(in srgb, var(--accent) 16%, transparent) !important; }
+
+/* chips */
+.chip-row { display:flex; flex-wrap:wrap; gap:.45rem; }
+.chip { background:var(--brand2); color:var(--th-ink); font-size:.82rem; font-weight:600; padding:.3rem .7rem; border-radius:999px; animation:pop .4s both; }
+.chip-btn { border:1px solid var(--line); cursor:pointer; background:var(--card); color:var(--ink); animation:none; }
+.chip-btn.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.filter-row { margin:.6rem 0 1.2rem; }
+
+/* animated flow pulse */
+.animflow { position:relative; }
+.animflow-pulse { position:absolute; top:-6px; left:0; width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px 2px var(--accent); animation:travel linear infinite; }
+@keyframes travel { 0% { left:0; opacity:0; } 10% { opacity:1; } 90% { opacity:1; } 100% { left:100%; opacity:0; } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* tool cards */
+.tool-grid { grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); align-items:start; }
+.tool-card { display:flex; flex-direction:column; }
+.tool-head { display:flex; align-items:center; gap:.7rem; width:100%; background:none; border:none; padding:0; cursor:pointer; color:var(--ink); text-align:left; }
+.tool-head .big-emoji { font-size:1.9rem; line-height:1; }
+.tool-title { flex:1; min-width:0; } .tool-title h3 { margin:0; } .tool-title .muted { font-size:.8rem; }
+.tool-kind { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--th-ink); background:var(--brand2); padding:.15rem .5rem; border-radius:999px; white-space:nowrap; }
+.tool-caret { color:var(--muted); font-size:.9rem; }
+.tool-what { margin:.7rem 0 .3rem; }
+.tool-scale { margin:.2rem 0 0; font-size:.88rem; color:var(--ink-2); }
+.tool-body { animation:fadeUp .3s both; }
+.tool-body h4 { margin:1rem 0 .35rem; font-size:.9rem; color:var(--th-ink); }
+.tool-uses { margin:.2rem 0; padding-left:1.1rem; } .tool-uses li { padding:.12rem 0; }
+@media (prefers-reduced-motion: reduce) { .animflow-pulse { display:none; } .band-panel, .tool-body { animation:none; } }
+
 /* flow diagram */
 .flow { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:.8rem 0; }
 .flow-node { background:var(--brand); color:#fff; padding:.5rem .9rem; border-radius:10px; font-size:.88rem; font-weight:600; animation: pop .4s both; }

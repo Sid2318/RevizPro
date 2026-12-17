@@ -4,6 +4,7 @@ import Topic from './components/Topic.jsx';
 import Cheatsheet from './components/Cheatsheet.jsx';
 import Practice from './components/Practice.jsx';
 import Case from './components/Case.jsx';
+import ToolsScale from './components/ToolsScale.jsx';
 import Exercises from './components/Exercises.jsx';
 import SubjectHome, { groupBySection } from './components/SubjectHome.jsx';
 import SubjectTopic from './components/SubjectTopic.jsx';
@@ -69,6 +70,7 @@ export default function App() {
   if (area === 'sd') {
     const sub = parts[1];
     if (sub === 'learn' && parts[2]) page = <Topic id={parts[2]} topics={topics} />;
+    else if (sub === 'tools') page = <ToolsScale />;
     else if (sub === 'case' && parts[2]) page = <Case id={parts[2]} cases={cases} />;
     else if (sub === 'exercises') page = <Exercises />;
     else if (sub === 'cheatsheet') page = <Cheatsheet />;
@@ -78,6 +80,8 @@ export default function App() {
       <>
         <div className="nav-title">Concepts</div>
         {topics.map((t) => <a key={t.id} href={`#/sd/learn/${t.id}`} className={sub === 'learn' && parts[2] === t.id ? 'active' : ''}>{t.emoji} {t.title}</a>)}
+        <div className="nav-title">Reference</div>
+        <a href="#/sd/tools" className={sub === 'tools' ? 'active' : ''}>🧰 Tools &amp; Scale</a>
         <div className="nav-title">Case studies</div>
         {cases.map((c) => <a key={c.id} href={`#/sd/case/${c.id}`} className={sub === 'case' && parts[2] === c.id ? 'active' : ''}>{c.emoji} {c.title}</a>)}
         <div className="nav-title">Practice</div>
@@ -188,7 +192,11 @@ function SDHome({ topics, cases, err }) {
           </a>
         ))}
       </div>
-      <h2>2 · Case studies ({cases.length})</h2>
+      <h2>2 · Tools &amp; Scale</h2>
+      <div className="grid">
+        <a className="card topic-card accent" href="#/sd/tools"><div className="big-emoji">🧰</div><h3>Tools &amp; Scale</h3><p className="muted">QPS traffic bands + Redis, Kafka, Cassandra, MongoDB and more, with animated diagrams</p></a>
+      </div>
+      <h2>3 · Case studies ({cases.length})</h2>
       <div className="grid">
         {cases.map((c, i) => (
           <a className="card topic-card" key={c.id} href={`#/sd/case/${c.id}`}>
@@ -198,7 +206,7 @@ function SDHome({ topics, cases, err }) {
           </a>
         ))}
       </div>
-      <h2>3 · Practice</h2>
+      <h2>4 · Practice</h2>
       <div className="grid">
         <a className="card topic-card accent" href="#/sd/exercises"><div className="big-emoji">🧠</div><h3>Design Exercises</h3><p className="muted">Open-ended prompts with checklists</p></a>
         <a className="card topic-card accent" href="#/sd/practice"><div className="big-emoji">📝</div><h3>Practice Quiz</h3><p className="muted">57 questions across all topics</p></a>

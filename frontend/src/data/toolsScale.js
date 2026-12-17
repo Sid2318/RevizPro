@@ -1,0 +1,141 @@
+// Content for the System Design "Tools & Scale" page.
+// BANDS: practical traffic bands (QPS) → what you typically reach for.
+// TOOLS: the market tools people actually use, with scale and use cases.
+// `flow` arrays are rendered as animated box-and-arrow diagrams.
+
+export const BANDS = [
+  {
+    id: 'b1',
+    range: '< 10 QPS',
+    emoji: '🌱',
+    title: 'Single instance',
+    summary: 'One application instance and one database may be enough for a small or internal system. Still use backups and basic monitoring.',
+    uses: ['1 app instance', '1 database', 'Backups', 'Basic monitoring'],
+    flow: ['Users', 'App (1 instance)', 'Database'],
+  },
+  {
+    id: 'b2',
+    range: '10 – 100 QPS',
+    emoji: '🔧',
+    title: 'Tune the basics',
+    summary: 'Add proper DB indexes, connection pooling, caching for repeated reads, API logging, and rate limiting.',
+    uses: ['DB indexes', 'Connection pooling', 'Read cache', 'API logging', 'Rate limiting'],
+    flow: ['Users', 'App', 'Cache', 'DB (indexed)'],
+  },
+  {
+    id: 'b3',
+    range: '100 – 1,000 QPS',
+    emoji: '⚖️',
+    title: 'Scale out the web tier',
+    summary: 'Load balancer, multiple stateless app instances, a Redis cache, async/background jobs, and database read replicas for read-heavy workloads.',
+    uses: ['Load balancer', 'Stateless app ×N', 'Redis cache', 'Background jobs', 'Read replicas'],
+    flow: ['Users', 'Load Balancer', 'App ×N', 'Redis', 'Primary + Replicas'],
+  },
+  {
+    id: 'b4',
+    range: '1k – 10k QPS',
+    emoji: '🚀',
+    title: 'Distributed + async',
+    summary: 'Distributed caching, a CDN for static content, queues, autoscaling, stronger observability, careful query optimization, and a partitioning/sharding assessment.',
+    uses: ['CDN', 'Distributed cache', 'Message queue', 'Autoscaling', 'Observability', 'Shard assessment'],
+    flow: ['Users', 'CDN', 'Load Balancer', 'App (autoscaled)', 'Queue → Workers', 'Cache + Sharded DB'],
+  },
+  {
+    id: 'b5',
+    range: '10k – 100k QPS',
+    emoji: '🌐',
+    title: 'Multi-region',
+    summary: 'Multi-region / availability-zone design, aggressive caching, a queue/event architecture, read/write separation, database sharding or specialized storage, and capacity planning.',
+    uses: ['Multi-AZ / region', 'Aggressive caching', 'Event architecture', 'Read/write split', 'Sharding', 'Capacity planning'],
+    flow: ['Global Users', 'Geo DNS', 'Region A / Region B', 'Edge + App tiers', 'Event bus', 'Sharded / specialized stores'],
+  },
+  {
+    id: 'b6',
+    range: '> 100k QPS',
+    emoji: '🏙️',
+    title: 'Large-scale distributed',
+    summary: 'Global traffic routing, shard routing, replicated data stores, high-throughput messaging, backpressure, and dedicated reliability engineering.',
+    uses: ['Global traffic routing', 'Shard routing', 'Replicated stores', 'High-throughput messaging', 'Backpressure', 'Dedicated SRE'],
+    flow: ['Global Users', 'Anycast / Global LB', 'Regional cells', 'Shard routers', 'Kafka-scale bus', 'Replicated data stores'],
+  },
+];
+
+export const TOOLS = [
+  {
+    id: 'redis', emoji: '⚡', name: 'Redis', type: 'In-memory data store / cache', kind: 'Cache',
+    what: 'Single-threaded in-memory key-value store with rich data types (strings, hashes, sorted sets, streams). Optional persistence.',
+    scale: '~100k–1M+ ops/sec per node, sub-millisecond latency.',
+    uses: ['Cache-aside in front of a DB', 'Sessions & distributed rate limiting', 'Leaderboards (sorted sets)', 'Pub/sub & streams'],
+    flow: ['App', 'Redis (RAM)', '(miss) Database'],
+  },
+  {
+    id: 'memcached', emoji: '🧊', name: 'Memcached', type: 'In-memory cache', kind: 'Cache',
+    what: 'Simple, multi-threaded, volatile key-value cache. No data types, no persistence — just fast string caching.',
+    scale: 'Very high throughput, sub-ms; scales by client-side sharding.',
+    uses: ['Pure read caching of pages/queries', 'Session storage', 'Massive-scale simple caching (Facebook)'],
+    flow: ['App', 'Memcached pool', '(miss) Database'],
+  },
+  {
+    id: 'kafka', emoji: '📜', name: 'Apache Kafka', type: 'Distributed event log / streaming', kind: 'Messaging',
+    what: 'Append-only, partitioned, replayable commit log. Producers append; many consumer groups read independently and keep their own offset.',
+    scale: 'Millions of messages/sec across partitions; horizontally scalable, replicated.',
+    uses: ['Event streaming & data pipelines', 'Log aggregation', 'Decoupling microservices', 'Stream processing (Kafka Streams / Flink)'],
+    flow: ['Producers', 'Topic (partitions)', 'Consumer group A', 'Consumer group B'],
+  },
+  {
+    id: 'rabbitmq', emoji: '🐰', name: 'RabbitMQ', type: 'Message broker (queue)', kind: 'Messaging',
+    what: 'Traditional broker with flexible routing (exchanges → queues), acknowledgements, and dead-letter queues. Consume-and-delete model.',
+    scale: 'Tens of thousands of messages/sec per node; clustered for HA.',
+    uses: ['Task/job queues (emails, reports)', 'RPC-style request/reply', 'Routing with exchanges', 'Retry + dead-letter handling'],
+    flow: ['Producer', 'Exchange', 'Queue', 'Worker'],
+  },
+  {
+    id: 'cassandra', emoji: '🏛️', name: 'Apache Cassandra', type: 'Wide-column NoSQL (AP)', kind: 'Database',
+    what: 'Masterless, ring-based distributed database using consistent hashing. No single point of failure; tunable consistency per query.',
+    scale: 'Linear write scaling to millions of writes/sec; petabyte datasets, multi-region.',
+    uses: ['Write-heavy workloads (time-series, IoT, logs)', 'Always-on, multi-datacenter', 'Feeds & messaging (Discord, Instagram)'],
+    flow: ['Client', 'Any node (coordinator)', 'Ring: replicas on next nodes'],
+  },
+  {
+    id: 'mongodb', emoji: '🍃', name: 'MongoDB', type: 'Document NoSQL', kind: 'Database',
+    what: 'Stores flexible JSON-like (BSON) documents. Replica sets for high availability; sharded clusters for horizontal scale.',
+    scale: 'Tens of thousands of ops/sec per shard; scales out by shard key.',
+    uses: ['Flexible / evolving schemas', 'Catalogs & content management', 'Fast iteration / prototyping', 'Denormalized application data'],
+    flow: ['App', 'mongos router', 'Shard A / Shard B', 'Replica set each'],
+  },
+  {
+    id: 'postgres', emoji: '🐘', name: 'PostgreSQL', type: 'Relational SQL (ACID)', kind: 'Database',
+    what: 'Powerful open-source relational database: strong ACID transactions, rich SQL, JSONB, and extensions (PostGIS, Citus).',
+    scale: 'Tens of thousands of TPS on one primary; scale reads with replicas, writes with Citus/Vitess-style sharding.',
+    uses: ['Core transactional data (money, orders)', 'Complex queries & reporting', 'JSONB for semi-structured data', 'Safe default for most apps'],
+    flow: ['App', 'Primary (writes)', 'Read replicas'],
+  },
+  {
+    id: 'dynamodb', emoji: '🔑', name: 'Amazon DynamoDB', type: 'Managed key-value / document NoSQL', kind: 'Database',
+    what: 'Fully managed, serverless NoSQL partitioned by key (consistent hashing). Predictable single-digit-ms latency at any scale.',
+    scale: 'Virtually unlimited; auto-scales throughput, partitions transparently.',
+    uses: ['High-scale key-value access', 'Shopping carts, sessions, user profiles', 'Serverless apps (no ops)', 'Event sourcing with Streams'],
+    flow: ['App', 'Partition key → hash', 'Partition (replicated ×3)'],
+  },
+  {
+    id: 'elasticsearch', emoji: '🔎', name: 'Elasticsearch', type: 'Search & analytics engine', kind: 'Search',
+    what: 'Distributed inverted-index store built on Lucene. Near-real-time full-text search, ranking, and aggregations.',
+    scale: 'Scales by sharding indices across nodes; billions of documents.',
+    uses: ['Full-text search & relevance ranking', 'Log / metrics analytics (ELK stack)', 'Autocomplete & suggestions', 'Observability dashboards'],
+    flow: ['App', 'ES coordinating node', 'Shards (inverted index)'],
+  },
+  {
+    id: 'nginx', emoji: '🧭', name: 'NGINX', type: 'Reverse proxy / web server / LB', kind: 'Edge',
+    what: 'Event-driven reverse proxy and load balancer. Handles TLS, L7 routing, static files, and caching with a tiny footprint.',
+    scale: 'Tens of thousands of concurrent connections per instance.',
+    uses: ['Reverse proxy & L7 load balancing', 'TLS termination', 'Static file serving & caching', 'API gateway front door'],
+    flow: ['Clients', 'NGINX (proxy / LB)', 'App servers'],
+  },
+  {
+    id: 's3', emoji: '🪣', name: 'Amazon S3', type: 'Object storage', kind: 'Storage',
+    what: 'Virtually unlimited object store addressed by key, with 11 nines of durability and lifecycle tiers (Glacier).',
+    scale: 'Effectively unlimited capacity & throughput; thousands of req/sec per prefix.',
+    uses: ['Images, video, backups, data lakes', 'Static asset hosting (via CDN)', 'Direct uploads via pre-signed URLs', 'Big-data storage'],
+    flow: ['Client', 'Pre-signed URL', 'S3 bucket (object by key)'],
+  },
+];

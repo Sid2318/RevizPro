@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Flow from './Flow.jsx';
 import { BANDS, TOOLS } from '../data/toolsScale.js';
 
@@ -67,31 +67,83 @@ function Bands() {
   );
 }
 
-function ToolCard({ t }) {
-  const [open, setOpen] = useState(false);
+function ToolCard({ t, onOpen }) {
   return (
-    <div className={'card tool-card' + (open ? ' open' : '')}>
-      <button className="tool-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+    <div className="card tool-card">
+      <div className="tool-head">
         <span className="big-emoji">{t.emoji}</span>
         <span className="tool-title">
           <h3>{t.name}</h3>
           <span className="muted">{t.type}</span>
         </span>
         <span className="tool-kind">{t.kind}</span>
-        <span className="tool-caret">{open ? '▾' : '▸'}</span>
-      </button>
+      </div>
 
       <p className="tool-what">{t.what}</p>
       <p className="tool-scale"><b>⚡ Scale:</b> {t.scale}</p>
 
-      {open && (
-        <div className="tool-body">
-          <h4>What it's used for</h4>
+      <button className="tool-more" onClick={() => onOpen(t)}>View more →</button>
+    </div>
+  );
+}
+
+function ToolModal({ t, onClose }) {
+  // close on Escape, and lock background scroll while open
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+
+  if (!t) return null;
+  return (
+    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={t.name}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
+
+        <div className="modal-head">
+          <span className="big-emoji">{t.emoji}</span>
+          <div>
+            <h2 className="modal-title">{t.name}</h2>
+            <p className="muted">{t.type} <span className="tool-kind">{t.kind}</span></p>
+          </div>
+        </div>
+
+        <div className="modal-body">
+          <p className="tool-what">{t.what}</p>
+          <p className="tool-scale"><b>⚡ Scale:</b> {t.scale}</p>
+
+          {t.internals && (<>
+            <h4>🛠️ How it works internally</h4>
+            <p className="tool-internals">{t.internals}</p>
+          </>)}
+
+          {(t.pros || t.cons) && (
+            <div className="procon">
+              {t.pros && (
+                <div className="procon-col pro-col">
+                  <h4>👍 Advantages</h4>
+                  <ul>{t.pros.map((p) => <li key={p}>{p}</li>)}</ul>
+                </div>
+              )}
+              {t.cons && (
+                <div className="procon-col con-col">
+                  <h4>👎 Disadvantages</h4>
+                  <ul>{t.cons.map((c) => <li key={c}>{c}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          <h4>🎯 What it's used for</h4>
           <ul className="tool-uses">{t.uses.map((u) => <li key={u}>{u}</li>)}</ul>
-          <h4>How it fits</h4>
+
+          <h4>🔗 How it fits</h4>
           <AnimFlow nodes={t.flow} play key={t.id + '-flow'} />
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -99,11 +151,12 @@ function ToolCard({ t }) {
 function Tools() {
   const kinds = [...new Set(TOOLS.map((t) => t.kind))];
   const [filter, setFilter] = useState('All');
+  const [active, setActive] = useState(null);
   const shown = filter === 'All' ? TOOLS : TOOLS.filter((t) => t.kind === filter);
   return (
     <section>
       <h2>2 · Tools used in the market</h2>
-      <p className="muted">The real building blocks — what each is, how much it scales, and what it's used for. Click a card to expand its diagram.</p>
+      <p className="muted">The real building blocks — what each is, how much it scales, and what it's used for. Click <b>View more</b> for internals, pros &amp; cons, and a diagram.</p>
 
       <div className="chip-row filter-row">
         {['All', ...kinds].map((k) => (
@@ -112,8 +165,10 @@ function Tools() {
       </div>
 
       <div className="grid tool-grid">
-        {shown.map((t) => <ToolCard key={t.id} t={t} />)}
+        {shown.map((t) => <ToolCard key={t.id} t={t} onOpen={setActive} />)}
       </div>
+
+      {active && <ToolModal t={active} onClose={() => setActive(null)} />}
     </section>
   );
 }
